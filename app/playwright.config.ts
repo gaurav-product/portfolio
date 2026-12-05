@@ -6,6 +6,9 @@ const exe = fs.existsSync(local) ? local : undefined;
 export default defineConfig({
   testDir: "tests/e2e",
   timeout: 60_000,
+  // A test that passes on retry is reported as "flaky", not hidden. CI runners are slower and run
+  // fullyParallel, which made the Ctrl+click new-tab test time out once on main.
+  retries: process.env.CI ? 2 : 0,
   fullyParallel: true,
   reporter: [["list"], ["json", { outputFile: "reports/e2e-results.json" }]],
   use: { baseURL: "http://127.0.0.1:4173", launchOptions: { executablePath: exe }, trace: "off" },
