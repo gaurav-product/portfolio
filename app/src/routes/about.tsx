@@ -1,6 +1,7 @@
+import { Icon } from "~/components/Icon";
 import { Link } from "react-router";
 import { profile } from "~/content/profile";
-import { education, certificationGroups, certificationCount, writing, tools } from "~/content/experience";
+import { education, certificationGroups, certificationCount, writing, tools, topCertificates } from "~/content/experience";
 import { NewsletterFeature } from "~/components/Newsletter";
 import { newsletter } from "~/content/newsletter";
 import { EARTH_CREDIT } from "~/content/universe";
@@ -84,9 +85,22 @@ export default function About() {
         </section>
 
         <section aria-labelledby="certifications-h" id="certifications">
-          <SectionHeader id="certifications-h" eyebrow="Certifications" title="Certificates, by issuer"
-            intro={`${certificationCount} certificates, with issuer and issue date as stated. Where no date was supplied, none is shown.`} />
-          <CertSummary />
+          <SectionHeader id="certifications-h" eyebrow="Certifications" title="Top certificates"
+            intro={`Four of ${certificationCount}, with issuer and issue date as stated. Where no date was supplied, none is shown.`} />
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="top-certs">
+            {topCertificates.map((c) => (
+              <li key={c.title} className="card flex flex-col p-5">
+                <p className="label">{c.issuer}</p>
+                <p className="mt-3 font-display text-lg font-bold leading-snug">{c.title}</p>
+                <p className="mt-auto pt-4 font-mono text-[11px] text-dim">{c.date ?? "Date not stated"}</p>
+              </li>
+            ))}
+          </ul>
+          <details className="group mt-6" data-testid="all-certs">
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border border-line px-5 text-[15px] font-medium hover:border-ink">
+              All certificates ({certificationCount})<Icon name="arrow" size={16} className="rotate-90 transition-transform group-open:-rotate-90" />
+            </summary>
+          <div className="mt-6"><CertSummary /></div>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {certificationGroups.map((c) => {
               const items = [...c.items].sort((a, b) => monthIdx(b.date) - monthIdx(a.date));
@@ -97,7 +111,7 @@ export default function About() {
                   <header className="flex items-center gap-3 border-b border-line-soft bg-raise/40 px-5 py-4">
                     {c.logo
                       ? <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white p-1.5"><img src={asset(c.logo)} alt="" width={28} height={28} className="size-7" /></span>
-                      : <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl border border-line font-display text-sm font-bold text-green">{c.issuer.split(/\s+/).map((w) => w[0]).join("").slice(0, 3)}</span>}
+                      : <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl border border-line font-display text-sm font-bold text-ink">{c.issuer.split(/\s+/).map((w) => w[0]).join("").slice(0, 3)}</span>}
                     <div className="min-w-0">
                       <h3 className="font-display text-lg font-bold leading-tight">{c.issuer}</h3>
                       <p className="font-mono text-[11px] uppercase tracking-[.12em] text-dim">{c.items.length} {c.items.length === 1 ? "certificate" : "certificates"} · {span}</p>
@@ -115,6 +129,7 @@ export default function About() {
               );
             })}
           </div>
+          </details>
           <p className="mt-3 text-xs text-dim">Titles, issuers and dates as supplied by Gaurav. Verification links will be added when supplied — none is shown or implied until then. Logos are trademarks of their owners, shown only to identify the issuer.</p>
         </section>
 
@@ -142,8 +157,8 @@ export default function About() {
               <li key={w.title} className="card p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-medium">{w.title}</span><Pill tone={w.status === "VERIFIED" ? "green" : "amber"}>{w.status}</Pill></div>
                 <p className="mt-1 text-sm text-muted">{w.detail}</p>
-                {w.href.startsWith("http") ? <a href={w.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-green underline underline-offset-4">Open on LinkedIn</a>
-                  : <Link to={w.href} className="mt-3 inline-block text-sm text-green underline underline-offset-4">Open the library</Link>}
+                {w.href.startsWith("http") ? <a href={w.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-ink underline underline-offset-4">Open on LinkedIn</a>
+                  : <Link to={w.href} className="mt-3 inline-block text-sm text-ink underline underline-offset-4">Open the library</Link>}
               </li>
             ))}
           </ul>

@@ -38,7 +38,7 @@ export function CaseStudyPanel({ d, section, onSection, onGallery, onBack, backL
 
   return (
     <aside aria-label={`${d.name} case study`} data-testid="case-panel" data-collapsed={!open}
-      className={cx("pointer-events-auto absolute z-20 flex flex-col border-white/10 bg-[#0B1110]/92 text-ink shadow-2xl backdrop-blur-xl",
+      className={cx("pointer-events-auto absolute z-20 flex flex-col border-white/10 bg-[#080B09]/92 text-ink shadow-2xl backdrop-blur-xl",
         // layout by media query (no shift on load): a bottom sheet on phones in portrait, a side panel on wide screens and short landscape phones
         "inset-x-0 bottom-0 h-[56svh] rounded-t-3xl border-t data-[collapsed=true]:h-auto side:inset-x-auto side:bottom-4 side:right-[max(1rem,env(safe-area-inset-right))] side:top-[76px] side:h-auto side:w-[min(460px,40vw)] side:rounded-3xl side:border")}>
       <header className="border-b border-white/10 px-5 pb-4 pt-4">

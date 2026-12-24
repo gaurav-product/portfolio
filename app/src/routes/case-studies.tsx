@@ -29,10 +29,10 @@ export default function CaseStudies() {
             <article key={p.slug} className="card grid gap-6 p-6 lg:grid-cols-[320px_1fr]">
               <div>
                 <div className="flex flex-wrap gap-2"><Pill tone={statusTone(p.status)}>{p.status}</Pill></div>
-                <h2 className="mt-3 text-2xl font-bold"><Link to={`/projects/${p.slug}`} className="hover:text-green">{p.name}</Link></h2>
+                <h2 className="mt-3 text-2xl font-bold"><Link to={`/projects/${p.slug}`} className="hover:text-ink">{p.name}</Link></h2>
                 <p className="text-sm text-muted">{p.kindLabel} · {p.period}</p>
                 <p className="mt-3 text-[15px] text-[#C9D2CD]">{p.oneLine}</p>
-                <Link to={`/projects/${p.slug}`} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-green">Read the case study <Icon name="arrow" size={16} /></Link>
+                <Link to={`/projects/${p.slug}`} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink">Read the case study <Icon name="arrow" size={16} /></Link>
               </div>
               <div>
                 <p className="label mb-3">{have.size} of {TEMPLATE.length} template parts evidenced</p>
@@ -40,7 +40,7 @@ export default function CaseStudies() {
                   {TEMPLATE.map(([k, label]) => {
                     const ok = have.has(k);
                     // the whole chip is the link (not just its text), so it is a comfortable touch target
-                    return <li key={k} className={ok ? "rounded-md border border-green/40 bg-green/10 text-xs text-green transition-colors hover:bg-green/20" : "rounded-md border border-line-soft px-2 py-1.5 text-xs text-dim"}>
+                    return <li key={k} className={ok ? "rounded-md border border-green/40 bg-green/10 text-xs text-ink transition-colors hover:bg-green/20" : "rounded-md border border-line-soft px-2 py-1.5 text-xs text-dim"}>
                       {ok ? <Link to={`/projects/${p.slug}#${k}`} className="block h-full px-2 py-1.5 hover:underline">{label}</Link> : <span><span className="sr-only">Not evidenced: </span>{label}</span>}
                     </li>;
                   })}

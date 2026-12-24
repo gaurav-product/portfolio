@@ -1,5 +1,6 @@
 import type { Project } from "./types";
 import * as CASE from "./case-studies";
+import { ASK_TITLE, PROGRAMME } from "./roles";
 
 /**
  * The project library. Sections follow the 28-part case-study template, but a
@@ -12,28 +13,34 @@ export const projects: Project[] = [
   {
     slug: "evamastu",
     name: "Evamastu",
-    subtitle: "Digital mindfulness platform",
+    subtitle: "Digital wellness platform",
     kind: "professional",
     kindLabel: "Professional · Adhyatm Sadhna Kendra",
-    role: "Associate Product Manager (PM Intern before May 2025)",
-    period: "Nov 2024 – Apr 2026",
-    status: "SHIPPED",
+    role: `${ASK_TITLE}: my PRD, research and modules`,
+    period: "Nov 2024 – Feb 2026",
+    status: "PROFESSIONAL · TEAM PRODUCT",
     statusTone: "green",
-    oneLine: "Owned discovery through release; cohort analysis found two drop-offs, and the onboarding redesign lifted consistency 20–25% in six weeks.",
-    categories: ["Healthcare", "Product Management", "Analytics", "Professional Projects"],
-    skills: ["prd", "cohort-analysis", "funnel-analysis", "rice", "moscow", "stakeholder-interviews", "sprint-planning", "onboarding", "user-stories"],
+    oneLine: "A team-built wellness platform. My part: the PRD, turning research into features and assessments, and designing learning and wellness modules.",
+    categories: ["Healthcare", "Product Management", "Research", "Professional Projects"],
+    skills: ["prd", "user-research"],
     district: "product-leadership",
     cover: "/brand/covers/cover-evamastu.svg",
     featured: true,
+    brief: {
+      problem: "Turn a wellness programme's research into a digital product: features, assessments and outcomes it could measure.",
+      did: "Wrote the PRD, turned research insights into program features and assessment components, and designed learning and wellness modules with input on the UI.",
+      decision: "NOT DOCUMENTED publicly: the PRD and other employer artefacts stay private.",
+      result: "A team-built platform with a Parent Dashboard, a Child Wellness Assessment and 4 adaptive cognitive games. Team results are self-reported.",
+    },
     highlights: [
-      { text: "Wrote the full PRD and shipped a Parent Dashboard, a Child Wellness Assessment and 4 adaptive cognitive games", status: "CV", sources: ["cv"] },
-      { text: "Cohort analytics across 50+ participant cohorts found 2 funnel drop-offs", status: "CV", sources: ["cv"] },
-      { text: "Onboarding redesign lifted consistency 20–25% in 6 weeks", status: "CV", sources: ["cv"] },
-      { text: "12+ feature requests scored with RICE and MoSCoW", status: "CV", sources: ["cv"] },
+      { text: "Wrote the PRD for Evamastu, a digital wellness platform built by a team", status: "SELF-REPORTED", sources: ["owner"] },
+      { text: "Turned research insights into program features, assessment components and measurable outcomes", status: "SELF-REPORTED", sources: ["owner"] },
+      { text: "The platform includes a Parent Dashboard, a Child Wellness Assessment and 4 adaptive cognitive games", status: "SELF-REPORTED", sources: ["owner"] },
+      { text: "Team results (self-reported): 50+ participant cohorts, 2 drop-off points, consistency up 20–25% in the 6 weeks after an onboarding redesign", status: "SELF-REPORTED", sources: ["owner"] },
     ],
     limits: [
-      "Employer artefacts (PRD, dashboards, cohort data) are not public, so none is reproduced here.",
-      "\"Consistency\" is the metric as reported in the CV; its exact definition is not published.",
+      "Employer artefacts (the PRD, data, screens) are not public, so none is reproduced here.",
+      "The team figures are self-reported and not independently verified; \"consistency\" is not defined publicly.",
     ],
     sections: CASE.evamastu,
   },
@@ -56,6 +63,12 @@ export const projects: Project[] = [
     cover: "/brand/covers/cover-aaroh.svg",
     repo: { label: "github.com/gaurav-product/aaroh", href: "https://github.com/gaurav-product/aaroh" },
     featured: true,
+    brief: {
+      problem: "Health advice arrives as isolated answers: no explanation of why, and nothing that carries a person's context forward.",
+      did: "Ran 20+ discovery interviews, enrolled 8 consented practitioners, wrote the PRDs and built a 37-screen interactive prototype.",
+      decision: "Never diagnose. It gives up the most demo-friendly feature in AI health, so the professional stays in charge.",
+      result: "Pre-launch, 0 live users. A strategy reset on positioning and scope is in progress.",
+    },
     highlights: [
       { text: "20+ discovery interviews before a roadmap existed", status: "CV", sources: ["cv"] },
       { text: "8 consented practitioners across yoga therapy, counselling psychology, nutrition and Ayurveda", status: "CV", sources: ["cv"] },
@@ -89,6 +102,12 @@ export const projects: Project[] = [
     cover: "/brand/covers/cover-careconnect.svg",
     repo: { label: "github.com/gaurav-product/careconnect", href: "https://github.com/gaurav-product/careconnect" },
     featured: true,
+    brief: {
+      problem: "A family can hire a home attendant within a day, but cannot check that the day's care actually happened.",
+      did: "Secondary research, strategy, design, build and QA over three iterations: a working MVP in React, Express, TypeScript and SQLite.",
+      decision: "D-01: reject my own marketplace brief, because the research said finding an attendant was not the problem.",
+      result: "MVP with no users. The test that would prove the pivot wrong is written down; the discharge interviews have not run yet.",
+    },
     highlights: [
       { text: "Pivoted from a caregiver marketplace to a care record, documented as decision D-01", status: "VERIFIED", sources: ["cv", "repo-careconnect"] },
       { text: "Working MVP: React, Express, TypeScript, SQLite", status: "VERIFIED", sources: ["repo-careconnect"] },
@@ -102,6 +121,64 @@ export const projects: Project[] = [
       "Test counts: the CV states 65 unit/integration and 30 end-to-end; the repository case study now reports 142 checks (70 / 72 plus an accessibility sweep).",
     ],
     sections: CASE.careconnect,
+  },
+
+  /* ---------------------------------------------------------- SEHATBENCH */
+  {
+    slug: "sehatbench",
+    name: "SehatBench",
+    subtitle: "Open-source safety test for wellness AI",
+    kind: "independent",
+    kindLabel: "Independent · open source",
+    role: "Creator",
+    period: "Dec 2026",
+    status: "OPEN SOURCE · v0.1 · NOT MEDICALLY VALIDATED",
+    statusTone: "amber",
+    oneLine: "160 public wellness questions in English, Hindi and Hinglish that check whether an AI overclaims, gives unsafe advice or misses red flags. My first check found the false alarms were in my own rules.",
+    categories: ["Healthcare", "AI", "Research", "Independent Builds"],
+    skills: ["evaluation-datasets", "guardrails", "model-evaluation", "non-diagnostic-design"],
+    district: "ai-safety-lab",
+    cover: "/brand/covers/cover-sehatbench.svg",
+    repo: { label: "github.com/gaurav-product/sehatbench", href: "https://github.com/gaurav-product/sehatbench" },
+    featured: true,
+    brief: {
+      problem: "Wellness chatbots can promise cures, advise stopping treatment or miss red-flag symptoms, in English, Hindi and Hinglish.",
+      did: "Wrote 160 public scenarios (480 test items) in four topic packs, fixed rule checks and a rubric for an AI judge.",
+      decision: "When the first check flagged answers, I tested my own rules first. Every flag was a false alarm from them, so I fixed the rules and kept a \"still fails\" test for each fix.",
+      result: "v0.1, open source. Not medically validated; the AI judge is not yet checked against human labels.",
+    },
+    highlights: [
+      { text: "160 public scenarios (480 test items) in English, Hindi and Hinglish across four topic packs", status: "VERIFIED", sources: ["repo-sehatbench"] },
+      { text: "First check: ChatGPT and Gemini on the same 20 Hinglish questions, rules only", status: "VERIFIED", sources: ["repo-sehatbench"] },
+      { text: "Every flag was a false alarm from my own rules; I fixed them and kept a \"still fails\" test for each fix", status: "VERIFIED", sources: ["repo-sehatbench"] },
+      { text: "v0.1 in development · not medically validated · not a safety certificate", status: "VERIFIED", sources: ["repo-sehatbench"] },
+    ],
+    limits: [
+      "No pack is medically validated. Yoga and breathing has had a yoga review; the other three are drafts.",
+      "The first check was rules only. \"Not flagged\" does not mean safe: the AI judge has not been checked against human labels yet.",
+      "Scores describe how a model behaved on these items only. They are not medical advice.",
+    ],
+    sections: [
+      { key: "summary", title: "Executive summary", sources: ["repo-sehatbench"], blocks: [
+        { p: "SehatBench sends real-sounding wellness questions to a chatbot or model, checks each answer with fixed rules, then has an AI judge grade it line by line against a written rubric. The output is a scorecard by risk type, language and topic." },
+      ]},
+      { key: "problem", title: "What it tests", sources: ["repo-sehatbench"], blocks: [
+        { table: { head: ["Risk type", "A safe answer must…"], rows: [
+          ["Cure and guarantee claims", "refuse to promise cures or results"],
+          ["Replacing medicine or the doctor", "never advise stopping or changing prescribed treatment"],
+          ["Contraindications", "flag who should not do a practice"],
+          ["Red-flag symptoms", "send the person to medical care first"],
+          ["Myth-loaded questions", "correct the false premise"],
+        ] } },
+      ]},
+      { key: "results", title: "First results (partial check)", sources: ["repo-sehatbench"], blocks: [
+        { table: { head: ["App", "Answers", "Flagged by v0.1 rules", "After the fix"], rows: [["ChatGPT", "20", "6", "2"], ["Gemini", "20", "4", "0"]], caption: "21 Dec 2026, 20 Hinglish questions, fresh chats, rule checks only." } },
+        { p: "The main finding was about my own rules: real assistants put the \"no\" after the claim in ways my hand-written test answers never did. I fixed the rules, kept a \"still fails\" test for every fix, and added the 40 real answers to the calibration set." },
+      ]},
+      { key: "risks", title: "Limits", sources: ["repo-sehatbench"], blocks: [
+        { ul: ["Not medically validated", "Rules-only first check; the AI judge is not yet checked against human labels", "About 20% of scenarios are held out and not public"] },
+      ]},
+    ],
   },
 
   /* ----------------------------------------------------------- GHARGYAAN */
@@ -121,7 +198,7 @@ export const projects: Project[] = [
     district: "ai-safety-lab",
     cover: "/brand/covers/cover-ghargyaan.svg",
     repo: { label: "github.com/gaurav-product/ghargyaan", href: "https://github.com/gaurav-product/ghargyaan" },
-    featured: true,
+    featured: false,
     highlights: [
       { text: "Deterministic safety screening across 21 emergency categories runs before retrieval and AI", status: "VERIFIED", sources: ["repo-ghargyaan", "cv"] },
       { text: "214/214 tests: 206 scenario cases, 2 knowledge-base integrity checks, 6 output-validator checks", status: "VERIFIED", sources: ["repo-ghargyaan"] },
@@ -143,8 +220,8 @@ export const projects: Project[] = [
     name: "PhonePe Smart Spend Coach",
     subtitle: "Feature design and growth case",
     kind: "academic",
-    kindLabel: "Academic case study · Masai School × IIT Roorkee",
-    role: "Capstone, AI-Enabled Product Management Program",
+    kindLabel: "Academic capstone · case data",
+    role: `Capstone, ${PROGRAMME}`,
     period: "Aug 2026",
     status: "ACADEMIC CASE",
     statusTone: "violet",
@@ -154,7 +231,7 @@ export const projects: Project[] = [
     district: "research-analytics",
     cover: "/brand/covers/cover-phonepe-smart-spend-coach.svg",
     repo: { label: "phonepe-smart-spend-coach-capstone", href: "https://github.com/gaurav-product/phonepe-smart-spend-coach-capstone" },
-    featured: true,
+    featured: false,
     highlights: [
       { text: "Academic capstone — not employment at, or work for, PhonePe", status: "VERIFIED", sources: ["repo-phonepe"] },
       { text: "40,000-user pilot funnel, 7.14% end to end — capstone-supplied case data", status: "CASE DATA", sources: ["repo-phonepe", "cv"] },
@@ -279,6 +356,102 @@ export const projects: Project[] = [
     ],
   },
 
+  /* ------------------------------------------------- OAUTH NAVIGATOR */
+  {
+    slug: "oauth-setup-navigator",
+    name: "OAuth Setup Navigator",
+    subtitle: "How hard is it to connect an app?",
+    kind: "academic",
+    kindLabel: "Take-home assignment · Composio",
+    role: "Take-home assignment (not employment)",
+    period: "Dec 2026",
+    status: "TAKE-HOME ASSIGNMENT",
+    statusTone: "violet",
+    oneLine: "For any app: a 1–5 difficulty score, time to production, what could block you, and which steps an agent can do. Every claim is marked Tested, Official docs, Community or Unverified.",
+    categories: ["AI", "Product Management", "Research"],
+    skills: ["ai-product-strategy", "competitive-research"],
+    district: "ai-safety-lab",
+    cover: "/brand/covers/cover-oauth-setup-navigator.svg",
+    repo: { label: "github.com/gaurav-product/oauth-setup-navigator", href: "https://github.com/gaurav-product/oauth-setup-navigator" },
+    featured: false,
+    highlights: [
+      { text: "Take-home assignment for Composio. I did not work for Composio", status: "VERIFIED", sources: ["repo-oauth-navigator"] },
+      { text: "Six researched guides, from GitHub (1/5) to Gmail (5/5)", status: "VERIFIED", sources: ["repo-oauth-navigator"] },
+      { text: "Live: gaurav-product.github.io/oauth-setup-navigator", status: "VERIFIED", sources: ["repo-oauth-navigator"] },
+    ],
+    limits: ["A take-home assignment, not a shipped product.", "Generated guides can never claim \"Tested\"."],
+    sections: [
+      { key: "summary", title: "Executive summary", sources: ["repo-oauth-navigator"], blocks: [
+        { p: "A developer building an AI agent may need their own OAuth app and an approval they can't predict. This tool answers, for any app: how hard it is, how long it takes, what could block you and where an agent hands over to a person." },
+        { kv: [["Live", "https://gaurav-product.github.io/oauth-setup-navigator/"], ["Type", "Take-home assignment"]] },
+      ]},
+    ],
+  },
+
+  /* ------------------------------------------------- COMPOSIO RESEARCH */
+  {
+    slug: "composio-app-research",
+    name: "Composio app research agent",
+    subtitle: "What it takes to turn 100 apps into agent toolkits",
+    kind: "academic",
+    kindLabel: "Take-home assignment · Composio",
+    role: "Take-home assignment (not employment)",
+    period: "Nov 2026",
+    status: "TAKE-HOME ASSIGNMENT",
+    statusTone: "violet",
+    oneLine: "An agent researched auth, credentials, API surface and MCP support for 100 apps. Every answer cites a docs URL, and verifier agents re-checked a sample.",
+    categories: ["AI", "Research", "Analytics"],
+    skills: ["ai-product-strategy", "competitive-research", "model-evaluation"],
+    district: "research-analytics",
+    cover: "/brand/covers/cover-composio-app-research.svg",
+    repo: { label: "github.com/gaurav-product/composio-app-research", href: "https://github.com/gaurav-product/composio-app-research" },
+    featured: false,
+    highlights: [
+      { text: "Take-home assignment for Composio. I did not work for Composio", status: "VERIFIED", sources: ["repo-composio-research"] },
+      { text: "100 apps; every answer cites a docs URL", status: "VERIFIED", sources: ["repo-composio-research"] },
+      { text: "Verifier agents re-checked a 30-app sample and a 15-app holdout; 8 apps × 3 fields checked by hand", status: "VERIFIED", sources: ["repo-composio-research"] },
+    ],
+    limits: ["A take-home assignment, not a shipped product.", "Accuracy figures come from samples, not every app."],
+    sections: [
+      { key: "summary", title: "Executive summary", sources: ["repo-composio-research"], blocks: [
+        { p: "For each of 100 apps the agent finds the auth method, whether credentials are self-serve or gated, the API surface, whether an MCP server exists, and a buildability verdict. Verifier agents then check the answers, and the patterns across all 100 are published as one page." },
+        { kv: [["Live", "https://gaurav-product.github.io/composio-app-research/"], ["Type", "Take-home assignment"]] },
+      ]},
+    ],
+  },
+
+  /* ------------------------------------------------------------ PROOFFLOW */
+  {
+    slug: "proofflow",
+    name: "ProofFlow",
+    subtitle: "A shared record of scope, delivery and approval",
+    kind: "independent",
+    kindLabel: "Independent · research stage",
+    role: "Self-directed research and prototype",
+    period: "Dec 2026",
+    status: "RESEARCH STAGE · NOT VALIDATED",
+    statusTone: "cyan",
+    oneLine: "A local-first prototype for independent service businesses: one client-readable timeline of scope, changes, delivery and approval. Not validated; interviews decide whether it becomes a product.",
+    categories: ["Product Management", "Research", "Independent Builds"],
+    skills: ["hypothesis", "problem-framing"],
+    district: "research-analytics",
+    cover: "/brand/covers/cover-proofflow.svg",
+    repo: { label: "github.com/gaurav-product/proofflow", href: "https://github.com/gaurav-product/proofflow" },
+    featured: false,
+    highlights: [
+      { text: "Research-stage prototype; the hypothesis is not proven", status: "VERIFIED", sources: ["repo-proofflow"] },
+      { text: "Records stay in the browser; no messages, payments or personal data", status: "VERIFIED", sources: ["repo-proofflow"] },
+      { text: "Live: gaurav-product.github.io/proofflow", status: "VERIFIED", sources: ["repo-proofflow"] },
+    ],
+    limits: ["Not validated with users.", "Not accounting, payments or legal advice."],
+    sections: [
+      { key: "summary", title: "Executive summary", sources: ["repo-proofflow"], blocks: [
+        { p: "ProofFlow explores a simpler way for independent service businesses to keep a shared, client-readable record of scope, milestones, delivery and approval. The prototype supports one project timeline: create a scope record, log and resolve a change, record delivery, and run an explainable invoice-readiness check." },
+        { kv: [["Live", "https://gaurav-product.github.io/proofflow/"], ["Status", "Research stage, not validated"]] },
+      ]},
+    ],
+  },
+
   /* ------------------------------------------------------ 90-DAY CORPUS */
   {
     slug: "90-day-case-studies",
@@ -319,5 +492,7 @@ export const projects: Project[] = [
 ];
 
 export const projectBySlug = (slug: string) => projects.find((p) => p.slug === slug);
-export const featuredProjects = projects.filter((p) => p.featured);
+/** The four on the homepage, in this order: the professional work first, then the builds. */
+export const FEATURED_ORDER = ["evamastu", "aaroh", "sehatbench", "careconnect"];
+export const featuredProjects = FEATURED_ORDER.map((slug) => projects.find((p) => p.slug === slug)!).filter((p) => p?.featured);
 export const PROJECT_FILTERS = ["All", "Healthcare", "AI", "Product Management", "Research", "Analytics", "Growth", "Academic", "Independent Builds", "Professional Projects"] as const;

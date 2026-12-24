@@ -1,14 +1,22 @@
-/** Employment only. Independent builds and academic work live in projects.ts
- *  and are never shown as jobs. Source: Healthcare CV (Nov 2026). */
+import { ASK_TITLE, ASK_FOCUS, INTERN_TITLE, ASK_ROLE_ID, INTERN_ROLE_ID, LYBL_ROLE_ID, PROGRAMME, PROGRAMME_ORG } from "./roles";
+
+/** Employment only: exactly three roles, newest first (owner's master prompt,
+ *  Dec 2026). Independent builds and academic work live in projects.ts and are
+ *  never shown as jobs. Apr 2025 – Feb 2026 + Nov 2024 – Apr 2025 + Sep 2022 –
+ *  Jul 2024 = 39 months, so "3+ years across research and product" is correct;
+ *  it is never "3+ years of product management". */
 export interface Role {
   id: string;
   role: string;
+  /** A short line shown under the title. */
+  focus?: string;
   employer: string;
   location: string;
   period: string;
   start: string; // YYYY-MM
   end: string;
-  type: "Full-time" | "Internship" | "Remote role";
+  /** Shown only where the source states it. */
+  type?: "Full-time" | "Internship" | "Remote role";
   scope: string;
   work: string[];
   outcomes: { value: string; label: string }[];
@@ -19,49 +27,44 @@ export interface Role {
 
 export const experience: Role[] = [
   {
-    id: "apm-adhyatm-sadhna-kendra",
-    role: "Associate Product Manager",
+    id: ASK_ROLE_ID,
+    role: ASK_TITLE,
+    focus: ASK_FOCUS,
     employer: "Adhyatm Sadhna Kendra",
     location: "New Delhi",
-    period: "May 2025 – Apr 2026",
-    start: "2025-05", end: "2026-04",
-    type: "Full-time",
-    scope: "Owned Evamastu, a digital mindfulness platform, from discovery through release.",
+    period: "Apr 2025 – Feb 2026",
+    start: "2025-04", end: "2026-02",
+    scope: "Product, research and analysis for Evamastu, a digital wellness platform built by a team.",
     work: [
-      "Owned discovery through release for Evamastu, a digital mindfulness platform; wrote the full PRD and shipped a Parent Dashboard, a Child Wellness Assessment and 4 adaptive cognitive games.",
-      "Built a cohort analytics system across 50+ participant cohorts; found 2 funnel drop-offs that drove an onboarding redesign, lifting consistency 20–25% in 6 weeks.",
-      "Ran sprint planning and backlog grooming; scored 12+ feature requests with RICE and MoSCoW to hold roadmap discipline and cut scope creep.",
+      "Wrote the PRD for Evamastu, a digital wellness platform.",
+      "Turned research insights into program features, assessment components and measurable outcomes.",
+      "Designed structured learning and wellness modules, and gave input on the UI.",
+      "Contributed to program architecture, documentation and standardization.",
+      "Collaborated on research methodology, evidence development and program improvement.",
     ],
-    outcomes: [
-      { value: "20–25%", label: "consistency lift in 6 weeks" },
-      { value: "50+", label: "participant cohorts analysed" },
-      { value: "2", label: "funnel drop-offs found" },
-      { value: "12+", label: "feature requests scored (RICE, MoSCoW)" },
-    ],
-    tools: ["PRD writing", "Cohort analysis", "Funnel analysis", "RICE", "MoSCoW", "Agile sprints", "Jira", "Notion"],
+    outcomes: [],
+    tools: ["PRD writing", "Research synthesis", "Assessment design", "Module design", "Documentation"],
     related: ["evamastu"],
-    sources: ["cv"],
+    sources: ["owner"],
   },
   {
-    id: "pm-intern-adhyatm-sadhna-kendra",
-    role: "Product Management Intern",
+    id: INTERN_ROLE_ID,
+    role: INTERN_TITLE,
     employer: "Adhyatm Sadhna Kendra",
     location: "New Delhi",
     period: "Nov 2024 – Apr 2025",
     start: "2024-11", end: "2025-04",
     type: "Internship",
-    scope: "Early discovery for Evamastu.",
-    work: [
-      "Ran parent and facilitator interviews that shaped the first product brief.",
-      "Built the initial backlog and wrote user stories for the first assessment module.",
-    ],
-    outcomes: [{ value: "1st", label: "product brief, from interview problem statements" }],
-    tools: ["Stakeholder interviews", "User stories", "Acceptance criteria", "Backlog"],
+    scope: "Internship at Adhyatm Sadhna Kendra.",
+    // INTERN_WORK is blank in the owner's inputs: title and dates only, no bullet points.
+    work: [],
+    outcomes: [],
+    tools: [],
     related: ["evamastu"],
-    sources: ["cv"],
+    sources: ["owner"],
   },
   {
-    id: "research-expert-lybl",
+    id: LYBL_ROLE_ID,
     role: "Research Expert",
     employer: "Live Your Best Life (USA)",
     location: "Remote",
@@ -85,9 +88,17 @@ export const experience: Role[] = [
   },
 ];
 
+/** After February 2026: independent work, not a job. */
+export const learningByBuilding = {
+  title: "Learning product by building",
+  period: "Mar 2026 – present",
+  label: "Independent work, not a job",
+  summary: "Building and testing my own products in public: Aaroh, SehatBench, CareConnect and take-home assignments, plus this site.",
+} as const;
+
 export const education = [
-  { id: "ai-pm", what: "AI-Enabled Product Management Program", org: "Masai School and IIT Roorkee faculty", period: "Dec 2025 – Aug 2026", kind: "Program", note: "A programme taught by Masai School and IIT Roorkee faculty — not an IIT Roorkee degree." },
-  { id: "mca", what: "MCA", org: "Chaudhary Charan Singh University, Meerut", period: "2022 – 2024", kind: "Degree" },
+  { id: "programme", what: PROGRAMME, org: PROGRAMME_ORG, period: "Dec 2025 – Aug 2026", kind: "Program", note: "One certificate programme, not an IIT degree." },
+  { id: "mca", what: "MCA", org: "Maharaja Agrasen Himalayan Garhwal University", period: "2022 – 2024", kind: "Degree" },
   { id: "msc", what: "M.Sc.", org: "S-VYASA University, Bengaluru", period: "2020 – 2022", kind: "Degree" },
   { id: "bsc", what: "B.Sc.", org: "University of Patanjali, Haridwar", period: "2017 – 2020", kind: "Degree" },
 ] as const;
@@ -129,6 +140,9 @@ export const certificationGroups: CertificationGroup[] = [
 ];
 /** Flat view used by the CV, Recruiter Mode, search and Oz (titles only). */
 export const certifications = certificationGroups.map((g) => ({ issuer: g.issuer, items: g.items.map((i) => i.title) }));
+/** The four shown first on About and on the CV; the rest fold under "All certificates". */
+export const TOP_CERTS: string[] = ["Claude Developer Platform", "AI in Product Management and Product Strategy (Product School)", "Product Analytics (Pendo)", "Breaking into Product Management"];
+export const topCertificates = TOP_CERTS.map((title) => { const g = certificationGroups.find((x) => x.items.some((i) => i.title === title))!; return { ...g.items.find((i) => i.title === title)!, issuer: g.issuer }; });
 export const certificationCount = certificationGroups.reduce((n, g) => n + g.items.length, 0);
 
 import { newsletter } from "./newsletter";
@@ -140,9 +154,11 @@ export const writing = [
   { title: newsletter.name, detail: `${newsletter.cadence} ${newsletter.platform} newsletter · ${newsletter.snapshot.subscribers} subscribers, ${newsletter.snapshot.editions} editions (self-reported, ${newsletter.snapshot.asOf})`, href: newsletter.url ?? newsletter.page, status: "SELF-REPORTED" },
 ] as const;
 
+/** Only skills with evidence on this site (owner's brief: no sprint planning,
+ *  backlog grooming, Agile or Jira without proof). SQL is listed with no level. */
 export const tools = {
-  "Product and delivery": ["Requirements gathering", "PRD writing", "User stories & acceptance criteria", "Roadmapping", "MVP definition", "RICE", "MoSCoW", "Agile", "Sprint planning", "Backlog grooming"],
-  "Research and analytics": ["User & stakeholder interviews", "Journey mapping", "Competitive analysis", "Funnel & cohort analysis", "A/B test design", "KPIs & North Star metrics", "Google Analytics", "Excel"],
-  "Health product safety": ["Evidence-level labelling", "Crisis routing", "Non-diagnostic guardrails", "Consent-based practitioner onboarding", "Claim registers"],
-  Tools: ["Jira", "Notion", "Miro", "Figma", "GitHub", "React", "TypeScript", "SQLite", "Claude API", "MCP", "Cursor", "Lovable"],
+  "Product": ["Requirements gathering", "PRD writing", "Roadmapping", "MVP definition", "RICE", "MoSCoW"],
+  "Research and analytics": ["User & stakeholder interviews", "Research synthesis", "Competitive analysis", "Funnel analysis", "A/B test design", "KPIs & North Star metrics", "SQL"],
+  "Health product safety": ["Evidence-level labelling", "Crisis routing", "Non-diagnostic guardrails", "Consent-based practitioner onboarding", "Claim registers", "Safety test suites"],
+  Tools: ["Notion", "Miro", "Figma", "GitHub", "Python", "React", "TypeScript", "SQLite", "Claude API", "MCP", "Cursor", "Lovable"],
 } as const;

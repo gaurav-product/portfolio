@@ -88,7 +88,7 @@ export function PageHero({ eyebrow, title, intro, children, backdrop, mobileArt 
         <div aria-hidden="true" className="absolute inset-0 max-lg:hidden" data-testid="hero-backdrop">
           <div className="absolute inset-y-0 right-0 w-[52%] opacity-95 [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:object-[60%_80%]">{backdrop}</div>
           <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-bg to-transparent" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,#0B1110_0%,#0B1110_50%,rgb(11_17_16/.75)_64%,rgb(11_17_16/.1)_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,#080B09_0%,#080B09_50%,rgb(11_17_16/.75)_64%,rgb(11_17_16/.1)_100%)]" />
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-bg to-transparent" />
         </div>
       )}

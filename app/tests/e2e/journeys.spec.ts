@@ -8,19 +8,20 @@ const openNav = async (page: Page, name: string) => {
   else await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name, exact: true }).click();
 };
 
-test("J1 home → explore my work → project → case study → home", async ({ page }) => {
+test("J1 home → see my work → featured project → case study → next → home", async ({ page }) => {
   const errs = noErrors(page);
-  await page.goto("/?nointro");
-  await expect(page.getByRole("heading", { level: 1, name: "Gaurav Singh" })).toBeVisible();
-  await expect(page.locator("#main").getByRole("link", { name: "Solar system in 3D" })).toHaveAttribute("href", "/universe"); // (the footer repeats it) secondary: the 3D solar system (its Earth holds the 90 studies)
-  await expect(page.getByRole("link", { name: "Explore my work" })).toHaveAttribute("href", "/tour"); // primary: the guided tour
-  await page.getByRole("link", { name: "Browse all projects" }).click(); // the project list stays one click away
-  await expect(page).toHaveURL(/\/projects$/);
-  await page.getByRole("link", { name: "CareConnect", exact: true }).click();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Researcher moving into product.");
+  await page.getByRole("link", { name: "See my work" }).click();
+  await expect(page.locator("#work")).toBeInViewport();
+  await page.getByTestId("featured-card").filter({ hasText: "CareConnect" }).getByRole("link", { name: "CareConnect" }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "CareConnect" })).toBeVisible();
+  // the first screen answers problem, role, key decision and result before any scrolling
+  for (const label of ["Problem", "My role", "Key decision", "Result"]) await expect(page.getByTestId("project-brief")).toContainText(label);
   await expect(page.getByRole("heading", { name: "Key decisions and trade-offs" })).toBeVisible();
   await page.getByRole("link", { name: /Next project/ }).click();
-  await expect(page).toHaveURL(/\/projects\/ghargyaan$/);
+  await expect(page).toHaveURL(/\/projects\/[a-z0-9-]+$/);
+  await expect(page).not.toHaveURL(/\/projects\/careconnect$/);
   await page.getByRole("link", { name: "Gaurav.OS — home" }).click();
   await expect(page).toHaveURL(/\/$/);
   expect(errs).toEqual([]);
@@ -39,9 +40,9 @@ test("J2 home → recruiter mode → experience → projects → CV download", a
   expect(dl.suggestedFilename()).toBe("Gaurav-Kumar-Singh-CV.pdf");
   const file = await dl.path();
   expect(fs.readFileSync(file!).subarray(0, 4).toString()).toBe("%PDF");
-  await page.getByRole("link", { name: /Associate Product Manager/ }).first().click();
-  await expect(page.getByRole("heading", { level: 1, name: "Associate Product Manager" })).toBeVisible();
-  await openNav(page, "Projects");
+  await page.getByRole("link", { name: /Associate Researcher/ }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Associate Researcher" })).toBeVisible();
+  await openNav(page, "Work");
   await expect(page).toHaveURL(/\/projects$/);
 });
 
@@ -136,7 +137,8 @@ test("J7 research → filter → article → back to library", async ({ page }) 
 test("J8 Ask Gaurav → grounded answer, refusal, clear", async ({ page }) => {
   await page.goto("/ask");
   await page.getByRole("button", { name: "Tell me about Evamastu." }).click();
-  await expect(page.getByTestId("ask-answer")).toContainText("20–25%");
+  await expect(page.getByTestId("ask-answer")).toContainText("Wrote the PRD");
+  await expect(page.getByTestId("ask-answer")).toContainText("self-reported");
   await page.getByLabel("Your question").fill("What is Aaroh's revenue?");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByTestId("ask-refused")).toContainText("no live users and no revenue");
@@ -170,8 +172,8 @@ test("J9 explore → select district → open content → reset camera", async (
 });
 
 test("J10 menu → project → back → contact", async ({ page }) => {
-  await page.goto("/?nointro");
-  await openNav(page, "Projects");
+  await page.goto("/");
+  await openNav(page, "Work");
   await page.getByRole("button", { name: "AI", exact: true }).click();
   await expect(page).toHaveURL(/filter=AI/);
   await page.getByRole("link", { name: "GharGyaan", exact: true }).click();

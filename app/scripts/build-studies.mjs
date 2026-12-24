@@ -73,6 +73,20 @@ const TEXT_FIXES = new Map([
     to: "Logo above is the Wikimedia Commons file [22]. The original study embeds it via its stable <code>Special:FilePath</code> redirect; this site serves an identical local copy of that file. Public-domain text logo, attributed above.",
   }]],
 ]);
+/** Facts the archive still states in its author notes (the archive repo is never edited; this
+ *  site shows the corrected wording). Owner's facts, Dec 2026: the public name is Gaurav Singh
+ *  (legal name on the CV only); Associate Product Manager is a role he is applying for, never one
+ *  he held — he is an Associate Researcher; the programme was renamed. "If I joined X as an
+ *  Associate Product Manager" is a hypothetical and stays. */
+const FACT_FIXES = [
+  [/Gaurav Kumar Singh/g, "Gaurav Singh"],
+  [/\bis an Associate Product Manager\b/g, "is an Associate Researcher"],
+  [/(Gaurav Singh(?:<\/a>|<\/strong>)?(?: ·|,| —)) Associate Product Manager\b/g, "$1 Associate Researcher"],
+  [/AI-Enabled Product Management Program by Masai School × IIT Roorkee/g, "Future-Ready Product Management with Applied AI Program (iHUB DivyaSampark, IIT Roorkee, with Masai School)"],
+  [/AI-Enabled Product Management certification(?:,| from) Masai School (?:in collaboration )?with IIT Roorkee faculty/g, "Future-Ready Product Management with Applied AI Program certificate (iHUB DivyaSampark, IIT Roorkee, with Masai School)"],
+];
+const fixFacts = (html) => FACT_FIXES.reduce((h, [re, to]) => h.replace(re, to), html);
+const SELF_CLAIM = /(?<!\bas an )Associate Product Manager|AI-Enabled Product Management|Gaurav Kumar Singh/;
 const deadImageNote = (alt) =>
   `<span class="my-2 inline-block rounded-md border border-line-soft px-2.5 py-1 text-xs text-dim" data-missing-image="">Image unavailable at its source${alt ? `: ${alt}` : ""}</span>`;
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -221,10 +235,12 @@ for (const s of studies) {
     if (!readme.html.includes(fix.from)) { problems.push(`Day ${s.day}: text fix no longer matches the source (${fix.why})`); continue; }
     readme.html = readme.html.replace(fix.from, fix.to);
   }
+  readme.html = fixFacts(readme.html);
+  if (SELF_CLAIM.test(readme.html)) problems.push(`Day ${s.day}: outdated author fact survives (${readme.html.match(SELF_CLAIM)[0]})`);
   let assumptions = null;
   if (s.assumptions_path && fs.existsSync(path.join(CACHE, s.assumptions_path))) {
     const a = render(redact(fs.readFileSync(path.join(CACHE, s.assumptions_path), "utf8"), s.day, "ASSUMPTIONS"), s.dir_path);
-    assumptions = { html: a.html, toc: a.toc, url: BLOB(s.assumptions_path) };
+    assumptions = { html: fixFacts(a.html), toc: a.toc, url: BLOB(s.assumptions_path) };
   }
   const rendered = words(readme.html.replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " "));
   const source = words(md.replace(/```mermaid[\s\S]*?```/g, ""));

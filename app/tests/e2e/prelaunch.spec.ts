@@ -183,7 +183,8 @@ test.describe("pages", () => {
     await page.goto("/about");
     await expect(page.getByTestId("cert-summary")).toContainText("17 certificates");
     await expect(page.getByTestId("cert-summary")).toContainText("3 without a stated date");
-    await expect(page.locator("#certifications").getByText("Date not stated")).toHaveCount(3);
+    // the full list (folded) has 3 undated certificates; two of them are also among the top four shown first
+    await expect(page.getByTestId("all-certs").getByText("Date not stated")).toHaveCount(3);
   });
 });
 

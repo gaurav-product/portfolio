@@ -18,7 +18,7 @@ export function Oz({ state, mood, size = 72, className = "" }: { state: GuideSta
       <defs>
         <radialGradient id={skin} cx="38%" cy="30%" r="80%">
           <stop offset="0" stopColor="#B4F7CB" />
-          <stop offset=".45" stopColor="#6BE39A" />
+          <stop offset=".45" stopColor="#B7FF35" />
           <stop offset="1" stopColor="#24A866" />
         </radialGradient>
         <radialGradient id={bulb} cx="40%" cy="35%" r="70%">
@@ -35,7 +35,7 @@ export function Oz({ state, mood, size = 72, className = "" }: { state: GuideSta
           {/* antenna: a sprout stem, a leaf and a glowing bulb */}
           <g className="oz-antenna">
             <path d="M60 30 C 59 20, 64 15, 66 9" stroke="#24A866" strokeWidth="3.4" fill="none" strokeLinecap="round" />
-            <path d="M61 22 C 52 20, 47 14, 49 9 C 56 9, 61 15, 61 22 Z" fill="#6BE39A" stroke="#24A866" strokeWidth="1.4" />
+            <path d="M61 22 C 52 20, 47 14, 49 9 C 56 9, 61 15, 61 22 Z" fill="#B7FF35" stroke="#24A866" strokeWidth="1.4" />
             <circle className="oz-bulb" cx="66.5" cy="8" r="5.6" fill={`url(#${bulb})`} />
           </g>
 
@@ -56,7 +56,7 @@ export function Oz({ state, mood, size = 72, className = "" }: { state: GuideSta
                 <g key={x} className="oz-eye">
                   <ellipse cx={x} cy="66" rx="13" ry="15" fill="#fff" stroke="#1E8E57" strokeWidth="1.6" />
                   <g className="oz-pupil">
-                    <circle cx={x} cy="68" r="7.6" fill="#0B1110" />
+                    <circle cx={x} cy="68" r="7.6" fill="#080B09" />
                     <circle cx={x - 2.6} cy="64.6" r="2.7" fill="#fff" />
                     <circle cx={x + 2.8} cy="71" r="1.2" fill="#fff" opacity=".8" />
                   </g>
@@ -65,7 +65,7 @@ export function Oz({ state, mood, size = 72, className = "" }: { state: GuideSta
                 </g>
               ))}
               {/* happy eyes: ^ ^ */}
-              <g className="oz-eyes-happy" fill="none" stroke="#0B1110" strokeWidth="3.6" strokeLinecap="round">
+              <g className="oz-eyes-happy" fill="none" stroke="#080B09" strokeWidth="3.6" strokeLinecap="round">
                 <path d="M33 69 Q 42 58 51 69" /><path d="M69 69 Q 78 58 87 69" />
               </g>
             </g>
@@ -73,14 +73,14 @@ export function Oz({ state, mood, size = 72, className = "" }: { state: GuideSta
             <ellipse cx="91" cy="86" rx="6" ry="3.6" fill="#FF8FA3" opacity=".7" />
 
             {/* mouths — only the one matching the state is shown */}
-            <path className="oz-mouth oz-mouth-smile" d="M50 90 Q 60 99 70 90" stroke="#0B1110" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path className="oz-mouth oz-mouth-smile" d="M50 90 Q 60 99 70 90" stroke="#080B09" strokeWidth="3" fill="none" strokeLinecap="round" />
             <g className="oz-mouth oz-mouth-talk">
-              <ellipse className="oz-talk" cx="60" cy="93" rx="8" ry="6" fill="#0B1110" />
+              <ellipse className="oz-talk" cx="60" cy="93" rx="8" ry="6" fill="#080B09" />
               <ellipse cx="60" cy="96.5" rx="4.4" ry="2" fill="#FF6F8B" />
             </g>
-            <ellipse className="oz-mouth oz-mouth-o" cx="60" cy="93" rx="4.2" ry="5" fill="#0B1110" />
-            <path className="oz-mouth oz-mouth-wobble" d="M49 93 q 3.6 -4 7.3 0 t 7.3 0 t 7.3 0" stroke="#0B1110" strokeWidth="2.8" fill="none" strokeLinecap="round" />
-            <path className="oz-mouth oz-mouth-grin" d="M47 88 Q 60 104 73 88 Z" fill="#0B1110" />
+            <ellipse className="oz-mouth oz-mouth-o" cx="60" cy="93" rx="4.2" ry="5" fill="#080B09" />
+            <path className="oz-mouth oz-mouth-wobble" d="M49 93 q 3.6 -4 7.3 0 t 7.3 0 t 7.3 0" stroke="#080B09" strokeWidth="2.8" fill="none" strokeLinecap="round" />
+            <path className="oz-mouth oz-mouth-grin" d="M47 88 Q 60 104 73 88 Z" fill="#080B09" />
           </g>
         </g>
 

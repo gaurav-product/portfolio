@@ -301,7 +301,7 @@ export function EarthView({ tier, reduced, pins, regions, dim, selected, events,
     };
     const hd = hoveredRef.current ? Number(hoveredRef.current) : null;
     placeRing(hoverRing.current, hd, hd !== null ? pins.find((p) => p.day === hd)?.color ?? "#fff" : "#fff", reduced ? 0 : 0.15 * Math.sin(time * 5));
-    placeRing(selRing.current, selectedRef.current, "#4DFF4D", reduced ? 0.3 : 0.3 + 0.25 * ((time * 0.8) % 1));
+    placeRing(selRing.current, selectedRef.current, "#B7FF35", reduced ? 0.3 : 0.3 + 0.25 * ((time * 0.8) % 1));
     // labels fade out wherever their on-screen box would reach the top bar (its buttons) or leave the screen
     const W = gl.domElement.clientWidth, H = gl.domElement.clientHeight;
     v.right.setFromMatrixColumn(camera.matrixWorld, 0); v.upv.setFromMatrixColumn(camera.matrixWorld, 1);

@@ -3,56 +3,30 @@ import fs from "node:fs";
 
 const FILM_RE = /\/media\/gaurav-os-intro-45s\.mp4$/;
 
-test("J12 intro film — inline 9:16 player, nothing loads before play, the CTA plays it with sound", async ({ page }) => {
-  const filmRequests: string[] = [];
-  page.on("request", (r) => { if (FILM_RE.test(new URL(r.url()).pathname)) filmRequests.push(r.url()); });
+test("J12 hero: who, what, and the two actions — See my work and Download CV", async ({ page }) => {
   const errs: string[] = [];
   page.on("pageerror", (e) => errs.push(e.message));
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Gaurav Singh" })).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0); // never opens by itself
-  const v = page.getByTestId("intro-video");
-  await expect(v).toHaveAccessibleName("Gaurav.OS introduction film, 0:45");
-  expect(await v.evaluate((el: HTMLVideoElement) => ({ controls: el.controls, inline: el.playsInline, preload: el.preload, autoplay: el.autoplay, paused: el.paused, poster: new URL(el.poster).pathname, src: el.querySelector("source")!.getAttribute("src") })))
-    .toEqual({ controls: true, inline: true, preload: "none", autoplay: false, paused: true, poster: "/media/gaurav-os-intro-45s-poster.jpg", src: "/media/gaurav-os-intro-45s.mp4" });
-  // 9:16 frame reserved before any media loads (no layout shift), never cropped
-  const box = await v.boundingBox();
-  expect(Math.abs(box!.width / box!.height - 9 / 16)).toBeLessThan(0.01);
-  expect(await v.evaluate((el) => getComputedStyle(el).objectFit)).toBe("contain");
-  const poster = await page.request.get("/media/gaurav-os-intro-45s-poster.jpg");
-  expect(poster.status()).toBe(200);
-  expect(poster.headers()["content-type"]).toContain("image/jpeg");
-  await page.waitForTimeout(1500);
-  expect(filmRequests).toEqual([]); // the 22 MB film is not fetched until someone presses play
-
-  const cta = page.locator('section[aria-labelledby="hero-title"]').getByRole("button", { name: "Watch the intro film · 0:45" });
-  await expect(cta).toBeVisible();
-  await cta.click();
-  await expect.poll(() => v.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 15000 }).toBeGreaterThan(0.2);
-  expect(await v.evaluate((el: HTMLVideoElement) => ({ muted: el.muted, w: el.videoWidth, h: el.videoHeight, d: Math.round(el.duration) }))).toEqual({ muted: false, w: 1080, h: 1920, d: 45 });
-  expect(filmRequests.length).toBeGreaterThan(0);
-  await expect(v).toBeInViewport();
-  await expect(v).toBeFocused(); // keyboard users land on the player and its native controls
-  await v.evaluate((el: HTMLVideoElement) => el.pause());
-  // the closing CTA reaches the same film
-  await page.getByRole("button", { name: "Intro film · 0:45", exact: true }).click();
-  await expect.poll(() => v.evaluate((el: HTMLVideoElement) => el.paused)).toBe(false);
+  const hero = page.locator('section[aria-labelledby="hero-title"]');
+  await expect(hero.getByRole("heading", { level: 1 })).toContainText("Gaurav Singh.");
+  await expect(hero.getByRole("heading", { level: 1 })).toContainText("Researcher moving into product.");
+  await hero.getByRole("link", { name: "See my work" }).click();
+  await expect(page.locator("#work")).toBeInViewport();
+  const cv = hero.getByRole("link", { name: "Download CV" });
+  await expect(cv).toHaveAttribute("download", "Gaurav-Kumar-Singh-CV.pdf");
+  expect((await page.request.get((await cv.getAttribute("href"))!)).status()).toBe(200);
   expect(errs).toEqual([]);
 });
 
-test("J13 reduced motion: the film never starts by itself, and still plays on request", async ({ browser }) => {
+test("J13 reduced motion: the four research-to-product steps are all on screen, nothing animates", async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
-  const filmRequests: string[] = [];
-  page.on("request", (r) => { if (FILM_RE.test(new URL(r.url()).pathname)) filmRequests.push(r.url()); });
   await page.goto("/");
-  await expect(page.getByRole("dialog")).toHaveCount(0); // no autoplay
-  const v = page.getByTestId("intro-video");
-  await page.waitForTimeout(1500);
-  expect(await v.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
-  expect(filmRequests).toEqual([]);
-  await page.getByRole("button", { name: /Watch the intro film/ }).click();
-  await expect.poll(() => v.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 15000 }).toBeGreaterThan(0.2);
+  const steps = page.locator("[data-testid=research-to-product] [data-step]");
+  await expect(steps).toHaveCount(4);
+  await steps.first().scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+  expect(await steps.evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity))).toEqual(["1", "1", "1", "1"]);
   await ctx.close();
 });
 
@@ -87,9 +61,11 @@ test("J15 research reading page — full text, contents, assumptions, next study
 });
 
 test("J16 portrait and RoboGuide", async ({ page }) => {
-  await page.goto("/?nointro");
+  // the homepage portrait sits beside the hero on wide screens; on a phone the words come first and it is left out
+  await page.goto("/");
   const portrait = page.getByTestId("portrait").filter({ visible: true });
-  await expect(portrait.getByRole("img", { name: "Gaurav Singh" })).toBeVisible();
+  if ((page.viewportSize()?.width ?? 1440) >= 1024) await expect(portrait.getByRole("img", { name: "Gaurav Singh" })).toBeVisible();
+  else await expect(portrait).toHaveCount(0);
   await page.goto("/ask");
   const robo = page.getByTestId("robo-guide");
   await expect(robo).toHaveAttribute("aria-hidden", "true");
@@ -101,7 +77,7 @@ test("J16 portrait and RoboGuide", async ({ page }) => {
 
 test("J17 mobile menu — every drawer destination works", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 1440) >= 1440, "Drawer is used below 1440px");
-  const targets = ["Home", "About", "Experience", "Projects", "Case Studies", "Product Thinking", "Research", "Product Atlas", "AI Lab", "Contact", "Project Worlds", "Emerging Ventures", "Recruiter Mode", "Skills library", "Ask Gaurav"];
+  const targets = ["Home", "Work", "Experience", "Case studies", "Now", "About", "Contact", "Recruiter Mode", "Project case studies", "Product Thinking tools", "Skills library", "Ask Gaurav"];
   for (const name of targets) {
     await page.goto("/about");
     await page.getByRole("button", { name: "Open menu" }).click();

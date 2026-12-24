@@ -4,27 +4,24 @@ import { projects } from "../../src/content/projects";
 
 const noErrors = (page: Page) => { const errs: string[] = []; page.on("pageerror", (e) => errs.push(e.message)); page.on("console", (m) => m.type() === "error" && errs.push(m.text())); return errs; };
 
-test("J18 home hero: cinematic world image, tagline, Explore + Recruiter entry points", async ({ page }) => {
+test("J18 home hero: name, one-line story, See my work + Download CV, honest metadata", async ({ page }) => {
   const errs = noErrors(page);
-  await page.goto("/?nointro");
-  await expect(page.getByTestId("typewriter")).toBeVisible(); // tagline (kinetic; the full sentence stays the accessible text)
-  await expect(page.getByTestId("typewriter").locator(".sr-only")).toHaveText("Building products with evidence, intelligence and execution.");
-  const hero = page.locator('section[aria-labelledby="hero-title"] [data-cinematic="gaurav-world-hero"] img').filter({ visible: true });
-  await expect(hero).toHaveCount(1);
-  expect(await hero.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
-  expect(await hero.getAttribute("alt")).toBe(""); // atmospheric, decorative — the real text is HTML
-  await expect(page).toHaveTitle("Gaurav Singh — Product × AI × Building | Gaurav.OS");
-  await expect(page.getByRole("heading", { level: 1, name: "Gaurav Singh" })).toBeVisible();
-  expect(await page.locator('section[aria-labelledby="hero-title"] source[type="image/avif"]').count()).toBeGreaterThan(0);
+  await page.goto("/");
+  const hero = page.locator('section[aria-labelledby="hero-title"]');
+  await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Gaurav Singh.Researcher moving into product.");
+  await expect(hero.getByRole("link", { name: "See my work" })).toBeVisible();
+  await expect(hero.getByRole("link", { name: "Download CV" })).toBeVisible();
+  await expect(page).toHaveTitle("Gaurav Singh — Researcher moving into product · Gaurav.OS");
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(ld["@graph"][0]).toMatchObject({ "@type": "Person", name: "Gaurav Singh", sameAs: ["https://www.linkedin.com/in/gaurav-singh-product", "https://github.com/gaurav-product"] });
   expect(JSON.stringify(ld)).not.toMatch(/8127|\+91/); // no phone number
-  expect(await page.content()).not.toContain("Gaurav Kumar Singh"); // legal name is for the formal CV only
+  expect(await page.locator("body").innerText()).not.toContain("Gaurav Kumar Singh"); // legal name is for the formal CV only
   expect(await page.locator('meta[property="og:title"]').getAttribute("content")).toMatch(/^Gaurav Singh/);
-  expect(await page.locator('meta[name="description"]').getAttribute("content")).toMatch(/Product Management, AI and Digital Product Building/);
-  await page.getByRole("link", { name: "3D city", exact: true }).click();
-  await expect(page).toHaveURL(/\/explore\/city/);
-  await page.getByRole("link", { name: "Exit to Recruiter Mode" }).click();
+  expect(await page.locator('meta[name="description"]').getAttribute("content")).toMatch(/^Gaurav Singh — a researcher moving into product/);
+  // the four featured pieces, in order, each with an honest status
+  await expect(page.getByTestId("featured-card").locator("h3")).toHaveText(["Evamastu", "Aaroh", "SehatBench", "CareConnect"]);
+  await expect(page.getByRole("link", { name: "Explore in 3D" }).first()).toHaveAttribute("href", /\/universe$/);
+  await page.getByRole("link", { name: "Recruiter Mode" }).first().click();
   await expect(page).toHaveURL(/\/recruiter$/);
   expect(errs).toEqual([]);
 });
@@ -114,15 +111,15 @@ test("J23 About → How I Think: illustration and interactive loop", async ({ pa
   await expect(panel).toContainText("Stage 1 of 8");
 });
 
-test("J24 Explore my work — every project is a chapter with its own art (brand artwork or 3D render), status and case-study link", async ({ page }) => {
+test("J24 My work — every project is a chapter with its art (brand artwork, 3D render or typographic cover), status and case-study link", async ({ page }) => {
   const errs = noErrors(page);
   await page.goto("/projects");
-  await expect(page.getByRole("heading", { level: 1, name: "Explore my work" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "My work" })).toBeVisible();
   const chapters = page.getByRole("list", { name: "Projects" }).locator(":scope > li");
   await expect(chapters).toHaveCount(projects.length);
   for (const li of await chapters.all()) {
     await li.scrollIntoViewIfNeeded();
-    const img = li.locator("[data-cinematic^='render-project-'] img, [data-cinematic^='brand-'] img");
+    const img = li.locator(".chapter-art img");
     await expect(img).toHaveCount(1);
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
     await expect(li.getByRole("link", { name: /^Read the case study: / })).toBeVisible();

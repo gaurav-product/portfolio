@@ -53,7 +53,7 @@ export default function Study() {
         <Container wide className="py-10">
           <Link to="/research" className="inline-flex min-h-8 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="back" size={16} />Research library</Link>
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-green">DAY {String(s.day).padStart(2, "0")}</span>
+            <span className="font-mono text-ink">DAY {String(s.day).padStart(2, "0")}</span>
             <Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill>
             {s.flags.map((f) => <Pill key={f}>{f}</Pill>)}
           </div>

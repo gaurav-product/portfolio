@@ -8,9 +8,9 @@ import { SearchProvider } from "./components/Search";
 import { Container } from "./components/ui";
 import { asset } from "./lib/meta";
 import { GuideRoot } from "./guide/GuideRoot";
-import { Cursor } from "./interaction/Cursor";
 import { Transitions } from "./interaction/Transitions";
 import { IntroGate, INTRO_HEAD_SCRIPT } from "./components/IntroGate";
+import { INTRO_FILM_ENABLED } from "./content/flags";
 import { SafeScrollRestoration } from "./lib/SafeScrollRestoration";
 
 export const links: Route.LinksFunction = () => [
@@ -23,19 +23,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content="#0B1110" />
+        <meta name="theme-color" content="#080B09" />
         <meta name="author" content="Gaurav Singh" />
         <Meta />
         {/* old addresses (prerendered redirect pages): carry the query string and hash to the new address before the meta refresh fires */}
         <script dangerouslySetInnerHTML={{ __html: KEEP_QUERY }} />
         {/* before first paint: decide whether this visit opens with the full-screen introduction (IntroGate) */}
-        <script dangerouslySetInnerHTML={{ __html: INTRO_HEAD_SCRIPT }} />
+        {INTRO_FILM_ENABLED && <script dangerouslySetInnerHTML={{ __html: INTRO_HEAD_SCRIPT }} />}
         {/* "Open menu" taps made before hydration are kept, not lost (Header) */}
         <script dangerouslySetInnerHTML={{ __html: MENU_EARLY_SCRIPT }} />
         <Links />
       </head>
       <body>
-        <IntroGate />
+        {INTRO_FILM_ENABLED && <IntroGate />}
         {children}
         <SafeScrollRestoration />
         <Scripts />
@@ -58,7 +58,7 @@ export default function App() {
       </main>
       {!immersive && <Footer />}
       <GuideRoot />
-      <Cursor />
+      {/* custom cursor off (2027 brief): the native cursor is calmer and needs no justification */}
       <Transitions />
     </SearchProvider>
   );

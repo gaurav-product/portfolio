@@ -4,19 +4,19 @@
 .gos-cursor-visible .gos-dot, .gos-cursor-visible .gos-ring { opacity: 1; }
 .gos-cursor-visible .gos-spot { opacity: 1; }
 
-.gos-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9999px; background: #4DFF4D; box-shadow: 0 0 8px rgb(77 255 77 / .75); z-index: 2147483602; transition: opacity .2s, width .2s, height .2s, margin .2s; }
+.gos-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9999px; background: #B7FF35; box-shadow: 0 0 8px rgb(77 255 77 / .75); z-index: 2147483602; transition: opacity .2s, width .2s, height .2s, margin .2s; }
 .gos-ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; z-index: 2147483601; transition: opacity .25s; display: grid; place-items: center; }
 .gos-ring-circle { position: absolute; inset: 0; border-radius: 9999px; border: 1px solid rgb(77 255 77 / .55); box-shadow: 0 0 14px rgb(77 255 77 / .14); transition: transform .32s cubic-bezier(.2,.8,.2,1), border-color .25s, background-color .25s; }
-.gos-label { position: relative; font: 600 9.5px/1 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #0B1110; opacity: 0; transition: opacity .2s; white-space: nowrap; }
+.gos-label { position: relative; font: 600 9.5px/1 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #080B09; opacity: 0; transition: opacity .2s; white-space: nowrap; }
 
 /* states */
 .gos-ring[data-state="hover"] .gos-ring-circle { transform: scale(1.45); border-color: rgb(77 255 77 / .85); }
-.gos-ring[data-state="label"] .gos-ring-circle { transform: scale(2.05); background: #4DFF4D; border-color: #4DFF4D; box-shadow: 0 0 24px rgb(77 255 77 / .35); }
+.gos-ring[data-state="label"] .gos-ring-circle { transform: scale(2.05); background: #B7FF35; border-color: #B7FF35; box-shadow: 0 0 24px rgb(77 255 77 / .35); }
 .gos-ring[data-state="label"] .gos-label { opacity: 1; }
 .gos-dot[data-state="label"] { opacity: 0 !important; }
 /* small targets: the ring grows and the label sits beside the pointer as a tag */
 .gos-ring[data-state="tag"] .gos-ring-circle { transform: scale(1.45); border-color: rgb(77 255 77 / .85); }
-.gos-ring[data-state="tag"] .gos-label { opacity: 1; position: absolute; left: 30px; top: 26px; padding: 5px 8px; border-radius: 9999px; background: rgb(11 17 16 / .92); color: #4DFF4D; border: 1px solid rgb(77 255 77 / .45); }
+.gos-ring[data-state="tag"] .gos-label { opacity: 1; position: absolute; left: 30px; top: 26px; padding: 5px 8px; border-radius: 9999px; background: rgb(11 17 16 / .92); color: #B7FF35; border: 1px solid rgb(77 255 77 / .45); }
 .gos-ring.is-pressed .gos-ring-circle { transform: scale(.8); }
 .gos-ring[data-state="label"].is-pressed .gos-ring-circle { transform: scale(1.8); }
 /* over text fields and during text selection the custom cursor steps aside */

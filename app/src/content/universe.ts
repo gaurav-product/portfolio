@@ -84,19 +84,20 @@ const STATUS_LABEL: Record<string, string> = {
   "PROTOTYPE · NOT DEPLOYED": "Prototype · not deployed",
   "ACADEMIC CASE": "Academic case study",
   "PUBLISHED": "Research · published",
+  "PROFESSIONAL · TEAM PRODUCT": "Team product · my PRD",
 };
 
 /** Each world's building (procedural, original) and its group in the hub. */
 const PLACE: Record<string, { cluster: Cluster; building: BuildingSpec }> = {
-  "evamastu": { cluster: "Healthcare", building: { archetype: "pavilion", floors: 3, palette: { body: "#2B2A24", glass: "#9FE8C4", light: "#F2C14E", accent: "#6BE39A" }, idea: "A calm mindfulness pavilion: timber-toned fins around a still water court, lit like early morning." } },
-  "aaroh": { cluster: "Healthcare", building: { archetype: "retreat", floors: 2, palette: { body: "#20302A", glass: "#B9F3D6", light: "#FFB36B", accent: "#6BE39A" }, idea: "A low healing retreat: curved terraces with green roofs and a warm interior glow." } },
-  "careconnect": { cluster: "Healthcare", building: { archetype: "campus", floors: 5, palette: { body: "#1B2A27", glass: "#7FE0D8", light: "#35D6D0", accent: "#4DFF4D" }, idea: "A glass care campus: two linked wings — family and attendant — joined by a handover bridge." } },
-  "ghargyaan": { cluster: "Healthcare", building: { archetype: "house", floors: 3, palette: { body: "#2C2620", glass: "#FFD9A0", light: "#FFB36B", accent: "#6BE39A" }, idea: "A home-scale knowledge house: stacked library volumes with lantern windows." } },
+  "evamastu": { cluster: "Healthcare", building: { archetype: "pavilion", floors: 3, palette: { body: "#2B2A24", glass: "#9FE8C4", light: "#F2C14E", accent: "#B7FF35" }, idea: "A calm wellness pavilion: timber-toned fins around a still water court, lit like early morning." } },
+  "aaroh": { cluster: "Healthcare", building: { archetype: "retreat", floors: 2, palette: { body: "#20302A", glass: "#B9F3D6", light: "#FFB36B", accent: "#B7FF35" }, idea: "A low healing retreat: curved terraces with green roofs and a warm interior glow." } },
+  "careconnect": { cluster: "Healthcare", building: { archetype: "campus", floors: 5, palette: { body: "#1B2A27", glass: "#7FE0D8", light: "#35D6D0", accent: "#B7FF35" }, idea: "A glass care campus: two linked wings — family and attendant — joined by a handover bridge." } },
+  "ghargyaan": { cluster: "Healthcare", building: { archetype: "house", floors: 3, palette: { body: "#2C2620", glass: "#FFD9A0", light: "#FFB36B", accent: "#B7FF35" }, idea: "A home-scale knowledge house: stacked library volumes with lantern windows." } },
   "nexus": { cluster: "AI", building: { archetype: "facility", floors: 4, palette: { body: "#141C22", glass: "#8FD8FF", light: "#35D6D0", accent: "#A98BFF" }, idea: "A research facility: a lit core inside orbiting decision rings, with data-wall screens." } },
   "phonepe-smart-spend-coach": { cluster: "Fintech", building: { archetype: "tower", floors: 7, palette: { body: "#1A1B26", glass: "#B7A6FF", light: "#A98BFF", accent: "#35D6D0" }, idea: "The Financial Intelligence Tower: seven floors, one per stage of the case study, each a different form — a glass drum, persona wedges, five screens, a detection disc, five bars, a cantilever, twin A/B volumes. The forms are design devices, not data." } },
-  "rupee-radar": { cluster: "Fintech", building: { archetype: "station", floors: 2, palette: { body: "#18211E", glass: "#9CF0C8", light: "#4DFF4D", accent: "#35D6D0" }, idea: "A low radar station: a dish array beside statement-ledger screens." } },
-  "the-teardown": { cluster: "Research & writing", building: { archetype: "workshop", floors: 2, palette: { body: "#221E1A", glass: "#FFD9A0", light: "#F2C14E", accent: "#6BE39A" }, idea: "A teardown workshop: product panels pulled apart and laid out for inspection." } },
-  "interview-radar": { cluster: "Emerging Ventures", building: { archetype: "command", floors: 4, palette: { body: "#161D24", glass: "#8FE7FF", light: "#35D6D0", accent: "#4DFF4D" }, idea: "Concept: a glass recruitment command centre with live opportunity boards and interview pods." } },
+  "rupee-radar": { cluster: "Fintech", building: { archetype: "station", floors: 2, palette: { body: "#18211E", glass: "#9CF0C8", light: "#B7FF35", accent: "#35D6D0" }, idea: "A low radar station: a dish array beside statement-ledger screens." } },
+  "the-teardown": { cluster: "Research & writing", building: { archetype: "workshop", floors: 2, palette: { body: "#221E1A", glass: "#FFD9A0", light: "#F2C14E", accent: "#B7FF35" }, idea: "A teardown workshop: product panels pulled apart and laid out for inspection." } },
+  "interview-radar": { cluster: "Emerging Ventures", building: { archetype: "command", floors: 4, palette: { body: "#161D24", glass: "#8FE7FF", light: "#35D6D0", accent: "#B7FF35" }, idea: "Concept: a glass recruitment command centre with live opportunity boards and interview pods." } },
   "repass": { cluster: "Emerging Ventures", building: { archetype: "hall", floors: 3, palette: { body: "#1E1826", glass: "#E2B8FF", light: "#FF7AC8", accent: "#35D6D0" }, idea: "Concept: a digital ticket hall with floating ticket displays and a verification desk." } },
 };
 
@@ -145,7 +146,8 @@ function careconnectJourney(g: GalleryItem[]): JourneyGroup[] {
   ];
 }
 
-const projectDest: Destination[] = projects.filter((p) => p.slug !== CORPUS).map((p) => {
+// Only projects with a building have a 3D world; newer work (SehatBench, take-homes, ProofFlow) is 2D only.
+const projectDest: Destination[] = projects.filter((p) => p.slug !== CORPUS && PLACE[p.slug]).map((p) => {
   const place = PLACE[p.slug];
   return {
     slug: p.slug, name: p.name, cluster: place.cluster, category: p.subtitle, status: p.status,

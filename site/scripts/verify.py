@@ -754,7 +754,7 @@ async def main():
             ogimg: (document.querySelector('meta[property=\"og:image\"]')||{}).content,
             ogurl: (document.querySelector('meta[property=\"og:url\"]')||{}).content})""")
         check("title is the one the brief specifies",
-              seo["title"] == "Gaurav Kumar Singh \u2014 AI Product Manager | GAURAV.OS", seo["title"])
+              seo["title"] == "Gaurav Singh \u2014 Researcher moving into product | GAURAV.OS", seo["title"])
         check("Open Graph title matches", seo["og"] == seo["title"], seo["og"])
         check("OG image is the poster", seo["ogimg"] == "media/gaurav-os-poster.jpg", seo["ogimg"])
         check("no production domain invented", not seo["ogurl"], seo["ogurl"])

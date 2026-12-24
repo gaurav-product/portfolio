@@ -20,6 +20,7 @@ export default [
   route("lab-notes", "routes/lab-notes.tsx"),
   route("lab-notes/:slug", "routes/lab-note.tsx"),
   route("contact", "routes/contact.tsx"),
+  route("now", "routes/now.tsx"),
   route("recruiter", "routes/recruiter.tsx"),
   route("explore", "routes/explore.tsx"),
   route("explore/city", "routes/explore.tsx", { id: "explore-city" }),

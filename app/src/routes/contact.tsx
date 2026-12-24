@@ -40,7 +40,7 @@ export default function Contact() {
         <section aria-labelledby="direct" className="grid content-start gap-3">
           <h2 id="direct" className="label mb-1">Direct</h2>
           <div className="card flex flex-wrap items-center justify-between gap-3 p-5">
-            <a href={`mailto:${profile.contact.email}`} onClick={() => track("contact_click", { via: "email" })} className="inline-flex min-w-0 items-center gap-3 text-lg hover:text-green"><Icon name="mail" className="shrink-0" /><span className="min-w-0 [overflow-wrap:anywhere]">{profile.contact.email}</span></a>
+            <a href={`mailto:${profile.contact.email}`} onClick={() => track("contact_click", { via: "email" })} className="inline-flex min-w-0 items-center gap-3 text-lg hover:text-ink"><Icon name="mail" className="shrink-0" /><span className="min-w-0 [overflow-wrap:anywhere]">{profile.contact.email}</span></a>
             <Button onClick={copy} icon="copy" aria-live="polite">{copied ? "Copied" : "Copy email"}</Button>
           </div>
           <a href={profile.contact.linkedin} target="_blank" rel="noopener noreferrer" className="card card-link flex items-center gap-3 p-5"><Icon name="linkedin" />{profile.contact.linkedinLabel}<Icon name="external" size={14} className="ml-auto text-dim" /></a>
@@ -75,7 +75,7 @@ export default function Contact() {
               <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-green px-5 font-semibold text-green-ink hover:bg-[#8cebb2]"><Icon name="mail" />Open in my email app</button>
               <button type="button" onClick={() => { setForm({ name: "", org: "", message: "" }); setErrors({}); setSent(false); }} className="min-h-11 rounded-xl px-4 text-muted hover:text-ink">Clear</button>
             </div>
-            {sent && <p role="status" className="text-sm text-green">Your email app should now be open with the message. If nothing happened, email {profile.contact.email} directly.</p>}
+            {sent && <p role="status" className="text-sm text-ink">Your email app should now be open with the message. If nothing happened, email {profile.contact.email} directly.</p>}
           </form>
         </section>
       </Container>

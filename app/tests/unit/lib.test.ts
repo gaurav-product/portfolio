@@ -40,7 +40,7 @@ describe("Ask Gaurav", () => {
   it("does not refuse PhonePe because it contains 'phone'", () => expect(ask("Tell me about the PhonePe case").kind).not.toBe("refused"));
   it("does not refuse 'page' because it contains 'age'", () => expect(hasTerm("which page shows this", "age")).toBe(false));
   it("answers every suggested question with its own entry", () => suggested.forEach((q) => { const r = ask(q); expect(r.kind, q).toBe("answer"); if (r.kind === "answer") expect(r.entry.q).toBe(q); }));
-  it("states the correct MCA institution", () => { const r = ask("Where did he do his MCA?"); expect(r.kind).toBe("answer"); expect(JSON.stringify(r)).toContain("Chaudhary Charan Singh University"); });
+  it("states the correct MCA institution", () => { const r = ask("Where did he do his MCA?"); expect(r.kind).toBe("answer"); expect(JSON.stringify(r)).toContain("Maharaja Agrasen Himalayan Garhwal University"); });
   it("falls back to related pages, not a guess", () => expect(["related", "none"]).toContain(ask("Tell me about Zypp Electric").kind));
   it("returns nothing for gibberish rather than inventing", () => expect(ask("qwzx vbnm").kind).toBe("none"));
   it("answers clinical and diagnostic questions with the honest status, not an unrelated entry", () => {

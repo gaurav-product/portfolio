@@ -12,8 +12,12 @@ import { norm } from "~/lib/text";
 import { track } from "~/lib/analytics";
 import type { Project } from "~/content/types";
 import { ventures, VENTURES_NOTE } from "~/content/ventures";
+import { worlds } from "~/content/universe";
 
-export const meta = () => seo("Explore my work", "Eight projects with their real status: Evamastu, Aaroh, CareConnect, GharGyaan, PhonePe Smart Spend Coach (academic), Nexus, RupeeRadar and 90 case studies.", "/projects");
+/** Only projects with a built 3D world (or the corpus Earth) get an "Explore in 3D" link. */
+const HAS_3D = new Set(worlds.map((w) => w.slug));
+
+export const meta = () => seo("Work", "Projects with their real status: Evamastu, Aaroh, SehatBench and CareConnect, plus take-home assignments, an academic capstone and earlier builds.", "/projects");
 
 export default function Projects() {
   const [params, setParams] = useHydratedSearchParams();
@@ -26,12 +30,10 @@ export default function Projects() {
 
   return (
     <>
-      <PageHero {...heroArt("render-projects")} eyebrow={`Projects · ${projects.length} builds`} title="Explore my work"
-        intro="Professional work, independent builds, an academic capstone and published research. Each chapter carries its real status, my role, and only the outcomes the evidence supports.">
+      <PageHero {...heroArt("render-projects")} eyebrow={`Work · ${projects.length} pieces`} title="My work"
+        intro="Professional work, independent builds, take-home assignments, an academic capstone and published research. Each carries its real status, my role, and only the outcomes the evidence supports.">
         <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink to="/worlds" variant="primary" icon="explore">Project worlds in 3D</ButtonLink>
-          <ButtonLink to="/universe" icon="explore">Solar system in 3D</ButtonLink>
-          <ButtonLink to="#emerging-ventures" icon="down">Emerging Ventures</ButtonLink>
+          <ButtonLink to="/universe" icon="explore">Explore in 3D</ButtonLink>
         </div>
       </PageHero>
 
@@ -74,7 +76,7 @@ export default function Projects() {
             {ventures.map((v) => (
               <li key={v.slug} className="card p-6">
                 <div className="flex flex-wrap items-center gap-2"><Pill tone="amber">{v.status}</Pill><span className="text-sm text-dim">{v.category}</span></div>
-                <h3 className="mt-3 text-2xl font-bold"><Link to={`/ventures/${v.slug}`} className="hover:text-green">{v.name}</Link></h3>
+                <h3 className="mt-3 text-2xl font-bold"><Link to={`/ventures/${v.slug}`} className="hover:text-ink">{v.name}</Link></h3>
                 <p className="mt-2 text-[#D7DEDA]">“{v.vision}”</p>
                 <div className="mt-5 flex flex-wrap gap-3"><ButtonLink to={`/ventures/${v.slug}`} icon="arrow" aria-label={`Read the concept: ${v.name}`}>Read the concept</ButtonLink><ButtonLink to={`/ventures/${v.slug}/world`} icon="explore" aria-label={`Visit in 3D: ${v.name}`}>Visit in 3D</ButtonLink></div>
               </li>
@@ -93,20 +95,20 @@ function Chapter({ p, n, flip }: { p: Project; n: number; flip: boolean }) {
   const open = () => track("project_opened", { slug: p.slug, from: "projects" });
   return (
     <li id={p.slug} className="chapter grid scroll-mt-40 items-center gap-8 border-b border-line-soft py-14 last:border-b-0 lg:grid-cols-2 lg:gap-16 lg:py-24">
-      <Link to={to} onClick={open} tabIndex={-1} aria-hidden="true" data-cursor="view" data-tilt
+      <Link to={to} onClick={open} tabIndex={-1} aria-hidden="true" data-cursor="view"
         className={cx("chapter-art group relative block overflow-hidden rounded-3xl border border-line-soft bg-surface", flip && "lg:order-2")}>
         {art
           ? <CinematicImage id={art} decorative sizes="(min-width: 1024px) 46vw, 100vw" imgClassName="aspect-[16/10] object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]" />
           : <img src={asset(p.cover)} alt="" width={1200} height={750} loading="lazy" className="aspect-[16/10] w-full object-cover" />}
         {!art?.startsWith("brand-") && <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/70 via-transparent to-transparent" />}
         {!art?.startsWith("brand-") && <span aria-hidden className="pointer-events-none absolute left-5 top-4 font-display text-6xl font-bold text-ink/15 sm:text-7xl">{String(n).padStart(2, "0")}</span>}
-        <span className="pointer-events-none absolute bottom-3 right-4 rounded-full bg-black/55 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[.08em] text-white/80">{art?.startsWith("brand-") ? "Project artwork" : art ? "3D render" : "Illustration"}</span>
+        <span className="pointer-events-none absolute bottom-3 right-4 rounded-full bg-black/55 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[.08em] text-white/80">{art?.startsWith("brand-") ? "Project artwork" : art ? "3D render" : "Typographic cover"}</span>
       </Link>
 
       <div className="chapter-copy">
         <p className="eyebrow">Chapter {String(n).padStart(2, "0")} · {p.kindLabel}</p>
         <h2 className="mt-4 text-4xl font-bold sm:text-5xl">
-          <Link to={to} onClick={open} className="hover:text-green focus-visible:text-green">{p.name}</Link>
+          <Link to={to} onClick={open} className="hover:text-ink focus-visible:text-ink">{p.name}</Link>
         </h2>
         <p className="mt-2 text-lg text-muted">{p.subtitle} · {p.period}</p>
         <div className="mt-4 flex flex-wrap items-center gap-2"><Pill tone={statusTone(p.status)}>{p.status}</Pill><span className="text-sm text-dim">{p.role}</span></div>
@@ -115,14 +117,14 @@ function Chapter({ p, n, flip }: { p: Project; n: number; flip: boolean }) {
         <ul className="mt-6 grid max-w-xl gap-2.5">
           {p.highlights.slice(0, 3).map((h) => (
             <li key={h.text} className="flex gap-3 text-[15px] text-[#C9D2CD]">
-              <Icon name="check" size={18} className="mt-0.5 shrink-0 text-green" />
+              <Icon name="check" size={18} className="mt-0.5 shrink-0 text-ink" />
               <span>{h.text} <Pill tone={evidenceTone(h.status)} className="ml-1 align-middle">{h.status}</Pill></span>
             </li>
           ))}
         </ul>
         <div className="mt-8 flex flex-wrap gap-3">
           <ButtonLink to={to} variant="primary" icon="arrow" onClick={open} aria-label={`Read the case study: ${p.name}`}>Read the case study</ButtonLink>
-          <ButtonLink to={project3dPath(p.slug)} icon="explore" aria-label={`Explore in 3D: ${p.name}`}>Explore in 3D</ButtonLink>
+          {(HAS_3D.has(p.slug) || p.slug === "90-day-case-studies") && <ButtonLink to={project3dPath(p.slug)} icon="explore" aria-label={`Explore in 3D: ${p.name}`}>Explore in 3D</ButtonLink>}
           {p.repo && <ButtonLink to={p.repo.href} external icon="github" aria-label={`View repository: ${p.repo.label}`}>View repository</ButtonLink>}
         </div>
       </div>

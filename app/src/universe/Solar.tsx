@@ -151,7 +151,7 @@ export function SolarView({ tier, reduced, planets, selected, hovered, labels, e
   return (
     <group>
       <ambientLight intensity={0.42} color="#AFC4FF" />
-      <hemisphereLight args={["#DDE8FF", "#0B1110", 0.25]} />
+      <hemisphereLight args={["#DDE8FF", "#080B09", 0.25]} />
       <pointLight position={[0, 0, 0]} intensity={3.1} decay={0} color="#FFF1D6" />
       <Sun tier={tier} reduced={reduced} />
       {planets.map((p) => (

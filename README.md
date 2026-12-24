@@ -1,8 +1,7 @@
 # GAURAV.OS
 
-**An AI product intelligence system.** The personal portfolio of Gaurav Kumar Singh —
-AI Product Manager, building at the intersection of AI, healthcare, research and human
-behaviour.
+The portfolio of Gaurav Singh: a researcher moving into product. Three years of user and
+product research in wellness, now writing PRDs, building prototypes and testing them honestly.
 
 Not a portfolio template. The site is a product interface over a corpus: 90 product
 case studies are read from a repository, normalized, validated and rendered as a
@@ -11,24 +10,27 @@ reads is typed in twice.
 
 **Live:** https://gaurav-product.github.io/portfolio/
 
-> **Rebuild in progress** on branch `claude/beautiful-goldberg-radrlu`: a new React app in [`app/`](app/README.md),
-> not yet deployed. This README describes the current site in `site/` and `docs/`, which is unchanged.
+> The live site is the React app in [`app/`](app/README.md), deployed to GitHub Pages by the manual
+> `app-deploy-pages` workflow. `site/` and `docs/` are the older static site: `site/content.js` still feeds
+> lab notes and the operating loop into the app; `docs/` is no longer served.
 
 ---
 
 ## What it contains
 
-| Layer | What it is |
+The homepage tells one story in this order: who he is, the four best pieces of work, how research
+becomes product, experience, what he is working on now, writing, and contact.
+
+| Section | What it is |
 |---|---|
-| **Cinematic intro** | A 65-second film that plays once, skippable at any moment, replayable from the hero. |
-| **Identity + Product Orbit** | The positioning, and the domains and operating loop it runs on. |
-| **90-day corpus** | 90 case studies as Constellation, Atlas and Evolution, with an evidence model and an operating model. |
-| **Featured work** | Aaroh, CareConnect, PhonePe Smart Spend Coach, GharGyaan, Nexus. |
-| **How I Think** | The operating loop, with the corpus as its evidence. |
-| **Ask Gaurav** | A grounded copilot that answers only from a fixed index — and refuses before topic-matching. |
-| **Challenge Gaurav** | Product scenarios with the reasoning revealed after you commit to an answer. |
-| **Lab Notes** | The live thinking layer, published from the content file. |
-| **Recruiter Mode** | Profile, experience, education, projects, skills, credentials and contact, fast. |
+| **Hero** | "Researcher moving into product", one supporting sentence, *See my work* and *Download CV*. |
+| **Featured work** | Evamastu (team product, his PRD), Aaroh (pre-launch prototype), SehatBench (open source, not medically validated), CareConnect (working MVP, no users). Each project page opens with problem, role, key decision and result. |
+| **From research to product** | Interview notes → themes → a one-page PRD → a screen to test. Animated with GSAP ScrollTrigger and Flip on wide screens; four still steps with reduced motion or without JavaScript. |
+| **Experience · Now · Writing** | Three roles (3+ years across research and product), current work, 90 case studies and The Teardown. |
+| **More** | Recruiter Mode, Ask Gaurav (grounded answers from a fixed index), Lab Notes, Product Thinking, Skills, and an optional **Explore in 3D** mode. |
+
+The intro film is off (`app/src/content/flags.ts`). The CV PDF is one page and is printed from the `/cv` route
+(`npm run cv`); it never contains a phone number.
 
 The 90-day case studies are **not** duplicated here. They live in their own archive —
 [gaurav-product/product-management-case-studies](https://github.com/gaurav-product/product-management-case-studies)

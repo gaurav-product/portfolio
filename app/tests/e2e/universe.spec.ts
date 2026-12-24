@@ -162,15 +162,14 @@ test("reduced motion: no flight, no skip button; keyboard reaches the search and
   await ctx.close();
 });
 
-test("home: Explore my work opens the guided tour; the 3D Earth is the secondary CTA; Exit returns", async ({ page }) => {
+test("Explore in 3D: one entry point in the header, opens the 3D Earth; Exit returns", async ({ page }) => {
   await seen(page);
-  await page.goto("/?nointro");
-  await expect(page.getByRole("link", { name: "Explore my work" })).toHaveAttribute("href", "/tour");
-  await page.locator("#main").getByRole("link", { name: "Solar system in 3D" }).click(); // the footer has the same link
+  await page.goto("/");
+  await page.locator("header").getByRole("link", { name: "Explore in 3D" }).click();
   await expect(page).toHaveURL(/\/universe$/);
   await expect(page.locator("header").first()).toHaveCount(0); // site header hidden in cinematic mode
   await page.getByTestId("exit-universe").click();
-  await expect(page).toHaveURL(/\/(\?nointro)?$/);
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("project worlds: the hub holds exactly 7 projects; a world keeps its building, panel, gallery and lightbox", async ({ page }) => {
@@ -241,13 +240,13 @@ test("old addresses keep their query string and hash: with the app running and b
   await expect(page).toHaveURL(/\/ventures\/repass\/world\?view=2d$/, { timeout: 10_000 });
 });
 
-test("the menu drawer links the 3D Earth exactly once", async ({ page }) => {
+test("the menu drawer links 3D exactly once, and the city and worlds stay out of the menus", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/about");
   await page.getByRole("button", { name: "Open menu" }).click();
   const drawer = page.getByRole("dialog", { name: "Site menu" });
-  await expect(drawer.getByRole("link", { name: "Solar system in 3D" })).toHaveCount(1);
-  await expect(drawer.getByRole("link", { name: "Project Worlds" })).toHaveCount(1);
+  await expect(drawer.getByRole("link", { name: "Explore in 3D" })).toHaveCount(1);
+  await expect(drawer.getByRole("link", { name: /Project Worlds|3D city|Solar system/ })).toHaveCount(0);
 });
 
 test("Oz opens a concept page and offers its 3D world, and finds the Earth", async ({ page }) => {

@@ -20,7 +20,7 @@ import type { District } from "~/content/districts";
 const HOME = { pos: new THREE.Vector3(0, 21, 27), target: new THREE.Vector3(0, 0, 1.5) };
 /** Opening shot: high above and far back, so the intro descends onto the city. */
 const INTRO = new THREE.Vector3(0, 52, 78);
-const C = { green: new THREE.Color("#6BE39A"), cyan: new THREE.Color("#35D6D0"), body: new THREE.Color("#16231F"), ground: new THREE.Color("#0B1110"), road: new THREE.Color("#121D19") };
+const C = { green: new THREE.Color("#B7FF35"), cyan: new THREE.Color("#35D6D0"), body: new THREE.Color("#16231F"), ground: new THREE.Color("#080B09"), road: new THREE.Color("#121D19") };
 const PLAZA = 2.9;
 
 function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; }
@@ -358,7 +358,7 @@ export default function Scene({ districts, selected, onSelect, resetKey, labels,
       }}>
       <color attach="background" args={[C.ground]} />
       <fog attach="fog" args={[C.ground, 34, 84]} />
-      <hemisphereLight args={["#cfe9dc", "#0B1110", 0.45]} />
+      <hemisphereLight args={["#cfe9dc", "#080B09", 0.45]} />
       <directionalLight position={[10, 18, 8]} intensity={1.0} />
       <directionalLight position={[-12, 8, -10]} intensity={0.25} color="#35D6D0" />
       <gridHelper args={[80, 40, "#1B3A2D", "#13201C"]} position-y={0} />

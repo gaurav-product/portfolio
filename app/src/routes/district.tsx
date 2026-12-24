@@ -8,6 +8,7 @@ import { Icon } from "~/components/Icon";
 import { seo, asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
 import type { Route } from "./+types/district";
+import { ASK_ROLE_ID, INTERN_ROLE_ID, LYBL_ROLE_ID } from "~/content/roles";
 
 export const meta = ({ params }: Route.MetaArgs) => {
   const d = districtById(params.id ?? "");
@@ -15,9 +16,9 @@ export const meta = ({ params }: Route.MetaArgs) => {
 };
 
 const ROLES: Record<string, string[]> = {
-  "professional-experience": ["apm-adhyatm-sadhna-kendra", "pm-intern-adhyatm-sadhna-kendra", "research-expert-lybl"],
+  "professional-experience": [ASK_ROLE_ID, INTERN_ROLE_ID, LYBL_ROLE_ID],
   "research-analytics": ["research-expert-lybl"],
-  "product-leadership": ["apm-adhyatm-sadhna-kendra"],
+  "product-leadership": [ASK_ROLE_ID],
 };
 
 export default function DistrictPage() {
@@ -41,7 +42,7 @@ export default function DistrictPage() {
               ? <CinematicImage id={d.image} decorative priority sizes="(min-width: 1024px) 58vw, 100vw" className="h-full" imgClassName="h-full object-cover" />
               : <img src={asset(d.background)} alt="" className="h-full w-full object-cover" />}
           </div>
-          <div className="absolute inset-0 bg-bg/[.86] lg:bg-transparent lg:bg-[linear-gradient(90deg,#0B1110_0%,#0B1110_50%,rgb(11_17_16/.88)_60%,rgb(11_17_16/.42)_80%,rgb(11_17_16/.1)_100%)]" />
+          <div className="absolute inset-0 bg-bg/[.86] lg:bg-transparent lg:bg-[linear-gradient(90deg,#080B09_0%,#080B09_50%,rgb(11_17_16/.88)_60%,rgb(11_17_16/.42)_80%,rgb(11_17_16/.1)_100%)]" />
           <div className="absolute inset-x-0 top-0 hidden h-40 bg-gradient-to-b from-bg to-transparent lg:block" />
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-bg to-transparent" />
         </div>

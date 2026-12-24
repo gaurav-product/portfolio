@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router";
-import { NAV, PRIMARY_NAV } from "~/content/nav";
+import { NAV, PRIMARY_NAV, EXPLORE_3D, MORE_NAV } from "~/content/nav";
 import { profile } from "~/content/profile";
 import { Icon } from "./Icon";
 import { cx } from "./ui";
@@ -10,7 +10,7 @@ import { asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
 
 export function Wordmark({ className = "" }: { className?: string }) {
-  return <span className={cx("font-display text-[22px] font-bold tracking-tight", className)}>Gaurav<span className="text-green">.OS</span></span>;
+  return <span className={cx("font-display text-[22px] font-bold tracking-tight", className)}>Gaurav<span className="text-muted">.OS</span></span>;
 }
 
 /** "Open menu" works from first paint. Until the header has hydrated, a click on the prerendered button only
@@ -62,6 +62,8 @@ export function Header() {
           {PRIMARY_NAV.map((n) => <NavLink key={n.to} to={n.to} className={navCls}>{n.label}</NavLink>)}
         </nav>
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <Link to={EXPLORE_3D.to} onClick={() => track("cta_click", { cta: "explore_3d", from: "header" })} aria-label={EXPLORE_3D.label} title={EXPLORE_3D.label}
+            className="inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-raise hover:text-ink"><Icon name="explore" /></Link>
           <button type="button" onClick={openSearch} aria-label="Search the portfolio" aria-keyshortcuts="Control+K /" title="Search (Ctrl K)"
             className="inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-raise hover:text-ink"><Icon name="search" /></button>
           <Link to="/recruiter" data-magnetic onClick={() => track("recruiter_mode_opened")} aria-label="Recruiter Mode" title="Recruiter Mode"
@@ -85,15 +87,23 @@ export function Header() {
             </div>
             <nav aria-label="Mobile">
               <ul className="grid gap-1">
+                <li><NavLink to="/" end className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-[17px]", isActive ? "bg-raise text-ink" : "text-ink hover:bg-raise")}>Home</NavLink></li>
                 {NAV.map((n) => (
-                  <li key={n.to}><NavLink to={n.to} end={n.to === "/"} className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-[17px]", isActive ? "bg-raise text-green" : "text-ink hover:bg-raise")}>{n.label}</NavLink></li>
+                  <li key={n.to}><NavLink to={n.to} className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-[17px]", isActive ? "bg-raise text-ink" : "text-ink hover:bg-raise")}>{n.label}</NavLink></li>
                 ))}
               </ul>
             </nav>
-            <div className="mt-6 grid gap-2 border-t border-line pt-5">
+            <div className="mt-6 grid gap-1 border-t border-line pt-5">
               <Link to="/recruiter" className="flex min-h-12 items-center gap-3 rounded-lg px-3 hover:bg-raise"><Icon name="recruiter" />Recruiter Mode</Link>
-              <Link to="/skills" className="flex min-h-12 items-center gap-3 rounded-lg px-3 hover:bg-raise"><Icon name="product" />Skills library</Link>
-              <Link to="/ask" className="flex min-h-12 items-center gap-3 rounded-lg px-3 hover:bg-raise"><Icon name="ask" />Ask Gaurav</Link>
+              <Link to={EXPLORE_3D.to} className="flex min-h-12 items-center gap-3 rounded-lg px-3 hover:bg-raise"><Icon name="explore" />{EXPLORE_3D.label}</Link>
+            </div>
+            <div className="mt-4 border-t border-line pt-4">
+              <p className="label px-3 pb-2">More</p>
+              <ul className="grid gap-1">
+                {MORE_NAV.map((n) => <li key={n.to}><Link to={n.to} className="flex min-h-11 items-center rounded-lg px-3 text-[15px] text-muted hover:bg-raise hover:text-ink">{n.label}</Link></li>)}
+              </ul>
+            </div>
+            <div className="mt-4">
               <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-full bg-green font-semibold text-green-ink"><Icon name="download" />Download CV</a>
             </div>
           </div>

@@ -40,6 +40,10 @@ const STATUS: Record<string, Record<Reply, string>> = {
   "PROTOTYPE · NOT DEPLOYED": { en: "prototype, not deployed", hi: "प्रोटोटाइप, अभी डिप्लॉय नहीं", hinglish: "prototype, abhi deploy nahi" },
   "ACADEMIC CASE": { en: "academic case study", hi: "अकादमिक केस स्टडी", hinglish: "academic case study" },
   "PUBLISHED": { en: "published", hi: "प्रकाशित", hinglish: "published" },
+  "PROFESSIONAL · TEAM PRODUCT": { en: "team product, his PRD and modules", hi: "टीम का प्रोडक्ट, उनका PRD और मॉड्यूल", hinglish: "team product, unka PRD aur modules" },
+  "OPEN SOURCE · v0.1 · NOT MEDICALLY VALIDATED": { en: "open source v0.1, not medically validated", hi: "ओपन सोर्स v0.1, चिकित्सकीय रूप से प्रमाणित नहीं", hinglish: "open source v0.1, medically validated nahi" },
+  "TAKE-HOME ASSIGNMENT": { en: "take-home assignment", hi: "टेक-होम असाइनमेंट", hinglish: "take-home assignment" },
+  "RESEARCH STAGE · NOT VALIDATED": { en: "research-stage prototype, not validated", hi: "रिसर्च चरण का प्रोटोटाइप, प्रमाणित नहीं", hinglish: "research-stage prototype, validated nahi" },
 };
 const status = (s: string, r: Reply) => STATUS[s]?.[r] ?? s.toLowerCase();
 /** "Digital mindfulness platform" → "digital mindfulness platform", but keep acronyms ("AI", "MVP"). */
@@ -157,15 +161,15 @@ function intent(q: string, r: Reply): GuideReply | null {
   // about Gaurav
   if (/\b(tell me about|who is|about) (gaurav|him)\b|\bintroduce\b|gaurav (ke baare|kaun)|गौरव (के बारे|कौन)/i.test(q))
     return reply(r, "answer", L(
-      `${profile.name} works across ${profile.cvHeadline.toLowerCase()}, based in ${profile.location}. ${profile.summary.split(". ").slice(0, 2).join(". ")}.`,
-      `${profile.name} healthcare product, research aur analytics mein kaam karte hain, ${profile.location} se. Unke paas discovery, delivery aur analytics mein 3+ saal ka anubhav hai, aur unhone Evamastu platform ko PRD se release tak own kiya.`,
-      `${profile.name} हेल्थकेयर प्रोडक्ट, रिसर्च और एनालिटिक्स में काम करते हैं। उनके पास डिस्कवरी, डिलीवरी और एनालिटिक्स में 3+ साल का अनुभव है, और उन्होंने Evamastu प्लेटफ़ॉर्म को PRD से रिलीज़ तक संभाला।`, r),
+      `${profile.name} is a researcher moving into product, based in ${profile.location}. ${profile.summary.split(". ").slice(0, 2).join(". ")}.`,
+      `${profile.name} ek researcher hain jo product mein aa rahe hain, ${profile.location} se. Research aur product mein 3+ saal (internship ke saath), aur Evamastu ke liye unhone PRD likha. Evamastu ek team ne banaya.`,
+      `${profile.name} एक रिसर्चर हैं जो प्रोडक्ट की ओर बढ़ रहे हैं। रिसर्च और प्रोडक्ट में 3+ साल (इंटर्नशिप सहित), और Evamastu के लिए उन्होंने PRD लिखा। Evamastu एक टीम ने बनाया।`, r),
       [{ label: "About", to: "/about" }, { label: "Experience", to: "/experience" }]);
 
   // product management experience
   if (/\b(product (management )?experience|pm experience|work experience|career|roles?|jobs?)\b|experience (kya|kitna)|अनुभव/i.test(q)) {
     const lines = experience.map((e) => `• ${e.role}, ${e.employer} (${e.period})`).join("\n");
-    return reply(r, "answer", L(`His roles so far:\n${lines}\nThe Experience page has the outcomes for each.`, `Ab tak ke roles:\n${lines}\nHar role ke outcomes Experience page par hain.`, `अब तक की भूमिकाएँ:\n${lines}\nहर भूमिका के नतीजे Experience पेज पर हैं।`, r),
+    return reply(r, "answer", L(`His roles so far:\n${lines}\nThat is 3+ years across research and product, internship included. Since March 2026 he has been learning product by building (independent work, not a job).`, `Ab tak ke roles:\n${lines}\nResearch aur product mein 3+ saal, internship ke saath. March 2026 se woh khud products bana kar seekh rahe hain (independent kaam, naukri nahi).`, `अब तक की भूमिकाएँ:\n${lines}\nरिसर्च और प्रोडक्ट में 3+ साल, इंटर्नशिप सहित। मार्च 2026 से वे ख़ुद प्रोडक्ट बनाकर सीख रहे हैं (स्वतंत्र काम, नौकरी नहीं)।`, r),
       [{ label: "Experience", to: "/experience" }]);
   }
 
@@ -180,9 +184,9 @@ function intent(q: string, r: Reply): GuideReply | null {
   // suitability for PM roles: only verified points
   if (/\b(suitable|why (should we )?hire|good fit|right fit|strengths?)\b|kyun hire|क्यों/i.test(q))
     return reply(r, "answer", L(
-      `I can't judge fit for you, but here's what the evidence shows: product ownership of Evamastu from PRD to release, 30+ structured user interviews in research, independent builds with honest status labels, and an AI-enabled PM programme. The case studies let you judge the thinking directly.`,
-      `Fit main tay nahi kar sakta, par evidence yeh dikhata hai: Evamastu ka PRD se release tak ownership, 30+ structured user interviews, aur honest status ke saath independent builds. Case studies mein aap unki soch khud dekh sakte hain.`,
-      `फ़िट का फ़ैसला मैं नहीं कर सकता, पर सबूत यह दिखाते हैं: Evamastu का PRD से रिलीज़ तक स्वामित्व, 30+ यूज़र इंटरव्यू, और ईमानदार स्टेटस के साथ स्वतंत्र प्रोजेक्ट्स।`, r),
+      `I can't judge fit for you, but here's what the evidence shows: he wrote the PRD for Evamastu (a team-built platform), ran 30+ structured user interviews in research, builds independent products with honest status labels, and built SehatBench, an open safety test for wellness AI. The case studies let you judge the thinking directly.`,
+      `Fit main tay nahi kar sakta, par evidence yeh dikhata hai: Evamastu ka PRD (platform team ne banaya), 30+ structured user interviews, honest status ke saath independent builds, aur SehatBench. Case studies mein aap unki soch khud dekh sakte hain.`,
+      `फ़िट का फ़ैसला मैं नहीं कर सकता, पर सबूत यह दिखाते हैं: Evamastu का PRD (प्लेटफ़ॉर्म एक टीम ने बनाया), 30+ यूज़र इंटरव्यू, ईमानदार स्टेटस के साथ स्वतंत्र प्रोजेक्ट्स, और SehatBench।`, r),
       [{ label: "Case studies", to: "/case-studies" }, { label: "Recruiter Mode", to: "/recruiter" }]);
 
   // where to see the work

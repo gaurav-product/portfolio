@@ -1,4 +1,5 @@
 import type { CaseSection } from "./types";
+import { ASK_TITLE, INTERN_TITLE, PROGRAMME } from "./roles";
 
 /**
  * Detailed narratives for the five featured case studies. Every section cites
@@ -9,46 +10,28 @@ import type { CaseSection } from "./types";
 const NOT_DOC = (what: string): CaseSection["blocks"] => [{ note: `${what} is not publicly documented, so it is not described here.` }];
 
 /* ================================================================ EVAMASTU */
+// Facts: owner's master prompt (Dec 2026). Evamastu was built by a team; my part
+// was the PRD, research and modules. Team figures are self-reported and labelled.
 export const evamastu: CaseSection[] = [
-  { key: "summary", title: "Executive summary", sources: ["cv"], blocks: [
-    { p: "Evamastu is a digital mindfulness platform built at Adhyatm Sadhna Kendra, New Delhi. I joined as Product Management Intern for early discovery (Nov 2024) and owned the product as Associate Product Manager from discovery through release (May 2025 – Apr 2026)." },
-    { p: "The measurable outcome: a cohort analytics system across 50+ participant cohorts surfaced two funnel drop-offs, and the onboarding redesign that followed lifted user consistency 20–25% within six weeks." },
-    { note: "This is employer work. The PRD, dashboards, cohort data and screens are confidential, so this case study is limited to what the CV states. Sections the evidence does not support are listed at the end rather than written." },
+  { key: "summary", title: "Executive summary", sources: ["owner"], blocks: [
+    { p: `Evamastu is a digital wellness platform built by a team at Adhyatm Sadhna Kendra, New Delhi (Nov 2024 – Feb 2026). I worked on it as ${ASK_TITLE} (Apr 2025 – Feb 2026), after an internship there.` },
+    { p: "My part: I wrote the PRD, turned research insights into program features, assessment components and measurable outcomes, and designed structured learning and wellness modules, with input on the UI." },
+    { note: "This is employer work. The PRD, data and screens are confidential, so this page covers only what I can state." },
   ]},
-  { key: "metadata", title: "Project metadata", sources: ["cv"], blocks: [
-    { kv: [["Organisation", "Adhyatm Sadhna Kendra, New Delhi"], ["Type", "Employment — internship, then full-time"], ["Role", "PM Intern (Nov 2024 – Apr 2025) → Associate Product Manager (May 2025 – Apr 2026)"], ["Status", "Shipped"], ["Users", "Children, parents and facilitators (participant cohorts)"]] },
+  { key: "metadata", title: "Project metadata", sources: ["owner"], blocks: [
+    { kv: [["Organisation", "Adhyatm Sadhna Kendra, New Delhi"], ["Period", "Nov 2024 – Feb 2026"], ["My role", `${ASK_TITLE} (Apr 2025 – Feb 2026), after ${INTERN_TITLE} (Nov 2024 – Apr 2025)`], ["Built by", "A team"], ["Platform", "A Parent Dashboard, a Child Wellness Assessment and 4 adaptive cognitive games"]] },
   ]},
-  { key: "methodology", title: "Discovery", sources: ["cv"], blocks: [
-    { p: "Discovery started with the people around the product, not with features. As intern I ran parent and facilitator interviews and turned the findings into the problem statements behind the first product brief." },
-    { ol: ["Parent interviews and facilitator interviews", "Problem statements written from what the interviews surfaced", "Competitive scan and an initial backlog", "User stories with acceptance criteria for the first assessment module"] },
+  { key: "prd", title: "PRD and requirements", sources: ["owner"], blocks: [
+    { p: "I wrote the PRD for the platform. Research insights became program features, assessment components and measurable outcomes in that document." },
   ]},
-  { key: "problem", title: "Problem framing", sources: ["cv"], blocks: [
-    { p: "The first brief was built from interview problem statements rather than a feature wish-list — the framing came from what parents and facilitators described." },
-    ...NOT_DOC("The exact problem statement wording"),
+  { key: "execution", title: "Modules and UI", sources: ["owner"], blocks: [
+    { ul: ["Designed structured learning and wellness modules", "Gave input on the UI", "Contributed to program architecture, documentation and standardization", "Collaborated on research methodology, evidence development and program improvement"] },
   ]},
-  { key: "prd", title: "PRD and requirements", sources: ["cv"], blocks: [
-    { p: "I wrote the full PRD and shipped three product surfaces:" },
-    { ul: ["Parent Dashboard", "Child Wellness Assessment", "4 adaptive cognitive games"] },
+  { key: "results", title: "Team results (self-reported)", sources: ["owner"], blocks: [
+    { table: { head: ["Measure", "Self-reported result"], rows: [["Participant cohorts", "50+"], ["Drop-off points found", "2"], ["Consistency in the 6 weeks after an onboarding redesign", "Up 20–25%"]], caption: "Self-reported team results. Not independently verified, and the definition of consistency is not published." } },
   ]},
-  { key: "prioritization", title: "Prioritization", sources: ["cv"], blocks: [
-    { p: "12+ feature requests were scored with RICE and sorted with MoSCoW to hold roadmap discipline and cut scope creep." },
-    ...NOT_DOC("The individual scores and the requests themselves"),
-  ]},
-  { key: "execution", title: "Execution", sources: ["cv"], blocks: [
-    { p: "Agile delivery with sprint planning and backlog grooming, owning the product from discovery to release." },
-  ]},
-  { key: "analytics", title: "Metrics and analysis", sources: ["cv"], blocks: [
-    { p: "A cohort analytics system across 50+ participant cohorts. Segmenting by cohort before averaging is what made the two drop-offs visible: an average across cohorts hides the one that is struggling." },
-  ]},
-  { key: "results", title: "Results", sources: ["cv"], blocks: [
-    { table: { head: ["Measure", "Result", "Window"], rows: [["User consistency after the onboarding redesign", "+20–25%", "6 weeks"], ["Funnel drop-offs identified", "2", "—"], ["Participant cohorts analysed", "50+", "—"], ["Feature requests scored (RICE, MoSCoW)", "12+", "—"]], caption: "All figures as stated in the CV." } },
-  ]},
-  { key: "learnings", title: "Learnings", blocks: [
-    { p: "Find the step where value stops transferring and change that step only. The same instinct shaped the PhonePe capstone's focus on the insight-to-action step and Aaroh's activation definition." },
-  ]},
-  { key: "evidence", title: "Evidence and what is not documented", sources: ["cv", "evamastu-employer"], blocks: [
-    { p: "Not described here because no public evidence exists:" },
-    { ul: ["Strategy and positioning documents", "Trade-offs made on specific features", "The definition of “consistency” used in the cohort analysis", "Screens or prototypes (employer material — none supplied)"] },
+  { key: "evidence", title: "What is not documented", sources: ["evamastu-employer"], blocks: [
+    { ul: ["The PRD itself (employer material)", "The definition of consistency", "Screens or prototypes"] },
   ]},
 ];
 
@@ -284,7 +267,7 @@ export const ghargyaan: CaseSection[] = [
 /* ================================================================ PHONEPE */
 export const phonepe: CaseSection[] = [
   { key: "summary", title: "Executive summary", sources: ["repo-phonepe"], blocks: [
-    { note: "Academic case study — AI-Enabled Product Management Program, Masai School and IIT Roorkee faculty. Not employment at, or work for, PhonePe. Funnel figures are capstone-supplied case data. The A/B test was designed, not executed." },
+    { note: `Academic case study — ${PROGRAMME}. Not employment at, or work for, PhonePe. Funnel figures are capstone-supplied case data. The A/B test was designed, not executed.` },
     { p: "One feature, taken from segmentation to a growth experiment under a constraint carried on every page:" },
     { quote: "Smart Spend Coach does not know that a commitment is wasteful. It identifies transaction patterns that may indicate a commitment is worth reviewing. The user decides.", cite: "Capstone README" },
   ]},

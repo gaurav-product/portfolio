@@ -24,7 +24,7 @@ export default function Research() {
   return (
     <>
       <PageHero backdrop={<CinematicImage id="research-analytics" decorative sizes="52vw" className="h-full" />} eyebrow="Research library" title={`${corpus.counts.written} product case studies`}
-        intro={<>Read from <a href={corpus.repo} target="_blank" rel="noopener noreferrer" className="text-green underline underline-offset-4">the public repository</a> by a build step — never retyped. Audited {corpus.audited}. Category is derived by rule; the evidence level counts what a study carries, not its quality.</>}>
+        intro={<>Read from <a href={corpus.repo} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">the public repository</a> by a build step — never retyped. Audited {corpus.audited}. Category is derived by rule; the evidence level counts what a study carries, not its quality.</>}>
         <div className="mt-6 flex flex-wrap gap-3"><ButtonLink to="/universe?at=earth" icon="explore">See all 90 on the 3D Earth</ButtonLink><ButtonLink to="/atlas" icon="arrow">Product Atlas (2D)</ButtonLink></div>
       </PageHero>
       <Container wide className="py-10">
@@ -49,8 +49,8 @@ export default function Research() {
           <>
             <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {list.slice(0, shownCount).map((s) => (
-                <li key={s.day}><Link to={`/research/${s.day}`} data-cursor="open" data-tilt className="card card-link flex h-full flex-col p-5">
-                  <span className="flex items-center justify-between gap-2"><span className="font-mono text-sm text-green">DAY {String(s.day).padStart(2, "0")}</span><Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill></span>
+                <li key={s.day}><Link to={`/research/${s.day}`} data-cursor="open" className="card card-link flex h-full flex-col p-5">
+                  <span className="flex items-center justify-between gap-2"><span className="font-mono text-sm text-ink">DAY {String(s.day).padStart(2, "0")}</span><Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill></span>
                   <span className="mt-2 font-display text-lg font-bold">{s.company}</span>
                   <span className="mt-1 line-clamp-2 text-sm text-muted">{s.title}</span>
                   <span className="mt-3 flex flex-wrap gap-1.5 text-xs text-dim"><span>{s.category} (derived)</span>·<span>{s.words.toLocaleString("en-IN")} words</span>·<span>{s.sources} refs</span></span>

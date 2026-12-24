@@ -16,7 +16,7 @@ test("Open menu tapped before hydration still opens the drawer once the app is l
   release();
   const drawer = page.getByRole("dialog", { name: "Site menu" });
   await expect(drawer).toBeVisible({ timeout: 15_000 });
-  await expect(drawer.getByRole("link", { name: "Solar system in 3D" })).toHaveCount(1);
+  await expect(drawer.getByRole("link", { name: "Explore in 3D" })).toHaveCount(1);
   await expect(btn).toHaveAttribute("aria-expanded", "true");
   await page.getByRole("button", { name: "Close menu" }).last().click(); // and it still closes normally
   await expect(drawer).toHaveCount(0);
