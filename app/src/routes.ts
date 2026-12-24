@@ -7,6 +7,7 @@ export default [
   route("experience/:id", "routes/experience-detail.tsx"),
   route("projects", "routes/projects.tsx"),
   route("projects/:slug", "routes/project-detail.tsx"),
+  route("preview/stop1", "routes/preview-stop1.tsx"), // STOP 1 only; removed after the choice
   route("case-studies", "routes/case-studies.tsx"),
   route("product-thinking", "routes/product-thinking.tsx"),
   route("product-thinking/:tool", "routes/tool.tsx"),

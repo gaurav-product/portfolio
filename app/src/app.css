@@ -26,6 +26,12 @@
   --color-amber: #F2C14E;
   --color-violet: #BCA6FF;
   --color-red: #FF7A70;
+  /* research material: paper on obsidian (contrast: ink 18.3:1, muted 7.4:1, rule decorative) */
+  --color-paper: #F4F7F4;
+  --color-paper-2: #E9EEE9;
+  --color-paper-ink: #080B09;
+  --color-paper-muted: #4B534D;
+  --color-paper-rule: #CDD4CE;
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -250,4 +256,20 @@ html.gos-cursor .intro-gate button { cursor: pointer !important; }
 .intro-gate[data-phase="error"] .intro-gate__video {
   height: min(calc(100vh - 15rem), calc((100vw - 2rem) * 16 / 9));
   height: min(calc(100dvh - 15rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)), calc((100vw - 2rem) * 16 / 9));
+}
+
+/* ---------- premium: paper, highlighter, one screenshot frame ---------- */
+@layer components {
+  .paper { background-color: var(--color-paper); color: var(--color-paper-ink);
+    background-image: linear-gradient(to right, rgb(8 11 9 / .035) 1px, transparent 1px), linear-gradient(to bottom, rgb(8 11 9 / .035) 1px, transparent 1px);
+    background-size: 24px 24px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 1px 0 rgb(8 11 9 / .06), 0 30px 60px -30px rgb(0 0 0 / .65); }
+  .paper :focus-visible { outline-color: var(--color-paper-ink); }
+  /* one phrase per view: a marker stroke behind dark text */
+  .hl { color: var(--color-paper-ink); padding: 0 .18em; margin: 0 -.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    background: linear-gradient(100deg, transparent .2em, var(--color-green) .2em, var(--color-green) calc(100% - .15em), transparent calc(100% - .15em)) 0 58% / 100% 78% no-repeat; }
+  .mono-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: .02em; }
+  .screen { position: relative; overflow: hidden; border-radius: 14px; background: #0F1411;
+    border: 1px solid rgb(244 247 244 / .12); box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 40px 80px -40px rgb(0 0 0 / .8), 0 12px 24px -16px rgb(0 0 0 / .6); }
+  .screen-bar { display: flex; align-items: center; gap: .5rem; height: 30px; padding: 0 .8rem; border-bottom: 1px solid rgb(244 247 244 / .08); background: #121815; color: #A3ABA5; }
+  .grid-faint { background-image: linear-gradient(to right, rgb(244 247 244 / .03) 1px, transparent 1px), linear-gradient(to bottom, rgb(244 247 244 / .03) 1px, transparent 1px); background-size: 48px 48px; }
 }
