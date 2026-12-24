@@ -45,7 +45,12 @@ for (const p of pages) {
   const assets = css[0].slice(0, css[0].lastIndexOf("assets/") + "assets/".length); // keeps BASE_PATH
   const hint = css.map((h) => `<link rel="preload" as="style" href="${h}" data-css-hint=""/>`).join("")
     + FONTS.map((f) => `<link rel="preload" as="font" type="font/woff2" href="${assets}${f}" crossorigin=""/>`).join("");
-  fs.writeFileSync(file, html.replace(/<head>/, `<head>${hint}`)); hinted++;
+  // Drop React Router's modulepreload hints. On a slow phone link they are ~180 KB of high-priority
+  // script that competes with the stylesheet, so first paint waits for them (Lighthouse mobile LCP
+  // 3.0 s with them, 1.7 s without). Every page is prerendered and readable without JavaScript;
+  // the scripts still load from the inline module script, only a moment later.
+  const lean = html.replace(/<link rel="modulepreload"[^>]*\/>/g, "");
+  fs.writeFileSync(file, lean.replace(/<head>/, `<head>${hint}`)); hinted++;
 }
 console.log(`postbuild: stylesheet preload hint added to ${hinted} pages`);
 

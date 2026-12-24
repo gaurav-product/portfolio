@@ -28,6 +28,6 @@ export function CinematicImage({ id, className = "", decorative = false, tag = f
 export function heroArt(id: string) {
   return {
     backdrop: <CinematicImage id={id} decorative sizes="52vw" className="h-full" imgClassName="!object-center" />,
-    mobileArt: <CinematicImage id={id} decorative sizes="100vw" className="h-full" imgClassName="h-full object-cover" />,
+    mobileArt: <CinematicImage id={id} decorative priority sizes="100vw" className="h-full" imgClassName="h-full object-cover" />,
   };
 }
