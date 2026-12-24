@@ -5,6 +5,7 @@ import { featuredProjects } from "~/content/projects";
 import { newsletter } from "~/content/newsletter";
 import { corpusSummary } from "~/content/data";
 import { Container, ButtonLink, SectionHeader } from "~/components/ui";
+import { CopyEmail } from "~/components/CopyEmail";
 import { PremiumHero, CaseFile, GroupStrip } from "~/components/premium";
 import { ResearchToProduct } from "~/components/ResearchToProduct";
 import { ExperienceList } from "~/components/ExperienceList";
@@ -109,6 +110,7 @@ export default function Home() {
           <p className="mt-5 max-w-2xl text-lg text-muted">{profile.availability}. Applying for {profile.roles.map((r) => (r === "Product internship" ? "product internship" : r)).join(", ").replace(/, ([^,]*)$/, " and $1")} roles.</p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <ButtonLink to={`mailto:${profile.contact.email}`} external variant="primary" icon="mail" onClick={() => track("contact_click", { via: "home" })}>Email me</ButtonLink>
+            <CopyEmail />
             <ButtonLink to={profile.contact.linkedin} external icon="linkedin">LinkedIn</ButtonLink>
             <CvButton from="contact" />
             <Link to="/recruiter" className="inline-flex min-h-12 items-center gap-2 px-3 text-[15px] text-muted underline decoration-line underline-offset-4 hover:text-ink"><Icon name="recruiter" size={18} />Recruiter Mode</Link>

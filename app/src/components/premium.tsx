@@ -11,6 +11,7 @@ import { Portrait } from "~/components/Portrait";
 import { Icon } from "~/components/Icon";
 import { cx } from "~/components/ui";
 import { track } from "~/lib/analytics";
+import { ROLE_VIEWS, lensById, lensScore } from "~/content/lenses";
 
 /** "OPEN SOURCE · v0.1 · NOT MEDICALLY VALIDATED" -> "Open source · v0.1 · not medically validated" */
 export const statusText = (s: string) =>
@@ -149,6 +150,10 @@ export function WorkIndex() {
   const [params, setParams] = useHydratedSearchParams();
   const group = (PROJECT_GROUPS.some((g) => g.id === params.get("group")) ? params.get("group") : null) as ProjectGroup | null;
   const q = params.get("q") ?? "";
+  const role = (ROLE_VIEWS as readonly string[]).includes(params.get("role") ?? "") ? params.get("role")! : null;
+  const lens = lensById(role);
+  const score = (w: Item) => (role && "categories" in w ? lensScore(role, w.categories) : 0);
+  const forRole = useMemo(() => (role ? projects.filter((p) => score(p) > 0).sort((a, b) => score(b) - score(a)).slice(0, 4) : []), [role]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = useMemo(() => ALL.filter((w) => (!group || w.group === group) && (!q || norm([w.name, w.oneLine, sub(w)].join(" ")).includes(norm(q)))), [group, q]);
   const set = (k: string, v: string | null) => { const n = new URLSearchParams(params); v ? n.set(k, v) : n.delete(k); setParams(n, { replace: true, preventScrollReset: true }); };
 
@@ -177,7 +182,14 @@ export function WorkIndex() {
             {chip(null, "All", ALL.length)}
             {PROJECT_GROUPS.map((g) => chip(g.id, g.label, ALL.filter((w) => w.group === g.id).length))}
           </div>
-          <label className="relative block lg:ml-auto lg:w-56">
+          <label className="flex shrink-0 items-center gap-2 text-[13.5px] text-muted lg:ml-auto">
+            <span className="whitespace-nowrap">View for</span>
+            <select value={role ?? ""} onChange={(e) => set("role", e.target.value || null)} className="field !h-10 !w-auto max-w-[15rem] !py-0" data-testid="role-view">
+              <option value="">Any role</option>
+              {ROLE_VIEWS.map((id) => <option key={id} value={id}>{lensById(id)!.label.replace(" (applying for)", "")}</option>)}
+            </select>
+          </label>
+          <label className="relative block shrink-0 lg:w-48">
             <span className="sr-only">Search work</span>
             <input type="search" value={q} onChange={(e) => set("q", e.target.value || null)} placeholder="Search work" className="field" />
           </label>
@@ -186,8 +198,23 @@ export function WorkIndex() {
 
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
         <p role="status" className="sr-only">{shown.length} of {ALL.length} shown</p>
+        {lens && (
+          <section aria-labelledby="role-h" className="border-b border-line-soft py-10" data-testid="role-strip">
+            <h2 id="role-h" className="font-display text-2xl font-bold">Most relevant for {lens.label.replace(" (applying for)", "")}</h2>
+            <p className="mt-1 max-w-[62ch] text-sm text-muted">{lens.why} Only the order changes; nothing is added. <Link to={`/recruiter?role=${lens.id}`} className="text-ink underline underline-offset-4">Skills for this role</Link></p>
+            <ol className="mt-5 grid gap-px overflow-hidden rounded-[14px] border border-line-soft bg-line-soft sm:grid-cols-2 lg:grid-cols-4">
+              {forRole.map((p) => (
+                <li key={p.slug} className="bg-bg"><Link to={`/projects/${p.slug}`} className="block h-full p-5 hover:bg-raise">
+                  <span className="mono-label text-muted">{statusText(p.status)}</span>
+                  <span className="mt-2 block font-display text-xl font-bold">{p.name}</span>
+                  <span className="mt-1 block text-sm text-muted">{p.subtitle}</span>
+                </Link></li>
+              ))}
+            </ol>
+          </section>
+        )}
         {PROJECT_GROUPS.map((g) => {
-          const items = shown.filter((w) => w.group === g.id);
+          const items = shown.filter((w) => w.group === g.id).map((w, i) => ({ w, i })).sort((a, b) => score(b.w) - score(a.w) || a.i - b.i).map((x) => x.w);
           if (!items.length) return null;
           const leads = items.filter((w) => LEAD[g.id].includes(w.slug));
           const rows = items.filter((w) => !LEAD[g.id].includes(w.slug));

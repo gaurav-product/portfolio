@@ -22,6 +22,7 @@ export default [
   route("contact", "routes/contact.tsx"),
   route("now", "routes/now.tsx"),
   route("recruiter", "routes/recruiter.tsx"),
+  route("fit", "routes/fit.tsx"),
   route("explore", "routes/explore.tsx"),
   route("explore/city", "routes/explore.tsx", { id: "explore-city" }),
   route("tour", "routes/tour.tsx"),

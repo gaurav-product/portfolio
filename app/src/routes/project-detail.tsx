@@ -11,6 +11,7 @@ import { FRAMES } from "~/content/frames";
 import { source } from "~/content/sources";
 import { Icon } from "~/components/Icon";
 import { Screenshots } from "~/components/Screenshots";
+import { TrySehatBench } from "~/components/TrySehatBench";
 import { seo } from "~/lib/meta";
 import type { Route } from "./+types/project-detail";
 
@@ -72,7 +73,7 @@ export default function ProjectDetail() {
         <nav aria-label="Case study sections" className="lg:sticky lg:top-24 lg:self-start">
           <details className="card lg:hidden" open={false}>
             <summary className="cursor-pointer list-none px-4 py-3 font-medium">Sections ({p.sections.length})</summary>
-            <ol className="grid gap-1 px-2 pb-3">{[...p.sections, { key: "claims", title: "Evidence" }].map((s) => <li key={s.key}><a href={`#${s.key}`} className="block rounded-lg px-2 py-2 text-sm text-muted hover:bg-raise hover:text-ink">{s.title}</a></li>)}</ol>
+            <ol className="grid gap-1 px-2 pb-3">{[...(p.slug === "sehatbench" ? [{ key: "try", title: "Try SehatBench" }] : []), ...p.sections, { key: "claims", title: "Evidence" }].map((s) => <li key={s.key}><a href={`#${s.key}`} className="block rounded-lg px-2 py-2 text-sm text-muted hover:bg-raise hover:text-ink">{s.title}</a></li>)}</ol>
           </details>
           <ol className="hidden gap-0.5 border-l border-line lg:grid">
             {p.sections.map((s) => (
@@ -84,6 +85,7 @@ export default function ProjectDetail() {
         </nav>
 
         <div className="min-w-0 max-w-3xl">
+          {p.slug === "sehatbench" && <TrySehatBench />}
           <Screenshots project={p.slug} />
 
           {p.sections.map((s) => (
