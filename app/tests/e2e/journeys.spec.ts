@@ -39,8 +39,8 @@ test("J2 home → recruiter mode → experience → projects → CV download", a
   expect(dl.suggestedFilename()).toBe("Gaurav-Kumar-Singh-CV.pdf");
   const file = await dl.path();
   expect(fs.readFileSync(file!).subarray(0, 4).toString()).toBe("%PDF");
-  await page.getByRole("link", { name: /Associate Product Manager/ }).first().click();
-  await expect(page.getByRole("heading", { level: 1, name: "Associate Product Manager" })).toBeVisible();
+  await page.getByRole("link", { name: /Associate Researcher/ }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Associate Researcher" })).toBeVisible();
   await openNav(page, "Projects");
   await expect(page).toHaveURL(/\/projects$/);
 });
@@ -136,7 +136,8 @@ test("J7 research → filter → article → back to library", async ({ page }) 
 test("J8 Ask Gaurav → grounded answer, refusal, clear", async ({ page }) => {
   await page.goto("/ask");
   await page.getByRole("button", { name: "Tell me about Evamastu." }).click();
-  await expect(page.getByTestId("ask-answer")).toContainText("20–25%");
+  await expect(page.getByTestId("ask-answer")).toContainText("Wrote the PRD");
+  await expect(page.getByTestId("ask-answer")).toContainText("self-reported");
   await page.getByLabel("Your question").fill("What is Aaroh's revenue?");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByTestId("ask-refused")).toContainText("no live users and no revenue");

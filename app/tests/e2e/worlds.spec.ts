@@ -29,7 +29,7 @@ function trackImages(page: Page) {
  *  Routing, honest labels, back targets, gallery, image viewer (keyboard, focus trap,
  *  focus restore, swipe) and reduced motion. ?tier=laptop forces 3D in headless Chromium. */
 const WORLDS = [
-  { url: "/worlds/evamastu", name: "Evamastu", status: "Shipped (employer product)", back: "/worlds" },
+  { url: "/worlds/evamastu", name: "Evamastu", status: "Team product (employer) · my PRD and modules", back: "/worlds" },
   { url: "/worlds/aaroh", name: "Aaroh", status: "Pre-launch prototype", back: "/worlds" },
   { url: "/worlds/careconnect", name: "CareConnect", status: "MVP · no users", back: "/worlds" },
   { url: "/worlds/ghargyaan", name: "GharGyaan", status: "Prototype · demo mode", back: "/worlds" },
