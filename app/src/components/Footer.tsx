@@ -41,7 +41,7 @@ export function Footer() {
         <div>
           <p className="label mb-3">Contact</p>
           <ul className="grid gap-2 text-sm">
-            <li><a href={`mailto:${profile.contact.email}`} className="inline-flex min-h-7 items-center gap-2 text-muted hover:text-ink"><Icon name="mail" />{profile.contact.email}</a></li>
+            <li><a href={`mailto:${profile.contact.email}`} className="inline-flex min-h-7 max-w-full items-center gap-2 text-muted hover:text-ink"><Icon name="mail" /><span className="break-all">{profile.contact.email}</span></a></li>
             <li><a href={profile.contact.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-7 items-center gap-2 text-muted hover:text-ink"><Icon name="linkedin" />LinkedIn</a></li>
             <li><a href={profile.contact.github} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-7 items-center gap-2 text-muted hover:text-ink"><Icon name="github" />GitHub</a></li>
             {newsletter.url && <li><a href={newsletter.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-7 items-center gap-2 text-muted hover:text-ink"><Icon name="mail" />{newsletter.name} newsletter</a></li>}

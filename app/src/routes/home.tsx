@@ -37,7 +37,7 @@ function Hero() {
         <p className="mt-6 max-w-[56ch] text-lg leading-relaxed text-muted">{profile.heroSupport}</p>
         <HeroActions />
       </div>
-      <Portrait size={280} className="!mx-0 max-lg:hidden" />
+      <Portrait size={280} lazy className="!mx-0 max-lg:hidden" /> {/* lazy: phones hide it, so they never download it */}
     </div>
   );
 }

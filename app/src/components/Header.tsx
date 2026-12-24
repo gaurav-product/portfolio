@@ -104,7 +104,7 @@ export function Header() {
               </ul>
             </div>
             <div className="mt-4">
-              <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-full bg-green font-semibold text-ink-ink"><Icon name="download" />Download CV</a>
+              <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-full bg-green font-semibold text-green-ink"><Icon name="download" />Download CV</a>
             </div>
           </div>
         </div>,

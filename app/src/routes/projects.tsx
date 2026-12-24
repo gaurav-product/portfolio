@@ -42,7 +42,7 @@ export default function Projects() {
           <div role="group" aria-label="Filter projects" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:overflow-visible lg:pb-0">
             {PROJECT_FILTERS.map((f) => (
               <button key={f} type="button" aria-pressed={filter === f} onClick={() => update("filter", f)}
-                className={cx("min-h-10 shrink-0 rounded-full border px-3 text-[13px] transition-colors", filter === f ? "border-green bg-green text-ink-ink font-semibold" : "border-line text-muted hover:text-ink hover:border-ink/30")}>{f}</button>
+                className={cx("min-h-10 shrink-0 rounded-full border px-3 text-[13px] transition-colors", filter === f ? "border-green bg-green text-green-ink font-semibold" : "border-line text-muted hover:text-ink hover:border-ink/30")}>{f}</button>
             ))}
           </div>
           <div className="flex items-center gap-4">

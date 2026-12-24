@@ -52,7 +52,7 @@ export default function Recruiter() {
         <span className="label mr-1">Emphasise for</span>
         {LENSES.map((l) => (
           <button key={l.id} type="button" aria-pressed={lens.id === l.id} onClick={() => { const n = new URLSearchParams(params); l.id === "all" ? n.delete("role") : n.set("role", l.id); setParams(n, { replace: true, preventScrollReset: true }); }}
-            className={cx("min-h-10 rounded-full border px-3.5 text-sm", lens.id === l.id ? "border-green bg-green font-semibold text-ink-ink" : "border-line text-muted hover:text-ink")}>{l.label}</button>
+            className={cx("min-h-10 rounded-full border px-3.5 text-sm", lens.id === l.id ? "border-green bg-green font-semibold text-green-ink" : "border-line text-muted hover:text-ink")}>{l.label}</button>
         ))}
       </div>
       <p className="mt-2 text-sm text-dim" role="status">{lens.why} Content is the same for every role; only the order changes.</p>

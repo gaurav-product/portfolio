@@ -244,7 +244,7 @@ export function GuideRoot() {
       {/* on a phone, while Oz steps aside from content, a slim tab in the page margin keeps it one tap away */}
       {avoid && !open && (
         <button type="button" onClick={() => setOpen(true)} aria-label="Open Oz, the Gaurav.OS AI Guide" data-testid="oz-tab"
-          className="oz-tab fixed right-0 z-[45] flex h-12 w-6 items-center justify-center rounded-l-xl border border-r-0 border-line bg-raise text-[10px] font-bold tracking-wide text-ink shadow-[0_6px_20px_-8px_rgb(0_0_0/.8)] [writing-mode:vertical-rl] print:hidden sm:hidden"
+          className="oz-tab fixed right-0 z-[45] flex h-11 w-10 items-center justify-center rounded-l-xl border border-r-0 border-line bg-raise text-[13px] font-bold tracking-wide text-ink shadow-[0_6px_20px_-8px_rgb(0_0_0/.8)] print:hidden sm:hidden"
           style={{ bottom: "calc(32px + env(safe-area-inset-bottom, 0px))" }}>Oz</button>
       )}
       <div ref={host} className="oz-root fixed z-[45] print:hidden" style={{ right: `calc(16px + ${off.x}px)`, bottom: `calc(16px + ${off.y}px + env(safe-area-inset-bottom, 0px))` }} data-testid="oz"

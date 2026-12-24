@@ -11,6 +11,7 @@ export default function Experience() {
     <>
       <PageHero backdrop={<CinematicImage id="professional-experience" decorative sizes="52vw" className="h-full" />} eyebrow="Experience" title="Professional experience" intro="3+ years across research and product, internship included. Independent work since March 2026 is marked as independent, never as a job." />
       <Container className="py-16">
+        <h2 className="sr-only">Roles, newest first</h2>
         <ExperienceList />
       </Container>
     </>

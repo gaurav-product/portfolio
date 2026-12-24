@@ -73,7 +73,7 @@ export default function Study() {
             <div role="tablist" aria-label="Document" className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-line p-1">
               {(["study", "assumptions"] as const).map((t) => (
                 <button key={t} type="button" role="tab" aria-selected={tab === t} aria-controls="study-body" onClick={() => { setTab(t); window.scrollTo({ top: 0 }); }}
-                  className={cx("min-h-9 rounded-lg text-sm", tab === t ? "bg-green font-semibold text-ink-ink" : "text-muted hover:text-ink")}>{t === "study" ? "Case study" : "Assumptions"}</button>
+                  className={cx("min-h-9 rounded-lg text-sm", tab === t ? "bg-green font-semibold text-green-ink" : "text-muted hover:text-ink")}>{t === "study" ? "Case study" : "Assumptions"}</button>
               ))}
             </div>
           )}
