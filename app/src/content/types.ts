@@ -54,7 +54,7 @@ export type CaseSectionKey =
   | "summary" | "metadata" | "problem" | "why" | "segments" | "methodology" | "insights" | "jtbd"
   | "opportunity" | "competition" | "vision" | "strategy" | "mvp" | "prioritization" | "journey"
   | "ia" | "flows" | "prototype" | "prd" | "execution" | "experimentation" | "analytics" | "results"
-  | "tradeoffs" | "risks" | "learnings" | "next" | "evidence";
+  | "tradeoffs" | "risks" | "learnings" | "differently" | "next" | "evidence";
 
 export interface CaseSection {
   key: CaseSectionKey;

@@ -107,9 +107,14 @@ export default function ProjectDetail() {
                 <li key={h.text} className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-4">
                   <span><Pill tone={evidenceTone(h.status)}>{h.status}</Pill></span>
                   <span className="text-[15px] leading-relaxed text-[#D7DEDA]">{h.text}{" "}
-                    {h.sources.map((id) => { const src = source(id); return src.href
-                      ? <a key={id} href={src.href} target={src.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="mono-label text-muted underline underline-offset-4 [overflow-wrap:anywhere] hover:text-ink">{src.label}</a>
-                      : <span key={id} className="mono-label text-muted">{src.label}</span>; })}
+                    {h.sources.map((id) => {
+                      const src = source(id), cls = "mono-label text-muted underline underline-offset-4 [overflow-wrap:anywhere] hover:text-ink";
+                      if (!src.href) return <span key={id} className="mono-label text-muted">{src.label}</span>;
+                      // site pages go through the router, so they keep the /portfolio/ base path on GitHub Pages
+                      return src.href.startsWith("http")
+                        ? <a key={id} href={src.href} target="_blank" rel="noopener noreferrer" className={cls}>{src.label}</a>
+                        : <Link key={id} to={src.href} className={cls}>{src.label}</Link>;
+                    })}
                   </span>
                 </li>
               ))}
