@@ -3,3 +3,9 @@ site/corpus.json
 site/repo/
 __pycache__/
 *.pyc
+
+# local secrets: never commit (wrangler keeps local secrets in .dev.vars)
+.env
+.env.*
+!.env.example
+.dev.vars

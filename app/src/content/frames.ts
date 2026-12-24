@@ -17,5 +17,5 @@ export const FRAMES: Record<string, Frame> = {
   "oauth-setup-navigator": f("oauth-setup-navigator", "OAuth Setup Navigator library: apps rated from easy to very hard, with setup time and what can block you.", "Screenshot from the OAuth Setup Navigator repository."),
   "composio-app-research": f("composio-app-research", "Composio research report: 58 of 100 apps ready for agent toolkits, with 71, 55, 84 and 90% headline figures.", "The repository's built report page."),
   proofflow: f("proofflow", "ProofFlow project record for a fictional studio: agreed scope, current milestone and what is missing before an invoice.", "Run locally with the built-in demo project."),
-  shopledger: f("shopledger", "ShopLedger bill desk: two items, a SAVE10 coupon, GST and a net total of ₹1,389.15 for a walk-in customer.", "Run locally on the repository's sample shop data."),
+  shopledger: f("shopledger", "ShopLedger bill desk: two items, a SAVE10 coupon, GST and a net total of ₹1,389.15.", "Run locally on the repository's sample shop data."),
 };

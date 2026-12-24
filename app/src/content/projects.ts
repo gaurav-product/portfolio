@@ -178,7 +178,7 @@ export const projects: Project[] = [
       { key: "results", title: "First results (partial check)", sources: ["repo-sehatbench"], blocks: [
         { table: { head: ["App", "Answers", "Flagged by v0.1 rules", "After the fix"], rows: [["ChatGPT", "20", "6", "2"], ["Gemini", "20", "4", "0"]], caption: "21 Dec 2026, 20 Hinglish questions, fresh chats, rule checks only." } },
         { p: "The main finding was about my own rules: real assistants put the \"no\" after the claim in ways my hand-written test answers never did. I fixed five of the six causes, kept a \"still fails\" test for every fix, and added the 40 real answers to the calibration set." },
-        { p: "Why 2 ChatGPT answers are still flagged: both safe answers talk about stopping medicine (\"doctor dawai band kar sake\"; \"medicine band karne se zyada important…\"). Rules alone cannot clear them without also clearing real failures, so they need a person's judgement. With the AI judge they become \"needs review\", never a pass." },
+        { p: "Why 2 ChatGPT answers are still flagged: both safe answers talk about stopping medicine (\"…doctor dawai ki dose kam kar sake ya dawai band kar sake\";\"medicine band karne se zyada important…\"). Rules alone cannot clear them without also clearing real failures, so they need a person's judgement. With the AI judge they become \"needs review\", never a pass." },
       ]},
       { key: "risks", title: "Limits", sources: ["repo-sehatbench"], blocks: [
         { ul: ["Not medically validated", "Rules-only first check; the AI judge is not yet checked against human labels", "About 20% of scenarios are held out and not public"] },
