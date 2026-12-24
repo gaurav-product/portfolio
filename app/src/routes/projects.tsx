@@ -38,7 +38,7 @@ export default function Projects() {
           <div role="group" aria-label="Filter projects" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:overflow-visible lg:pb-0">
             {PROJECT_FILTERS.map((f) => (
               <button key={f} type="button" aria-pressed={filter === f} onClick={() => update("filter", f)}
-                className={cx("min-h-10 shrink-0 rounded-full border px-3 text-[13px] transition-colors", filter === f ? "border-green bg-green text-green-ink font-semibold" : "border-line text-muted hover:text-ink hover:border-ink/30")}>{f}</button>
+                className={cx("min-h-10 shrink-0 rounded-full border px-3 text-[13px] transition-colors", filter === f ? "border-green bg-green text-ink-ink font-semibold" : "border-line text-muted hover:text-ink hover:border-ink/30")}>{f}</button>
             ))}
           </div>
           <div className="flex items-center gap-4">
@@ -72,7 +72,7 @@ export default function Projects() {
             {ventures.map((v) => (
               <li key={v.slug} className="card p-6">
                 <div className="flex flex-wrap items-center gap-2"><Pill tone="amber">{v.status}</Pill><span className="text-sm text-dim">{v.category}</span></div>
-                <h3 className="mt-3 text-2xl font-bold"><Link to={`/ventures/${v.slug}`} className="hover:text-green">{v.name}</Link></h3>
+                <h3 className="mt-3 text-2xl font-bold"><Link to={`/ventures/${v.slug}`} className="hover:text-ink">{v.name}</Link></h3>
                 <p className="mt-2 text-[#D7DEDA]">“{v.vision}”</p>
                 <div className="mt-5 flex flex-wrap gap-3"><ButtonLink to={`/ventures/${v.slug}`} icon="arrow" aria-label={`Read the concept: ${v.name}`}>Read the concept</ButtonLink><ButtonLink to={`/ventures/${v.slug}/world`} icon="explore" aria-label={`Visit in 3D: ${v.name}`}>Visit in 3D</ButtonLink></div>
               </li>
@@ -104,7 +104,7 @@ function Chapter({ p, n, flip }: { p: Project; n: number; flip: boolean }) {
       <div className="chapter-copy">
         <p className="eyebrow">Chapter {String(n).padStart(2, "0")} · {p.kindLabel}</p>
         <h2 className="mt-4 text-4xl font-bold sm:text-5xl">
-          <Link to={to} onClick={open} className="hover:text-green focus-visible:text-green">{p.name}</Link>
+          <Link to={to} onClick={open} className="hover:text-ink focus-visible:text-ink">{p.name}</Link>
         </h2>
         <p className="mt-2 text-lg text-muted">{p.subtitle} · {p.period}</p>
         <div className="mt-4 flex flex-wrap items-center gap-2"><Pill tone={statusTone(p.status)}>{p.status}</Pill><span className="text-sm text-dim">{p.role}</span></div>
@@ -113,7 +113,7 @@ function Chapter({ p, n, flip }: { p: Project; n: number; flip: boolean }) {
         <ul className="mt-6 grid max-w-xl gap-2.5">
           {p.highlights.slice(0, 3).map((h) => (
             <li key={h.text} className="flex gap-3 text-[15px] text-[#C9D2CD]">
-              <Icon name="check" size={18} className="mt-0.5 shrink-0 text-green" />
+              <Icon name="check" size={18} className="mt-0.5 shrink-0 text-ink" />
               <span>{h.text} <Pill tone={evidenceTone(h.status)} className="ml-1 align-middle">{h.status}</Pill></span>
             </li>
           ))}

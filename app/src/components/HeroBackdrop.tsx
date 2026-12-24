@@ -38,7 +38,7 @@ export function HeroBackdrop() {
             onCanPlay={(e) => { (e.currentTarget as HTMLVideoElement).muted = true; }} />
         )}
       </div>
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,#0B1110_0%,#0B1110_38%,rgb(11_17_16/.9)_49%,rgb(11_17_16/.42)_66%,rgb(11_17_16/.05)_88%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,#080B09_0%,#080B09_38%,rgb(11_17_16/.9)_49%,rgb(11_17_16/.42)_66%,rgb(11_17_16/.05)_88%)]" />
       <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-bg to-transparent" />
       <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-bg via-bg/70 to-transparent" />
     </div>

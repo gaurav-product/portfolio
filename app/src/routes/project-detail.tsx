@@ -105,7 +105,7 @@ export default function ProjectDetail() {
             <ul className="flex flex-wrap gap-2">
               {p.skills.map((id) => { const c = capabilityById(id); return c ? <li key={id}><Link to={`/skills/${id}`} className="inline-block rounded-lg border border-line px-3 py-1.5 text-sm hover:border-green/60">{c.name}</Link></li> : null; })}
             </ul>
-            {district && <p className="mt-6 text-sm text-muted">In Explore Mode this project sits in <Link to={`/explore?d=${district.id}`} className="text-green underline underline-offset-4">{district.name}</Link>.</p>}
+            {district && <p className="mt-6 text-sm text-muted">In Explore Mode this project sits in <Link to={`/explore?d=${district.id}`} className="text-ink underline underline-offset-4">{district.name}</Link>.</p>}
           </section>
 
           <nav aria-label="More projects" className="grid gap-3 border-t border-line pt-8 sm:grid-cols-2">

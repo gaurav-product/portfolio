@@ -31,7 +31,7 @@ export function ProjectCard({ p, compact = false, headingLevel = 3 }: { p: Proje
             {p.skills.slice(0, 4).map((s) => <li key={s} className="rounded-md bg-raise px-2 py-0.5 text-xs text-muted">{capabilityById(s)?.name ?? s}</li>)}
           </ul>
         )}
-        <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-medium text-green">View case study <Icon name="arrow" size={16} className="transition-transform group-hover:translate-x-1" /></span>
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-medium text-ink">View case study <Icon name="arrow" size={16} className="transition-transform group-hover:translate-x-1" /></span>
       </div>
     </article>
   );

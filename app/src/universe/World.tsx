@@ -136,7 +136,7 @@ export function WorldView({ d, tier, reduced, events, api, hotspots, fromEarth, 
         <PhonePeTower hotspots={hotspots} events={events} tier={tier} />
       ) : (
         <>
-          <hemisphereLight args={["#CFEFE6", "#0B1110", 0.55]} />
+          <hemisphereLight args={["#CFEFE6", "#080B09", 0.55]} />
           <directionalLight position={[10, 16, 8]} intensity={1.5} color="#FFF4E6" />
           <pointLight position={[0, 3, 5]} intensity={18} distance={20} color={pal.light} />
           <pointLight position={[-6, 6, -4]} intensity={10} distance={22} color={pal.accent} />
@@ -261,7 +261,7 @@ function Station({ m }: { m: Mats }) {
   // the dish is an open shell: draw both faces (front faces only left it invisible from the plaza)
   const dishMat = useMemo(() => { const d = m.metal.clone(); d.side = THREE.DoubleSide; return d; }, [m]);
   // the ledger screens: an illustrative board, labelled as such (no real transactions)
-  const ledger = useMemo(() => boardTexture(["STATEMENT LEDGER", "", "date · merchant · category · amount", "cleaned names · recurring payments", "categorised by rules first"], "Illustrative · no real transactions", "#4DFF4D"), []);
+  const ledger = useMemo(() => boardTexture(["STATEMENT LEDGER", "", "date · merchant · category · amount", "cleaned names · recurring payments", "categorised by rules first"], "Illustrative · no real transactions", "#B7FF35"), []);
   useEffect(() => () => { dishMat.dispose(); ledger.dispose(); }, [dishMat, ledger]);
   return (
     <group>

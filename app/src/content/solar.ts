@@ -44,13 +44,13 @@ export interface Planet {
 
 /** Visual direction per project (from each project's own palette and domain). */
 const LOOK: Record<string, PlanetLook> = {
-  "evamastu": { style: "calm", base: "#123A2A", second: "#2E7A55", accent: "#9FE8C4", glow: "#6BE39A", ring: true },
+  "evamastu": { style: "calm", base: "#123A2A", second: "#2E7A55", accent: "#9FE8C4", glow: "#B7FF35", ring: true },
   "aaroh": { style: "veins", base: "#0F2A1F", second: "#2B6B47", accent: "#F2C14E", glow: "#F2C14E" },
   "careconnect": { style: "network", base: "#1B1F5E", second: "#4B3AA8", accent: "#7FE0FF", glow: "#7A8BFF", moons: 2 },
   "ghargyaan": { style: "terrain", base: "#24412A", second: "#5E7A3A", accent: "#FFB36B", glow: "#9FD86B" },
   "nexus": { style: "grid", base: "#0C1424", second: "#1E2E52", accent: "#35D6D0", glow: "#8FD8FF", ring: true },
   "phonepe-smart-spend-coach": { style: "bands", base: "#2A1758", second: "#6B3FD1", accent: "#C9B6FF", glow: "#A98BFF", ring: true },
-  "rupee-radar": { style: "radar", base: "#06301F", second: "#0F6B45", accent: "#4DFF4D", glow: "#4DFF4D" },
+  "rupee-radar": { style: "radar", base: "#06301F", second: "#0F6B45", accent: "#B7FF35", glow: "#B7FF35" },
 };
 
 /** Orbit order from the Sun. The Earth keeps the third orbit (a nod to the real one); the rest follow the

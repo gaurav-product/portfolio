@@ -91,7 +91,7 @@ export function Panel({ item, index, count, accent, events, at, delay = 0 }: { i
   return (
     <group position={pos} rotation={[0, rotY, 0]}>
       <mesh position={[0, 0.7, 0]}><boxGeometry args={[0.1, 1.4, 0.1]} /><meshStandardMaterial color="#AFC2BC" metalness={0.9} roughness={0.25} /></mesh>
-      <mesh position={[0, 1.45 + h / 2, -0.05]}><boxGeometry args={[w + 0.16, h + 0.16, 0.08]} /><meshStandardMaterial color="#0B1110" metalness={0.6} roughness={0.3} /></mesh>
+      <mesh position={[0, 1.45 + h / 2, -0.05]}><boxGeometry args={[w + 0.16, h + 0.16, 0.08]} /><meshStandardMaterial color="#080B09" metalness={0.6} roughness={0.3} /></mesh>
       <mesh position={[0, 1.45 + h / 2, 0]} material={mat}
         onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = "zoom-in"; audio.cue("hover"); }}
         onPointerOut={() => { document.body.style.cursor = ""; }}

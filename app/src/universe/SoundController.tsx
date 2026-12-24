@@ -31,15 +31,15 @@ export function SoundController({ className = "" }: { className?: string }) {
           className="inline-flex min-h-11 items-center border-l border-white/15 px-3 text-white hover:bg-white/10"><Icon name={open ? "up" : "down"} size={16} /></button>
       </div>
       {open && (
-        <div id={id} role="group" aria-label="Sound settings" className="absolute right-0 top-[calc(100%+8px)] z-20 w-64 rounded-2xl border border-white/15 bg-[#0B1110]/95 p-4 text-sm text-white shadow-2xl backdrop-blur-xl">
+        <div id={id} role="group" aria-label="Sound settings" className="absolute right-0 top-[calc(100%+8px)] z-20 w-64 rounded-2xl border border-white/15 bg-[#080B09]/95 p-4 text-sm text-white shadow-2xl backdrop-blur-xl">
           <label className="flex items-center justify-between gap-3">
             <span>Volume</span>
             <input type="range" min={0} max={100} value={Math.round(p.volume * 100)} onChange={(e) => audio.setVolume(Number(e.target.value) / 100)}
-              aria-valuetext={`${Math.round(p.volume * 100)} percent`} className="w-32 accent-[#4DFF4D]" />
+              aria-valuetext={`${Math.round(p.volume * 100)} percent`} className="w-32 accent-[#B7FF35]" />
           </label>
           <label className="mt-3 flex items-center justify-between gap-3">
             <span>Ambient soundtrack</span>
-            <input type="checkbox" checked={p.ambient} onChange={(e) => audio.setAmbient(e.target.checked)} className="size-5 accent-[#4DFF4D]" />
+            <input type="checkbox" checked={p.ambient} onChange={(e) => audio.setAmbient(e.target.checked)} className="size-5 accent-[#B7FF35]" />
           </label>
           <p className="mt-3 text-xs text-white/60">Interface sounds stay on when ambient is off. Everything is silent until you turn sound on; your choice is remembered on this device.</p>
         </div>

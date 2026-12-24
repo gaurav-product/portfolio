@@ -22,7 +22,7 @@ import { clampDt, useMotionNeed } from "../motion";
  * shared world camera (about 9.5 units), so framing, panels and the directory stay as in every other world.
  */
 const C = {
-  violet: "#7B5CFF", deep: "#2A1758", glass: "#B7A6FF", cyan: "#35D6D0", green: "#4DFF4D", titanium: "#B9B6C8", body: "#14121E",
+  violet: "#7B5CFF", deep: "#2A1758", glass: "#B7A6FF", cyan: "#35D6D0", green: "#B7FF35", titanium: "#B9B6C8", body: "#14121E",
 };
 /** floor height band: [base y, height] */
 const FLOORS: [number, number][] = [[1.0, 1.0], [2.25, 0.85], [3.35, 1.05], [4.65, 0.8], [5.7, 0.95], [6.9, 0.85], [8.0, 1.0]];

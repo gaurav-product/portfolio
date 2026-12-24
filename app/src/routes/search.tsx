@@ -30,7 +30,7 @@ export default function SearchPage() {
         <ul className="grid gap-2">
           {hits.map((h) => (
             <li key={h.id}><Link to={h.to} className="card card-link flex gap-4 p-4">
-              <span className="label w-24 shrink-0 pt-0.5 !text-green">{h.type}</span>
+              <span className="label w-24 shrink-0 pt-0.5 !text-ink">{h.type}</span>
               <span className="min-w-0"><span className="block font-medium"><Highlighted text={h.title} query={q} /></span><span className="block text-sm text-dim"><Highlighted text={h.snippet} query={q} /></span></span>
             </Link></li>
           ))}

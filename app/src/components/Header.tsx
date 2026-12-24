@@ -10,7 +10,7 @@ import { asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
 
 export function Wordmark({ className = "" }: { className?: string }) {
-  return <span className={cx("font-display text-[22px] font-bold tracking-tight", className)}>Gaurav<span className="text-green">.OS</span></span>;
+  return <span className={cx("font-display text-[22px] font-bold tracking-tight", className)}>Gaurav<span className="text-muted">.OS</span></span>;
 }
 
 /** "Open menu" works from first paint. Until the header has hydrated, a click on the prerendered button only
@@ -87,9 +87,9 @@ export function Header() {
             </div>
             <nav aria-label="Mobile">
               <ul className="grid gap-1">
-                <li><NavLink to="/" end className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-[17px]", isActive ? "bg-raise text-green" : "text-ink hover:bg-raise")}>Home</NavLink></li>
+                <li><NavLink to="/" end className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-[17px]", isActive ? "bg-raise text-ink" : "text-ink hover:bg-raise")}>Home</NavLink></li>
                 {NAV.map((n) => (
-                  <li key={n.to}><NavLink to={n.to} className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-[17px]", isActive ? "bg-raise text-green" : "text-ink hover:bg-raise")}>{n.label}</NavLink></li>
+                  <li key={n.to}><NavLink to={n.to} className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-[17px]", isActive ? "bg-raise text-ink" : "text-ink hover:bg-raise")}>{n.label}</NavLink></li>
                 ))}
               </ul>
             </nav>
@@ -104,7 +104,7 @@ export function Header() {
               </ul>
             </div>
             <div className="mt-4">
-              <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-full bg-green font-semibold text-green-ink"><Icon name="download" />Download CV</a>
+              <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-full bg-green font-semibold text-ink-ink"><Icon name="download" />Download CV</a>
             </div>
           </div>
         </div>,

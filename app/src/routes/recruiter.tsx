@@ -52,7 +52,7 @@ export default function Recruiter() {
         <span className="label mr-1">Emphasise for</span>
         {LENSES.map((l) => (
           <button key={l.id} type="button" aria-pressed={lens.id === l.id} onClick={() => { const n = new URLSearchParams(params); l.id === "all" ? n.delete("role") : n.set("role", l.id); setParams(n, { replace: true, preventScrollReset: true }); }}
-            className={cx("min-h-10 rounded-full border px-3.5 text-sm", lens.id === l.id ? "border-green bg-green font-semibold text-green-ink" : "border-line text-muted hover:text-ink")}>{l.label}</button>
+            className={cx("min-h-10 rounded-full border px-3.5 text-sm", lens.id === l.id ? "border-green bg-green font-semibold text-ink-ink" : "border-line text-muted hover:text-ink")}>{l.label}</button>
         ))}
       </div>
       <p className="mt-2 text-sm text-dim" role="status">{lens.why} Content is the same for every role; only the order changes.</p>
@@ -120,7 +120,7 @@ export default function Recruiter() {
         <div className="card p-6"><h2 className="label mb-4">Education</h2><ul className="grid gap-3 text-sm">{education.map((e) => <li key={e.id}><span className="font-medium">{e.what}</span><span className="block text-muted">{e.org} · {e.period}</span></li>)}</ul></div>
         <div className="card p-6"><h2 className="label mb-4">Certifications</h2>{certifications.map((c) => <div key={c.issuer} className="mb-3"><p className="text-xs text-dim">{c.issuer}</p><ul className="mt-1 grid gap-1 text-sm">{c.items.map((i) => <li key={i} className="text-[#C9D2CD]">{i}</li>)}</ul></div>)}</div>
         <div className="card p-6"><h2 className="label mb-4">Research and writing</h2><ul className="grid gap-3 text-sm">{writing.map((w) => <li key={w.title}><span className="font-medium">{w.title}</span><span className="block text-muted">{w.detail}</span></li>)}</ul>
-          <Link to="/research" className="mt-4 inline-block text-sm text-green underline underline-offset-4">Open the research library</Link></div>
+          <Link to="/research" className="mt-4 inline-block text-sm text-ink underline underline-offset-4">Open the research library</Link></div>
       </section>
 
       <section aria-labelledby="contact-h" className="card mt-6 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">

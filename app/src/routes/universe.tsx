@@ -308,7 +308,7 @@ const LEVEL_LABEL = (l: string) => l.charAt(0) + l.slice(1).toLowerCase();
 
 function PreviewCard({ s }: { s: Study }) {
   return (
-    <div className="rounded-2xl border border-white/15 bg-[#0B1110]/90 p-3.5 shadow-2xl backdrop-blur-xl">
+    <div className="rounded-2xl border border-white/15 bg-[#080B09]/90 p-3.5 shadow-2xl backdrop-blur-xl">
       <p className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[.16em] text-white/60"><span className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />Day {s.day} · {s.category}</p>
       <p className="mt-1.5 font-display text-lg font-bold leading-tight">{s.company}</p>
       <p className="mt-1 line-clamp-2 text-[13px] text-white/80">{s.title}</p>
@@ -325,7 +325,7 @@ function StudyPanel({ s, index, total, filtered, onPrev, onNext, onClose }: { s:
   const flags = (["prd", "experiment"] as HasKey[]).filter((k) => hasFlag(s, k));
   return (
     <aside aria-label={`Day ${s.day}: ${s.company}`} data-testid="study-panel"
-      className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 flex max-h-[56svh] flex-col rounded-t-3xl border-t border-white/10 bg-[#0B1110]/92 text-ink shadow-2xl backdrop-blur-xl side:inset-x-auto side:bottom-4 side:right-[max(1rem,env(safe-area-inset-right))] side:top-[76px] side:max-h-none side:w-[min(440px,40vw)] side:rounded-3xl side:border">
+      className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 flex max-h-[56svh] flex-col rounded-t-3xl border-t border-white/10 bg-[#080B09]/92 text-ink shadow-2xl backdrop-blur-xl side:inset-x-auto side:bottom-4 side:right-[max(1rem,env(safe-area-inset-right))] side:top-[76px] side:max-h-none side:w-[min(440px,40vw)] side:rounded-3xl side:border">
       <header className="flex items-start justify-between gap-3 border-b border-white/10 px-5 pb-4 pt-4">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[.16em] text-white/60"><span className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />Day {s.day} · {s.category} (derived)</p>
@@ -373,7 +373,7 @@ function StudyBrowser({ flat, why, filter, shown, selected, onFilter, onPick, on
 
   return (
     <section aria-label="Case studies" data-testid="study-browser" onKeyDown={(e) => { if (e.key === "Escape" && !flat) { e.stopPropagation(); onClose(); } }}
-      className={cx("flex flex-col text-white", flat ? "absolute inset-0 z-10 overflow-y-auto px-4 pb-16 pt-24 sm:px-8" : "absolute bottom-4 left-4 top-[76px] z-20 w-[min(400px,calc(100%-2rem))] rounded-3xl border border-white/10 bg-[#0B1110]/94 backdrop-blur-xl")}>
+      className={cx("flex flex-col text-white", flat ? "absolute inset-0 z-10 overflow-y-auto px-4 pb-16 pt-24 sm:px-8" : "absolute bottom-4 left-4 top-[76px] z-20 w-[min(400px,calc(100%-2rem))] rounded-3xl border border-white/10 bg-[#080B09]/94 backdrop-blur-xl")}>
       <div className={cx(!flat && "border-b border-white/10 p-4")}>
         {flat && <><h1 className="font-display text-4xl font-bold">{studies.length} product case studies</h1><p className="mt-2 max-w-2xl text-white/70">{why}</p>
           {onStart3d && <button type="button" onClick={onStart3d} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-green/50 px-5 text-sm text-green hover:bg-green/10"><Icon name="explore" size={16} />Start the 3D Earth anyway</button>}</>}
@@ -424,7 +424,7 @@ function StudyBrowser({ flat, why, filter, shown, selected, onFilter, onPick, on
 }
 
 /* ---------------------------------------------------------------- the solar system: list, panel, 2D page */
-const TONE_DOT: Record<Planet["tone"], string> = { green: "#6BE39A", cyan: "#35D6D0", amber: "#F2C14E", violet: "#A98BFF" };
+const TONE_DOT: Record<Planet["tone"], string> = { green: "#B7FF35", cyan: "#35D6D0", amber: "#F2C14E", violet: "#A98BFF" };
 
 /** Every body in orbit order: the keyboard / screen-reader way into the system (a rail on wide screens, a strip on phones). */
 function PlanetRail({ current, onPick, onFocus, onBlur }: { current: string | null; onPick: (s: string) => void; onFocus: (s: string) => void; onBlur: () => void }) {
@@ -478,7 +478,7 @@ function PlanetPanel({ p, onClose, onEarth, onPrev, onNext }: { p: Planet; onClo
   const i = planets.indexOf(p);
   return (
     <aside aria-label={`${p.name}: planet details`} data-testid="planet-panel" data-planet={p.slug}
-      className="pointer-events-auto absolute inset-x-0 bottom-0 z-30 flex max-h-[58svh] flex-col rounded-t-3xl border-t border-white/10 bg-[#0B1110]/94 text-ink shadow-2xl backdrop-blur-xl side:inset-x-auto side:bottom-4 side:right-[max(1rem,env(safe-area-inset-right))] side:top-[76px] side:max-h-none side:w-[min(420px,38vw)] side:rounded-3xl side:border">
+      className="pointer-events-auto absolute inset-x-0 bottom-0 z-30 flex max-h-[58svh] flex-col rounded-t-3xl border-t border-white/10 bg-[#080B09]/94 text-ink shadow-2xl backdrop-blur-xl side:inset-x-auto side:bottom-4 side:right-[max(1rem,env(safe-area-inset-right))] side:top-[76px] side:max-h-none side:w-[min(420px,38vw)] side:rounded-3xl side:border">
       <header className="flex items-start justify-between gap-3 border-b border-white/10 px-5 pb-4 pt-4">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[.16em] text-white/60">

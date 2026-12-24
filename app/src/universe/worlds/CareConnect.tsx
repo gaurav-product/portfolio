@@ -78,7 +78,7 @@ export function CareConnectScene({ d, m, tier, events }: { d: Destination; m: Ma
 
   return (
     <group>
-      <hemisphereLight args={["#D7F3FF", "#0B1110", 0.5]} />
+      <hemisphereLight args={["#D7F3FF", "#080B09", 0.5]} />
       <directionalLight position={[-14, 6, 10]} intensity={1.7} color="#FFD9B0" />
       <pointLight position={[-5.5, 3, 1]} intensity={14} distance={14} color="#FFB36B" />
       <pointLight position={[5.5, 2, 1]} intensity={12} distance={12} color={accent} />

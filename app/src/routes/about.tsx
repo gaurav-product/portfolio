@@ -111,7 +111,7 @@ export default function About() {
                   <header className="flex items-center gap-3 border-b border-line-soft bg-raise/40 px-5 py-4">
                     {c.logo
                       ? <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white p-1.5"><img src={asset(c.logo)} alt="" width={28} height={28} className="size-7" /></span>
-                      : <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl border border-line font-display text-sm font-bold text-green">{c.issuer.split(/\s+/).map((w) => w[0]).join("").slice(0, 3)}</span>}
+                      : <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl border border-line font-display text-sm font-bold text-ink">{c.issuer.split(/\s+/).map((w) => w[0]).join("").slice(0, 3)}</span>}
                     <div className="min-w-0">
                       <h3 className="font-display text-lg font-bold leading-tight">{c.issuer}</h3>
                       <p className="font-mono text-[11px] uppercase tracking-[.12em] text-dim">{c.items.length} {c.items.length === 1 ? "certificate" : "certificates"} · {span}</p>
@@ -157,8 +157,8 @@ export default function About() {
               <li key={w.title} className="card p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-medium">{w.title}</span><Pill tone={w.status === "VERIFIED" ? "green" : "amber"}>{w.status}</Pill></div>
                 <p className="mt-1 text-sm text-muted">{w.detail}</p>
-                {w.href.startsWith("http") ? <a href={w.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-green underline underline-offset-4">Open on LinkedIn</a>
-                  : <Link to={w.href} className="mt-3 inline-block text-sm text-green underline underline-offset-4">Open the library</Link>}
+                {w.href.startsWith("http") ? <a href={w.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-ink underline underline-offset-4">Open on LinkedIn</a>
+                  : <Link to={w.href} className="mt-3 inline-block text-sm text-ink underline underline-offset-4">Open the library</Link>}
               </li>
             ))}
           </ul>

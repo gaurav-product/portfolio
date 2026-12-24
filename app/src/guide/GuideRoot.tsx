@@ -46,6 +46,21 @@ export const NUDGES = [
   "Ask me in Hindi too — main samajh jaata hoon!",
 ];
 
+const READABLE = "a,button,input,select,textarea,label,p,li,dt,dd,h1,h2,h3,h4,h5,h6,figcaption,img,td,th,summary";
+/** True when a link, control or text sits under any of nine points of Oz's box (Oz's own subtree excluded). */
+function readableUnder(box: DOMRect, self: HTMLElement | null) {
+  for (const fx of [0.15, 0.5, 0.85]) for (const fy of [0.15, 0.5, 0.85]) {
+    const x = box.left + box.width * fx, y = box.top + box.height * fy;
+    if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
+    for (const el of document.elementsFromPoint(x, y)) {
+      if (self && self.contains(el)) continue;
+      const r = el.closest(READABLE);
+      if (r && (r.tagName === "IMG" || (r.textContent ?? "").trim())) return true;
+    }
+  }
+  return false;
+}
+
 export function GuideRoot() {
   const [state, dispatch] = useReducer(next, "sleeping" as GuideState);
   const [open, setOpenRaw] = useState(false);
@@ -101,11 +116,13 @@ export function GuideRoot() {
         }));
       }
       if (!box || !narrow.matches || pos) { setAvoid(false); document.documentElement.dataset.ozChecked = ""; return; }
-      const hit = Array.from(document.querySelectorAll("[data-oz-avoid]")).some((el) => {
+      const marked = Array.from(document.querySelectorAll("[data-oz-avoid]")).some((el) => {
         const r = el.getBoundingClientRect();
         // LEAD: step aside slightly before content scrolls under Oz, so its 300 ms fade is done when it arrives
         return r.width > 0 && r.right > box.left && r.left < box.right && r.bottom > box.top - LEAD && r.top < box.bottom + LEAD;
       });
+      // any text or link under Oz's resting spot also sends it aside: on a phone Oz never covers content
+      const hit = marked || readableUnder(box, host.current);
       setAvoid(hit);
       document.documentElement.dataset.ozChecked = ""; // until this first check, CSS keeps Oz hidden on narrow screens (no flash over the intro)
     };

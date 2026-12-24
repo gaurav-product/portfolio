@@ -18,17 +18,17 @@ export function ExperienceList({ compact = false }: { compact?: boolean }) {
       </li>
       {experience.map((r) => (
         <li key={r.id} className="relative">
-          <span className="absolute -left-[31px] top-7 size-3 rounded-full bg-green ring-4 ring-bg sm:-left-[47px]" aria-hidden />
+          <span className="absolute -left-[31px] top-7 size-3 rounded-full bg-ink ring-4 ring-bg sm:-left-[47px]" aria-hidden />
           <article className="card p-6" data-testid="role">
             <div className="flex flex-wrap items-center gap-2"><span className="label">{r.period}</span>{r.type && <Pill tone="green">{r.type}</Pill>}</div>
-            <h3 className="mt-3 font-display text-2xl font-bold"><Link to={`/experience/${r.id}`} className="hover:text-green">{r.role}</Link></h3>
+            <h3 className="mt-3 font-display text-2xl font-bold"><Link to={`/experience/${r.id}`} className="hover:text-ink">{r.role}</Link></h3>
             {r.focus && <p className="mt-1 text-ink/85">{r.focus}</p>}
             <p className="text-muted">{r.employer} · {r.location}</p>
             {!compact && r.work.length > 0 && <ul className="mt-4 grid list-disc gap-1.5 pl-5 text-[#C9D2CD] marker:text-muted">{r.work.map((w) => <li key={w}>{w}</li>)}</ul>}
             {compact && r.work.length > 0 && <p className="mt-3 text-[#C9D2CD]">{r.work[0]}</p>}
             {r.outcomes.length > 0 && <ul className="mt-4 flex flex-wrap gap-2">{r.outcomes.map((o) => <li key={o.label}><span className="inline-flex items-baseline gap-1.5 rounded-full border border-line-soft bg-raise/60 px-3 py-1 text-[13px] text-muted"><b className="font-semibold text-ink">{o.value}</b>{o.label}</span></li>)}</ul>}
             <div className="mt-5 flex flex-wrap items-center gap-4">
-              <Link to={`/experience/${r.id}`} className="inline-flex min-h-6 items-center gap-1.5 text-sm font-medium text-green">Role details <Icon name="arrow" size={16} /></Link>
+              <Link to={`/experience/${r.id}`} className="inline-flex min-h-6 items-center gap-1.5 text-sm font-medium text-ink">Role details <Icon name="arrow" size={16} /></Link>
               {r.related.map((s) => <Link key={s} to={`/projects/${s}`} className="min-h-6 text-sm text-muted underline underline-offset-4 hover:text-ink">Evamastu</Link>)}
             </div>
           </article>
