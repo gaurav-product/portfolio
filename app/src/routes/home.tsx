@@ -55,7 +55,7 @@ export default function Home() {
       <section aria-labelledby="r2p-h" className="border-y border-line-soft py-20 lg:py-24">
         <Container wide>
           <SectionHeader id="r2p-h" eyebrow="How I work" title="From research to product"
-            intro="Notes become themes, themes become a one-page PRD, and the PRD becomes a screen someone can test." />
+            intro="One real example, CareConnect: notes became themes, themes became a one-page PRD, and the PRD became a screen someone can test." />
           <ResearchToProduct />
         </Container>
       </section>

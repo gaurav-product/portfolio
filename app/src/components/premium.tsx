@@ -161,6 +161,7 @@ const LEAD: Record<ProjectGroup, string[]> = {
 };
 const isProject = (w: Item): w is Project & { group: ProjectGroup } => "kind" in w;
 const hrefOf = (w: Item) => (isProject(w) ? (w.slug === "90-day-case-studies" ? "/research" : `/projects/${w.slug}`) : w.href);
+const metaLine = (w: Item) => (isProject(w) && w.workLine) || `${statusText(w.status)} · ${w.period}`;
 const sub = (w: Item) => (isProject(w) ? w.subtitle : w.oneLine.split(". ")[0] + ".");
 
 export function WorkIndex() {
@@ -208,7 +209,7 @@ export function WorkIndex() {
         <div className="mx-auto max-w-[1440px] px-4 pb-8 pt-12 sm:px-6 lg:px-10 lg:pt-16">
           <h1 id="p-work-t" className={cx("font-display font-bold tracking-[-.03em]", "text-5xl sm:text-6xl")}>Work</h1>
           <p className={cx("mt-4 max-w-[60ch] text-lg leading-relaxed", "text-muted")}>
-            {ALL.length} pieces in seven groups. Each says what it is: paid work, a product I'm building, a take-home assignment, a workshop or a private tool. <span className="hl">Screenshots are real</span>; where there is none, the cover says why.
+            {ALL.length} pieces in seven groups. Each says what it is: paid work, a product I'm building, a challenge entry, a take-home assignment or a private tool. <span className="hl">Screenshots are real</span>; where there is none, the cover says why.
           </p>
         </div>
       </div>
@@ -300,7 +301,7 @@ function LeadCard({ w, wide }: { w: Item; wide: boolean }) {
     <li className={cx(wide && "lg:col-span-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10")}>
       <div className={cx(wide && "lg:col-span-6", !FRAMES[w.slug] && "max-sm:hidden")}>{visual}</div>
       <div className={cx(FRAMES[w.slug] ? "mt-5" : "sm:mt-5", wide && "lg:col-span-5 lg:col-start-8 lg:mt-0")}>
-        <p className="mono-label text-muted">{statusText(w.status)} · {w.period}</p>
+        <p className="mono-label text-muted">{metaLine(w)}</p>
         <h3 className={cx("mt-2 font-display font-bold tracking-tight", "text-2xl sm:text-3xl")}>{title}</h3>
         {!FRAMES[w.slug] && <NoShotLine slug={w.slug} />}
         <p className="mt-2 max-w-[60ch] leading-relaxed text-[#D7DEDA]">{w.oneLine}</p>
@@ -317,10 +318,10 @@ function Row({ w }: { w: Item }) {
       : <Link to={href} className="font-semibold text-ink hover:underline">{w.name}</Link>
     : <span className="font-semibold text-ink">{w.name}</span>;
   return (
-    <li className="grid gap-1 py-4 sm:grid-cols-[minmax(10rem,14rem)_1fr_auto] sm:items-baseline sm:gap-6">
+    <li className="grid gap-1 py-4 sm:grid-cols-[minmax(9rem,12rem)_1fr] sm:items-baseline sm:gap-x-6 lg:grid-cols-[minmax(10rem,14rem)_1fr_minmax(0,20rem)]">
       <p className="text-[17px]">{name}</p>
       <p className="text-[15px] leading-relaxed text-muted">{sub(w)}{!isProject(w) && w.linkNote && <span className="block text-[13.5px]">{w.linkNote}</span>}</p>
-      <p className="mono-label text-muted sm:text-right">{statusText(w.status)} · {w.period}</p>
+      <p className="mono-label text-muted sm:col-start-2 lg:col-start-auto lg:text-right">{metaLine(w)}</p>
     </li>
   );
 }

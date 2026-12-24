@@ -120,11 +120,11 @@ test("J24 Work — seven groups; every piece has a status, and a link or a note 
   // every project page is reachable from Work
   for (const p of projects) await expect(page.locator(p.slug === "90-day-case-studies" ? `#p-work a[href$="/research"]` : `#p-work a[href$="/projects/${p.slug}"]`).first()).toBeAttached();
   // group filter (Flip-animated), kept in the URL and restored by All
-  await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /Academic and workshops/ }).click();
-  await expect(page).toHaveURL(/group=academic/);
+  await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /Competitions and challenges/ }).click();
+  await expect(page).toHaveURL(/group=challenges/);
   await expect(groups).toHaveCount(1);
-  await expect(groups.first()).toContainText("PhonePe Smart Spend Coach");
-  await expect(groups.first()).toContainText("ShopLedger");
+  await expect(groups.first()).toContainText("RupeeRadar");
+  await expect(groups.first()).toContainText("Build with Codex · OpenAI × GeeksforGeeks · Dec 2026 · Participant");
   await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /^All/ }).click();
   await expect(groups).toHaveCount(7);
   // search

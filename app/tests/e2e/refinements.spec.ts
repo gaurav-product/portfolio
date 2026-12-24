@@ -30,6 +30,35 @@ test("J13 reduced motion: the four research-to-product steps are all on screen, 
   await ctx.close();
 });
 
+test("J13b research to product: a swipe row on phones; on wide screens the note copies land on their themes and are cleaned up", async ({ browser }) => {
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await phone.newPage();
+  await p.goto("/");
+  const list = p.getByTestId("research-to-product");
+  await expect(list.locator("[data-step]")).toHaveCount(4);
+  expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth + 100)).toBe(true);
+  expect(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  await expect(list).toHaveAttribute("tabindex", "0");
+  await phone.close();
+
+  const wide = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const w = await wide.newPage();
+  const errs: string[] = []; w.on("pageerror", (e) => errs.push(e.message));
+  await w.goto("/?nointro");
+  await w.waitForLoadState("networkidle");
+  const top = await w.evaluate(() => document.querySelector("[data-testid=research-to-product]")!.closest("section")!.getBoundingClientRect().top + scrollY);
+  await w.evaluate((y) => scrollTo(0, y + 1600), top);
+  await expect.poll(() => w.evaluate(() => getComputedStyle(document.querySelector("[data-screen]")!).clipPath)).toMatch(/inset\(0(%|px)?\)|none/);
+  // every slot ends fully visible; the travelling copies are hidden and never announced
+  expect(await w.locator("[data-slot]").evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity))).toEqual(["1", "1", "1"]);
+  expect(await w.locator("[data-notes] > [aria-hidden=true]").evaluateAll((els) => els.every((e) => getComputedStyle(e).opacity === "0"))).toBe(true);
+  // leaving the page removes the copies
+  await w.getByRole("link", { name: "Experience", exact: true }).first().click();
+  await expect(w.locator("[data-notes] > [aria-hidden=true]")).toHaveCount(0);
+  expect(errs).toEqual([]);
+  await wide.close();
+});
+
 test("J14 recruiter mode loads no film, 3D or diagram code", async ({ page }) => {
   const heavy: string[] = [];
   page.on("request", (r) => { if (/\.mp4|Scene-|mermaid|corpus-/.test(r.url())) heavy.push(r.url()); });

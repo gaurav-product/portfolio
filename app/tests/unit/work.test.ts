@@ -16,9 +16,9 @@ describe("the Work page: seven groups", () => {
     const g = (s: string) => all.find((w) => w.slug === s)!.group;
     expect(g("evamastu")).toBe("professional");
     for (const s of ["aaroh", "sehatbench", "careconnect", "ghargyaan", "nexus", "proofflow"]) expect(g(s), s).toBe("building");
-    expect(g("rupee-radar")).toBe("challenges");
+    for (const s of ["rupee-radar", "shopledger"]) expect(g(s), s).toBe("challenges");
     for (const s of ["oauth-setup-navigator", "composio-app-research", "vetready"]) expect(g(s), s).toBe("take-home");
-    for (const s of ["phonepe-smart-spend-coach", "shopledger"]) expect(g(s), s).toBe("academic");
+    expect(g("phonepe-smart-spend-coach")).toBe("academic");
     for (const s of ["jobhunter-os", "gaurav-os"]) expect(g(s), s).toBe("tools");
     for (const s of ["90-day-case-studies", "the-teardown"]) expect(g(s), s).toBe("writing");
   });
@@ -28,7 +28,15 @@ describe("the Work page: seven groups", () => {
     expect(text).not.toMatch(/whizhack/i);
     expect(text).not.toMatch(/bug-finder|pm-automation-archive/);
   });
-  it("take-homes and the workshop say plainly whose work it was", () => {
+  it("competitions show event, date and result, never a rank or a win", () => {
+    const sl = projects.find((p) => p.slug === "shopledger")!;
+    expect(sl.kindLabel).toBe("Build with Codex · OpenAI × GeeksforGeeks · Dec 2026 · Participant");
+    expect(sl.workLine).toBe(sl.kindLabel);
+    for (const p of projects.filter((x) => x.group === "challenges")) expect(p.workLine, p.slug).toContain(p.period);
+    expect(projects.find((p) => p.slug === "rupee-radar")!.workLine).toBe("AI engineering challenge · Jun 2026 · Prototype · not deployed");
+    for (const p of projects.filter((x) => x.group === "challenges")) expect(JSON.stringify(p), p.slug).not.toMatch(/\b(winner|won|finalist|runner-up|rank(ed)?|1st|2nd|3rd)\b/i);
+  });
+  it("take-homes and the challenge say plainly whose work it was", () => {
     for (const p of projects.filter((x) => x.group === "take-home")) expect(p.role, p.slug).toMatch(/not employment/);
     expect(projects.find((p) => p.slug === "shopledger")!.highlights[0].text).toMatch(/did not write the original app/);
     expect(workNotes.find((w) => w.slug === "vetready")!.oneLine).toMatch(/Take-home assignment/);

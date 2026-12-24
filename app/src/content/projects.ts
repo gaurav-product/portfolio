@@ -311,6 +311,7 @@ export const projects: Project[] = [
     subtitle: "AI-assisted bank-statement analysis",
     kind: "independent",
     kindLabel: "Independent build · AI engineering challenge",
+    workLine: "AI engineering challenge · Jun 2026 · Prototype · not deployed",
     role: "Solo build to a challenge brief",
     period: "Jun 2026",
     status: "PROTOTYPE · NOT DEPLOYED",
@@ -468,14 +469,15 @@ export const projects: Project[] = [
   /* ---------------------------------------------------------- SHOPLEDGER */
   {
     slug: "shopledger",
-    group: "academic",
+    group: "challenges",
     name: "ShopLedger",
     subtitle: "Fixing a legacy shop billing app with Codex",
-    kind: "academic",
-    kindLabel: "Workshop · OpenAI × GeeksforGeeks \"Build with Codex\"",
-    role: "Workshop participant: fixed and tested someone else's app",
+    kind: "independent",
+    kindLabel: "Build with Codex · OpenAI × GeeksforGeeks · Dec 2026 · Participant",
+    workLine: "Build with Codex · OpenAI × GeeksforGeeks · Dec 2026 · Participant",
+    role: "Participant: fixed and tested someone else's app",
     period: "Dec 2026",
-    status: "WORKSHOP EXERCISE",
+    status: "CHALLENGE · PARTICIPANT",
     statusTone: "violet",
     oneLine: "A 2021 point-of-sale app for an Indian shop, with GST invoices, stock and customer credit. I did not write it. I fixed its billing, stock and credit bugs and added the tests that prove the fixes.",
     categories: ["Product Management"],
@@ -488,10 +490,10 @@ export const projects: Project[] = [
       { text: "Invoices now use the same pricing as checkout, so the GST and coupon totals on the invoice match what the customer paid", status: "VERIFIED", sources: ["repo-shopledger"] },
       { text: "13 automated tests for coupons, stock limits, cancellations and customer-credit settlement, run on every push", status: "VERIFIED", sources: ["repo-shopledger"] },
     ],
-    limits: ["A workshop exercise on sample data, not a shop's real system.", "I did not write the original app."],
+    limits: ["A challenge exercise on sample data, not a shop's real system.", "I did not write the original app.", "The result is taking part and the completion certificate, nothing more."],
     sections: [
       { key: "summary", title: "Executive summary", sources: ["repo-shopledger"], blocks: [
-        { p: "At the OpenAI × GeeksforGeeks \"Build with Codex\" workshop, the task was to take over a legacy app and make it trustworthy. ShopLedger is a small Node and Express point-of-sale app for an Indian shop: billing, stock, customer credit (khata), GST invoices, coupons and reports. Other people wrote it in 2021." },
+        { p: "I took part in Build with Codex, run by OpenAI and GeeksforGeeks in December 2026, and received the completion certificate. The task was to take over a legacy app and make it trustworthy. ShopLedger is a small Node and Express point-of-sale app for an Indian shop: billing, stock, customer credit (khata), GST invoices, coupons and reports. Other people wrote it in 2021." },
         { p: "I worked with Codex to find where the money and stock could go wrong, fixed those places and wrote tests for each fix." },
       ]},
       { key: "execution", title: "What I changed", sources: ["repo-shopledger"], blocks: [

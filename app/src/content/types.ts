@@ -36,7 +36,7 @@ export type ProjectStatus =
   | "PROFESSIONAL · TEAM PRODUCT"
   | "OPEN SOURCE · v0.1 · NOT MEDICALLY VALIDATED"
   | "TAKE-HOME ASSIGNMENT"
-  | "WORKSHOP EXERCISE"
+  | "CHALLENGE · PARTICIPANT"
   | "RESEARCH STAGE · NOT VALIDATED";
 
 export type Block =
@@ -88,6 +88,8 @@ export interface Project {
   featured: boolean;
   /** The first screen of a project page and its homepage card: every line drawn from the case study. */
   brief?: { problem: string; did: string; decision: string; result: string };
+  /** Work-page line for competition entries: event, date and result (never a rank unless Gaurav gave one). */
+  workLine?: string;
 }
 
 /** The seven groups of the Work page. Each piece of work sits in exactly one. */
@@ -96,7 +98,7 @@ export const PROJECT_GROUPS = [
   { id: "building", label: "Products I'm building" },
   { id: "challenges", label: "Competitions and challenges" },
   { id: "take-home", label: "Take-home assignments" },
-  { id: "academic", label: "Academic and workshops" },
+  { id: "academic", label: "Academic" },
   { id: "tools", label: "Tools I built for myself" },
   { id: "writing", label: "Research and writing" },
 ] as const;
