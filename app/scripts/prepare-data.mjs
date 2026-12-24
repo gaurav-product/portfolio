@@ -37,7 +37,9 @@ export const CORRECTIONS = [
 ];
 
 const BANNED = [
-  [/Maharaja Agrasen/i, "Superseded MCA institution — CV: Chaudhary Charan Singh University, Meerut"],
+  [/Chaudhary Charan Singh|\bCCSU\b/i, "Removed MCA institution — owner's facts (Dec 2026): Maharaja Agrasen Himalayan Garhwal University"],
+  [/Associate Product Manager\s*[—–-]\s*Adhyatm|"what":\s*"Associate Product Manager"|role:\s*"Associate Product Manager"/, "Associate Product Manager is a role Gaurav is applying for, never one he held"],
+  [/AI-Enabled Product Management/i, "Programme renamed: Future-Ready Product Management with Applied AI Program"],
   [/\+91[\s\d]{6,}/, "Private phone number must not be public"],
   [/validated the MVP/i, "Aaroh is a prototype; nothing is validated with live users"],
   [/SHIPPED — BUILD & EVALUATION COMPLETE/, "GharGyaan is a working prototype in demo mode, not shipped"],

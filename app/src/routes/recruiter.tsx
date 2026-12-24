@@ -16,8 +16,8 @@ export const meta = () => seo("Recruiter Mode", `${profile.name} in 30 seconds: 
 /** A lens only reorders and emphasises existing content. It never adds any. */
 const LENSES: { id: string; label: string; projects: Partial<Record<ProjectCategory, number>>; caps: CapabilityCategory[]; why: string }[] = [
   { id: "all", label: "All roles", projects: { "Professional Projects": 3, Healthcare: 1, "Product Management": 1 }, caps: ["Discovery", "Execution", "Analytics", "AI", "Healthcare"], why: "Default ordering: employment first, then the strongest independent and academic work." },
-  { id: "apm", label: "Associate Product Manager", projects: { "Professional Projects": 4, "Product Management": 2, Research: 1 }, caps: ["Execution", "Discovery", "Product Strategy", "Analytics"], why: "Ownership from discovery to release, prioritization and delivery come first." },
-  { id: "analyst", label: "Product Analyst", projects: { Analytics: 4, Growth: 3, "Professional Projects": 2 }, caps: ["Analytics", "Growth", "Discovery"], why: "Funnel, cohort and experiment work come first." },
+  { id: "apm", label: "Associate Product Manager (applying for)", projects: { "Professional Projects": 4, "Product Management": 2, Research: 1 }, caps: ["Execution", "Discovery", "Product Strategy", "Analytics"], why: "Requirements writing, prioritization and the PRD work come first. This is a role Gaurav is applying for, not one he has held." },
+  { id: "analyst", label: "Product Analyst", projects: { Analytics: 4, Growth: 3, "Professional Projects": 2 }, caps: ["Analytics", "Growth", "Discovery"], why: "Funnel analysis and experiment design come first." },
   { id: "ai", label: "AI Product", projects: { AI: 4, Healthcare: 1 }, caps: ["AI", "Healthcare", "Product Strategy"], why: "Guardrails, evaluation and AI product boundaries come first." },
   { id: "health", label: "Healthcare Product", projects: { Healthcare: 4, "Professional Projects": 1 }, caps: ["Healthcare", "AI", "Discovery"], why: "Health products and safety design come first." },
   { id: "research", label: "Product Research", projects: { Research: 4, "Professional Projects": 1, Healthcare: 1 }, caps: ["Discovery", "Analytics", "Communication & Collaboration"], why: "Interviews, synthesis and the 90-study corpus come first." },
@@ -71,12 +71,13 @@ export default function Recruiter() {
       </section>
 
       <section aria-labelledby="timeline-h" className="mt-10">
-        <h2 id="timeline-h" className="label mb-4">Career timeline (employment)</h2>
+        <h2 id="timeline-h" className="label mb-4">Career timeline (employment, newest first)</h2>
         <ol className="grid gap-3 lg:grid-cols-3">
           {experience.map((r) => (
             <li key={r.id}><Link to={`/experience/${r.id}`} className="card card-link block h-full p-5">
               <span className="label">{r.period}</span>
               <span className="mt-2 block font-display text-lg font-bold">{r.role}</span>
+              {r.focus && <span className="block text-sm text-ink/85">{r.focus}</span>}
               <span className="block text-sm text-muted">{r.employer} · {r.location}</span>
               {detail && <ul className="mt-3 grid gap-1.5 text-sm text-[#C9D2CD]">{r.work.map((w) => <li key={w}>· {w}</li>)}</ul>}
             </Link></li>

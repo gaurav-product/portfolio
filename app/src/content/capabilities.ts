@@ -9,6 +9,7 @@
  *   - "Not yet evidenced"        — listed for completeness; no claim made
  * There are no proficiency percentages.
  */
+import { ASK_ROLE_ID, LYBL_ROLE_ID } from "./roles";
 
 export type CapabilityCategory =
   | "Product Strategy" | "Discovery" | "Execution" | "Analytics" | "Growth"
@@ -36,7 +37,7 @@ export interface Capability {
 const P = (slug: string, note: string): Evidence => ({ ref: `project:${slug}`, note });
 const R = (id: string, note: string): Evidence => ({ ref: `role:${id}`, note });
 const K = (id: string, note: string): Evidence => ({ ref: `corpus:${id}`, note });
-const APM = "apm-adhyatm-sadhna-kendra", INTERN = "pm-intern-adhyatm-sadhna-kendra", LYBL = "research-expert-lybl";
+const ASK = ASK_ROLE_ID, LYBL = LYBL_ROLE_ID;
 
 type Raw = [id: string, name: string, category: CapabilityCategory, definition: string, why: string, evidence?: Evidence[], limitation?: string];
 
@@ -45,13 +46,13 @@ const RAW: Raw[] = [
   ["problem-discovery", "Problem discovery", "Discovery", "Finding the problems worth solving before choosing a solution.", "Building the wrong thing well is the most expensive failure in product.", [P("careconnect", "Discovery showed finding an attendant was not the scarce problem; continuity after discharge was."), P("aaroh", "20+ interviews before a roadmap existed.")]],
   ["problem-framing", "Problem framing", "Discovery", "Stating a problem so that someone could disagree with it.", "A framing nobody can argue with is too vague to build against.", [P("careconnect", "Reframed from \"find a caregiver\" to \"prove the day's care happened\"."), K("problem", "Explicit problem statements in all 90 studies.")]],
   ["opportunity-identification", "Opportunity identification", "Discovery", "Spotting where an unmet need meets a feasible response.", "Separates interesting problems from ones a product can address.", [P("phonepe-smart-spend-coach", "The insight-to-action step identified as the opportunity."), K("decision", "Opportunity mapping in 82 studies.")]],
-  ["user-research", "User research", "Discovery", "Systematic study of users' behaviour, needs and context.", "Behaviour beats stated preference as a guide to what to build.", [R(LYBL, "30+ structured interviews; findings adopted across 3 feature iterations."), R(INTERN, "Parent and facilitator interviews for Evamastu.")]],
+  ["user-research", "User research", "Discovery", "Systematic study of users' behaviour, needs and context.", "Behaviour beats stated preference as a guide to what to build.", [R(LYBL, "30+ structured interviews; findings adopted across 3 feature iterations."), R(ASK, "Turned research insights into Evamastu program features and assessment components.")]],
   ["discovery-interviews", "Customer interviews", "Discovery", "Structured conversations with prospective users about their problems.", "The cheapest way to learn what a roadmap should contain.", [P("aaroh", "20+ customer discovery interviews."), R(LYBL, "30+ structured user interviews.")]],
-  ["stakeholder-interviews", "Stakeholder interviews", "Discovery", "Interviews with the people around the user — buyers, facilitators, operators.", "In many products the user is not the only person whose needs decide adoption.", [R(INTERN, "Parent and facilitator interviews shaped the first Evamastu brief.")]],
+  ["stakeholder-interviews", "Stakeholder interviews", "Discovery", "Interviews with the people around the user — buyers, facilitators, operators.", "In many products the user is not the only person whose needs decide adoption.", []],
   ["jtbd", "Jobs to Be Done", "Discovery", "Describing the progress a person is trying to make in a situation.", "Keeps a team focused on the outcome rather than the feature.", [K("insight", "JTBD and persona synthesis present in all 90 studies.")]],
   ["jtbd-interviews", "Jobs-to-be-Done interviews", "Discovery", "Interviews that reconstruct the moment someone chose a solution.", "Reveals the real competing alternatives.", [], "No JTBD-format interview is documented in public evidence."],
   ["personas", "User personas", "Discovery", "Evidence-based archetypes of target users.", "Gives a team a shared picture of who it is building for.", [K("users", "Persona sections present in all 90 studies."), P("phonepe-smart-spend-coach", "Primary persona: mid-career household financial manager, 33–45.")]],
-  ["segmentation", "User segmentation", "Discovery", "Dividing users into groups that behave differently.", "Averages hide the segment that is failing.", [R(APM, "Cohort-level analysis across 50+ participant cohorts."), P("careconnect", "Beachhead narrowed to one segment in one window.")]],
+  ["segmentation", "User segmentation", "Discovery", "Dividing users into groups that behave differently.", "Averages hide the segment that is failing.", [P("careconnect", "Beachhead narrowed to one segment in one window.")]],
   ["empathy-mapping", "Empathy mapping", "Discovery", "Mapping what a user says, thinks, does and feels.", "Surfaces gaps between stated and actual behaviour.", []],
   ["journey-mapping", "User journey mapping", "Discovery", "Mapping a user's steps, touchpoints and pain across a task.", "Shows where value is lost between steps.", [K("discovery", "User journey work present in all 90 studies."), P("careconnect", "Family and attendant journeys across the first 30 days.")]],
   ["pain-points", "Pain-point analysis", "Discovery", "Identifying and ranking the frictions users experience.", "Ranks where effort will matter most.", [K("problem", "Documented pain points in all 90 studies."), R(LYBL, "Onboarding drop-offs synthesised into recommendations.")]],
@@ -63,7 +64,7 @@ const RAW: Raw[] = [
   ["competitive-research", "Competitive research", "Discovery", "Studying alternatives users already have.", "Positioning only makes sense against the alternative.", [R(LYBL, "Ran competitive analysis."), P("nexus", "Research across 20 products shaped the thesis.")]],
   ["voc", "Voice of Customer", "Discovery", "Capturing customer language and feedback systematically.", "Customers' words make better requirements than a team's.", [R(LYBL, "Weekly insight reports from engagement and interviews.")]],
   ["qualitative-research", "Qualitative research", "Discovery", "Interviews, observation and synthesis of meaning.", "Explains why behaviour happens.", [R(LYBL, "Behavioural pattern synthesis from 30+ interviews.")]],
-  ["quantitative-research", "Quantitative research", "Discovery", "Measurement across many users.", "Shows how much and how often.", [R(APM, "Cohort analytics across 50+ cohorts."), R(LYBL, "Engagement tracked for 500+ users.")]],
+  ["quantitative-research", "Quantitative research", "Discovery", "Measurement across many users.", "Shows how much and how often.", [R(LYBL, "Engagement tracked for 500+ users.")]],
 
   /* --------------------------------------------------- PRODUCT STRATEGY */
   ["product-vision", "Product vision", "Product Strategy", "The future a product is trying to create.", "Aligns decisions that the roadmap cannot anticipate.", [P("aaroh", "Vision: understand, explain, recommend, support — never diagnose.")]],
@@ -78,46 +79,46 @@ const RAW: Raw[] = [
   ["business-model", "Business model", "Product Strategy", "How a product creates and captures value.", "A product without one is a project.", [K("strategy", "Business-model analysis across the case studies.")], "No business model has been validated on the independent builds."],
   ["monetization", "Monetization", "Product Strategy", "Choosing how and when to charge.", "Charging the wrong way can kill adoption.", [P("aaroh", "Commercial features deliberately sealed pending legal review.")], "No willingness-to-pay data exists."],
   ["gtm", "Go-to-market strategy", "Product Strategy", "How a product reaches its first users.", "Distribution is often harder than the product.", [P("careconnect", "Distribution options documented: discharge desks, physiotherapists, employer benefits.")], "Not executed."],
-  ["product-lifecycle", "Product lifecycle", "Product Strategy", "Managing a product from introduction through decline.", "Different stages need different metrics and bets.", [R(APM, "Discovery through release on Evamastu.")]],
+  ["product-lifecycle", "Product lifecycle", "Product Strategy", "Managing a product from introduction through decline.", "Different stages need different metrics and bets.", []],
   ["tradeoffs", "Strategic trade-offs", "Product Strategy", "Choosing what to give up, explicitly.", "Hidden trade-offs become surprises later.", [P("careconnect", "25 decisions logged with alternatives and trade-offs."), P("aaroh", "Each decision logged with what it gives up.")]],
   ["roadmap", "Strategic roadmap", "Product Strategy", "Sequencing bets over time against a goal.", "Communicates intent, not a delivery promise.", [P("aaroh", "RICE/MoSCoW-prioritized roadmap from discovery."), K("strategy", "Roadmaps across the case studies.")]],
   ["opportunity-sizing", "Opportunity sizing", "Product Strategy", "Estimating the value of solving a problem.", "Lets opportunities be compared.", [K("research", "Market sizing in 79 studies.")]],
   ["build-vs-buy", "Build vs buy", "Product Strategy", "Deciding what to build, buy or partner for.", "Focuses scarce engineering on what differentiates.", [P("careconnect", "D-02: own no supply, ever — sit on top of existing attendants.")]],
 
   /* ---------------------------------------------------------- EXECUTION */
-  ["roadmap-planning", "Product roadmap", "Execution", "Turning strategy into a sequenced plan.", "Makes trade-offs visible to the team.", [R(APM, "Roadmap discipline held with RICE and MoSCoW.")]],
+  ["roadmap-planning", "Product roadmap", "Execution", "Turning strategy into a sequenced plan.", "Makes trade-offs visible to the team.", []],
   ["quarterly-planning", "Quarterly planning", "Execution", "Committing a quarter's goals and capacity.", "Matches ambition to capacity.", []],
   ["mvp", "MVP definition", "Execution", "The smallest product that tests the riskiest assumption.", "Learning per unit of effort.", [P("careconnect", "MVP scoped to one beachhead in one window."), P("aaroh", "Prototype frozen once surface area outran evidence.")]],
-  ["feature-prioritization", "Feature prioritization", "Execution", "Ordering features by value, cost and risk.", "Capacity is always smaller than the backlog.", [R(APM, "12+ feature requests scored."), P("phonepe-smart-spend-coach", "5 candidates scored before one was designed.")]],
-  ["rice", "RICE", "Execution", "Reach × Impact × Confidence ÷ Effort.", "Forces explicit estimates instead of opinions.", [R(APM, "RICE on 12+ feature requests."), P("phonepe-smart-spend-coach", "RICE on 5 candidate features."), K("prioritization", "RICE and/or MoSCoW in 88 studies.")]],
-  ["moscow", "MoSCoW", "Execution", "Must, Should, Could, Won't.", "Makes scope cuts explicit.", [R(APM, "MoSCoW alongside RICE at Evamastu."), P("aaroh", "MoSCoW-prioritized roadmap.")]],
+  ["feature-prioritization", "Feature prioritization", "Execution", "Ordering features by value, cost and risk.", "Capacity is always smaller than the backlog.", [P("phonepe-smart-spend-coach", "5 candidates scored before one was designed.")]],
+  ["rice", "RICE", "Execution", "Reach × Impact × Confidence ÷ Effort.", "Forces explicit estimates instead of opinions.", [P("phonepe-smart-spend-coach", "RICE on 5 candidate features."), K("prioritization", "RICE and/or MoSCoW in 88 studies.")]],
+  ["moscow", "MoSCoW", "Execution", "Must, Should, Could, Won't.", "Makes scope cuts explicit.", [P("aaroh", "MoSCoW-prioritized roadmap.")]],
   ["ice", "ICE", "Execution", "Impact × Confidence × Ease.", "Fast scoring for experiments.", []],
   ["kano", "Kano Model", "Execution", "Classifying features as basic, performance or delight.", "Explains why some features matter only when absent.", []],
   ["impact-effort", "Impact vs effort", "Execution", "A two-axis quick prioritization.", "Finds quick wins and money pits.", []],
   ["value-complexity", "Value vs complexity", "Execution", "Weighing user value against delivery complexity.", "Keeps complexity honest.", []],
   ["cost-of-delay", "Cost of delay", "Execution", "The value lost by waiting.", "Sequencing by urgency, not just size.", []],
   ["dependency-mapping", "Dependency mapping", "Execution", "Making cross-team and technical dependencies explicit.", "Unmapped dependencies are where plans slip.", [P("aaroh", "Milestones gated on legal, backend and AI orchestrator dependencies.")]],
-  ["scope-management", "Scope management", "Execution", "Holding scope to the goal.", "Scope creep is the default.", [R(APM, "Prioritization used to cut scope creep."), P("aaroh", "Prototype frozen at 37 screens.")]],
-  ["prd", "Product Requirement Document", "Execution", "The written definition of what to build and why.", "One source of truth for the team.", [R(APM, "Wrote the full Evamastu PRD."), P("aaroh", "PRDs for intake, root-cause mapping and recommendations."), P("phonepe-smart-spend-coach", "PRD-lite for the winning feature."), K("prd", "PRD-style specs in 78 studies.")]],
+  ["scope-management", "Scope management", "Execution", "Holding scope to the goal.", "Scope creep is the default.", [P("aaroh", "Prototype frozen at 37 screens.")]],
+  ["prd", "Product Requirement Document", "Execution", "The written definition of what to build and why.", "One source of truth for the team.", [R(ASK, "Wrote the PRD for Evamastu, a team-built wellness platform."), P("aaroh", "PRDs for intake, root-cause mapping and recommendations."), P("phonepe-smart-spend-coach", "PRD-lite for the winning feature."), K("prd", "PRD-style specs in 78 studies.")]],
   ["prs", "Product requirement specifications", "Execution", "Detailed functional specifications.", "Removes ambiguity for engineering.", [K("prd", "Feature breakdowns and requirements in 78 studies.")]],
-  ["user-stories", "User stories", "Execution", "Requirements written from the user's point of view.", "Keeps the why attached to the what.", [R(INTERN, "User stories for the first assessment module.")]],
-  ["acceptance-criteria", "Acceptance criteria", "Execution", "Testable conditions for done.", "Done becomes checkable.", [R(INTERN, "Acceptance criteria for the first assessment module."), P("aaroh", "Criteria written against the never-diagnose rule.")]],
+  ["user-stories", "User stories", "Execution", "Requirements written from the user's point of view.", "Keeps the why attached to the what.", []],
+  ["acceptance-criteria", "Acceptance criteria", "Execution", "Testable conditions for done.", "Done becomes checkable.", [P("aaroh", "Criteria written against the never-diagnose rule.")]],
   ["functional-requirements", "Functional requirements", "Execution", "What the system must do.", "The contract with engineering.", [K("prd", "Present across PRD-style studies.")]],
   ["nfr", "Non-functional requirements", "Execution", "Performance, security, accessibility and reliability needs.", "Often decides whether a product is usable.", [P("careconnect", "Append-only records, role checks, parameterised SQL."), P("ghargyaan", "Accessibility checked with axe-core.")]],
   ["user-flows", "User flows", "Execution", "Step-by-step paths through a product.", "Reveals dead ends and edge cases.", [P("careconnect", "Family and attendant flows with failure states.")]],
   ["wireframes", "Wireframes", "Execution", "Low-fidelity layouts.", "Cheap to change.", []],
   ["prototypes", "Prototypes", "Execution", "Interactive models of a product.", "Lets users react before code.", [P("aaroh", "37-screen interactive prototype."), P("phonepe-smart-spend-coach", "5-screen Figma prototype tested with 7 users.")]],
-  ["backlog", "Backlog management", "Execution", "Keeping the backlog ordered and current.", "A stale backlog is a planning liability.", [R(APM, "Backlog grooming."), R(INTERN, "Built the initial backlog.")]],
-  ["sprint-planning", "Sprint planning", "Execution", "Committing a sprint's scope.", "Matches goals to capacity.", [R(APM, "Ran sprint planning.")]],
+  ["backlog", "Backlog management", "Execution", "Keeping the backlog ordered and current.", "A stale backlog is a planning liability.", []],
+  ["sprint-planning", "Sprint planning", "Execution", "Committing a sprint's scope.", "Matches goals to capacity.", []],
   ["sprint-reviews", "Sprint reviews", "Execution", "Demonstrating and inspecting sprint output.", "Feedback while it is cheap.", []],
   ["retrospectives", "Sprint retrospectives", "Execution", "Improving how the team works.", "Compounds team effectiveness.", []],
-  ["agile", "Agile", "Execution", "Iterative, feedback-driven delivery.", "Reduces the cost of being wrong.", [R(APM, "Agile sprint delivery on Evamastu.")]],
+  ["agile", "Agile", "Execution", "Iterative, feedback-driven delivery.", "Reduces the cost of being wrong.", []],
   ["scrum", "Scrum", "Execution", "An Agile framework of sprints and roles.", "A shared delivery rhythm.", [], "Sprint practices are documented; formal Scrum roles are not."],
   ["kanban", "Kanban", "Execution", "Flow-based work management.", "Limits work in progress.", []],
-  ["cross-functional", "Cross-functional collaboration", "Execution", "Working across design, engineering and business.", "Products are built by teams.", [R(APM, "Owned delivery from discovery through release.")]],
-  ["eng-handoff", "Engineering handoff", "Execution", "Transferring requirements to engineering clearly.", "Prevents rework.", [R(APM, "PRD and user stories for delivery.")]],
+  ["cross-functional", "Cross-functional collaboration", "Execution", "Working across design, engineering and business.", "Products are built by teams.", []],
+  ["eng-handoff", "Engineering handoff", "Execution", "Transferring requirements to engineering clearly.", "Prevents rework.", []],
   ["qa-uat", "QA and UAT", "Execution", "Testing quality and user acceptance.", "Defects found late cost more.", [P("careconnect", "Automated suite; 22 defects found and fixed across three iterations."), P("ghargyaan", "214-case evaluation suite.")]],
-  ["release-management", "Release management", "Execution", "Planning and coordinating releases.", "Releases are a product decision.", [R(APM, "Shipped Parent Dashboard, assessment and 4 games.")]],
+  ["release-management", "Release management", "Execution", "Planning and coordinating releases.", "Releases are a product decision.", []],
   ["change-management", "Change management", "Execution", "Helping users and teams adopt change.", "Shipped is not adopted.", []],
 
   /* ------------------------------------------------------------- DESIGN */
@@ -130,9 +131,9 @@ const RAW: Raw[] = [
   ["design-systems", "Design systems", "Design", "Reusable components and tokens.", "Consistency at speed.", [], "This portfolio's own design system is the current example; not a professional claim."],
   ["accessibility", "Accessibility", "Design", "Making products usable by everyone.", "Excluding users is a product failure.", [P("ghargyaan", "axe-core WCAG 2 A/AA: 0 violations on 9 pages."), P("careconnect", "Accessibility sweep: 0 issues.")]],
   ["responsive", "Responsive design", "Design", "Layouts that work at every size.", "Most users are on phones.", [P("ghargyaan", "Mobile-first PWA tested at 390 and 1280 px.")]],
-  ["onboarding", "Onboarding", "Design", "A new user's first experience.", "Most churn happens here.", [R(APM, "Onboarding redesign lifted consistency 20–25% in 6 weeks."), R(LYBL, "Onboarding drop-offs synthesised.")]],
+  ["onboarding", "Onboarding", "Design", "A new user's first experience.", "Most churn happens here.", [R(LYBL, "Onboarding drop-offs synthesised.")]],
   ["activation", "Activation", "Design", "The moment a user first gets value.", "Retention starts here.", [P("aaroh", "Activation defined — no data, no users.")]],
-  ["retention-design", "Retention", "Design", "Bringing users back because they get value.", "Growth without retention leaks.", [R(APM, "Consistency lift after onboarding redesign.")]],
+  ["retention-design", "Retention", "Design", "Bringing users back because they get value.", "Growth without retention leaks.", []],
   ["customer-journey", "Customer journey", "Design", "The end-to-end relationship with a product.", "Shows value and loss across touchpoints.", [K("discovery", "Journey work in all 90 studies.")]],
 
   /* ---------------------------------------------------------- ANALYTICS */
@@ -142,9 +143,9 @@ const RAW: Raw[] = [
   ["engagement", "Engagement", "Analytics", "How actively users use a product.", "A proxy for value delivered.", [R(LYBL, "Engagement tracked for 500+ users.")]],
   ["churn", "Churn", "Analytics", "Users or revenue lost over time.", "Retention's mirror image.", []],
   ["conversion", "Conversion", "Analytics", "The share of users who complete a step.", "Locates loss in a flow.", [P("phonepe-smart-spend-coach", "Stage conversions computed from case data.")]],
-  ["funnel-analysis", "Funnel analysis", "Analytics", "Measuring step-by-step conversion through a flow.", "Finds the step where value stops transferring.", [R(APM, "2 funnel drop-offs found."), P("phonepe-smart-spend-coach", "40,000-user case funnel; 4→5 prioritised.")]],
-  ["cohort-analysis", "Cohort analysis", "Analytics", "Comparing groups that started at the same time or condition.", "Averages hide failing cohorts.", [R(APM, "Cohort analytics across 50+ participant cohorts.")]],
-  ["segmentation-analytics", "Segmentation analysis", "Analytics", "Breaking metrics down by user group.", "Finds where effects differ.", [R(APM, "Segment before averaging.")]],
+  ["funnel-analysis", "Funnel analysis", "Analytics", "Measuring step-by-step conversion through a flow.", "Finds the step where value stops transferring.", [P("phonepe-smart-spend-coach", "40,000-user case funnel; 4→5 prioritised.")]],
+  ["cohort-analysis", "Cohort analysis", "Analytics", "Comparing groups that started at the same time or condition.", "Averages hide failing cohorts.", []],
+  ["segmentation-analytics", "Segmentation analysis", "Analytics", "Breaking metrics down by user group.", "Finds where effects differ.", []],
   ["dau-wau-mau", "DAU, WAU and MAU", "Analytics", "Daily, weekly and monthly active users.", "Basic usage health.", [], "No independent build has users to measure."],
   ["stickiness", "Stickiness", "Analytics", "DAU ÷ MAU — how habitual use is.", "Habit predicts retention.", []],
   ["time-to-value", "Time to value", "Analytics", "How long until a user first gets value.", "Shorter is usually better.", [P("phonepe-smart-spend-coach", "Median time-to-action as the secondary metric.")]],
@@ -154,8 +155,8 @@ const RAW: Raw[] = [
   ["aarrr", "AARRR funnel", "Analytics", "Acquisition, activation, retention, referral, revenue.", "A shared growth vocabulary.", []],
   ["event-tracking", "Event tracking", "Analytics", "Recording user actions as events.", "No events, no analytics.", [P("careconnect", "First-party analytics; no free text or readings recorded."), P("ghargyaan", "10 privacy-safe events.")]],
   ["instrumentation", "Instrumentation", "Analytics", "Designing what to measure before launch.", "Unmeasured launches teach nothing.", [P("aaroh", "Activation, retention and adoption defined before launch.")]],
-  ["dashboards", "Analytics dashboards", "Analytics", "Visualising product metrics.", "Makes trends visible to a team.", [R(APM, "Cohort analytics system.")]],
-  ["data-driven", "Data-driven decision-making", "Analytics", "Letting evidence decide.", "Opinions are cheap.", [R(APM, "Analysis drove the onboarding redesign."), R(LYBL, "Insight reports shaped sprint prioritization.")]],
+  ["dashboards", "Analytics dashboards", "Analytics", "Visualising product metrics.", "Makes trends visible to a team.", []],
+  ["data-driven", "Data-driven decision-making", "Analytics", "Letting evidence decide.", "Opinions are cheap.", [R(LYBL, "Insight reports shaped sprint prioritization.")]],
 
   /* -------------------------------------------------------------- GROWTH */
   ["hypothesis-development", "Hypothesis development", "Growth", "Turning an observation into a testable bet.", "Every experiment starts here.", [P("phonepe-smart-spend-coach", "Hypothesis tied to observation F-01 and the funnel.")]],
@@ -170,8 +171,8 @@ const RAW: Raw[] = [
   ["cro", "Conversion optimization", "Growth", "Improving conversion at a step.", "Small step changes compound.", [P("phonepe-smart-spend-coach", "Targets the 4→5 step.")]],
   ["growth-loops", "Growth loops", "Growth", "Self-reinforcing acquisition cycles.", "More durable than funnels.", []],
   ["referral-loops", "Referral loops", "Growth", "Users bringing in users.", "Lowers CAC.", []],
-  ["funnel-optimization", "Funnel optimization", "Growth", "Systematically reducing loss across a funnel.", "Most value is lost between steps.", [R(APM, "Redesign targeted the two drop-offs found.")]],
-  ["onboarding-optimization", "Onboarding optimization", "Growth", "Improving first-run completion and value.", "The highest-leverage growth surface.", [R(APM, "Onboarding redesign → +20–25% consistency.")]],
+  ["funnel-optimization", "Funnel optimization", "Growth", "Systematically reducing loss across a funnel.", "Most value is lost between steps.", []],
+  ["onboarding-optimization", "Onboarding optimization", "Growth", "Improving first-run completion and value.", "The highest-leverage growth surface.", []],
   ["retention-strategies", "Retention strategies", "Growth", "Deliberate efforts to keep users.", "Retention is the base of growth.", []],
   ["iteration", "Iteration", "Growth", "Changing one thing at a time and re-measuring.", "Learning compounds.", [P("careconnect", "Iteration 2 shipped no features — it tightened claims.")]],
 
@@ -203,8 +204,8 @@ const RAW: Raw[] = [
   ["caregiver-journey", "Caregiver journey", "Healthcare", "The family and attendant side of care.", "Caregivers carry most home care.", [P("careconnect", "Adult child and attendant journeys.")]],
   ["provider-workflow", "Provider workflow", "Healthcare", "How practitioners actually work.", "Products that fight workflow are abandoned.", [P("aaroh", "Practitioner panel across four disciplines.")]],
   ["digital-health-discovery", "Digital health discovery", "Healthcare", "Discovery for health products.", "Health problems carry safety and trust constraints.", [P("aaroh", "20+ discovery interviews."), K("healthcare", "24 healthcare or health-AI studies.")]],
-  ["health-onboarding", "Healthcare onboarding", "Healthcare", "First-run experiences for health products.", "Consent and trust start here.", [R(APM, "Evamastu onboarding redesign.")]],
-  ["patient-engagement", "Patient engagement", "Healthcare", "Sustained participation in care.", "Outcomes depend on it.", [R(APM, "Consistency as the engagement measure.")]],
+  ["health-onboarding", "Healthcare onboarding", "Healthcare", "First-run experiences for health products.", "Consent and trust start here.", []],
+  ["patient-engagement", "Patient engagement", "Healthcare", "Sustained participation in care.", "Outcomes depend on it.", []],
   ["post-discharge", "Post-discharge care", "Healthcare", "Care after leaving hospital.", "A high-risk transition.", [P("careconnect", "Product built for this window.")]],
   ["care-continuity", "Care continuity", "Healthcare", "Information that survives handoffs.", "Rotating staff reset care.", [P("careconnect", "Handover pack on every attendant change.")]],
   ["health-ia", "Health information architecture", "Healthcare", "Structuring health information for laypeople.", "Comprehension is safety.", [P("ghargyaan", "Do now · Avoid · Evidence · Watch for · Get help.")]],
@@ -224,14 +225,14 @@ const RAW: Raw[] = [
   ["github", "GitHub", "Technical", "Version control and public artefacts.", "Work you can inspect.", [P("90-day-case-studies", "Public case-study repository.")]],
 
   /* --------------------------------------- COMMUNICATION & COLLABORATION */
-  ["stakeholder-management", "Stakeholder management", "Communication & Collaboration", "Aligning people with different interests.", "Products need sponsors.", [R(INTERN, "Parent and facilitator input into the brief.")]],
+  ["stakeholder-management", "Stakeholder management", "Communication & Collaboration", "Aligning people with different interests.", "Products need sponsors.", []],
   ["cross-functional-comms", "Cross-functional communication", "Communication & Collaboration", "Clear communication across disciplines.", "Misunderstanding is the main source of rework.", [R(LYBL, "Weekly insight reports to the team.")]],
   ["documentation", "Product documentation", "Communication & Collaboration", "Writing that a team can act on.", "Decisions outlive meetings.", [P("ghargyaan", "16 product documents."), P("careconnect", "Problem, decisions, metrics and validation docs.")]],
   ["decision-log", "Decision logs", "Communication & Collaboration", "Recording decisions with context and trade-offs.", "Prevents relitigating.", [P("careconnect", "25 decisions with alternatives."), P("aaroh", "Decision log with evidence and trade-offs.")]],
   ["claim-register", "Claim registers", "Communication & Collaboration", "Grading conclusions by evidence strength.", "Stops anecdotes hardening into statistics.", [P("careconnect", "13 conclusions graded.")]],
   ["risk-register", "Risk registers", "Communication & Collaboration", "Tracking risks and mitigations.", "Makes risk visible early.", [K("risk", "Risk and mitigation analysis in all 90 studies.")]],
   ["sprint-reporting", "Sprint reporting", "Communication & Collaboration", "Reporting sprint outcomes.", "Keeps stakeholders informed.", [R(LYBL, "Weekly insight reports shaped sprint priority.")]],
-  ["release-coordination", "Release coordination", "Communication & Collaboration", "Coordinating teams around a release.", "Releases cross team boundaries.", [R(APM, "Owned through release.")]],
+  ["release-coordination", "Release coordination", "Communication & Collaboration", "Coordinating teams around a release.", "Releases cross team boundaries.", []],
   ["process-improvement", "Process improvement", "Communication & Collaboration", "Improving how work gets done.", "Compounds over time.", [K("research", "Method changes measurable across the 90 days.")]],
   ["pivot", "Pivoting on evidence", "Communication & Collaboration", "Changing direction when evidence demands it, and documenting it.", "Sunk cost is the enemy of good product.", [P("careconnect", "Rejected own brief; documented as D-01.")]],
 ];

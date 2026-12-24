@@ -84,11 +84,12 @@ const STATUS_LABEL: Record<string, string> = {
   "PROTOTYPE · NOT DEPLOYED": "Prototype · not deployed",
   "ACADEMIC CASE": "Academic case study",
   "PUBLISHED": "Research · published",
+  "PROFESSIONAL · TEAM PRODUCT": "Team product (employer) · my PRD and modules",
 };
 
 /** Each world's building (procedural, original) and its group in the hub. */
 const PLACE: Record<string, { cluster: Cluster; building: BuildingSpec }> = {
-  "evamastu": { cluster: "Healthcare", building: { archetype: "pavilion", floors: 3, palette: { body: "#2B2A24", glass: "#9FE8C4", light: "#F2C14E", accent: "#6BE39A" }, idea: "A calm mindfulness pavilion: timber-toned fins around a still water court, lit like early morning." } },
+  "evamastu": { cluster: "Healthcare", building: { archetype: "pavilion", floors: 3, palette: { body: "#2B2A24", glass: "#9FE8C4", light: "#F2C14E", accent: "#6BE39A" }, idea: "A calm wellness pavilion: timber-toned fins around a still water court, lit like early morning." } },
   "aaroh": { cluster: "Healthcare", building: { archetype: "retreat", floors: 2, palette: { body: "#20302A", glass: "#B9F3D6", light: "#FFB36B", accent: "#6BE39A" }, idea: "A low healing retreat: curved terraces with green roofs and a warm interior glow." } },
   "careconnect": { cluster: "Healthcare", building: { archetype: "campus", floors: 5, palette: { body: "#1B2A27", glass: "#7FE0D8", light: "#35D6D0", accent: "#4DFF4D" }, idea: "A glass care campus: two linked wings — family and attendant — joined by a handover bridge." } },
   "ghargyaan": { cluster: "Healthcare", building: { archetype: "house", floors: 3, palette: { body: "#2C2620", glass: "#FFD9A0", light: "#FFB36B", accent: "#6BE39A" }, idea: "A home-scale knowledge house: stacked library volumes with lantern windows." } },
@@ -145,7 +146,8 @@ function careconnectJourney(g: GalleryItem[]): JourneyGroup[] {
   ];
 }
 
-const projectDest: Destination[] = projects.filter((p) => p.slug !== CORPUS).map((p) => {
+// Only projects with a building have a 3D world; newer work (SehatBench, take-homes, ProofFlow) is 2D only.
+const projectDest: Destination[] = projects.filter((p) => p.slug !== CORPUS && PLACE[p.slug]).map((p) => {
   const place = PLACE[p.slug];
   return {
     slug: p.slug, name: p.name, cluster: place.cluster, category: p.subtitle, status: p.status,

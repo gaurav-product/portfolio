@@ -22,10 +22,12 @@ const allSource = () => {
 const paths = new Set(staticPaths());
 const routeOf = (to: string) => to.split(/[?#]/)[0].replace(/\/$/, "") || "/";
 
+import { OLD_ROLE_REDIRECTS } from "../../src/content/roles";
+
 describe("factual guardrails", () => {
   const src = allSource();
-  it("never names the superseded MCA institution", () => expect(src).not.toMatch(/Maharaja Agrasen/i));
-  it("states the MCA from the healthcare CV", () => expect(education.find((e) => e.id === "mca")?.org).toBe("Chaudhary Charan Singh University, Meerut"));
+  it("never names the removed MCA institution", () => expect(src).not.toMatch(/Chaudhary Charan Singh|CCSU/i));
+  it("states the MCA from the owner's facts (Dec 2026)", () => expect(education.find((e) => e.id === "mca")?.org).toBe("Maharaja Agrasen Himalayan Garhwal University"));
   it("contains no phone number anywhere in public source", () => { expect(src).not.toMatch(/\+91[\s\d]{6,}/); expect(src).not.toMatch(/81275/); });
   it("never calls GharGyaan shipped or deployed", () => {
     const g = projects.find((p) => p.slug === "ghargyaan")!;
@@ -85,7 +87,7 @@ describe("referential integrity", () => {
     expect(new Set(corpus.studies.map((s) => s.day)).size).toBe(90);
   });
   it("prerenders one route per project, role, skill, tool, study, note, venture, world and old universe address", () => {
-    expect(paths.size).toBe(23 + ventures.length + worlds.length + ventureWorlds.length + Object.keys(UNIVERSE_REDIRECTS).length + projects.length + experience.length + capabilities.length + TOOLS.length + corpus.studies.length + legacy.lab_notes.length + districts.length);
+    expect(paths.size).toBe(23 + ventures.length + worlds.length + ventureWorlds.length + Object.keys(UNIVERSE_REDIRECTS).length + projects.length + experience.length + Object.keys(OLD_ROLE_REDIRECTS).length + capabilities.length + TOOLS.length + corpus.studies.length + legacy.lab_notes.length + districts.length);
   });
 });
 

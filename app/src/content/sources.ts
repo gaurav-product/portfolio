@@ -20,6 +20,11 @@ export const SOURCES: Record<string, Source> = {
   "pp-partc": { id: "pp-partc", label: "PhonePe capstone — part-c/part-c-full.md", kind: "course", href: "https://github.com/gaurav-product/phonepe-smart-spend-coach-capstone/blob/main/capstone/part-c/part-c-full.md" },
   "aaroh-roadmap": { id: "aaroh-roadmap", label: "Aaroh — ROADMAP.md", kind: "repo", href: "https://github.com/gaurav-product/aaroh/blob/main/ROADMAP.md" },
   "aaroh-nsm": { id: "aaroh-nsm", label: "Aaroh — docs/product/metrics/north-star-metric.md", kind: "repo", href: "https://github.com/gaurav-product/aaroh/blob/main/docs/product/metrics/north-star-metric.md" },
+  "repo-sehatbench": { id: "repo-sehatbench", label: "github.com/gaurav-product/sehatbench", kind: "repo", href: "https://github.com/gaurav-product/sehatbench" },
+  "repo-oauth-navigator": { id: "repo-oauth-navigator", label: "github.com/gaurav-product/oauth-setup-navigator", kind: "repo", href: "https://github.com/gaurav-product/oauth-setup-navigator" },
+  "repo-composio-research": { id: "repo-composio-research", label: "github.com/gaurav-product/composio-app-research", kind: "repo", href: "https://github.com/gaurav-product/composio-app-research" },
+  "repo-proofflow": { id: "repo-proofflow", label: "github.com/gaurav-product/proofflow", kind: "repo", href: "https://github.com/gaurav-product/proofflow" },
+  owner: { id: "owner", label: "Owner's career facts (December 2026)", kind: "self" },
   self: { id: "self", label: "Owner-stated", kind: "self" },
 };
 

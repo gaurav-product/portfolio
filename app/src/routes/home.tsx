@@ -220,7 +220,7 @@ export default function Home() {
             {experience.map((r) => (
               <li key={r.id}>
                 <Link to={`/experience/${r.id}`} className="card card-link block h-full p-6">
-                  <span className="label">{r.period} · {r.type}</span>
+                  <span className="label">{r.period}{r.type ? ` · ${r.type}` : ""}</span>
                   <span className="mt-3 block font-display text-xl font-bold">{r.role}</span>
                   <span className="block text-muted">{r.employer} · {r.location}</span>
                   <span className="mt-4 flex flex-wrap gap-2">{r.outcomes.slice(0, 2).map((o) => <span key={o.label} className="inline-flex items-baseline gap-1.5 rounded-full border border-line-soft bg-raise/60 px-3 py-1 text-[13px] text-muted"><b className="font-semibold text-ink">{o.value}</b>{o.label}</span>)}</span>

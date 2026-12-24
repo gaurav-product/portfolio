@@ -7,7 +7,7 @@
  */
 import { profile } from "~/content/profile";
 import { projects } from "~/content/projects";
-import { experience, education, certifications, tools } from "~/content/experience";
+import { experience, education, certifications, tools, learningByBuilding } from "~/content/experience";
 import { newsletter } from "~/content/newsletter";
 import { ventures, VENTURES_NOTE, MODEL_NOTE } from "~/content/ventures";
 import { kb, NO_EVIDENCE_TERMS } from "~/content/kb";
@@ -22,10 +22,13 @@ export function buildKnowledgePack(): string {
 
   out.push("", "## Employment");
   for (const r of experience) {
-    out.push(`- ${r.role}, ${r.employer} (${r.location}), ${r.period}, ${r.type}. ${r.scope}`);
+    out.push(`- ${r.role}${r.focus ? ` (${r.focus})` : ""}, ${r.employer} (${r.location}), ${r.period}${r.type ? `, ${r.type}` : ""}. ${r.scope}`);
     r.work.forEach((w) => out.push(`  - ${w}`));
     r.outcomes.forEach((o) => out.push(`  - Outcome: ${o.value} — ${o.label}`));
   }
+
+  out.push(`- ${learningByBuilding.title}, ${learningByBuilding.period}: ${learningByBuilding.label}. ${learningByBuilding.summary}`,
+    "Experience adds up to 3+ years across research and product, internship included. Never call it 3+ years of product management. Associate Product Manager is a role he is applying for, not one he held.");
 
   out.push("", "## Projects (status is exactly as stated; do not upgrade it)");
   for (const p of projects) {

@@ -1,8 +1,7 @@
 # GAURAV.OS
 
-**An AI product intelligence system.** The personal portfolio of Gaurav Kumar Singh —
-AI Product Manager, building at the intersection of AI, healthcare, research and human
-behaviour.
+The portfolio of Gaurav Singh: a researcher moving into product. Three years of user and
+product research in wellness, now writing PRDs, building prototypes and testing them honestly.
 
 Not a portfolio template. The site is a product interface over a corpus: 90 product
 case studies are read from a repository, normalized, validated and rendered as a
@@ -11,8 +10,9 @@ reads is typed in twice.
 
 **Live:** https://gaurav-product.github.io/portfolio/
 
-> **Rebuild in progress** on branch `claude/beautiful-goldberg-radrlu`: a new React app in [`app/`](app/README.md),
-> not yet deployed. This README describes the current site in `site/` and `docs/`, which is unchanged.
+> The live site is the React app in [`app/`](app/README.md), deployed to GitHub Pages by the manual
+> `app-deploy-pages` workflow. `site/` and `docs/` are the older static site: `site/content.js` still feeds
+> lab notes and the operating loop into the app; `docs/` is no longer served.
 
 ---
 

@@ -6,22 +6,24 @@ export const profile = {
   /** Full legal name — used only on the formal CV (/cv and its PDF). */
   legalName: "Gaurav Kumar Singh",
   brand: "Gaurav.OS",
-  brandLine: "Product × AI × Building",
-  tagline: "Building products with evidence, intelligence and execution.",
-  seoDescription: "Gaurav Singh — Product Management, AI and Digital Product Building.",
-  headline: "Product Management · AI Product Development · Healthcare Technology · Research & Analytics",
-  cvHeadline: "Healthcare Product, Research and Analytics",
+  brandLine: "Researcher moving into product",
+  tagline: "Researcher moving into product.",
+  /** One supporting sentence under the hero line. */
+  heroSupport: "Three years of user and product research in wellness, now writing PRDs, building prototypes and testing them honestly.",
+  seoDescription: "Gaurav Singh — a researcher moving into product. PRDs, prototypes and research for wellness and AI products.",
+  headline: "Product research · Product analysis · Prototyping · Wellness and AI",
+  cvHeadline: "Product research and analysis",
   intro:
     "I build digital products by combining product discovery, user research, analytical thinking, technology and responsible AI.",
   summary:
-    "Health and wellness product and research professional with 3+ years across discovery, delivery and analytics. Owned a digital mindfulness platform end to end, PRD through release, where cohort analysis across 50+ participant groups drove a 20–25% lift in user consistency. Ran 30+ structured user interviews for a US wellness company and led its product research, competitive analysis and A/B testing. Builds health products with safety designed in: a post-discharge care record, a non-diagnostic health platform with 8 consented practitioners, and a self-care app gated by a 214-case safety test suite.",
+    "Researcher moving into product, with 3+ years across research and product (internship included). At Live Your Best Life (USA) I ran 30+ structured user interviews and the product research behind three feature iterations. At Adhyatm Sadhna Kendra I wrote the PRD for Evamastu, a digital wellness platform built by a team, and turned research into program features and assessments. Since March 2026 I have been learning product by building: Aaroh (a pre-launch health prototype), SehatBench (an open safety test for wellness AI) and CareConnect (a working MVP with no users).",
   location: "New Delhi, India",
   availability: "Available to interview immediately",
+  /** Roles Gaurav is applying for (not roles held). */
   roles: [
-    "Associate Product Manager", "Product Manager", "Product Analyst", "AI Product Manager",
-    "Product Operations", "Product Research", "Healthcare Product", "Digital Health / HealthTech",
-    "Product Strategy & Growth",
+    "Associate Product Manager", "Product Associate", "Product Analyst", "Product Research", "Product internships", // roles applying for
   ],
+
   capabilityTags: [
     "Product Management", "Product Discovery", "AI Product Development", "Healthcare Technology",
     "User Research", "Product Analytics", "Product Strategy",
@@ -44,12 +46,13 @@ export const profile = {
   },
 } as const;
 
-/** Homepage highlights. Each figure is defined precisely and sourced. */
+/** Homepage highlights. Each figure is defined precisely and sourced.
+ *  Evamastu team figures are self-reported and never used here. */
 export const highlights = [
   {
-    value: "3+ years", label: "Product & research experience",
-    definition: "Sep 2022 – Apr 2026: research role at Live Your Best Life (USA), then PM internship and APM role at Adhyatm Sadhna Kendra.",
-    source: "cv",
+    value: "3+ years", label: "Across research and product",
+    definition: "Sep 2022 – Jul 2024 research at Live Your Best Life (USA), then Nov 2024 – Feb 2026 at Adhyatm Sadhna Kendra, internship included: 39 months. Not 3+ years of product management.",
+    source: "owner",
   },
   {
     value: "30+", label: "Structured user interviews",
@@ -57,13 +60,13 @@ export const highlights = [
     source: "cv",
   },
   {
-    value: "20–25%", label: "Lift in user consistency",
-    definition: "Evamastu, within 6 weeks of the onboarding redesign that followed cohort analysis across 50+ participant cohorts.",
-    source: "cv",
+    value: "160", label: "Public safety-test scenarios",
+    definition: "SehatBench v0.1: 160 public scenarios in English, Hindi and Hinglish across four packs. Not medically validated.",
+    source: "repo-sehatbench",
   },
   {
     value: "90", label: "Published product case studies",
-    definition: "Daily case studies, Jul–Sep 2026, in a public repository. 90 directories, 90 written.",
+    definition: "Daily case studies, Jul–Sep 2026, in a public repository. Analysis of real companies, not products I launched.",
     source: "repo-corpus",
   },
 ] as const;

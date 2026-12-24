@@ -32,7 +32,11 @@ export type ProjectStatus =
   | "PROTOTYPE · DEMO MODE"
   | "PROTOTYPE · NOT DEPLOYED"
   | "ACADEMIC CASE"
-  | "PUBLISHED";
+  | "PUBLISHED"
+  | "PROFESSIONAL · TEAM PRODUCT"
+  | "OPEN SOURCE · v0.1 · NOT MEDICALLY VALIDATED"
+  | "TAKE-HOME ASSIGNMENT"
+  | "RESEARCH STAGE · NOT VALIDATED";
 
 export type Block =
   | { p: string }

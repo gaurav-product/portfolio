@@ -8,6 +8,7 @@ import { Icon } from "~/components/Icon";
 import { seo, asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
 import type { Route } from "./+types/district";
+import { ASK_ROLE_ID, INTERN_ROLE_ID, LYBL_ROLE_ID } from "~/content/roles";
 
 export const meta = ({ params }: Route.MetaArgs) => {
   const d = districtById(params.id ?? "");
@@ -15,9 +16,9 @@ export const meta = ({ params }: Route.MetaArgs) => {
 };
 
 const ROLES: Record<string, string[]> = {
-  "professional-experience": ["apm-adhyatm-sadhna-kendra", "pm-intern-adhyatm-sadhna-kendra", "research-expert-lybl"],
+  "professional-experience": [ASK_ROLE_ID, INTERN_ROLE_ID, LYBL_ROLE_ID],
   "research-analytics": ["research-expert-lybl"],
-  "product-leadership": ["apm-adhyatm-sadhna-kendra"],
+  "product-leadership": [ASK_ROLE_ID],
 };
 
 export default function DistrictPage() {
