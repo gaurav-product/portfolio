@@ -14,7 +14,7 @@ const page = await browser.newPage();
 await page.goto("http://127.0.0.1:4199/cv", { waitUntil: "networkidle" });
 const text = await page.locator("#cv").innerText();
 if (/\+91|81275/.test(text)) throw new Error("CV contains a phone number — refusing to publish");
-const pdf = await page.pdf({ format: "A4", printBackground: true, margin: { top: "10mm", bottom: "10mm", left: "10mm", right: "10mm" } });
+const pdf = await page.pdf({ format: "A4", printBackground: true, margin: { top: "0", bottom: "0", left: "0", right: "0" }, preferCSSPageSize: true });
 for (const out of ["public/media/gaurav-kumar-singh-cv.pdf", "build/client/media/gaurav-kumar-singh-cv.pdf"]) {
   fs.mkdirSync(path.dirname(path.join(APP, out)), { recursive: true });
   fs.writeFileSync(path.join(APP, out), pdf);

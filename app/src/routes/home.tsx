@@ -14,7 +14,7 @@ import { Portrait } from "~/components/Portrait";
 import { seo, structuredData, asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
 
-export const meta = () => [...seo(profile.name, profile.seoDescription, "/"), structuredData()];
+export const meta = () => [...seo(`${profile.name} — ${profile.tagline.replace(/\.$/, "")}`, profile.seoDescription, "/"), structuredData()];
 
 const CV_LINK = { href: asset(profile.cvFile), download: "Gaurav-Kumar-Singh-CV.pdf" };
 

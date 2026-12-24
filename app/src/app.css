@@ -107,7 +107,9 @@
 
 @media print {
   html, body { background: #fff !important; color: #111 !important; }
-  @page { size: A4; margin: 12mm; }
+  @page { size: A4; margin: 0; }
+  /* the CV carries its own white page margin, so no dark frame can print around it */
+  #cv { padding: 9mm 11mm !important; min-height: 297mm; }
 }
 
 /* Gaurav.OS guide (RoboGuide) — transforms driven by custom properties from a rAF loop. */
