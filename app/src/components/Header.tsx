@@ -61,14 +61,16 @@ export function Header() {
         <nav aria-label="Primary" className="ml-6 hidden lg:flex items-center">
           {PRIMARY_NAV.map((n) => <NavLink key={n.to} to={n.to} className={navCls}>{n.label}</NavLink>)}
         </nav>
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+        <div className="ml-auto flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
           <Link to={EXPLORE_3D.to} onClick={() => track("cta_click", { cta: "explore_3d", from: "header" })} aria-label={EXPLORE_3D.label} title={EXPLORE_3D.label}
-            className="inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-raise hover:text-ink"><Icon name="explore" /></Link>
+            className="inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-raise hover:text-ink max-[359px]:hidden"><Icon name="explore" /></Link>
           <button type="button" onClick={openSearch} aria-label="Search the portfolio" aria-keyshortcuts="Control+K /" title="Search (Ctrl K)"
             className="inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-raise hover:text-ink"><Icon name="search" /></button>
           <Link to="/recruiter" data-magnetic onClick={() => track("recruiter_mode_opened")} aria-label="Recruiter Mode" title="Recruiter Mode"
             className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm text-muted transition-colors hover:bg-raise hover:text-ink"><Icon name="recruiter" /><span className="hidden xl:inline whitespace-nowrap">Recruiter Mode</span></Link>
           <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" data-magnetic onClick={() => track("cv_downloaded")} className="hidden md:inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-bg transition-colors hover:bg-white"><Icon name="download" size={16} />CV</a>
+          <button type="button" onClick={() => dispatchEvent(new Event("gos:open-oz"))} aria-label="Open Oz, the Gaurav.OS AI Guide" data-testid="oz-tab"
+            className="inline-flex h-10 items-center rounded-full px-2.5 text-sm font-bold text-muted transition-colors hover:bg-raise hover:text-ink sm:hidden">Oz</button>
           <button ref={menuBtn} type="button" data-menu-open onClick={() => setOpen(true)} aria-expanded={open} aria-controls="nav-drawer" aria-label="Open menu" title="Menu"
             className="inline-flex size-10 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-raise"><Icon name="menu" /></button>
         </div>

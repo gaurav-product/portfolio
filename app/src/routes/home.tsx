@@ -5,12 +5,12 @@ import { featuredProjects } from "~/content/projects";
 import { newsletter } from "~/content/newsletter";
 import { corpusSummary } from "~/content/data";
 import { Container, ButtonLink, SectionHeader } from "~/components/ui";
-import { FeaturedCard } from "~/components/FeaturedWork";
+import { CopyEmail } from "~/components/CopyEmail";
+import { PremiumHero, CaseFile, GroupStrip } from "~/components/premium";
 import { ResearchToProduct } from "~/components/ResearchToProduct";
 import { ExperienceList } from "~/components/ExperienceList";
 import { NowGrid } from "~/components/NowGrid";
 import { Icon } from "~/components/Icon";
-import { Portrait } from "~/components/Portrait";
 import { seo, structuredData, asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
 
@@ -21,33 +21,6 @@ const CV_LINK = { href: asset(profile.cvFile), download: "Gaurav-Kumar-Singh-CV.
 function CvButton({ from }: { from: string }) {
   return (
     <ButtonLink to={CV_LINK.href} download={CV_LINK.download} icon="download" onClick={() => track("cv_downloaded", { from })}>Download CV</ButtonLink>
-  );
-}
-
-/** Hero (option A, chosen at STOP 1): portrait beside the words. */
-function Hero() {
-  return (
-    <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto] lg:gap-20">
-      <div className="max-w-[720px]" data-oz-avoid>
-        <p className="eyebrow mb-6">{profile.availability} · {profile.location}</p>
-        <h1 id="hero-title" className="font-display text-[44px] font-bold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">
-          <span className="block text-muted">{profile.name}.</span>
-          <span className="block" data-split>{profile.tagline.replace(/\.$/, "")}.</span>
-        </h1>
-        <p className="mt-6 max-w-[56ch] text-lg leading-relaxed text-muted">{profile.heroSupport}</p>
-        <HeroActions />
-      </div>
-      <Portrait size={280} lazy className="!mx-0 max-lg:hidden" /> {/* lazy: phones hide it, so they never download it */}
-    </div>
-  );
-}
-
-function HeroActions() {
-  return (
-    <div className="mt-9 flex flex-wrap items-center gap-3">
-      <ButtonLink to="#work" variant="primary" icon="arrow" onClick={() => track("cta_click", { cta: "see_work" })}>See my work</ButtonLink>
-      <CvButton from="hero" />
-    </div>
   );
 }
 
@@ -63,19 +36,18 @@ export default function Home() {
   return (
     <div ref={root}>
       {/* 1 ------------------------------------------------------------ HERO */}
-      <section aria-labelledby="hero-title" className="border-b border-line-soft">
-        <Container wide className="py-16 sm:py-20 lg:py-28"><Hero /></Container>
-      </section>
+      <PremiumHero />
 
       {/* 2 -------------------------------------------------------- FEATURED */}
       <section id="work" aria-labelledby="work-h" className="scroll-mt-20 py-20 lg:py-24">
         <Container wide>
           <SectionHeader id="work-h" eyebrow="Selected work" title="Four pieces of work, with honest status"
-            intro="One product I worked on in a team, and three I built myself. Each says what is done and what is not."
-            action={<ButtonLink to="/projects" icon="arrow">All work</ButtonLink>} />
-          <div className="grid gap-5 lg:grid-cols-2">
-            {featuredProjects.map((p, i) => <FeaturedCard key={p.slug} p={p} wide={i === 0} />)}
+            intro="One product I worked on in a team, and three I built myself. Each says what is done and what is not." />
+          <div data-case-stack>
+            {featuredProjects.map((p, i) => <CaseFile key={p.slug} p={p} flip={i % 2 === 1} i={i} />)}
           </div>
+          <h3 className="mt-16 font-display text-2xl font-bold">All work, in seven groups</h3>
+          <div className="mt-6"><GroupStrip /></div>
         </Container>
       </section>
 
@@ -83,7 +55,7 @@ export default function Home() {
       <section aria-labelledby="r2p-h" className="border-y border-line-soft py-20 lg:py-24">
         <Container wide>
           <SectionHeader id="r2p-h" eyebrow="How I work" title="From research to product"
-            intro="Notes become themes, themes become a one-page PRD, and the PRD becomes a screen someone can test." />
+            intro="One real example, CareConnect: notes became themes, themes became a one-page PRD, and the PRD became a screen someone can test." />
           <ResearchToProduct />
         </Container>
       </section>
@@ -135,9 +107,10 @@ export default function Home() {
       <section aria-labelledby="contact-h" className="border-t border-line-soft py-20 lg:py-28">
         <Container wide>
           <h2 id="contact-h" className="max-w-[18ch] font-display text-4xl font-bold sm:text-6xl">Hiring for product, analytics or research?</h2>
-          <p className="mt-5 max-w-2xl text-lg text-muted">{profile.availability}. Applying for {profile.roles.join(", ").replace(/, ([^,]*)$/, " and $1")} roles.</p>
+          <p className="mt-5 max-w-2xl text-lg text-muted">{profile.availability}. Applying for {profile.roles.map((r) => (r === "Product internship" ? "product internship" : r)).join(", ").replace(/, ([^,]*)$/, " and $1")} roles.</p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <ButtonLink to={`mailto:${profile.contact.email}`} external variant="primary" icon="mail" onClick={() => track("contact_click", { via: "home" })}>Email me</ButtonLink>
+            <CopyEmail />
             <ButtonLink to={profile.contact.linkedin} external icon="linkedin">LinkedIn</ButtonLink>
             <CvButton from="contact" />
             <Link to="/recruiter" className="inline-flex min-h-12 items-center gap-2 px-3 text-[15px] text-muted underline decoration-line underline-offset-4 hover:text-ink"><Icon name="recruiter" size={18} />Recruiter Mode</Link>

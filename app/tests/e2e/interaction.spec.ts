@@ -31,15 +31,15 @@ test("the custom cursor is gone: the native cursor shows everywhere, on desktop 
   expect(errs).toEqual([]);
 });
 
-test("a featured card's project name morphs into the project page title (same view-transition name)", async ({ page }) => {
+test("a featured card's screenshot grows into the project page header (same view-transition name)", async ({ page }) => {
   await page.goto("/"); await ready(page);
   const card = page.getByTestId("featured-card").filter({ hasText: "CareConnect" });
-  expect(await card.locator("h3").evaluate((el) => getComputedStyle(el).viewTransitionName)).toBe("project-careconnect");
+  expect(await card.locator("[data-pointer-light]").evaluate((el) => getComputedStyle(el).viewTransitionName)).toBe("shot-careconnect");
   await card.getByRole("link", { name: "CareConnect" }).first().click();
   await expect(page).toHaveURL(/\/projects\/careconnect$/);
   // the router updates the URL before the new page is in place, so wait for the project's own title
   await expect(page.getByRole("heading", { level: 1, name: "CareConnect" })).toBeVisible();
-  expect(await page.getByRole("heading", { level: 1, name: "CareConnect" }).evaluate((el) => getComputedStyle(el).viewTransitionName)).toBe("project-careconnect");
+  expect(await page.locator("article header [style*='shot-careconnect']").evaluate((el) => getComputedStyle(el).viewTransitionName)).toBe("shot-careconnect");
 });
 
 test.describe("Phase 2 — page transitions", () => {
@@ -79,21 +79,20 @@ test.describe("Phase 2 — page transitions", () => {
     await expect(page).toHaveURL(/\/#work$/);
     expect(await vtCount(page)).toBe(0);
     await page.goto("/projects"); await ready(page);
-    // The button sits in a scroll-driven reveal (.chapter-copy), so it moves while the page scrolls: bring it into
-    // view and wait until it is still, so the click cannot land beside it on a busy CI runner.
-    const read = page.getByRole("link", { name: "Read the case study: CareConnect" });
+    // bring the project link into view and wait until it is still, so the click cannot land beside it on a busy CI runner
+    const read = page.locator("#p-work").getByRole("link", { name: "CareConnect", exact: true }).first();
     await read.scrollIntoViewIfNeeded();
     await expect.poll(async () => {
       const a = await read.boundingBox(); await page.waitForTimeout(100); const b = await read.boundingBox();
       return !!a && !!b && a.x === b.x && a.y === b.y;
     }).toBe(true);
     await page.evaluate(() => document.addEventListener("click", (e) => {
-      (window as unknown as { __click: unknown }).__click = { link: (e.target as Element).closest("a")?.getAttribute("aria-label") ?? null, modified: e.ctrlKey || e.metaKey };
+      (window as unknown as { __click: unknown }).__click = { link: (e.target as Element).closest("a")?.textContent ?? null, modified: e.ctrlKey || e.metaKey };
     }, { capture: true, once: true }));
     const opened = context.waitForEvent("page");
     await read.click({ modifiers: ["ControlOrMeta"] });
     // the click reached the link with Ctrl/Cmd held …
-    expect(await page.evaluate(() => (window as unknown as { __click: unknown }).__click)).toEqual({ link: "Read the case study: CareConnect", modified: true });
+    expect(await page.evaluate(() => (window as unknown as { __click: unknown }).__click)).toEqual({ link: "CareConnect", modified: true });
     // … and the browser opened it in a new tab
     const popup = await opened;
     await popup.close();

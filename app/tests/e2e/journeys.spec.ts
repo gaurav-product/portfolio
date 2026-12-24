@@ -174,12 +174,12 @@ test("J9 explore → select district → open content → reset camera", async (
 test("J10 menu → project → back → contact", async ({ page }) => {
   await page.goto("/");
   await openNav(page, "Work");
-  await page.getByRole("button", { name: "AI", exact: true }).click();
-  await expect(page).toHaveURL(/filter=AI/);
-  await page.getByRole("link", { name: "GharGyaan", exact: true }).click();
+  await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /Products I.m building/ }).click();
+  await expect(page).toHaveURL(/group=building/);
+  await page.locator("#p-work").getByRole("link", { name: "GharGyaan", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "GharGyaan" })).toBeVisible();
   await page.goBack();
-  await expect(page).toHaveURL(/filter=AI/);
+  await expect(page).toHaveURL(/group=building/);
   await openNav(page, "Contact");
   await expect(page.getByRole("link", { name: /gauravkumarsingh773@gmail.com/ }).first()).toHaveAttribute("href", "mailto:gauravkumarsingh773@gmail.com");
   await page.getByRole("button", { name: "Open in my email app" }).click();

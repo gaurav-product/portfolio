@@ -5,9 +5,13 @@ import { Link, useParams } from "react-router";
 import { projects } from "~/content/projects";
 import { capabilityById } from "~/content/capabilities";
 import { districtById } from "~/content/districts";
-import { Container, Pill, statusTone, Blocks, SourceLinks, ClaimList, ButtonLink, cx } from "~/components/ui";
+import { Container, Pill, Blocks, ButtonLink, cx, evidenceTone } from "~/components/ui";
+import { ScreenFrame, TextCover, statusText } from "~/components/premium";
+import { FRAMES } from "~/content/frames";
+import { source } from "~/content/sources";
 import { Icon } from "~/components/Icon";
 import { Screenshots } from "~/components/Screenshots";
+import { TrySehatBench } from "~/components/TrySehatBench";
 import { seo } from "~/lib/meta";
 import type { Route } from "./+types/project-detail";
 
@@ -32,32 +36,32 @@ export default function ProjectDetail() {
     return () => io.disconnect();
   }, [p]);
 
-  const district = districtById(p.district);
+  const district = p.district ? districtById(p.district) : undefined;
   const has3d = p.slug === CORPUS_SLUG || worlds.some((w) => w.slug === p.slug);
   return (
     <article>
       {/* first screen: the problem, my role, the key decision and the result or honest status */}
       <header className="border-b border-line-soft">
         <Container wide className="pb-14 pt-10 sm:pb-16 sm:pt-14">
-          <Link to="/projects" className="inline-flex min-h-8 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="back" size={16} />All work</Link>
-          <div className="mt-6 flex flex-wrap items-center gap-2"><Pill tone={statusTone(p.status)}>{p.status}</Pill><span className="label">{p.kindLabel} · {p.period}</span></div>
-          <h1 className="mt-4 font-display text-5xl font-bold tracking-tight sm:text-7xl" style={{ viewTransitionName: `project-${p.slug}` }}>{p.name}</h1>
-          <p className="mt-3 max-w-3xl text-xl text-muted">{p.subtitle}</p>
-          {p.brief ? (
-            <dl className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line-soft bg-line-soft md:grid-cols-2" data-testid="project-brief">
-              {([["Problem", p.brief.problem], ["My role", p.role], ["Key decision", p.brief.decision], ["Result or status", p.brief.result]] as const).map(([k, v]) => (
-                <div key={k} className="bg-bg p-6"><dt className="label">{k}</dt><dd className="mt-2 text-[17px] leading-relaxed text-[#C9D2CD]">{v}</dd></div>
-              ))}
-            </dl>
-          ) : (
-            <>
-              <p className="mt-6 max-w-3xl text-lg text-[#C9D2CD]">{p.oneLine}</p>
-              <dl className="mt-8 grid max-w-3xl gap-4 sm:grid-cols-2">
-                <div><dt className="label">My role</dt><dd className="mt-1">{p.role}</dd></div>
-                <div><dt className="label">Status</dt><dd className="mt-1">{p.status}</dd></div>
-              </dl>
-            </>
-          )}
+          <Link to="/projects" viewTransition className="inline-flex min-h-8 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="back" size={16} />All work</Link>
+          <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-6">
+              <p className="mono-label text-muted">{statusText(p.status)} · {p.kindLabel} · {p.period}</p>
+              <h1 className="mt-4 font-display text-5xl font-bold tracking-tight sm:text-7xl">{p.name}</h1>
+              <p className="mt-3 max-w-3xl text-xl text-muted">{p.subtitle}</p>
+            </div>
+            <div className="lg:col-span-6" style={{ viewTransitionName: `shot-${p.slug}` }}>
+              {FRAMES[p.slug] ? <ScreenFrame slug={p.slug} eager label={`${p.slug} · ${FRAMES[p.slug].from.includes("demo") ? "demo data" : "repository"}`} /> : <TextCover slug={p.slug} />}
+              {FRAMES[p.slug] && <p className="mt-2 text-sm text-muted">{FRAMES[p.slug].from}</p>}
+            </div>
+          </div>
+          <h2 className="mt-12 mono-label text-muted">The 60-second version</h2>
+          <dl className="mt-4 grid gap-x-10 border-t border-line-soft md:grid-cols-2" data-testid="project-brief">
+            {([["Problem", p.brief?.problem ?? p.oneLine], ["My role", p.role], ["Key decision", p.brief?.decision], ["Result or status", p.brief?.result ?? statusText(p.status)]] as const)
+              .filter(([, v]) => v).map(([k, v]) => (
+              <div key={k} className="border-b border-line-soft py-5"><dt className="mono-label text-muted">{k}</dt><dd className="mt-2 text-[17px] leading-relaxed text-[#D7DEDA]">{v}</dd></div>
+            ))}
+          </dl>
           <div className="mt-8 flex flex-wrap gap-3">
             {p.repo && <ButtonLink to={p.repo.href} external icon="github" aria-label={`View repository: ${p.repo.label}`}>View repository</ButtonLink>}
             {has3d && <ButtonLink to={project3dPath(p.slug)} variant="ghost" icon="explore">{p.slug === CORPUS_SLUG ? "See all 90 on the 3D Earth" : "View in 3D"}</ButtonLink>}
@@ -69,24 +73,19 @@ export default function ProjectDetail() {
         <nav aria-label="Case study sections" className="lg:sticky lg:top-24 lg:self-start">
           <details className="card lg:hidden" open={false}>
             <summary className="cursor-pointer list-none px-4 py-3 font-medium">Sections ({p.sections.length})</summary>
-            <ol className="grid gap-1 px-2 pb-3">{p.sections.map((s) => <li key={s.key}><a href={`#${s.key}`} className="block rounded-lg px-2 py-2 text-sm text-muted hover:bg-raise hover:text-ink">{s.title}</a></li>)}</ol>
+            <ol className="grid gap-1 px-2 pb-3">{[...(p.slug === "sehatbench" ? [{ key: "try", title: "Try SehatBench" }] : []), ...p.sections, { key: "claims", title: "Evidence" }].map((s) => <li key={s.key}><a href={`#${s.key}`} className="block rounded-lg px-2 py-2 text-sm text-muted hover:bg-raise hover:text-ink">{s.title}</a></li>)}</ol>
           </details>
           <ol className="hidden gap-0.5 border-l border-line lg:grid">
             {p.sections.map((s) => (
               <li key={s.key}><a href={`#${s.key}`} aria-current={active === s.key ? "location" : undefined}
                 className={cx("-ml-px block border-l-2 py-1.5 pl-4 text-sm", active === s.key ? "border-green text-ink" : "border-transparent text-dim hover:text-ink")}>{s.title}</a></li>
             ))}
+            <li><a href="#claims" className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-sm text-dim hover:text-ink">Evidence</a></li>
           </ol>
         </nav>
 
         <div className="min-w-0 max-w-3xl">
-          <section aria-labelledby="hl" className="card mb-12 p-6">
-            <h2 id="hl" className="label mb-4">Evidence-backed highlights</h2>
-            <ClaimList claims={p.highlights} />
-            <h3 className="label mb-3 mt-6 !text-amber">What this does not show</h3>
-            <ul className="grid gap-2 text-[15px] text-muted">{p.limits.map((l) => <li key={l} className="flex gap-2"><span aria-hidden className="text-amber">—</span>{l}</li>)}</ul>
-          </section>
-
+          {p.slug === "sehatbench" && <TrySehatBench />}
           <Screenshots project={p.slug} />
 
           {p.sections.map((s) => (
@@ -96,9 +95,33 @@ export default function ProjectDetail() {
                 {s.tag && <Pill tone="amber">{s.tag}</Pill>}
               </div>
               <Blocks blocks={s.blocks} />
-              {s.sources && <SourceLinks ids={s.sources} className="mt-4" />}
+              {s.sources && <p className="mt-4 text-sm"><a href="#claims" className="mono-label text-muted underline decoration-line underline-offset-4 hover:text-ink">Sources: {s.sources.map((id) => source(id).label.split(" — ")[0]).filter((v, n, a) => a.indexOf(v) === n).join(", ")}</a></p>}
             </section>
           ))}
+
+          <section id="claims" aria-labelledby="evidence-h" className="mb-12 scroll-mt-24 rounded-[14px] border border-line p-6 sm:p-8" data-testid="evidence-panel">
+            <h2 id="evidence-h" className="text-2xl font-bold">Evidence</h2>
+            <p className="mt-2 text-sm text-muted">Each claim on this page, how it is backed, and what this work does not show.</p>
+            <ul className="mt-6 grid gap-4">
+              {p.highlights.map((h) => (
+                <li key={h.text} className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-4">
+                  <span><Pill tone={evidenceTone(h.status)}>{h.status}</Pill></span>
+                  <span className="text-[15px] leading-relaxed text-[#D7DEDA]">{h.text}{" "}
+                    {h.sources.map((id) => {
+                      const src = source(id), cls = "mono-label text-muted underline underline-offset-4 [overflow-wrap:anywhere] hover:text-ink";
+                      if (!src.href) return <span key={id} className="mono-label text-muted">{src.label}</span>;
+                      // site pages go through the router, so they keep the /portfolio/ base path on GitHub Pages
+                      return src.href.startsWith("http")
+                        ? <a key={id} href={src.href} target="_blank" rel="noopener noreferrer" className={cls}>{src.label}</a>
+                        : <Link key={id} to={src.href} className={cls}>{src.label}</Link>;
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <h3 className="mt-8 font-semibold">What this does not show</h3>
+            <ul className="mt-3 grid gap-2 text-[15px] text-muted">{p.limits.map((l) => <li key={l} className="flex gap-2"><span aria-hidden>–</span>{l}</li>)}</ul>
+          </section>
 
           <section aria-labelledby="skills-h" className="mb-12">
             <h2 id="skills-h" className="mb-4 text-2xl font-bold">Capabilities shown</h2>

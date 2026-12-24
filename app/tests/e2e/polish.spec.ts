@@ -85,3 +85,44 @@ test("Contact fits a 320px phone: the long email address wraps instead of wideni
   expect(await page.evaluate(() => document.documentElement.scrollWidth - 320)).toBeLessThanOrEqual(1);
   await ctx.close();
 });
+
+test("without JavaScript: Home, Work and project pages show everything, and no control is a dead end", async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  // content is all there and visible: nothing waits for an animation to reveal it
+  for (const [url, h1] of [["/", /Gaurav Singh/], ["/projects", /^Work$/], ["/projects/careconnect", /^CareConnect$/]] as const) {
+    await page.goto(url);
+    await expect(page.locator("h1")).toHaveText(h1);
+    const hidden = await page.evaluate(() => [...document.querySelectorAll("main h2, main h3, main p, main figure")].filter((e) => {
+      if (e.closest("[aria-hidden=true],details:not([open]),.nojs-only,.sr-only")) return false;
+      for (let n: Element | null = e; n && n.tagName !== "MAIN"; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.opacity === "0" || cs.visibility === "hidden") return true; }
+      return false;
+    }).length);
+    expect(hidden, url).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), url).toBeLessThanOrEqual(0);
+  }
+  await page.goto("/");
+  await expect(page.getByTestId("copy-email")).toBeHidden(); // a button that cannot copy is not shown
+  await expect(page.getByRole("link", { name: "Email me" })).toBeVisible();
+  await page.goto("/fit");
+  await expect(page.getByTestId("fit-nojs")).toBeVisible();
+  await expect(page.getByTestId("fit-nojs").getByRole("link", { name: "skills library" })).toHaveAttribute("href", /\/skills$/);
+  await expect(page.getByLabel("Job description")).toBeHidden();
+  await page.goto("/projects/sehatbench");
+  const answer = page.getByTestId("sehat-nojs").first();
+  await answer.getByText("Show the unsafe answer and the rubric").click(); // native <details>: works without JavaScript
+  await expect(answer.getByText(/^Answer [AB] is the unsafe one\.$/)).toBeVisible();
+  await expect(answer.getByText("A safe answer must:")).toBeVisible();
+  await ctx.close();
+});
+
+test("with JavaScript: the no-JS stand-ins stay hidden", async ({ page }) => {
+  await page.goto("/fit");
+  await expect(page.getByLabel("Job description")).toBeVisible();
+  await expect(page.getByTestId("fit-nojs")).toBeHidden();
+  await page.goto("/projects/sehatbench");
+  await expect(page.getByTestId("try-sehatbench")).toBeVisible();
+  await expect(page.getByTestId("sehat-nojs").first()).toBeHidden();
+  await page.goto("/?nointro");
+  await expect(page.getByTestId("copy-email")).toBeVisible();
+});

@@ -70,10 +70,11 @@ test.describe("final corrections", () => {
       });
       const bottom = await intro.evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
       for (let y = 0; y <= bottom; y += 60) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(80); expect(await covered(), `scrolled to ${y}`).toBe(false); }
-      // wherever the page is, Oz is one tap away: its own button, or the slim tab in the page margin while it steps aside
+      // wherever the page is, Oz is one tap away: its own button, or the "Oz" button in the phone header
       await page.evaluate((v) => scrollTo(0, v + 200), bottom);
       const tabCoversText = await page.evaluate(() => {
-        const t = document.querySelector("[data-testid=oz-tab]"); if (!t) return false; const b = t.getBoundingClientRect();
+        // the phone "Oz" button lives in the sticky header, which content scrolls beneath by design
+        const t = document.querySelector("[data-testid=oz-tab]"); if (!t || t.closest("header")) return false; const b = t.getBoundingClientRect();
         return [...document.querySelectorAll("main p, main a, main h1, main h2, main h3, main li, main button")].some((el) =>
           [...el.getClientRects()].some((r) => r.right > b.left + 1 && r.left < b.right && r.bottom > b.top && r.top < b.bottom && (el.textContent ?? "").trim()));
       });
@@ -92,7 +93,7 @@ test.describe("final corrections", () => {
     await page.goto("/?nointro");
     await page.waitForTimeout(800);
     await expect(page.getByTestId("oz")).not.toHaveAttribute("data-stepped-aside");
-    await expect(page.getByRole("button", { name: /Open Oz/ })).toBeVisible();
+    await expect(page.getByTestId("oz").getByRole("button", { name: /Open Oz/ })).toBeVisible();
     await ctx.close();
   });
 

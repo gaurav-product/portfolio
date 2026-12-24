@@ -51,7 +51,7 @@ export function Footer() {
       </Container>
       <Container wide className="flex flex-wrap justify-between gap-2 border-t border-line-soft py-5 text-xs text-dim">
         <span>© {new Date().getFullYear()} {profile.name}. Content © the author; code MIT.</span>
-        <span>Images are labelled illustrations, 3D renders or project artwork, not product screenshots.</span>
+        <span>Screenshots come from each project's repository or from running it with sample data, and say which. Other images are labelled covers or 3D renders.</span>
       </Container>
     </footer>
   );

@@ -186,7 +186,9 @@ export const careconnect: CaseSection[] = [
   ]},
   { key: "learnings", title: "Learnings", sources: ["cc-case"], blocks: [
     { ul: ["A brief is a hypothesis wearing a requirements document's clothes", "The unpaid user decides whether the product exists — design for the attendant first", "A record of only successes is worse than no record; the reasons are the product", "Auditing your own work is a distinct skill from doing it", "Naming things honestly changes what you build next"] },
-    { p: "What I would do differently: talk to five families before writing code, design the attendant screen first, write metric definitions before the feature list, and audit the data model for integrity before building on it." },
+  ]},
+  { key: "differently", title: "What I would do differently", sources: ["cc-case"], blocks: [
+    { ul: ["Talk to five families before writing any code.", "Design the attendant screen first, not the exciting family dashboard.", "Write the metric definitions before the feature list.", "Audit the data model for integrity before building on top of it."] },
   ]},
   { key: "next", title: "Next steps", sources: ["cc-case"], blocks: [
     { p: "Stop building, start interviewing. The experiments are written with fail conditions and are unused:" },

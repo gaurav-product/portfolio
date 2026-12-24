@@ -73,7 +73,7 @@ export interface Destination {
 export const SECTION_ORDER: CaseSectionKey[] = [
   "summary", "problem", "why", "segments", "methodology", "insights", "jtbd", "opportunity", "strategy", "vision", "competition",
   "journey", "flows", "ia", "prototype", "mvp", "prd", "prioritization", "tradeoffs", "execution", "experimentation", "analytics",
-  "results", "risks", "learnings", "next", "evidence",
+  "results", "risks", "learnings", "differently", "next", "evidence",
 ];
 
 const STATUS_LABEL: Record<string, string> = {
