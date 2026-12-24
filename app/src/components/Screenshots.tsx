@@ -7,7 +7,8 @@ interface Shot { id: string; project: string; src: string; panel?: string; width
 const SHOWN = 4;
 
 const item = (s: Shot) => (
-          <li key={s.id}>
+          // content-visibility keeps these off the first paint's network on a phone: Chrome lays out (and fetches) them only near the viewport
+          <li key={s.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_320px]">
             <figure className="card overflow-hidden">
               <a href={asset(s.src)} target="_blank" rel="noopener noreferrer" data-cursor="open"><img src={asset(s.panel ?? s.src)} alt={`${s.alt} (demo data)`} loading="lazy" decoding="async" width={960} height={600} className="aspect-[16/10] w-full object-cover object-top" /></a>
               <figcaption className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm"><span>{s.caption} <span className="text-amber">· Demo data</span></span><a href={s.source} target="_blank" rel="noopener noreferrer" className="text-dim underline underline-offset-4 hover:text-ink">Original</a></figcaption>

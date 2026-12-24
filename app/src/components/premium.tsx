@@ -299,7 +299,9 @@ function LeadCard({ w, wide }: { w: Item; wide: boolean }) {
   const visual = FRAMES[w.slug] ? <ScreenFrame slug={w.slug} /> : <TextCover slug={w.slug} />;
   return (
     <li className={cx(wide && "lg:col-span-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10")}>
-      <div className={cx(wide && "lg:col-span-6", !FRAMES[w.slug] && "max-sm:hidden")}>{visual}</div>
+      {/* content-visibility: Chrome lays out (and so fetches) the screenshot only as the visitor nears it, so
+          the images far down the page no longer compete with the first paint on a phone */}
+      <div className={cx(wide && "lg:col-span-6", !FRAMES[w.slug] && "max-sm:hidden", "[content-visibility:auto] [contain-intrinsic-size:auto_300px]")}>{visual}</div>
       <div className={cx(FRAMES[w.slug] ? "mt-5" : "sm:mt-5", wide && "lg:col-span-5 lg:col-start-8 lg:mt-0")}>
         <p className="mono-label text-muted">{metaLine(w)}</p>
         <h3 className={cx("mt-2 font-display font-bold tracking-tight", "text-2xl sm:text-3xl")}>{title}</h3>
