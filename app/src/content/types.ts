@@ -36,6 +36,7 @@ export type ProjectStatus =
   | "PROFESSIONAL · TEAM PRODUCT"
   | "OPEN SOURCE · v0.1 · NOT MEDICALLY VALIDATED"
   | "TAKE-HOME ASSIGNMENT"
+  | "WORKSHOP EXERCISE"
   | "RESEARCH STAGE · NOT VALIDATED";
 
 export type Block =
@@ -76,7 +77,9 @@ export interface Project {
   oneLine: string;
   categories: ProjectCategory[];
   skills: string[];      // capability ids
-  district: DistrictId;
+  /** the one place this work sits on the Work page */
+  group: ProjectGroup;
+  district?: DistrictId; // only work that has a building in Explore Mode
   cover: string;         // public path
   repo?: { label: string; href: string };
   highlights: Claim[];   // the evidence-backed facts shown on cards / recruiter mode
@@ -85,6 +88,30 @@ export interface Project {
   featured: boolean;
   /** The first screen of a project page and its homepage card: every line drawn from the case study. */
   brief?: { problem: string; did: string; decision: string; result: string };
+}
+
+/** The seven groups of the Work page. Each piece of work sits in exactly one. */
+export const PROJECT_GROUPS = [
+  { id: "professional", label: "Professional work" },
+  { id: "building", label: "Products I'm building" },
+  { id: "challenges", label: "Competitions and challenges" },
+  { id: "take-home", label: "Take-home assignments" },
+  { id: "academic", label: "Academic and workshops" },
+  { id: "tools", label: "Tools I built for myself" },
+  { id: "writing", label: "Research and writing" },
+] as const;
+export type ProjectGroup = (typeof PROJECT_GROUPS)[number]["id"];
+
+/** Work shown on the Work page without a case-study page of its own. */
+export interface WorkNote {
+  slug: string;
+  name: string;
+  group: ProjectGroup;
+  period: string;
+  status: string;
+  oneLine: string;
+  href?: string;          // where to see it, when there is a public place
+  linkNote?: string;      // why there is no link, when there is none
 }
 
 export type ProjectCategory =

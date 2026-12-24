@@ -32,7 +32,7 @@ export default function ProjectDetail() {
     return () => io.disconnect();
   }, [p]);
 
-  const district = districtById(p.district);
+  const district = p.district ? districtById(p.district) : undefined;
   const has3d = p.slug === CORPUS_SLUG || worlds.some((w) => w.slug === p.slug);
   return (
     <article>

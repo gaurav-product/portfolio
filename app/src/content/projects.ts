@@ -1,4 +1,4 @@
-import type { Project } from "./types";
+import type { Project, WorkNote } from "./types";
 import * as CASE from "./case-studies";
 import { ASK_TITLE, PROGRAMME } from "./roles";
 
@@ -12,6 +12,7 @@ export const projects: Project[] = [
   /* ------------------------------------------------------------ EVAMASTU */
   {
     slug: "evamastu",
+    group: "professional",
     name: "Evamastu",
     subtitle: "Digital wellness platform",
     kind: "professional",
@@ -48,6 +49,7 @@ export const projects: Project[] = [
   /* --------------------------------------------------------------- AAROH */
   {
     slug: "aaroh",
+    group: "building",
     name: "Aaroh",
     subtitle: "AI root-cause health platform",
     kind: "independent",
@@ -87,6 +89,7 @@ export const projects: Project[] = [
   /* --------------------------------------------------------- CARECONNECT */
   {
     slug: "careconnect",
+    group: "building",
     name: "CareConnect",
     subtitle: "Post-discharge care accountability layer",
     kind: "independent",
@@ -126,6 +129,7 @@ export const projects: Project[] = [
   /* ---------------------------------------------------------- SEHATBENCH */
   {
     slug: "sehatbench",
+    group: "building",
     name: "SehatBench",
     subtitle: "Open-source safety test for wellness AI",
     kind: "independent",
@@ -185,6 +189,7 @@ export const projects: Project[] = [
   /* ----------------------------------------------------------- GHARGYAAN */
   {
     slug: "ghargyaan",
+    group: "building",
     name: "GharGyaan",
     subtitle: "Everyday self-care knowledge app",
     kind: "independent",
@@ -218,6 +223,7 @@ export const projects: Project[] = [
   /* ------------------------------------------------------------- PHONEPE */
   {
     slug: "phonepe-smart-spend-coach",
+    group: "academic",
     name: "PhonePe Smart Spend Coach",
     subtitle: "Feature design and growth case",
     kind: "academic",
@@ -250,6 +256,7 @@ export const projects: Project[] = [
   /* --------------------------------------------------------------- NEXUS */
   {
     slug: "nexus",
+    group: "building",
     name: "Nexus",
     subtitle: "Personal decision and context engine",
     kind: "independent",
@@ -299,6 +306,7 @@ export const projects: Project[] = [
   /* --------------------------------------------------------- RUPEERADAR */
   {
     slug: "rupee-radar",
+    group: "challenges",
     name: "RupeeRadar",
     subtitle: "AI-assisted bank-statement analysis",
     kind: "independent",
@@ -331,6 +339,7 @@ export const projects: Project[] = [
       ]},
       { key: "problem", title: "Problem framing", sources: ["repo-rupee-radar"], blocks: [
         { p: "The challenge brief: working professionals make hundreds of transactions a month, but statements are hard to read because descriptions are inconsistent strings of UPI IDs, reference numbers and merchant codes. The questions to answer were the user's own: what are my biggest spending categories, how much did I spend this month, which payments recur, and what was my biggest transaction." },
+        { kv: [["Event", "AI engineering challenge"], ["Date", "Jun 2026"], ["Result", "Not stated here"]] },
         { kv: [["Input", "UPI/DR/9876543210/ZOMATO-DELHI"], ["Cleaned", "Zomato"]] },
       ]},
       { key: "flows", title: "How it works", sources: ["repo-rupee-radar"], blocks: [
@@ -360,6 +369,7 @@ export const projects: Project[] = [
   /* ------------------------------------------------- OAUTH NAVIGATOR */
   {
     slug: "oauth-setup-navigator",
+    group: "take-home",
     name: "OAuth Setup Navigator",
     subtitle: "How hard is it to connect an app?",
     kind: "academic",
@@ -392,6 +402,7 @@ export const projects: Project[] = [
   /* ------------------------------------------------- COMPOSIO RESEARCH */
   {
     slug: "composio-app-research",
+    group: "take-home",
     name: "Composio app research agent",
     subtitle: "What it takes to turn 100 apps into agent toolkits",
     kind: "academic",
@@ -424,6 +435,7 @@ export const projects: Project[] = [
   /* ------------------------------------------------------------ PROOFFLOW */
   {
     slug: "proofflow",
+    group: "building",
     name: "ProofFlow",
     subtitle: "A shared record of scope, delivery and approval",
     kind: "independent",
@@ -453,9 +465,51 @@ export const projects: Project[] = [
     ],
   },
 
+  /* ---------------------------------------------------------- SHOPLEDGER */
+  {
+    slug: "shopledger",
+    group: "academic",
+    name: "ShopLedger",
+    subtitle: "Fixing a legacy shop billing app with Codex",
+    kind: "academic",
+    kindLabel: "Workshop · OpenAI × GeeksforGeeks \"Build with Codex\"",
+    role: "Workshop participant: fixed and tested someone else's app",
+    period: "Dec 2026",
+    status: "WORKSHOP EXERCISE",
+    statusTone: "violet",
+    oneLine: "A 2021 point-of-sale app for an Indian shop, with GST invoices, stock and customer credit. I did not write it. I fixed its billing, stock and credit bugs and added the tests that prove the fixes.",
+    categories: ["Product Management"],
+    skills: ["testing-automation", "qa-uat", "github"],
+    cover: "/brand/covers/cover-shopledger.svg",
+    repo: { label: "github.com/gaurav-product/shopledger-legacy-workshop", href: "https://github.com/gaurav-product/shopledger-legacy-workshop" },
+    featured: false,
+    highlights: [
+      { text: "I did not write the original app: its 9 original commits are from 2021, by other people. My work is 2 commits in December 2026", status: "VERIFIED", sources: ["repo-shopledger"] },
+      { text: "Invoices now use the same pricing as checkout, so the GST and coupon totals on the invoice match what the customer paid", status: "VERIFIED", sources: ["repo-shopledger"] },
+      { text: "13 automated tests for coupons, stock limits, cancellations and customer-credit settlement, run on every push", status: "VERIFIED", sources: ["repo-shopledger"] },
+    ],
+    limits: ["A workshop exercise on sample data, not a shop's real system.", "I did not write the original app."],
+    sections: [
+      { key: "summary", title: "Executive summary", sources: ["repo-shopledger"], blocks: [
+        { p: "At the OpenAI × GeeksforGeeks \"Build with Codex\" workshop, the task was to take over a legacy app and make it trustworthy. ShopLedger is a small Node and Express point-of-sale app for an Indian shop: billing, stock, customer credit (khata), GST invoices, coupons and reports. Other people wrote it in 2021." },
+        { p: "I worked with Codex to find where the money and stock could go wrong, fixed those places and wrote tests for each fix." },
+      ]},
+      { key: "execution", title: "What I changed", sources: ["repo-shopledger"], blocks: [
+        { ul: [
+          "Invoices calculated GST and coupons their own way, so an invoice could disagree with the checkout. Invoices now use the checkout's pricing.",
+          "A customer could settle more credit than they owed. Settlements are now checked against the balance.",
+          "Stock limits and cancellations now restore and reserve stock correctly.",
+          "The data export had a password written into the code. It is now off until a secret is set when the app starts.",
+          "Added 13 tests and a workflow that runs them on every push.",
+        ]},
+      ]},
+    ],
+  },
+
   /* ------------------------------------------------------ 90-DAY CORPUS */
   {
     slug: "90-day-case-studies",
+    group: "writing",
     name: "90-Day Product Case Studies",
     subtitle: "Daily product research corpus",
     kind: "research",
@@ -494,6 +548,36 @@ export const projects: Project[] = [
 
 export const projectBySlug = (slug: string) => projects.find((p) => p.slug === slug);
 /** The four on the homepage, in this order: the professional work first, then the builds. */
+/** Work on the Work page that has no case-study page here: each says where to see it, or why you can't. */
+export const workNotes: WorkNote[] = [
+  {
+    slug: "vetready", name: "VetReady", group: "take-home", period: "Sep 2026", status: "TAKE-HOME ASSIGNMENT",
+    oneLine: "Take-home assignment for a product and technology internship. Pet owners gather scattered vet records into a handover card they check and confirm themselves. Fictional demo data; it gives no diagnosis.",
+    linkNote: "Prototype link not shown yet: it could not be checked from where this site is built.",
+  },
+  {
+    slug: "jobhunter-os", name: "JOBHUNTER OS", group: "tools", period: "Nov 2026", status: "PRIVATE TOOL",
+    oneLine: "A private tool for running my own job search. It runs only on my computer.",
+    linkNote: "Private tool: it holds real applications and contacts, so there is no link or screenshot.",
+  },
+  {
+    slug: "gaurav-os", name: "Gaurav.OS", group: "tools", period: "Sep 2026 – now", status: "THIS SITE",
+    oneLine: "This portfolio: React Router, prerendered pages, a 3D explore mode and Oz, a guide that answers from the site's own content.",
+    href: "https://github.com/gaurav-product/portfolio",
+  },
+  {
+    slug: "the-teardown", name: "The Teardown", group: "writing", period: "Weekly", status: "NEWSLETTER",
+    oneLine: "A weekly LinkedIn newsletter. One product taken apart every week: what broke, why it broke, and what I would ship next as a PM.",
+    href: "https://www.linkedin.com/newsletters/7488215816266584064/",
+  },
+];
+
+/** Ideas I have written up but not built. Shown as one line at the end of the Work page. */
+export const IDEAS_NOT_BUILT = [
+  { name: "Interview Radar", href: "/ventures/interview-radar" },
+  { name: "Repass", href: "/ventures/repass" },
+];
+
 export const FEATURED_ORDER = ["evamastu", "aaroh", "sehatbench", "careconnect"];
 export const featuredProjects = FEATURED_ORDER.map((slug) => projects.find((p) => p.slug === slug)!).filter((p) => p?.featured);
 export const PROJECT_FILTERS = ["All", "Healthcare", "AI", "Product Management", "Research", "Analytics", "Growth", "Academic", "Independent Builds", "Professional Projects"] as const;
