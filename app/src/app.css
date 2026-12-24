@@ -311,3 +311,11 @@ html.gos-cursor .intro-gate button { cursor: pointer !important; }
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(*) { animation-duration: .45s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
 }
+
+/* Without JavaScript: controls that need it are hidden, and a plain stand-in shows in their place.
+   Browsers that do not know the scripting media feature keep today's behaviour. */
+.nojs-only { display: none; }
+@media (scripting: none) {
+  .js-only { display: none !important; }
+  .nojs-only { display: revert; }
+}

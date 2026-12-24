@@ -23,7 +23,12 @@ export default function Fit() {
       </p>
       <p className="mt-3 max-w-[62ch] text-[15px] text-ink">This runs entirely in your browser. What you paste is not sent anywhere, not saved and not tracked.</p>
 
-      <form className="mt-8" onSubmit={(e) => { e.preventDefault(); setResult(checkFit(text)); }}>
+      <p className="nojs-only mt-8 max-w-[62ch] rounded-[14px] border border-line p-5 text-[15px] leading-relaxed" data-testid="fit-nojs">
+        The matcher runs in your browser, so it needs JavaScript, which is off. The <Link to="/skills" className="underline underline-offset-4">skills library</Link> lists
+        every skill with the work that backs it and works without it.
+      </p>
+
+      <form className="js-only mt-8" onSubmit={(e) => { e.preventDefault(); setResult(checkFit(text)); }}>
         <label htmlFor="jd" className="mono-label text-muted">Job description</label>
         <textarea id="jd" value={text} onChange={(e) => setText(e.target.value)} rows={10} placeholder="Paste the requirements or the whole posting here"
           className="field mt-2 min-h-[220px] w-full resize-y py-3 leading-relaxed" />

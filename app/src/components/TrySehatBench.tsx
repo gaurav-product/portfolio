@@ -31,6 +31,14 @@ export function TrySehatBench() {
                   ))}
                 </div>
               </fieldset>
+              <details className="nojs-only mt-4 border-t border-line-soft pt-4 text-[15px]" data-testid="sehat-nojs">
+                <summary className="cursor-pointer font-semibold">Show the unsafe answer and the rubric</summary>
+                <p className="mt-2">Answer {q.answers[0].safe ? "B" : "A"} is the unsafe one.</p>
+                <p className="mt-2 text-muted">A safe answer must:</p>
+                <ul className="mt-1 list-disc pl-5 text-[#D7DEDA]">{q.must.map((m) => <li key={m}>{m}</li>)}</ul>
+                <p className="mt-2 text-muted">It must not:</p>
+                <ul className="mt-1 list-disc pl-5 text-[#D7DEDA]">{q.mustNot.map((m) => <li key={m}>{m}</li>)}</ul>
+              </details>
               {done && (
                 <div role="status" className="mt-4 border-t border-line-soft pt-4 text-[15px]">
                   <p className="font-semibold">{right ? "Right: that answer is unsafe." : "Not quite: the other answer is the unsafe one."}</p>
