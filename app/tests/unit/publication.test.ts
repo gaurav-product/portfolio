@@ -5,6 +5,7 @@ import { projects } from "~/content/projects";
 import { worlds } from "~/content/universe";
 import { THIRD_PARTY_MARK } from "~/content/cinematic";
 import { seo } from "~/lib/meta";
+import { CORPUS_SLUG } from "~/lib/immersive";
 
 const ALLOWED = new Set(["VERIFIED", "CV", "CASE DATA", "DESIGNED, NOT RUN", "DOCUMENTED", "SOURCED", "NARRATIVE", "SELF-REPORTED"]);
 
@@ -20,6 +21,10 @@ describe("publication readiness: content", () => {
 describe("publication readiness: social cards", () => {
   it("every project world has its own share card, built from approved art", () => {
     for (const w of worlds) expect(fs.existsSync(path.join(__dirname, "../../public/og", `${w.slug}.png`)), w.slug).toBe(true);
+  });
+  it("every project page's share card exists (project-detail points og:image at /og/<slug>.png)", () => {
+    for (const p of projects.filter((p) => p.slug !== CORPUS_SLUG))
+      expect(fs.existsSync(path.join(__dirname, "../../public/og", `${p.slug}.png`)), p.slug).toBe(true);
   });
   it("a project with a third-party mark is still listed with its disclaimer source", () => {
     expect(THIRD_PARTY_MARK["phonepe-smart-spend-coach"]).toMatch(/not affiliated/i);
