@@ -40,7 +40,7 @@ export const districts: District[] = [
     destinations: [
       { label: "Aaroh", to: "/projects/aaroh", note: "Pre-launch · interactive prototype" },
       { label: "CareConnect", to: "/projects/careconnect", note: "MVP · no users" },
-      { label: "Healthcare projects", to: "/projects?filter=Healthcare", note: "Filtered library" },
+      { label: "Healthcare projects", to: "/projects?q=health", note: "Work, searched for health" },
     ] },
   { id: "ai-safety-lab", index: "03", name: "AI & Safety Lab", icon: "shield", tone: "cyan",
     summary: "Responsible AI: safety screening before models, evaluation suites, evidence labels and refusals.",

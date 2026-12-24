@@ -10,9 +10,7 @@ import { useHydratedSearchParams } from "~/lib/useHydratedSearchParams";
 import { Portrait } from "~/components/Portrait";
 import { Icon } from "~/components/Icon";
 import { cx } from "~/components/ui";
-
-/** Two directions shown at STOP 1. Same structure; they differ in scale and how much paper they use. */
-export type Look = "calm" | "bold";
+import { track } from "~/lib/analytics";
 
 /** "OPEN SOURCE · v0.1 · NOT MEDICALLY VALIDATED" -> "Open source · v0.1 · not medically validated" */
 export const statusText = (s: string) =>
@@ -41,11 +39,14 @@ export function TextCover({ slug, className, paper }: { slug: string; className?
     : slug === "aaroh" ? "Prototype screens are not public yet."
     : "linkNote" in w && w.linkNote ? w.linkNote.split(":")[0] + "."
     : "No product screen to show.";
+  const role = "role" in w ? w.role : w.status.toLowerCase().replace(/^./, (c) => c.toUpperCase());
   return (
-    <div className={cx("relative flex aspect-[16/10] flex-col justify-between overflow-hidden rounded-[14px] p-5 sm:p-7",
-      paper ? "paper" : "border border-line bg-surface", className)}>
+    <div className={cx("relative flex min-h-[220px] flex-col overflow-hidden rounded-[14px] p-5 sm:aspect-[16/10] sm:min-h-0 sm:p-7",
+      paper ? "paper" : "border border-line bg-surface grid-faint", className)}>
       <p className={cx("mono-label", paper ? "text-paper-muted" : "text-muted")}>Text cover · {why}</p>
-      <p className="font-display text-[clamp(28px,5vw,52px)] font-bold leading-[.95] tracking-tight">{w.name}</p>
+      <p className="mt-auto font-display text-[clamp(28px,4.4vw,52px)] font-bold leading-[.95] tracking-tight">{w.name}</p>
+      <p className={cx("mt-3 max-w-[46ch] text-[14px] leading-snug sm:text-[15px]", paper ? "text-paper-muted" : "text-muted")}>{"subtitle" in w ? w.subtitle : w.oneLine.split(". ")[0] + "."}</p>
+      <p className={cx("mono-label mt-3 border-t pt-3", paper ? "border-paper-rule text-paper-muted" : "border-line-soft text-muted")}>{role}</p>
     </div>
   );
 }
@@ -67,59 +68,30 @@ const NOTE = (
 );
 const NOTE_LABEL = "Research note · CareConnect, decision D-01";
 
-export function PremiumHero({ look }: { look: Look }) {
-  const bold = look === "bold";
-  const actions = (
-    <div className="mt-9 flex flex-wrap gap-3">
-      <Link to="/projects" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-bg transition-transform active:scale-[.97]">See my work <Icon name="arrow" size={16} /></Link>
-      <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 text-[15px] text-ink transition-transform hover:bg-raise active:scale-[.97]"><Icon name="download" size={16} />Download CV</a>
-    </div>
-  );
-  const byline = (
-    <div className="flex items-center gap-4">
-      <Portrait size={bold ? 88 : 60} className="!mx-0" />
-      <p className="mono-label text-muted">{profile.availability}<br />{profile.location}</p>
-    </div>
-  );
-  const visual = (
-    <div className="relative">
-      <ScreenFrame slug="careconnect" label="careconnect · demo data" eager className={bold ? "lg:ml-24" : "ml-6 sm:ml-16"} />
-      <PaperNote label={NOTE_LABEL} big={bold}
-        className={cx("relative -mt-16 w-[88%] -rotate-[1.5deg] sm:-mt-24 sm:w-[70%]", bold && "lg:absolute lg:-left-10 lg:-top-10 lg:mt-0 lg:w-[62%]")}>{NOTE}</PaperNote>
-    </div>
-  );
-
-  if (!bold) return (
-    <section id="p-hero" aria-labelledby="p-hero-t" className="grid-faint">
+export function PremiumHero() {
+  return (
+    <section id="p-hero" aria-labelledby="hero-title" className="grid-faint border-b border-line-soft" data-hero>
       <div className="mx-auto grid max-w-[1440px] gap-12 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-10 lg:pb-28 lg:pt-20">
-        <div className="lg:col-span-6">
-          {byline}
-          <h1 id="p-hero-t" className="mt-10 font-display text-[44px] font-bold leading-[1.02] tracking-tight sm:text-[64px] xl:text-[76px]">
+        <div className="lg:col-span-6" data-oz-avoid>
+          <div className="flex items-center gap-4">
+            <Portrait size={60} className="!mx-0" />
+            <p className="mono-label text-muted">{profile.availability}<br />{profile.location}</p>
+          </div>
+          <h1 id="hero-title" className="mt-10 font-display text-[44px] font-bold leading-[1.02] tracking-tight sm:text-[64px] xl:text-[76px]">
             <span className="block text-muted">{profile.name}.</span>
-            <span className="block">{profile.tagline}</span>
+            <span className="block" data-split>{profile.tagline}</span>
           </h1>
           <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-muted">{profile.heroSupport}</p>
-          {actions}
-        </div>
-        <div className="lg:col-span-6 lg:pl-6">{visual}</div>
-      </div>
-    </section>
-  );
-
-  return (
-    <section id="p-hero" aria-labelledby="p-hero-t" className="grid-faint overflow-hidden">
-      <div className="mx-auto max-w-[1440px] px-4 pb-20 pt-12 sm:px-6 lg:px-10 lg:pb-32 lg:pt-16">
-        {byline}
-        <h1 id="p-hero-t" className="mt-8 font-display font-bold leading-[.9] tracking-[-.035em]">
-          <span className="block text-[22px] tracking-tight text-muted sm:text-[28px]">{profile.name}</span>
-          <span className="mt-3 block text-[56px] sm:text-[96px] xl:text-[136px]">{profile.tagline}</span>
-        </h1>
-        <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-12">
-          <div className="lg:col-span-4 lg:pt-24">
-            <p className="max-w-[40ch] text-lg leading-relaxed text-muted">{profile.heroSupport}</p>
-            {actions}
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link to="/projects" data-press onClick={() => track("cta_click", { cta: "see_work" })} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-bg transition-transform active:scale-[.97]">See my work <Icon name="arrow" size={16} /></Link>
+            <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" data-press onClick={() => track("cv_downloaded", { from: "hero" })} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 text-[15px] text-ink transition-transform hover:bg-raise active:scale-[.97]"><Icon name="download" size={16} />Download CV</a>
           </div>
-          <div className="lg:col-span-8">{visual}</div>
+        </div>
+        <div className="relative lg:col-span-6 lg:pl-6" data-hero-visual>
+          <div data-hero-screen><ScreenFrame slug="careconnect" label="careconnect · demo data" eager className="ml-6 sm:ml-16" /></div>
+          <div data-hero-note className="relative -mt-16 w-[88%] sm:-mt-24 sm:w-[70%]">
+            <PaperNote label={NOTE_LABEL} className="-rotate-[1.5deg]">{NOTE}</PaperNote>
+          </div>
         </div>
       </div>
     </section>
@@ -130,51 +102,30 @@ export function PremiumHero({ look }: { look: Look }) {
 
 const ROWS = [["Problem", "problem"], ["What I did", "did"], ["Result", "result"]] as const;
 
-export function CaseFile({ p, look, flip }: { p: Project; look: Look; flip?: boolean }) {
-  const bold = look === "bold";
+export function CaseFile({ p, flip }: { p: Project; flip?: boolean }) {
   const to = `/projects/${p.slug}`;
-  const facts = (paper: boolean) => (
-    <dl className={cx("mt-6 divide-y", paper ? "divide-paper-rule border-y border-paper-rule" : "divide-line-soft border-y border-line-soft")}>
-      {ROWS.map(([label, k]) => (
-        <div key={k} className="grid gap-1 py-4 sm:grid-cols-[7.5rem_1fr] sm:gap-6">
-          <dt className={cx("mono-label pt-1", paper ? "text-paper-muted" : "text-muted")}>{label}</dt>
-          <dd className={cx("text-[16px] leading-relaxed", paper ? "text-paper-ink" : "text-[#D7DEDA]")}>{p.brief![k]}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-  const meta = (paper: boolean) => (
-    <p className={cx("mono-label", paper ? "text-paper-muted" : "text-muted")}>{statusText(p.status)} · {p.period}</p>
-  );
-  const more = (paper: boolean) => (
-    <Link to={to} className={cx("mt-6 inline-flex items-center gap-2 text-[15px] font-semibold underline decoration-1 underline-offset-[6px] transition-[text-decoration-color] hover:decoration-2",
-      paper ? "text-paper-ink" : "text-ink")}>Read the case study<span className="sr-only">: {p.name}</span> <Icon name="arrow" size={16} /></Link>
-  );
-
-  if (!bold) return (
-    <article id={`cf-${p.slug}`} aria-labelledby={`cf-${p.slug}-t`} className="grid gap-8 py-14 lg:grid-cols-12 lg:items-center lg:gap-10">
-      <div className={cx("lg:col-span-7", flip && "lg:order-2")}><ScreenFrame slug={p.slug} label={`${p.slug} · ${FRAMES[p.slug]?.from.includes("demo") ? "demo data" : "repository"}`} /></div>
-      <div className="lg:col-span-5">
-        {meta(false)}
-        <h3 id={`cf-${p.slug}-t`} className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">{p.name}</h3>
-        <p className="mt-2 text-lg text-muted">{p.subtitle}</p>
-        {facts(false)}
-        {more(false)}
-      </div>
-    </article>
-  );
-
+  const fr = FRAMES[p.slug];
   return (
-    <article id={`cf-${p.slug}`} aria-labelledby={`cf-${p.slug}-t`} className="relative py-10 lg:py-16">
-      <div className="paper flex flex-col rounded-[8px] px-5 pb-8 pt-6 sm:px-10 lg:grid lg:grid-cols-12 lg:gap-10 lg:px-12 lg:pb-12 lg:pt-12">
-        <div className={cx("lg:col-span-5", flip && "lg:order-2")}>
-          {meta(true)}
-          <h3 id={`cf-${p.slug}-t`} className="mt-3 font-display text-[44px] font-bold leading-[.95] tracking-[-.03em] sm:text-[72px]">{p.name}</h3>
-          <p className="mt-3 text-lg text-paper-muted">{p.subtitle}</p>
-          {facts(true)}
-          {more(true)}
-        </div>
-        <div className="mb-8 max-lg:order-first lg:col-span-7 lg:-mr-20 lg:mt-0 lg:self-center"><ScreenFrame slug={p.slug} label={`${p.slug} · demo data`} /></div>
+    <article id={`cf-${p.slug}`} aria-labelledby={`cf-${p.slug}-t`} data-testid="featured-card" data-case-file
+      className="grid gap-8 py-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-14">
+      <Link to={to} tabIndex={-1} aria-hidden="true" data-pointer-light className={cx("block lg:col-span-7", flip && "lg:order-2")}>
+        {fr ? <ScreenFrame slug={p.slug} label={`${p.slug} · ${fr.from.includes("demo") ? "demo data" : "repository"}`} /> : <TextCover slug={p.slug} />}
+      </Link>
+      <div className="lg:col-span-5">
+        <p className="mono-label text-muted">{statusText(p.status)} · {p.period}</p>
+        <h3 id={`cf-${p.slug}-t`} className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
+          <Link to={to} className="hover:underline decoration-1 underline-offset-[6px]">{p.name}</Link>
+        </h3>
+        <p className="mt-2 text-lg text-muted">{p.subtitle}</p>
+        <dl className="mt-6 divide-y divide-line-soft border-y border-line-soft">
+          {ROWS.map(([label, k]) => (
+            <div key={k} className="grid gap-1 py-4 sm:grid-cols-[7.5rem_1fr] sm:gap-6">
+              <dt className="mono-label pt-1 text-muted">{label}</dt>
+              <dd className="text-[16px] leading-relaxed text-[#D7DEDA]">{p.brief![k]}</dd>
+            </div>
+          ))}
+        </dl>
+        <Link to={to} className="link-draw mt-6 inline-flex items-center gap-2 text-[15px] font-semibold text-ink">Read the case study<span className="sr-only">: {p.name}</span> <Icon name="arrow" size={16} /></Link>
       </div>
     </article>
   );
@@ -194,8 +145,7 @@ const isProject = (w: Item): w is Project & { group: ProjectGroup } => "kind" in
 const hrefOf = (w: Item) => (isProject(w) ? (w.slug === "90-day-case-studies" ? "/research" : `/projects/${w.slug}`) : w.href);
 const sub = (w: Item) => (isProject(w) ? w.subtitle : w.oneLine.split(". ")[0] + ".");
 
-export function WorkIndex({ look }: { look: Look }) {
-  const bold = look === "bold";
+export function WorkIndex() {
   const [params, setParams] = useHydratedSearchParams();
   const group = (PROJECT_GROUPS.some((g) => g.id === params.get("group")) ? params.get("group") : null) as ProjectGroup | null;
   const q = params.get("q") ?? "";
@@ -212,16 +162,16 @@ export function WorkIndex({ look }: { look: Look }) {
 
   return (
     <section id="p-work" aria-labelledby="p-work-t">
-      <div className={cx(bold ? "paper" : "grid-faint")}>
+      <div className={"grid-faint"}>
         <div className="mx-auto max-w-[1440px] px-4 pb-8 pt-12 sm:px-6 lg:px-10 lg:pt-16">
-          <h1 id="p-work-t" className={cx("font-display font-bold tracking-[-.03em]", bold ? "text-[64px] leading-[.9] sm:text-[120px]" : "text-5xl sm:text-6xl")}>Work</h1>
-          <p className={cx("mt-4 max-w-[60ch] text-lg leading-relaxed", bold ? "text-paper-muted" : "text-muted")}>
-            {ALL.length} pieces in seven groups. Each says what it is: paid work, a product I'm building, a take-home assignment, a workshop or a private tool. <span className={bold ? "" : "hl"}>Screenshots are real</span>; where there is none, the cover says why.
+          <h1 id="p-work-t" className={cx("font-display font-bold tracking-[-.03em]", "text-5xl sm:text-6xl")}>Work</h1>
+          <p className={cx("mt-4 max-w-[60ch] text-lg leading-relaxed", "text-muted")}>
+            {ALL.length} pieces in seven groups. Each says what it is: paid work, a product I'm building, a take-home assignment, a workshop or a private tool. <span className="hl">Screenshots are real</span>; where there is none, the cover says why.
           </p>
         </div>
       </div>
 
-      <div className={cx("sticky top-[64px] z-20 border-b backdrop-blur-xl", bold ? "border-line-soft bg-bg/90" : "border-line-soft bg-bg/85")}>
+      <div className={cx("sticky top-[64px] z-20 border-b backdrop-blur-xl", "border-line-soft bg-bg/85")}>
         <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:px-10">
           <div role="group" aria-label="Show one group" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:pb-0">
             {chip(null, "All", ALL.length)}
@@ -244,12 +194,12 @@ export function WorkIndex({ look }: { look: Look }) {
           return (
             <section key={g.id} aria-labelledby={`g-${g.id}`} className="border-b border-line-soft py-12 last:border-b-0 lg:py-16">
               <div className="flex items-baseline justify-between gap-4">
-                <h2 id={`g-${g.id}`} className={cx("font-display font-bold tracking-tight", bold ? "text-[34px] sm:text-[52px]" : "text-[28px] sm:text-[36px]")}>{g.label}</h2>
+                <h2 id={`g-${g.id}`} className={cx("font-display font-bold tracking-tight", "text-[28px] sm:text-[36px]")}>{g.label}</h2>
                 <p className="mono-label shrink-0 text-muted">{items.length}</p>
               </div>
               {leads.length > 0 && (
                 <ul className={cx("mt-8 grid gap-8", leads.length > 1 && "md:grid-cols-2", leads.length === 1 && "lg:grid-cols-12")}>
-                  {leads.map((w) => <LeadCard key={w.slug} w={w} bold={bold} wide={leads.length === 1} />)}
+                  {leads.map((w) => <LeadCard key={w.slug} w={w} wide={leads.length === 1} />)}
                 </ul>
               )}
               {rows.length > 0 && (
@@ -274,19 +224,19 @@ export function WorkIndex({ look }: { look: Look }) {
   );
 }
 
-function LeadCard({ w, bold, wide }: { w: Item; bold: boolean; wide: boolean }) {
+function LeadCard({ w, wide }: { w: Item; wide: boolean }) {
   const href = hrefOf(w);
   const ext = href?.startsWith("http");
   const title = href
     ? ext ? <a href={href} target="_blank" rel="noopener noreferrer" className="hover:underline">{w.name}</a> : <Link to={href} className="hover:underline">{w.name}</Link>
     : w.name;
-  const visual = FRAMES[w.slug] ? <ScreenFrame slug={w.slug} /> : <TextCover slug={w.slug} paper={bold} />;
+  const visual = FRAMES[w.slug] ? <ScreenFrame slug={w.slug} /> : <TextCover slug={w.slug} />;
   return (
     <li className={cx(wide && "lg:col-span-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10")}>
-      <div className={cx(wide && (bold ? "lg:col-span-7" : "lg:col-span-6"))}>{visual}</div>
-      <div className={cx("mt-5", wide && (bold ? "lg:col-span-5 lg:mt-0" : "lg:col-span-5 lg:col-start-8 lg:mt-0"))}>
+      <div className={cx(wide && ("lg:col-span-6"))}>{visual}</div>
+      <div className={cx("mt-5", wide && ("lg:col-span-5 lg:col-start-8 lg:mt-0"))}>
         <p className="mono-label text-muted">{statusText(w.status)} · {w.period}</p>
-        <h3 className={cx("mt-2 font-display font-bold tracking-tight", bold ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl")}>{title}</h3>
+        <h3 className={cx("mt-2 font-display font-bold tracking-tight", "text-2xl sm:text-3xl")}>{title}</h3>
         <p className="mt-2 max-w-[60ch] leading-relaxed text-[#D7DEDA]">{w.oneLine}</p>
         {!isProject(w) && w.linkNote && <p className="mt-2 text-sm text-muted">{w.linkNote}</p>}
       </div>
@@ -306,5 +256,26 @@ function Row({ w }: { w: Item }) {
       <p className="text-[15px] leading-relaxed text-muted">{sub(w)}{!isProject(w) && w.linkNote && <span className="block text-[13.5px]">{w.linkNote}</span>}</p>
       <p className="mono-label text-muted sm:text-right">{statusText(w.status)} · {w.period}</p>
     </li>
+  );
+}
+
+/** Homepage strip: the seven groups and their counts, each opening the Work page on that group. */
+export function GroupStrip() {
+  return (
+    <nav aria-label="All work by group">
+      <ul className="grid border-t border-line-soft sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+        {PROJECT_GROUPS.map((g) => {
+          const n = ALL.filter((w) => w.group === g.id).length;
+          return (
+            <li key={g.id} className="border-b border-line-soft sm:border-r sm:[&:nth-child(2n)]:border-r-0 lg:[&:nth-child(2n)]:border-r lg:[&:nth-child(4n)]:border-r-0 xl:[&:nth-child(4n)]:border-r xl:last:border-r-0">
+              <Link to={`/projects?group=${g.id}`} className="group flex h-full items-baseline justify-between gap-4 px-1 py-5 transition-colors hover:bg-raise sm:flex-col sm:items-start sm:px-5">
+                <span className="text-[15px] text-ink">{g.label}</span>
+                <span className="font-display text-3xl font-bold text-muted transition-colors group-hover:text-ink">{n}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

@@ -580,4 +580,3 @@ export const IDEAS_NOT_BUILT = [
 
 export const FEATURED_ORDER = ["evamastu", "aaroh", "sehatbench", "careconnect"];
 export const featuredProjects = FEATURED_ORDER.map((slug) => projects.find((p) => p.slug === slug)!).filter((p) => p?.featured);
-export const PROJECT_FILTERS = ["All", "Healthcare", "AI", "Product Management", "Research", "Analytics", "Growth", "Academic", "Independent Builds", "Professional Projects"] as const;

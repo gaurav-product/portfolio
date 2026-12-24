@@ -118,7 +118,7 @@ export const kb: KbEntry[] = [
       ] },
       { note: "No clinical qualification or regulatory compliance is claimed." },
     ],
-    links: [{ label: "Healthcare projects", to: "/projects?filter=Healthcare" }],
+    links: [{ label: "Healthcare projects", to: "/projects?q=health" }],
   },
   {
     id: "clinical-status", q: "Are any of his health products clinically validated or diagnostic?",
