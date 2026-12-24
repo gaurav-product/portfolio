@@ -44,7 +44,7 @@ export default function Home() {
           <SectionHeader id="work-h" eyebrow="Selected work" title="Four pieces of work, with honest status"
             intro="One product I worked on in a team, and three I built myself. Each says what is done and what is not." />
           <div data-case-stack>
-            {featuredProjects.map((p, i) => <CaseFile key={p.slug} p={p} flip={i % 2 === 1} />)}
+            {featuredProjects.map((p, i) => <CaseFile key={p.slug} p={p} flip={i % 2 === 1} i={i} />)}
           </div>
           <h3 className="mt-16 font-display text-2xl font-bold">All work, in seven groups</h3>
           <div className="mt-6"><GroupStrip /></div>

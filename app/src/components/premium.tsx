@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router";
 import { projects, workNotes, IDEAS_NOT_BUILT } from "~/content/projects";
 import { PROJECT_GROUPS, type Project, type ProjectGroup, type WorkNote } from "~/content/types";
@@ -53,11 +53,16 @@ export function TextCover({ slug, className, paper }: { slug: string; className?
 }
 
 /** A research note on paper, with the one highlighted phrase of the view. */
-export function PaperNote({ label, children, className, big }: { label: string; children: ReactNode; className?: string; big?: boolean }) {
+export function PaperNote({ label, children, className, big, marker }: { label: string; children: ReactNode; className?: string; big?: boolean; marker?: boolean }) {
+  const text = cx("font-display font-medium leading-[1.15] tracking-tight", big ? "text-[clamp(26px,3.4vw,44px)]" : "text-[22px] sm:text-[24px]");
   return (
     <aside className={cx("paper rounded-[6px] p-5 sm:p-6", className)}>
       <p className="mono-label text-paper-muted">{label}</p>
-      <p className={cx("mt-3 font-display font-medium leading-[1.15] tracking-tight", big ? "text-[clamp(26px,3.4vw,44px)]" : "text-[22px] sm:text-[24px]")}>{children}</p>
+      <div className="relative mt-3">
+        <p className={text} data-note-text>{children}</p>
+        {/* the highlighter pass: an identical copy whose only visible ink is the marker, revealed with clip-path */}
+        {marker && <p aria-hidden="true" className={cx(text, "pointer-events-none absolute inset-0 text-transparent [&_.hl]:text-paper-ink")} data-note-marker>{children}</p>}
+      </div>
     </aside>
   );
 }
@@ -91,7 +96,7 @@ export function PremiumHero() {
         <div className="relative lg:col-span-6 lg:pl-6" data-hero-visual>
           <div data-hero-screen><ScreenFrame slug="careconnect" label="careconnect · demo data" eager className="ml-6 sm:ml-16" /></div>
           <div data-hero-note className="relative -mt-16 w-[88%] sm:-mt-24 sm:w-[70%]">
-            <PaperNote label={NOTE_LABEL} className="-rotate-[1.5deg]">{NOTE}</PaperNote>
+            <PaperNote marker label={NOTE_LABEL} className="-rotate-[1.5deg]">{NOTE}</PaperNote>
           </div>
         </div>
       </div>
@@ -103,19 +108,19 @@ export function PremiumHero() {
 
 const ROWS = [["Problem", "problem"], ["What I did", "did"], ["Result", "result"]] as const;
 
-export function CaseFile({ p, flip }: { p: Project; flip?: boolean }) {
+export function CaseFile({ p, flip, i = 0 }: { p: Project; flip?: boolean; i?: number }) {
   const to = `/projects/${p.slug}`;
   const fr = FRAMES[p.slug];
   return (
-    <article id={`cf-${p.slug}`} aria-labelledby={`cf-${p.slug}-t`} data-testid="featured-card" data-case-file
+    <article id={`cf-${p.slug}`} aria-labelledby={`cf-${p.slug}-t`} data-testid="featured-card" data-case-file style={{ "--i": i } as CSSProperties}
       className="grid gap-8 py-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-14">
-      <Link to={to} tabIndex={-1} aria-hidden="true" data-pointer-light className={cx("block lg:col-span-7", flip && "lg:order-2")}>
+      <Link to={to} viewTransition tabIndex={-1} aria-hidden="true" data-pointer-light style={{ viewTransitionName: `shot-${p.slug}` }} className={cx("block lg:col-span-7", flip && "lg:order-2")}>
         {fr ? <ScreenFrame slug={p.slug} label={`${p.slug} · ${fr.from.includes("demo") ? "demo data" : "repository"}`} /> : <TextCover slug={p.slug} />}
       </Link>
       <div className="lg:col-span-5">
         <p className="mono-label text-muted">{statusText(p.status)} · {p.period}</p>
         <h3 id={`cf-${p.slug}-t`} className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
-          <Link to={to} className="hover:underline decoration-1 underline-offset-[6px]">{p.name}</Link>
+          <Link to={to} viewTransition className="hover:underline decoration-1 underline-offset-[6px]">{p.name}</Link>
         </h3>
         <p className="mt-2 text-lg text-muted">{p.subtitle}</p>
         <dl className="mt-6 divide-y divide-line-soft border-y border-line-soft">
@@ -155,7 +160,27 @@ export function WorkIndex() {
   const score = (w: Item) => (role && "categories" in w ? lensScore(role, w.categories) : 0);
   const forRole = useMemo(() => (role ? projects.filter((p) => score(p) > 0).sort((a, b) => score(b) - score(a)).slice(0, 4) : []), [role]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = useMemo(() => ALL.filter((w) => (!group || w.group === group) && (!q || norm([w.name, w.oneLine, sub(w)].join(" ")).includes(norm(q)))), [group, q]);
-  const set = (k: string, v: string | null) => { const n = new URLSearchParams(params); v ? n.set(k, v) : n.delete(k); setParams(n, { replace: true, preventScrollReset: true }); };
+  // filters animate with GSAP Flip (loaded on first use); without it, or with reduced motion, they change instantly
+  const listRef = useRef<HTMLDivElement>(null);
+  const flipState = useRef<unknown>(null);
+  const flipMod = useRef<{ Flip: typeof import("gsap/Flip").Flip; gsap: typeof import("gsap").gsap } | null>(null);
+  const preload = () => {
+    if (!flipMod.current && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      Promise.all([import("gsap"), import("gsap/Flip")]).then(([{ gsap }, { Flip }]) => { gsap.registerPlugin(Flip); flipMod.current = { gsap, Flip }; });
+  };
+  const set = (k: string, v: string | null) => {
+    const F = flipMod.current?.Flip;
+    if (F && listRef.current && k !== "q") flipState.current = F.getState(listRef.current.querySelectorAll("[data-flip-work]"));
+    preload();
+    const n = new URLSearchParams(params); v ? n.set(k, v) : n.delete(k); setParams(n, { replace: true, preventScrollReset: true });
+  };
+  useLayoutEffect(() => {
+    const F = flipMod.current?.Flip, gsap = flipMod.current?.gsap, st = flipState.current;
+    if (!F || !gsap || !st || !listRef.current) return;
+    flipState.current = null;
+    F.from(st as ReturnType<typeof F.getState>, { targets: listRef.current.querySelectorAll("[data-flip-work]"), duration: 0.45, ease: "power2.inOut", absolute: true, scale: false,
+      onEnter: (els) => gsap.fromTo(els, { opacity: 0 }, { opacity: 1, duration: 0.3 }) });
+  }, [group, role]);
 
   const chip = (id: string | null, label: string, n: number) => (
     <button key={label} type="button" aria-pressed={group === id} onClick={() => set("group", id)}
@@ -176,7 +201,7 @@ export function WorkIndex() {
         </div>
       </div>
 
-      <div className={cx("sticky top-[64px] z-20 border-b backdrop-blur-xl", "border-line-soft bg-bg/85")}>
+      <div onPointerEnter={preload} onFocusCapture={preload} className={cx("sticky top-[64px] z-20 border-b backdrop-blur-xl", "border-line-soft bg-bg/85")}>
         <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:px-10">
           <div role="group" aria-label="Show one group" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:pb-0">
             {chip(null, "All", ALL.length)}
@@ -196,7 +221,7 @@ export function WorkIndex() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+      <div ref={listRef} className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
         <p role="status" className="sr-only">{shown.length} of {ALL.length} shown</p>
         {lens && (
           <section aria-labelledby="role-h" className="border-b border-line-soft py-10" data-testid="role-strip">
@@ -219,7 +244,7 @@ export function WorkIndex() {
           const leads = items.filter((w) => LEAD[g.id].includes(w.slug));
           const rows = items.filter((w) => !LEAD[g.id].includes(w.slug));
           return (
-            <section key={g.id} aria-labelledby={`g-${g.id}`} className="border-b border-line-soft py-12 last:border-b-0 lg:py-16">
+            <section key={g.id} data-flip-work data-flip-id={`g-${g.id}`} aria-labelledby={`g-${g.id}`} className="border-b border-line-soft py-12 last:border-b-0 lg:py-16">
               <div className="flex items-baseline justify-between gap-4">
                 <h2 id={`g-${g.id}`} className={cx("font-display font-bold tracking-tight", "text-[28px] sm:text-[36px]")}>{g.label}</h2>
                 <p className="mono-label shrink-0 text-muted">{items.length}</p>

@@ -43,7 +43,7 @@ export default function ProjectDetail() {
       {/* first screen: the problem, my role, the key decision and the result or honest status */}
       <header className="border-b border-line-soft">
         <Container wide className="pb-14 pt-10 sm:pb-16 sm:pt-14">
-          <Link to="/projects" className="inline-flex min-h-8 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="back" size={16} />All work</Link>
+          <Link to="/projects" viewTransition className="inline-flex min-h-8 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="back" size={16} />All work</Link>
           <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-6">
               <p className="mono-label text-muted">{statusText(p.status)} · {p.kindLabel} · {p.period}</p>
