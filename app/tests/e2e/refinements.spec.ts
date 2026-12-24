@@ -61,11 +61,11 @@ test("J15 research reading page — full text, contents, assumptions, next study
 });
 
 test("J16 portrait and RoboGuide", async ({ page }) => {
-  // the homepage portrait sits beside the hero on wide screens; on a phone the words come first and it is left out
+  // the calm hero (chosen at STOP 1) keeps a small portrait beside the availability line at every width
   await page.goto("/");
   const portrait = page.getByTestId("portrait").filter({ visible: true });
-  if ((page.viewportSize()?.width ?? 1440) >= 1024) await expect(portrait.getByRole("img", { name: "Gaurav Singh" })).toBeVisible();
-  else await expect(portrait).toHaveCount(0);
+  await expect(portrait.getByRole("img", { name: "Gaurav Singh" })).toBeVisible();
+  expect((await portrait.boundingBox())!.width).toBeLessThanOrEqual(64);
   await page.goto("/ask");
   const robo = page.getByTestId("robo-guide");
   await expect(robo).toHaveAttribute("aria-hidden", "true");

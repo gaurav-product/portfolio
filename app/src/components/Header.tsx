@@ -61,9 +61,9 @@ export function Header() {
         <nav aria-label="Primary" className="ml-6 hidden lg:flex items-center">
           {PRIMARY_NAV.map((n) => <NavLink key={n.to} to={n.to} className={navCls}>{n.label}</NavLink>)}
         </nav>
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+        <div className="ml-auto flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
           <Link to={EXPLORE_3D.to} onClick={() => track("cta_click", { cta: "explore_3d", from: "header" })} aria-label={EXPLORE_3D.label} title={EXPLORE_3D.label}
-            className="inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-raise hover:text-ink"><Icon name="explore" /></Link>
+            className="inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-raise hover:text-ink max-[359px]:hidden"><Icon name="explore" /></Link>
           <button type="button" onClick={openSearch} aria-label="Search the portfolio" aria-keyshortcuts="Control+K /" title="Search (Ctrl K)"
             className="inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-raise hover:text-ink"><Icon name="search" /></button>
           <Link to="/recruiter" data-magnetic onClick={() => track("recruiter_mode_opened")} aria-label="Recruiter Mode" title="Recruiter Mode"

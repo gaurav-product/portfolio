@@ -108,7 +108,7 @@ export default function ProjectDetail() {
                   <span><Pill tone={evidenceTone(h.status)}>{h.status}</Pill></span>
                   <span className="text-[15px] leading-relaxed text-[#D7DEDA]">{h.text}{" "}
                     {h.sources.map((id) => { const src = source(id); return src.href
-                      ? <a key={id} href={src.href} target={src.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="mono-label whitespace-nowrap text-muted underline underline-offset-4 hover:text-ink">{src.label}</a>
+                      ? <a key={id} href={src.href} target={src.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="mono-label text-muted underline underline-offset-4 [overflow-wrap:anywhere] hover:text-ink">{src.label}</a>
                       : <span key={id} className="mono-label text-muted">{src.label}</span>; })}
                   </span>
                 </li>

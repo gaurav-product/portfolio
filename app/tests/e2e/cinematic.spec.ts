@@ -111,25 +111,32 @@ test("J23 About → How I Think: illustration and interactive loop", async ({ pa
   await expect(panel).toContainText("Stage 1 of 8");
 });
 
-test("J24 My work — every project is a chapter with its art (brand artwork, 3D render or typographic cover), status and case-study link", async ({ page }) => {
+test("J24 Work — seven groups; every piece has a status, and a link or a note saying why not; filters, search and role view stay in the URL", async ({ page }) => {
   const errs = noErrors(page);
   await page.goto("/projects");
-  await expect(page.getByRole("heading", { level: 1, name: "My work" })).toBeVisible();
-  const chapters = page.getByRole("list", { name: "Projects" }).locator(":scope > li");
-  await expect(chapters).toHaveCount(projects.length);
-  for (const li of await chapters.all()) {
-    await li.scrollIntoViewIfNeeded();
-    const img = li.locator(".chapter-art img");
-    await expect(img).toHaveCount(1);
-    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
-    await expect(li.getByRole("link", { name: /^Read the case study: / })).toBeVisible();
-  }
-  // filters still narrow the chapters, and clearing restores them
-  await page.getByRole("group", { name: "Filter projects" }).getByRole("button", { name: "Academic" }).click();
-  await expect(chapters).toHaveCount(1);
-  await expect(chapters.first()).toContainText("PhonePe Smart Spend Coach");
-  await page.getByRole("group", { name: "Filter projects" }).getByRole("button", { name: "All" }).click();
-  await expect(chapters).toHaveCount(projects.length);
+  await expect(page.getByRole("heading", { level: 1, name: "Work" })).toBeVisible();
+  const groups = page.locator("#p-work section[aria-labelledby^='g-']");
+  await expect(groups).toHaveCount(7);
+  // every project page is reachable from Work
+  for (const p of projects) await expect(page.locator(p.slug === "90-day-case-studies" ? `#p-work a[href$="/research"]` : `#p-work a[href$="/projects/${p.slug}"]`).first()).toBeAttached();
+  // group filter (Flip-animated), kept in the URL and restored by All
+  await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /Academic and workshops/ }).click();
+  await expect(page).toHaveURL(/group=academic/);
+  await expect(groups).toHaveCount(1);
+  await expect(groups.first()).toContainText("PhonePe Smart Spend Coach");
+  await expect(groups.first()).toContainText("ShopLedger");
+  await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /^All/ }).click();
+  await expect(groups).toHaveCount(7);
+  // search
+  await page.getByPlaceholder("Search work").fill("sehat");
+  await expect(page).toHaveURL(/q=sehat/);
+  await expect(groups).toHaveCount(1);
+  await page.getByPlaceholder("Search work").fill("");
+  // role view reorders and links to the matching Recruiter Mode view
+  await page.getByTestId("role-view").selectOption("analyst");
+  await expect(page).toHaveURL(/role=analyst/);
+  await expect(page.getByTestId("role-strip")).toContainText("Product Analyst");
+  await expect(page.getByTestId("role-strip").getByRole("link", { name: "Skills for this role" })).toHaveAttribute("href", /\/recruiter\?role=analyst$/);
   expect(errs).toEqual([]);
 });
 

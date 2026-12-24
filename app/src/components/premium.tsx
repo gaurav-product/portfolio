@@ -34,12 +34,23 @@ export function ScreenFrame({ slug, label, eager, className }: { slug: string; l
 }
 
 /** For work with no public screenshot: says so, instead of an empty box or a stand-in image. */
-export function TextCover({ slug, className, paper }: { slug: string; className?: string; paper?: boolean }) {
+/** Why a piece of work has no screenshot, in one line. */
+export function coverReason(slug: string) {
   const w = [...projects, ...workNotes].find((x) => x.slug === slug)!;
-  const why = slug === "evamastu" ? "Employer work: screens stay private."
+  return slug === "evamastu" ? "Employer work: screens stay private."
     : slug === "aaroh" ? "Prototype screens are not public yet."
     : "linkNote" in w && w.linkNote ? w.linkNote.split(":")[0] + "."
     : "No product screen to show.";
+}
+
+/** Phones skip the text cover (it would repeat the title below it) and show just the reason. */
+function NoShotLine({ slug }: { slug: string }) {
+  return <p className="mono-label mt-2 text-muted sm:hidden">No screenshot · {coverReason(slug)}</p>;
+}
+
+export function TextCover({ slug, className, paper }: { slug: string; className?: string; paper?: boolean }) {
+  const w = [...projects, ...workNotes].find((x) => x.slug === slug)!;
+  const why = coverReason(slug);
   const role = "role" in w ? w.role : w.status.toLowerCase().replace(/^./, (c) => c.toUpperCase());
   return (
     <div className={cx("relative flex min-h-[220px] flex-col overflow-hidden rounded-[14px] p-5 sm:aspect-[16/10] sm:min-h-0 sm:p-7",
@@ -89,7 +100,7 @@ export function PremiumHero() {
           </h1>
           <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-muted">{profile.heroSupport}</p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link to="/projects" data-press onClick={() => track("cta_click", { cta: "see_work" })} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-bg transition-transform active:scale-[.97]">See my work <Icon name="arrow" size={16} /></Link>
+            <a href="#work" data-press onClick={() => track("cta_click", { cta: "see_work" })} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-bg transition-transform active:scale-[.97]">See my work <Icon name="arrow" size={16} /></a>
             <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" data-press onClick={() => track("cv_downloaded", { from: "hero" })} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 text-[15px] text-ink transition-transform hover:bg-raise active:scale-[.97]"><Icon name="download" size={16} />Download CV</a>
           </div>
         </div>
@@ -114,7 +125,7 @@ export function CaseFile({ p, flip, i = 0 }: { p: Project; flip?: boolean; i?: n
   return (
     <article id={`cf-${p.slug}`} aria-labelledby={`cf-${p.slug}-t`} data-testid="featured-card" data-case-file style={{ "--i": i } as CSSProperties}
       className="grid gap-8 py-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-14">
-      <Link to={to} viewTransition tabIndex={-1} aria-hidden="true" data-pointer-light style={{ viewTransitionName: `shot-${p.slug}` }} className={cx("block lg:col-span-7", flip && "lg:order-2")}>
+      <Link to={to} viewTransition tabIndex={-1} aria-hidden="true" data-pointer-light style={{ viewTransitionName: `shot-${p.slug}` }} className={cx("block lg:col-span-7", flip && "lg:order-2", !fr && "max-sm:!hidden")}>
         {fr ? <ScreenFrame slug={p.slug} label={`${p.slug} · ${fr.from.includes("demo") ? "demo data" : "repository"}`} /> : <TextCover slug={p.slug} />}
       </Link>
       <div className="lg:col-span-5">
@@ -123,6 +134,7 @@ export function CaseFile({ p, flip, i = 0 }: { p: Project; flip?: boolean; i?: n
           <Link to={to} viewTransition className="hover:underline decoration-1 underline-offset-[6px]">{p.name}</Link>
         </h3>
         <p className="mt-2 text-lg text-muted">{p.subtitle}</p>
+        {!fr && <NoShotLine slug={p.slug} />}
         <dl className="mt-6 divide-y divide-line-soft border-y border-line-soft">
           {ROWS.map(([label, k]) => (
             <div key={k} className="grid gap-1 py-4 sm:grid-cols-[7.5rem_1fr] sm:gap-6">
@@ -201,7 +213,7 @@ export function WorkIndex() {
         </div>
       </div>
 
-      <div onPointerEnter={preload} onFocusCapture={preload} className={cx("sticky top-[64px] z-20 border-b backdrop-blur-xl", "border-line-soft bg-bg/85")}>
+      <div onPointerEnter={preload} onFocusCapture={preload} className="z-20 border-b border-line-soft bg-bg/85 backdrop-blur-xl sm:sticky sm:top-[64px]">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:px-10">
           <div role="group" aria-label="Show one group" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:pb-0">
             {chip(null, "All", ALL.length)}
@@ -270,6 +282,7 @@ export function WorkIndex() {
         )}
         <p className="border-t border-line-soft py-10 text-muted">
           Ideas, not built: {IDEAS_NOT_BUILT.map((i, n) => <span key={i.name}>{n > 0 && " and "}<Link to={i.href} className="text-ink underline underline-offset-4">{i.name}</Link></span>)}. Written up as concepts; no product exists.
+          {" "}The same work is also laid out as a 3D map: <Link to="/universe" className="text-ink underline underline-offset-4">Explore in 3D</Link>.
         </p>
       </div>
     </section>
@@ -285,10 +298,11 @@ function LeadCard({ w, wide }: { w: Item; wide: boolean }) {
   const visual = FRAMES[w.slug] ? <ScreenFrame slug={w.slug} /> : <TextCover slug={w.slug} />;
   return (
     <li className={cx(wide && "lg:col-span-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10")}>
-      <div className={cx(wide && ("lg:col-span-6"))}>{visual}</div>
-      <div className={cx("mt-5", wide && ("lg:col-span-5 lg:col-start-8 lg:mt-0"))}>
+      <div className={cx(wide && "lg:col-span-6", !FRAMES[w.slug] && "max-sm:hidden")}>{visual}</div>
+      <div className={cx(FRAMES[w.slug] ? "mt-5" : "sm:mt-5", wide && "lg:col-span-5 lg:col-start-8 lg:mt-0")}>
         <p className="mono-label text-muted">{statusText(w.status)} · {w.period}</p>
         <h3 className={cx("mt-2 font-display font-bold tracking-tight", "text-2xl sm:text-3xl")}>{title}</h3>
+        {!FRAMES[w.slug] && <NoShotLine slug={w.slug} />}
         <p className="mt-2 max-w-[60ch] leading-relaxed text-[#D7DEDA]">{w.oneLine}</p>
         {!isProject(w) && w.linkNote && <p className="mt-2 text-sm text-muted">{w.linkNote}</p>}
       </div>

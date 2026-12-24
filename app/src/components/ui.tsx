@@ -119,12 +119,15 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
             {b.kv.map(([k, v]) => <div key={k} className="contents"><dt className="label pt-1">{k}</dt><dd className="text-[#C9D2CD]">{v}</dd></div>)}
           </dl>);
         if ("table" in b) return (
-          <div key={i} tabIndex={0} role="region" aria-label={b.table.caption ?? `Table ${i + 1}: ${b.table.head.filter(Boolean).slice(0, 2).join(", ")}`} className="relative overflow-x-auto rounded-xl border border-line">
+          <div key={i}>
+          <p className="mb-2 text-sm text-muted sm:hidden" aria-hidden="true">Swipe the table sideways to see every column.</p>
+          <div tabIndex={0} role="region" aria-label={b.table.caption ?? `Table ${i + 1}: ${b.table.head.filter(Boolean).slice(0, 2).join(", ")}`} className="relative overflow-x-auto rounded-xl border border-line">
             <table className="w-full min-w-[520px] text-left text-[15px]">
               {b.table.caption && <caption className="caption-bottom px-4 py-2 text-left text-sm text-dim">{b.table.caption}</caption>}
               <thead className="bg-raise"><tr>{b.table.head.map((h, hi) => <th key={hi} scope="col" className="px-4 py-3 text-[11.5px] font-semibold uppercase tracking-[.08em] text-muted">{h || <span className="sr-only">Unlabelled column</span>}</th>)}</tr></thead>
               <tbody>{b.table.rows.map((r, ri) => <tr key={ri} className="border-t border-line-soft">{r.map((c, ci) => <td key={ci} className="px-4 py-2.5 align-top text-[#C9D2CD]">{c}</td>)}</tr>)}</tbody>
             </table>
+          </div>
           </div>);
         if ("quote" in b) return <blockquote key={i} className="border-l-2 border-green pl-4 text-lg text-ink"><p>“{b.quote}”</p>{b.cite && <footer className="label mt-2">{b.cite}</footer>}</blockquote>;
         return null;
