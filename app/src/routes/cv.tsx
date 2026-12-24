@@ -1,5 +1,5 @@
 import { profile } from "~/content/profile";
-import { experience, education, certificationGroups, tools, writing, learningByBuilding } from "~/content/experience";
+import { experience, education, certificationGroups, tools, writing, learningByBuilding, TOP_CERTS } from "~/content/experience";
 import { projects } from "~/content/projects";
 import { Container, ButtonLink, Button } from "~/components/ui";
 import { seo, asset } from "~/lib/meta";
@@ -10,7 +10,6 @@ export const meta = () => seo("CV", `${profile.name} (${profile.legalName}) — 
  *  No phone number. scripts/build-cv.mjs prints this page to the PDF. */
 const CV_PROJECTS = ["aaroh", "sehatbench", "careconnect", "phonepe-smart-spend-coach"];
 /** The four certificates most relevant to the roles applied for (the rest are on /about). */
-export const TOP_CERTS = ["Claude Developer Platform", "AI in Product Management and Product Strategy (Product School)", "Product Analytics (Pendo)", "Breaking into Product Management"];
 
 export default function CV() {
   const list = CV_PROJECTS.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean);

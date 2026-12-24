@@ -1,25 +1,27 @@
 /** Navigation and tool registry — deliberately free of content data so the
  *  header does not pull the corpus into every page. */
-/** Primary navigation — every item is a real, prerendered route. */
+/** Primary navigation: six items, every one a real, prerendered route. */
 export const NAV = [
-  { to: "/", label: "Home" },
-  { to: "/about", label: "About" },
+  { to: "/projects", label: "Work" },
   { to: "/experience", label: "Experience" },
-  { to: "/projects", label: "Projects" },
-  { to: "/worlds", label: "Project Worlds" },
-  { to: "/universe", label: "Solar system in 3D" },
-  { to: "/ventures", label: "Emerging Ventures" },
-  { to: "/case-studies", label: "Case Studies" },
-  { to: "/product-thinking", label: "Product Thinking" },
-  { to: "/research", label: "Research" },
-  { to: "/atlas", label: "Product Atlas" },
-  { to: "/ai-lab", label: "AI Lab" },
+  { to: "/research", label: "Case studies" },
+  { to: "/now", label: "Now" },
+  { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ] as const;
 
-/** The short desktop menu. Everything in NAV stays one click away in the menu drawer. */
-export const PRIMARY_NAV = NAV.filter((n) => ["/about", "/experience", "/projects", "/product-thinking", "/research", "/contact"].includes(n.to));
+export const PRIMARY_NAV = NAV;
 
+/** The one 3D entry. The 3D city, project worlds and ventures keep their pages but leave the menus. */
+export const EXPLORE_3D = { to: "/universe", label: "Explore in 3D" } as const;
+
+/** Secondary pages, in the menu drawer only. */
+export const MORE_NAV = [
+  { to: "/case-studies", label: "Project case studies" },
+  { to: "/product-thinking", label: "Product Thinking tools" },
+  { to: "/skills", label: "Skills library" },
+  { to: "/ask", label: "Ask Gaurav" },
+] as const;
 export const TOOLS = [
   { slug: "rice", name: "RICE calculator", blurb: "Score features by Reach × Impact × Confidence ÷ Effort, sort and export CSV." },
   { slug: "moscow", name: "MoSCoW board", blurb: "Sort scope into Must, Should, Could and Won't; move, reorder and reset." },

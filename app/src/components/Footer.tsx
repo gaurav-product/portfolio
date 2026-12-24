@@ -1,16 +1,19 @@
 import { Link } from "react-router";
-import { NAV } from "~/content/nav";
+import { NAV, EXPLORE_3D } from "~/content/nav";
 import { profile } from "~/content/profile";
 import { newsletter } from "~/content/newsletter";
 import { Container } from "./ui";
 import { Icon } from "./Icon";
 import { asset } from "~/lib/meta";
 
+// the 3D city and project worlds keep their pages but are reached from inside Explore in 3D, not from menus
 const FOOTER_EXTRA = [
-  { to: "/skills", label: "Skills" },
-  { to: "/lab-notes", label: "Lab Notes" },
   { to: "/recruiter", label: "Recruiter Mode" },
-  { to: "/explore/city", label: "3D city (Explore Mode)" },
+  { to: "/lab-notes", label: "Lab Notes" },
+  { to: "/product-thinking", label: "Product Thinking" },
+  { to: "/skills", label: "Skills" },
+  { to: "/ventures", label: "Emerging Ventures" },
+  { to: EXPLORE_3D.to, label: EXPLORE_3D.label },
 ] as const;
 
 export function Footer() {
@@ -31,7 +34,6 @@ export function Footer() {
         </div>
         <nav aria-label="Footer">
           <p className="label mb-3">Site</p>
-          {/* NAV already lists Project Worlds, the 3D case studies and Emerging Ventures; only add what it lacks */}
           <ul className="grid grid-cols-2 gap-x-4 text-sm">
             {[...NAV, ...FOOTER_EXTRA].map((n) => <li key={n.to}><Link to={n.to} className="inline-flex min-h-8 items-center text-muted hover:text-ink">{n.label}</Link></li>)}
           </ul>

@@ -83,6 +83,8 @@ export interface Project {
   limits: string[];      // what this project does NOT show
   sections: CaseSection[];
   featured: boolean;
+  /** The first screen of a project page and its homepage card: every line drawn from the case study. */
+  brief?: { problem: string; did: string; decision: string; result: string };
 }
 
 export type ProjectCategory =

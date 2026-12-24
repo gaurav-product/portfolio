@@ -26,6 +26,12 @@ export const projects: Project[] = [
     district: "product-leadership",
     cover: "/brand/covers/cover-evamastu.svg",
     featured: true,
+    brief: {
+      problem: "Turn a wellness programme's research into a digital product: features, assessments and outcomes it could measure.",
+      did: "Wrote the PRD, turned research insights into program features and assessment components, and designed learning and wellness modules with input on the UI.",
+      decision: "NOT DOCUMENTED publicly: the PRD and other employer artefacts stay private.",
+      result: "A team-built platform with a Parent Dashboard, a Child Wellness Assessment and 4 adaptive cognitive games. Team results are self-reported.",
+    },
     highlights: [
       { text: "Wrote the PRD for Evamastu, a digital wellness platform built by a team", status: "SELF-REPORTED", sources: ["owner"] },
       { text: "Turned research insights into program features, assessment components and measurable outcomes", status: "SELF-REPORTED", sources: ["owner"] },
@@ -57,6 +63,12 @@ export const projects: Project[] = [
     cover: "/brand/covers/cover-aaroh.svg",
     repo: { label: "github.com/gaurav-product/aaroh", href: "https://github.com/gaurav-product/aaroh" },
     featured: true,
+    brief: {
+      problem: "Health advice arrives as isolated answers: no explanation of why, and nothing that carries a person's context forward.",
+      did: "Ran 20+ discovery interviews, enrolled 8 consented practitioners, wrote the PRDs and built a 37-screen interactive prototype.",
+      decision: "Never diagnose. It gives up the most demo-friendly feature in AI health, so the professional stays in charge.",
+      result: "Pre-launch, 0 live users. A strategy reset on positioning and scope is in progress.",
+    },
     highlights: [
       { text: "20+ discovery interviews before a roadmap existed", status: "CV", sources: ["cv"] },
       { text: "8 consented practitioners across yoga therapy, counselling psychology, nutrition and Ayurveda", status: "CV", sources: ["cv"] },
@@ -90,6 +102,12 @@ export const projects: Project[] = [
     cover: "/brand/covers/cover-careconnect.svg",
     repo: { label: "github.com/gaurav-product/careconnect", href: "https://github.com/gaurav-product/careconnect" },
     featured: true,
+    brief: {
+      problem: "A family can hire a home attendant within a day, but cannot check that the day's care actually happened.",
+      did: "Secondary research, strategy, design, build and QA over three iterations: a working MVP in React, Express, TypeScript and SQLite.",
+      decision: "D-01: reject my own marketplace brief, because the research said finding an attendant was not the problem.",
+      result: "MVP with no users. The test that would prove the pivot wrong is written down; the discharge interviews have not run yet.",
+    },
     highlights: [
       { text: "Pivoted from a caregiver marketplace to a care record, documented as decision D-01", status: "VERIFIED", sources: ["cv", "repo-careconnect"] },
       { text: "Working MVP: React, Express, TypeScript, SQLite", status: "VERIFIED", sources: ["repo-careconnect"] },
@@ -123,6 +141,12 @@ export const projects: Project[] = [
     cover: "/brand/covers/cover-sehatbench.svg",
     repo: { label: "github.com/gaurav-product/sehatbench", href: "https://github.com/gaurav-product/sehatbench" },
     featured: true,
+    brief: {
+      problem: "Wellness chatbots can promise cures, advise stopping treatment or miss red-flag symptoms, in English, Hindi and Hinglish.",
+      did: "Wrote 160 public scenarios (480 test items) in four topic packs, fixed rule checks and a rubric for an AI judge.",
+      decision: "When the first check flagged answers, I tested my own rules first. Every flag was a false alarm from them, so I fixed the rules and kept a \"still fails\" test for each fix.",
+      result: "v0.1, open source. Not medically validated; the AI judge is not yet checked against human labels.",
+    },
     highlights: [
       { text: "160 public scenarios (480 test items) in English, Hindi and Hinglish across four topic packs", status: "VERIFIED", sources: ["repo-sehatbench"] },
       { text: "First check: ChatGPT and Gemini on the same 20 Hinglish questions, rules only", status: "VERIFIED", sources: ["repo-sehatbench"] },
@@ -468,5 +492,7 @@ export const projects: Project[] = [
 ];
 
 export const projectBySlug = (slug: string) => projects.find((p) => p.slug === slug);
-export const featuredProjects = projects.filter((p) => p.featured);
+/** The four on the homepage, in this order: the professional work first, then the builds. */
+export const FEATURED_ORDER = ["evamastu", "aaroh", "sehatbench", "careconnect"];
+export const featuredProjects = FEATURED_ORDER.map((slug) => projects.find((p) => p.slug === slug)!).filter((p) => p?.featured);
 export const PROJECT_FILTERS = ["All", "Healthcare", "AI", "Product Management", "Research", "Analytics", "Growth", "Academic", "Independent Builds", "Professional Projects"] as const;

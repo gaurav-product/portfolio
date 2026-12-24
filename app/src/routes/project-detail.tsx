@@ -1,6 +1,5 @@
 import { project3dPath, CORPUS_SLUG } from "~/lib/immersive";
-import { CinematicImage } from "~/components/CinematicImage";
-import { projectBackdrop as projectArt } from "~/content/cinematic";
+import { worlds } from "~/content/universe";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { projects } from "~/content/projects";
@@ -9,7 +8,7 @@ import { districtById } from "~/content/districts";
 import { Container, Pill, statusTone, Blocks, SourceLinks, ClaimList, ButtonLink, cx } from "~/components/ui";
 import { Icon } from "~/components/Icon";
 import { Screenshots } from "~/components/Screenshots";
-import { seo, asset } from "~/lib/meta";
+import { seo } from "~/lib/meta";
 import type { Route } from "./+types/project-detail";
 
 export const meta = ({ params }: Route.MetaArgs) => {
@@ -34,38 +33,34 @@ export default function ProjectDetail() {
   }, [p]);
 
   const district = districtById(p.district);
+  const has3d = p.slug === CORPUS_SLUG || worlds.some((w) => w.slug === p.slug);
   return (
     <article>
-      <header className="hero-glow relative overflow-hidden border-b border-line-soft">
-        {/* cover diagram sits right of the text column on desktop only, so its lettering never runs behind the copy */}
-        <div aria-hidden className="absolute inset-y-0 right-0 w-[46%] max-lg:hidden">
-          {projectArt(p.slug)
-            ? <CinematicImage id={projectArt(p.slug)!} decorative sizes="46vw" className="h-full" imgClassName="h-full object-cover" />
-            : <img src={asset(p.cover)} alt="" width={1200} height={750} className="h-full w-full object-cover opacity-70" />}
-          <div className="absolute inset-0 bg-gradient-to-r from-bg via-bg/50 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-bg to-transparent" />
-        </div>
-        {projectArt(p.slug) && (
-          <div aria-hidden="true" className="relative h-48 overflow-hidden sm:h-60 lg:hidden">
-            <CinematicImage id={projectArt(p.slug)!} decorative sizes="100vw" className="h-full" imgClassName="h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-b from-bg/30 via-transparent to-bg" />
-          </div>
-        )}
-        {/* below lg the cover art sits directly above, so the text needs less top padding there */}
-        <Container wide className={cx("relative pb-16 sm:pb-20 lg:pt-20", projectArt(p.slug) ? "pt-8 sm:pt-10" : "pt-16 sm:pt-20")}>
-          <Link to="/projects" className="inline-flex min-h-8 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="back" size={16} />All projects</Link>
-          <div className="mt-6 flex flex-wrap items-center gap-2"><Pill tone={statusTone(p.status)}>{p.status}</Pill><Pill>{p.kindLabel}</Pill></div>
-          <h1 className="mt-4 text-4xl font-bold sm:text-6xl">{p.name}</h1>
-          <p className="mt-2 text-xl text-muted">{p.subtitle}</p>
-          <p className="mt-5 max-w-3xl text-lg text-[#C9D2CD]">{p.oneLine}</p>
-          <dl className="mt-8 grid max-w-3xl gap-4 sm:grid-cols-3">
-            <div><dt className="label">Role</dt><dd className="mt-1">{p.role}</dd></div>
-            <div><dt className="label">Period</dt><dd className="mt-1">{p.period}</dd></div>
-            <div><dt className="label">Type</dt><dd className="mt-1">{p.kindLabel}</dd></div>
-          </dl>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <ButtonLink to={project3dPath(p.slug)} icon="explore">{p.slug === CORPUS_SLUG ? "See all 90 on the 3D Earth" : "Explore in 3D"}</ButtonLink>
+      {/* first screen: the problem, my role, the key decision and the result or honest status */}
+      <header className="border-b border-line-soft">
+        <Container wide className="pb-14 pt-10 sm:pb-16 sm:pt-14">
+          <Link to="/projects" className="inline-flex min-h-8 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="back" size={16} />All work</Link>
+          <div className="mt-6 flex flex-wrap items-center gap-2"><Pill tone={statusTone(p.status)}>{p.status}</Pill><span className="label">{p.kindLabel} · {p.period}</span></div>
+          <h1 className="mt-4 font-display text-5xl font-bold tracking-tight sm:text-7xl" style={{ viewTransitionName: `project-${p.slug}` }}>{p.name}</h1>
+          <p className="mt-3 max-w-3xl text-xl text-muted">{p.subtitle}</p>
+          {p.brief ? (
+            <dl className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line-soft bg-line-soft md:grid-cols-2" data-testid="project-brief">
+              {([["Problem", p.brief.problem], ["My role", p.role], ["Key decision", p.brief.decision], ["Result or status", p.brief.result]] as const).map(([k, v]) => (
+                <div key={k} className="bg-bg p-6"><dt className="label">{k}</dt><dd className="mt-2 text-[17px] leading-relaxed text-[#C9D2CD]">{v}</dd></div>
+              ))}
+            </dl>
+          ) : (
+            <>
+              <p className="mt-6 max-w-3xl text-lg text-[#C9D2CD]">{p.oneLine}</p>
+              <dl className="mt-8 grid max-w-3xl gap-4 sm:grid-cols-2">
+                <div><dt className="label">My role</dt><dd className="mt-1">{p.role}</dd></div>
+                <div><dt className="label">Status</dt><dd className="mt-1">{p.status}</dd></div>
+              </dl>
+            </>
+          )}
+          <div className="mt-8 flex flex-wrap gap-3">
             {p.repo && <ButtonLink to={p.repo.href} external icon="github">{p.repo.label}</ButtonLink>}
+            {has3d && <ButtonLink to={project3dPath(p.slug)} variant="ghost" icon="explore">{p.slug === CORPUS_SLUG ? "See all 90 on the 3D Earth" : "View in 3D"}</ButtonLink>}
           </div>
         </Container>
       </header>

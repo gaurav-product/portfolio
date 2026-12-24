@@ -140,6 +140,9 @@ export const certificationGroups: CertificationGroup[] = [
 ];
 /** Flat view used by the CV, Recruiter Mode, search and Oz (titles only). */
 export const certifications = certificationGroups.map((g) => ({ issuer: g.issuer, items: g.items.map((i) => i.title) }));
+/** The four shown first on About and on the CV; the rest fold under "All certificates". */
+export const TOP_CERTS: string[] = ["Claude Developer Platform", "AI in Product Management and Product Strategy (Product School)", "Product Analytics (Pendo)", "Breaking into Product Management"];
+export const topCertificates = TOP_CERTS.map((title) => { const g = certificationGroups.find((x) => x.items.some((i) => i.title === title))!; return { ...g.items.find((i) => i.title === title)!, issuer: g.issuer }; });
 export const certificationCount = certificationGroups.reduce((n, g) => n + g.items.length, 0);
 
 import { newsletter } from "./newsletter";

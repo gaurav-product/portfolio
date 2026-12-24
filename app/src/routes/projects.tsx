@@ -26,12 +26,10 @@ export default function Projects() {
 
   return (
     <>
-      <PageHero {...heroArt("render-projects")} eyebrow={`Projects · ${projects.length} builds`} title="Explore my work"
-        intro="Professional work, independent builds, an academic capstone and published research. Each chapter carries its real status, my role, and only the outcomes the evidence supports.">
+      <PageHero {...heroArt("render-projects")} eyebrow={`Work · ${projects.length} pieces`} title="My work"
+        intro="Professional work, independent builds, take-home assignments, an academic capstone and published research. Each carries its real status, my role, and only the outcomes the evidence supports.">
         <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink to="/worlds" variant="primary" icon="explore">Project worlds in 3D</ButtonLink>
-          <ButtonLink to="/universe" icon="explore">Solar system in 3D</ButtonLink>
-          <ButtonLink to="#emerging-ventures" icon="down">Emerging Ventures</ButtonLink>
+          <ButtonLink to="/universe" icon="explore">Explore in 3D</ButtonLink>
         </div>
       </PageHero>
 
