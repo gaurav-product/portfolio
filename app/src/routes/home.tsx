@@ -1,5 +1,6 @@
-import { Link, useSearchParams } from "react-router";
-import { profile, highlights } from "~/content/profile";
+import { useEffect, useRef } from "react";
+import { Link } from "react-router";
+import { profile } from "~/content/profile";
 import { featuredProjects } from "~/content/projects";
 import { newsletter } from "~/content/newsletter";
 import { corpusSummary } from "~/content/data";
@@ -23,39 +24,20 @@ function CvButton({ from }: { from: string }) {
   );
 }
 
-/* STOP 1: two hero options for Gaurav to choose from (?hero=b shows option B). The other is deleted after. */
-
-/** Option A: portrait beside the words. */
-function HeroA() {
+/** Hero (option A, chosen at STOP 1): portrait beside the words. */
+function Hero() {
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto] lg:gap-20">
       <div className="max-w-[720px]" data-oz-avoid>
         <p className="eyebrow mb-6">{profile.availability} · {profile.location}</p>
         <h1 id="hero-title" className="font-display text-[44px] font-bold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">
           <span className="block text-muted">{profile.name}.</span>
-          <span className="block">{profile.tagline.replace(/\.$/, "")}.</span>
+          <span className="block" data-split>{profile.tagline.replace(/\.$/, "")}.</span>
         </h1>
         <p className="mt-6 max-w-[56ch] text-lg leading-relaxed text-muted">{profile.heroSupport}</p>
         <HeroActions />
       </div>
       <Portrait size={280} className="!mx-0 max-lg:hidden" />
-    </div>
-  );
-}
-
-/** Option B: type only, with three plain facts underneath. */
-function HeroB() {
-  return (
-    <div data-oz-avoid>
-      <p className="eyebrow mb-6">{profile.name} · {profile.location}</p>
-      <h1 id="hero-title" className="max-w-[14ch] font-display text-[52px] font-bold leading-[.98] tracking-tight sm:text-7xl xl:text-[104px]">{profile.tagline.replace(/\.$/, "")}.</h1>
-      <p className="mt-7 max-w-[56ch] text-lg leading-relaxed text-muted">{profile.heroSupport}</p>
-      <HeroActions />
-      <ul className="mt-14 grid gap-6 border-t border-line-soft pt-8 sm:grid-cols-3">
-        {highlights.slice(0, 3).map((h) => (
-          <li key={h.label}><p className="font-display text-3xl font-bold">{h.value}</p><p className="mt-1 text-sm text-muted">{h.label}</p></li>
-        ))}
-      </ul>
     </div>
   );
 }
@@ -70,11 +52,16 @@ function HeroActions() {
 }
 
 export default function Home() {
-  const [params] = useSearchParams();
-  const Hero = params.get("hero") === "b" ? HeroB : HeroA;
   const s = newsletter.snapshot;
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // motion is an enhancement: loaded after hydration, never needed to read the page
+    let stop = () => {}, live = true;
+    import("~/motion/homeMotion").then((m) => { if (live && root.current) stop = m.initHomeMotion(root.current); }).catch(() => {});
+    return () => { live = false; stop(); };
+  }, []);
   return (
-    <>
+    <div ref={root}>
       {/* 1 ------------------------------------------------------------ HERO */}
       <section aria-labelledby="hero-title" className="border-b border-line-soft">
         <Container wide className="py-16 sm:py-20 lg:py-28"><Hero /></Container>
@@ -157,6 +144,6 @@ export default function Home() {
           </div>
         </Container>
       </section>
-    </>
+    </div>
   );
 }

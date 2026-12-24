@@ -38,7 +38,7 @@ export function FeaturedCard({ p, wide = false }: { p: Project; wide?: boolean }
       <Cover p={p} wide={wide} />
       <div className="flex flex-1 flex-col p-6">
         <div className="mb-3 flex flex-wrap items-center gap-2"><Pill tone={statusTone(p.status)}>{p.status}</Pill></div>
-        <h3 className="text-2xl font-bold">
+        <h3 className="text-2xl font-bold" style={{ viewTransitionName: `project-${p.slug}` }}>
           <Link to={`/projects/${p.slug}`} viewTransition onClick={() => track("project_opened", { slug: p.slug, from: "home" })}
             className="after:absolute after:inset-0 focus-visible:outline-none">{p.name}</Link>
         </h3>
