@@ -84,7 +84,7 @@ const STATUS_LABEL: Record<string, string> = {
   "PROTOTYPE · NOT DEPLOYED": "Prototype · not deployed",
   "ACADEMIC CASE": "Academic case study",
   "PUBLISHED": "Research · published",
-  "PROFESSIONAL · TEAM PRODUCT": "Team product (employer) · my PRD and modules",
+  "PROFESSIONAL · TEAM PRODUCT": "Team product · my PRD",
 };
 
 /** Each world's building (procedural, original) and its group in the hub. */

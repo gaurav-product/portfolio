@@ -18,17 +18,19 @@ reads is typed in twice.
 
 ## What it contains
 
-| Layer | What it is |
+The homepage tells one story in this order: who he is, the four best pieces of work, how research
+becomes product, experience, what he is working on now, writing, and contact.
+
+| Section | What it is |
 |---|---|
-| **Cinematic intro** | A 65-second film that plays once, skippable at any moment, replayable from the hero. |
-| **Identity + Product Orbit** | The positioning, and the domains and operating loop it runs on. |
-| **90-day corpus** | 90 case studies as Constellation, Atlas and Evolution, with an evidence model and an operating model. |
-| **Featured work** | Aaroh, CareConnect, PhonePe Smart Spend Coach, GharGyaan, Nexus. |
-| **How I Think** | The operating loop, with the corpus as its evidence. |
-| **Ask Gaurav** | A grounded copilot that answers only from a fixed index — and refuses before topic-matching. |
-| **Challenge Gaurav** | Product scenarios with the reasoning revealed after you commit to an answer. |
-| **Lab Notes** | The live thinking layer, published from the content file. |
-| **Recruiter Mode** | Profile, experience, education, projects, skills, credentials and contact, fast. |
+| **Hero** | "Researcher moving into product", one supporting sentence, *See my work* and *Download CV*. |
+| **Featured work** | Evamastu (team product, his PRD), Aaroh (pre-launch prototype), SehatBench (open source, not medically validated), CareConnect (working MVP, no users). Each project page opens with problem, role, key decision and result. |
+| **From research to product** | Interview notes → themes → a one-page PRD → a screen to test. Animated with GSAP ScrollTrigger and Flip on wide screens; four still steps with reduced motion or without JavaScript. |
+| **Experience · Now · Writing** | Three roles (3+ years across research and product), current work, 90 case studies and The Teardown. |
+| **More** | Recruiter Mode, Ask Gaurav (grounded answers from a fixed index), Lab Notes, Product Thinking, Skills, and an optional **Explore in 3D** mode. |
+
+The intro film is off (`app/src/content/flags.ts`). The CV PDF is one page and is printed from the `/cv` route
+(`npm run cv`); it never contains a phone number.
 
 The 90-day case studies are **not** duplicated here. They live in their own archive —
 [gaurav-product/product-management-case-studies](https://github.com/gaurav-product/product-management-case-studies)

@@ -1,76 +1,56 @@
 import { test, expect, type Page } from "@playwright/test";
+import { projects } from "../../src/content/projects";
+
+const TOUR_PROJECTS = projects.filter((p) => p.slug !== "90-day-case-studies").length;
 
 /** Final master pass: hero, guided tour, case-study feature, Skills, Learning, Product Thinking and Research. */
 const noErrors = (page: Page) => { const errs: string[] = []; page.on("pageerror", (e) => errs.push(e.message)); page.on("console", (m) => m.type() === "error" && errs.push(m.text())); return errs; };
 
 test.describe("home hero", () => {
-  test("typewriter keeps the full sentence for assistive tech and settles on the approved line", async ({ page }) => {
+  test("one story: name, 'Researcher moving into product', one supporting line, two actions", async ({ page }) => {
     const errs = noErrors(page);
-    await page.goto("/?nointro");
-    const tw = page.getByTestId("typewriter");
-    await expect(tw).toContainText("Building products with evidence, intelligence and execution.");
-    // the animated text is hidden from screen readers; the full sentence is not
-    await expect(tw.locator(".sr-only")).toHaveText("Building products with evidence, intelligence and execution.");
-    await expect(page.getByTestId("typewriter-caret")).toHaveAttribute("data-typing", "false", { timeout: 15_000 }); // stops, no endless loop
-    await expect(tw).toContainText("Building products with evidence, intelligence and execution.");
+    await page.goto("/");
+    const hero = page.locator('section[aria-labelledby="hero-title"]');
+    await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Gaurav Singh.Researcher moving into product.");
+    await expect(hero).toContainText("Three years of user and product research in wellness");
+    await expect(hero.getByRole("link", { name: "See my work" })).toHaveAttribute("href", /#work$/);
+    await expect(hero.getByRole("link", { name: "Download CV" })).toHaveAttribute("download", /\.pdf$/);
+    await expect(hero.getByRole("link")).toHaveCount(2); // nothing else competes for the first click
     expect(errs).toEqual([]);
   });
 
-  test("reduced motion: typewriter is static and no background video loads", async ({ browser }) => {
+  test("reduced motion: the headline is whole at once and no film or background video loads", async ({ browser }) => {
     const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
-    await page.goto("/?nointro");
-    await page.waitForTimeout(1200); // past the typing start delay
-    await expect(page.getByTestId("typewriter-caret")).toHaveAttribute("data-typing", "false");
-    await expect(page.getByTestId("typewriter")).toContainText("Building products with evidence, intelligence and execution.");
+    const media: string[] = [];
+    page.on("request", (r) => { if (/\.(mp4|webm)$/.test(new URL(r.url()).pathname)) media.push(r.url()); });
+    await page.goto("/");
+    await expect(page.locator("[data-split]")).toHaveText("Researcher moving into product.");
+    expect(await page.locator("[data-split] *").count()).toBe(0); // never split into animated pieces
     await page.waitForTimeout(1500);
-    await expect(page.getByTestId("hero-video")).toHaveCount(0);
+    expect(media).toEqual([]);
     await ctx.close();
   });
 
-  test("desktop: the background loop is muted, inline, looping, with a poster, and loads after idle", async ({ page }) => {
-    await page.goto("/?nointro");
-    const v = page.getByTestId("hero-video");
-    await expect(v).toHaveCount(1, { timeout: 10_000 });
-    expect(await v.evaluate((el: HTMLVideoElement) => ({ m: el.muted, l: el.loop, p: el.playsInline, poster: !!el.poster }))).toEqual({ m: true, l: true, p: true, poster: true });
-    await expect(page.getByTestId("hero-backdrop")).toHaveAttribute("aria-hidden", "true"); // decorative layer
-  });
-
-  test("primary CTA opens the guided tour; secondary opens the projects list", async ({ page }) => {
-    await page.goto("/?nointro");
-    await expect(page.getByRole("link", { name: "Explore my work" })).toHaveAttribute("href", "/tour");
-    await expect(page.getByRole("link", { name: "Browse all projects" })).toHaveAttribute("href", "/projects");
-    // every entry point the previous hero offered is still one click away
-    for (const [name, href] of [["Solar system in 3D", "/universe"], ["Project worlds in 3D", "/worlds"], ["3D city", "/explore/city"], ["Recruiter Mode", "/recruiter"]] as const)
-      await expect(page.locator('section[aria-labelledby="hero-title"]').getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
-    await expect(page.locator('section[aria-labelledby="hero-title"]').getByRole("link", { name: "Download CV" })).toHaveAttribute("download", /\.pdf$/);
-    await expect(page.locator('section[aria-labelledby="hero-title"]').getByRole("button", { name: /Watch the intro film/ })).toBeVisible();
-  });
-
-  test("case-study feature uses the owner-supplied artwork and links to the research library", async ({ page }) => {
-    await page.goto("/?nointro");
-    const f = page.getByTestId("case-study-feature");
-    await f.scrollIntoViewIfNeeded();
-    await expect(f.locator('[data-cinematic="brand-90-day-case-studies"]')).toHaveCount(1);
-    await expect(f.getByRole("heading", { name: /90 product case studies, in public/ })).toBeVisible();
-    await expect(f).toContainText("not products I launched");
-    await f.getByRole("link", { name: "Open the research library" }).first().click();
+  test("the featured work and the writing card lead to the work and the research library", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByTestId("featured-card")).toHaveCount(4);
+    for (const card of await page.getByTestId("featured-card").all()) await expect(card).toContainText(/Problem/);
+    await page.locator('section[aria-labelledby="writing-h"] a[href$="/research"]').click();
     await expect(page).toHaveURL(/\/research$/);
   });
 });
 
 test.describe("final corrections", () => {
   for (const w of [320, 412, 1440]) {
-    test(`tagline typing causes no layout shift at ${w}px`, async ({ browser }) => {
+    test(`the headline reveal causes no layout shift at ${w}px`, async ({ browser }) => {
       const ctx = await browser.newContext({ viewport: { width: w, height: w > 1000 ? 900 : 780 }, isMobile: w < 1024, hasTouch: w < 1024 });
       const page = await ctx.newPage();
       await page.addInitScript(() => { (window as unknown as { __ls: number[] }).__ls = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.startTime > 500) (window as unknown as { __ls: number[] }).__ls.push((e as unknown as { value: number }).value); }).observe({ type: "layout-shift", buffered: true }); });
-      await page.goto("/?nointro");
-      const caret = page.getByTestId("typewriter-caret");
-      await expect(caret).toHaveAttribute("data-typing", "true", { timeout: 5_000 });
-      await expect(caret).toHaveAttribute("data-typing", "false", { timeout: 20_000 });
-      expect(await page.evaluate(() => (window as unknown as { __ls: number[] }).__ls)).toEqual([]); // no shift at all while typing
-      await expect(page.getByTestId("typewriter").locator(".sr-only")).toHaveText("Building products with evidence, intelligence and execution.");
+      await page.goto("/");
+      await page.waitForTimeout(2000); // past the word-by-word reveal
+      expect(await page.evaluate(() => (window as unknown as { __ls: number[] }).__ls)).toEqual([]);
+      await expect(page.locator("[data-split]")).toHaveText("Researcher moving into product.");
       await ctx.close();
     });
   }
@@ -81,7 +61,7 @@ test.describe("final corrections", () => {
       const page = await ctx.newPage();
       await page.goto("/?nointro");
       const oz = page.getByTestId("oz");
-      const intro = page.locator("[data-oz-avoid]").last(); // the hero introduction, then the intro film player
+      const intro = page.locator("[data-oz-avoid]").last(); // the hero introduction
       const covered = () => page.evaluate(() => {
         const l = document.querySelector("[data-testid=oz] .oz-launch")!; const b = l.getBoundingClientRect();
         if (+getComputedStyle(l).opacity < 0.05 || b.left >= innerWidth) return false;
@@ -90,9 +70,16 @@ test.describe("final corrections", () => {
       });
       const bottom = await intro.evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
       for (let y = 0; y <= bottom; y += 60) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(80); expect(await covered(), `scrolled to ${y}`).toBe(false); }
+      // wherever the page is, Oz is one tap away: its own button, or the slim tab in the page margin while it steps aside
       await page.evaluate((v) => scrollTo(0, v + 200), bottom);
-      await expect(oz).not.toHaveAttribute("data-stepped-aside");
-      await page.getByRole("button", { name: /Open Oz/ }).tap();
+      const tabCoversText = await page.evaluate(() => {
+        const t = document.querySelector("[data-testid=oz-tab]"); if (!t) return false; const b = t.getBoundingClientRect();
+        return [...document.querySelectorAll("main p, main a, main h1, main h2, main h3, main li, main button")].some((el) =>
+          [...el.getClientRects()].some((r) => r.right > b.left + 1 && r.left < b.right && r.bottom > b.top && r.top < b.bottom && (el.textContent ?? "").trim()));
+      });
+      expect(tabCoversText).toBe(false);
+      const tab = page.getByTestId("oz-tab");
+      await ((await tab.count()) ? tab : page.getByTestId("oz").getByRole("button", { name: /Open Oz/ })).tap();
       await expect(page.locator("#oz-panel")).toBeVisible();
       await ctx.close();
     });
@@ -119,14 +106,14 @@ test.describe("final corrections", () => {
   });
 
   test("wording stays factual: featured heading, CareConnect summary, undated certificates", async ({ page }) => {
-    await page.goto("/?nointro");
-    await expect(page.getByRole("heading", { name: "Products, Prototypes & Research" })).toBeVisible();
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Four pieces of work, with honest status" })).toBeVisible();
     await expect(page.getByText("Products built, shipped and researched")).toHaveCount(0);
     await page.goto("/projects/careconnect");
     await expect(page.getByText("What was built", { exact: true })).toBeVisible();
     await expect(page.getByText("What shipped", { exact: true })).toHaveCount(0);
     await page.goto("/about");
-    const undated = page.locator("#certifications li").filter({ hasText: "Date not stated" });
+    const undated = page.getByTestId("all-certs").locator("li").filter({ hasText: "Date not stated" });
     await expect(undated).toHaveCount(3);
     for (const t of ["AI in Product Management and Product Strategy (Product School)", "Product Analytics (Pendo)", "Generative AI Mastermind"]) await expect(undated.filter({ hasText: t })).toHaveCount(1);
   });
@@ -189,8 +176,8 @@ test.describe("guided tour", () => {
     const errs = noErrors(page);
     await page.goto("/tour?stage=projects");
     await expect(page.getByTestId("tour-stage")).toHaveAttribute("data-stage", "projects");
-    // the seven projects, each with a status and a case-study link
-    await expect(page.getByTestId("tour-stage").getByRole("link", { name: /Case study/ })).toHaveCount(7);
+    // every project in the tour, each with a status and a case-study link
+    await expect(page.getByTestId("tour-stage").getByRole("link", { name: /Case study/ })).toHaveCount(TOUR_PROJECTS);
     await page.goto("/tour?stage=close");
     await expect(page.getByTestId("tour")).toHaveAttribute("data-state", "done");
     await expect(page.getByTestId("tour-next")).toBeDisabled();
@@ -205,9 +192,9 @@ test.describe("guided tour", () => {
     await expect(page).toHaveURL(/\/projects$/);
   });
 
-  test("the learning chapter keeps the programme clarification (not an IIT Roorkee degree)", async ({ page }) => {
+  test("the learning chapter keeps the programme clarification (not an IIT degree)", async ({ page }) => {
     await page.goto("/tour?stage=learning&mode=manual");
-    await expect(page.getByTestId("tour-stage")).toContainText("not an IIT Roorkee degree");
+    await expect(page.getByTestId("tour-stage")).toContainText("not an IIT degree");
   });
 
   test("reduced motion starts the tour in manual mode", async ({ browser }) => {

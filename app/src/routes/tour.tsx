@@ -1,3 +1,4 @@
+import { worlds } from "~/content/universe";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { profile } from "~/content/profile";
@@ -25,6 +26,8 @@ export const meta = () => seo("Explore my work — guided tour", `A guided tour 
 interface Stage { id: string; title: string; kicker: string; art: string; dwell: number; body: () => ReactNode }
 
 const live = projects.filter((p) => p.slug !== "90-day-case-studies");
+/** Only projects with a built 3D world link to one. */
+const HAS_WORLD = new Set(worlds.map((w) => w.slug));
 const demonstrated = (c: string) => capabilities.filter((x) => x.category === c && x.status === "Demonstrated in work").length;
 const degrees = education.filter((e) => e.kind === "Degree");
 const programmes = education.filter((e) => e.kind !== "Degree");
@@ -71,7 +74,7 @@ const STAGES: Stage[] = [
             <Pill tone={statusTone(p.status)} className="self-start">{p.status}</Pill>
             <Link to={`/projects/${p.slug}`} className="mt-2 block font-display text-lg font-bold leading-tight hover:text-green">{p.name}</Link>
             <span className="block text-xs text-muted">{p.subtitle}</span>
-            <span className="mt-auto flex gap-3 pt-3 text-xs"><Link to={`/projects/${p.slug}`} className="text-ink underline underline-offset-4">Case study</Link><Link to={`/worlds/${p.slug}`} className="text-muted underline underline-offset-4 hover:text-ink">In 3D</Link></span>
+            <span className="mt-auto flex gap-3 pt-3 text-xs"><Link to={`/projects/${p.slug}`} className="text-ink underline underline-offset-4">Case study</Link>{HAS_WORLD.has(p.slug) && <Link to={`/worlds/${p.slug}`} className="text-muted underline underline-offset-4 hover:text-ink">In 3D</Link>}</span>
           </li>
         ))}
       </ul>
@@ -146,7 +149,13 @@ export default function Tour() {
   const [reduced, setReduced] = useState(false);
   const [announce, setAnnounce] = useState(false);
   const main = useRef<HTMLDivElement>(null);
-  const focusNext = useRef(false); // move focus to the new chapter heading after a user-driven change, once it has rendered
+  // After a user-driven change, the new chapter heading takes focus when it mounts, and again if React re-creates it soon after
+  const focusFor = useRef<{ id: string; until: number } | null>(null);
+  const titleRef = useCallback((el: HTMLHeadingElement | null) => {
+    const want = focusFor.current;
+    if (!el || !want || el.dataset.stageId !== want.id || performance.now() > want.until) return;
+    el.focus({ preventScroll: true });
+  }, []);
 
   useEffect(() => {
     const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -166,7 +175,7 @@ export default function Tour() {
     if (mode === "manual") p.set("mode", "manual"); else p.delete("mode");
     setParams(p, { replace: true, preventScrollReset: true });
     setAnnounce(by === "user");
-    focusNext.current = by === "user";
+    focusFor.current = by === "user" ? { id: STAGES[k].id, until: performance.now() + 1500 } : null;
   }, [params, setParams, mode]);
   const setModeTo = (m: "auto" | "manual") => {
     setMode(m); setPaused(false);
@@ -186,12 +195,6 @@ export default function Tour() {
     addEventListener("keydown", k);
     return () => removeEventListener("keydown", k);
   });
-
-  useEffect(() => {
-    if (!focusNext.current) return;
-    focusNext.current = false;
-    main.current?.querySelector<HTMLElement>("[data-stage-title]")?.focus({ preventScroll: true });
-  }, [i, mounted]);
 
   const last = i === STAGES.length - 1;
   const running = mode === "auto" && !paused && !held && !hidden && !last;
@@ -231,7 +234,7 @@ export default function Tour() {
         {mounted && <section key={stage.id} aria-roledescription="slide" aria-label={`Stage ${i + 1} of ${STAGES.length}: ${stage.title}`} data-testid="tour-stage" data-stage={stage.id}
           className="w-full max-w-5xl py-6 motion-safe:animate-[stagein_.6s_cubic-bezier(.2,.7,.2,1)_both]">
           <p className="eyebrow mb-4">{String(i + 1).padStart(2, "0")} · {stage.kicker}</p>
-          <h1 data-stage-title tabIndex={-1} className="font-display text-4xl font-bold leading-[1.02] outline-none sm:text-6xl">{stage.title}</h1>
+          <h1 ref={titleRef} data-stage-title data-stage-id={stage.id} tabIndex={-1} className="font-display text-4xl font-bold leading-[1.02] outline-none sm:text-6xl">{stage.title}</h1>
           <div className="mt-6">{stage.body()}</div>
         </section>}
       </div>

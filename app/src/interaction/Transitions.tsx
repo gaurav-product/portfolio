@@ -30,6 +30,7 @@ export function Transitions() {
 
   useEffect(() => {
     const html = document.documentElement;
+    html.dataset.vtReady = ""; // the app is live and internal links now animate (browser tests wait for this)
     const SAFETY_MS = 5000;
     let clear: ReturnType<typeof setTimeout> | undefined;
     let pending = 0; // id of the click whose transition has not started yet

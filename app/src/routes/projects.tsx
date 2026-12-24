@@ -12,6 +12,10 @@ import { norm } from "~/lib/text";
 import { track } from "~/lib/analytics";
 import type { Project } from "~/content/types";
 import { ventures, VENTURES_NOTE } from "~/content/ventures";
+import { worlds } from "~/content/universe";
+
+/** Only projects with a built 3D world (or the corpus Earth) get an "Explore in 3D" link. */
+const HAS_3D = new Set(worlds.map((w) => w.slug));
 
 export const meta = () => seo("Work", "Projects with their real status: Evamastu, Aaroh, SehatBench and CareConnect, plus take-home assignments, an academic capstone and earlier builds.", "/projects");
 
@@ -91,14 +95,14 @@ function Chapter({ p, n, flip }: { p: Project; n: number; flip: boolean }) {
   const open = () => track("project_opened", { slug: p.slug, from: "projects" });
   return (
     <li id={p.slug} className="chapter grid scroll-mt-40 items-center gap-8 border-b border-line-soft py-14 last:border-b-0 lg:grid-cols-2 lg:gap-16 lg:py-24">
-      <Link to={to} onClick={open} tabIndex={-1} aria-hidden="true" data-cursor="view" data-tilt
+      <Link to={to} onClick={open} tabIndex={-1} aria-hidden="true" data-cursor="view"
         className={cx("chapter-art group relative block overflow-hidden rounded-3xl border border-line-soft bg-surface", flip && "lg:order-2")}>
         {art
           ? <CinematicImage id={art} decorative sizes="(min-width: 1024px) 46vw, 100vw" imgClassName="aspect-[16/10] object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]" />
           : <img src={asset(p.cover)} alt="" width={1200} height={750} loading="lazy" className="aspect-[16/10] w-full object-cover" />}
         {!art?.startsWith("brand-") && <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/70 via-transparent to-transparent" />}
         {!art?.startsWith("brand-") && <span aria-hidden className="pointer-events-none absolute left-5 top-4 font-display text-6xl font-bold text-ink/15 sm:text-7xl">{String(n).padStart(2, "0")}</span>}
-        <span className="pointer-events-none absolute bottom-3 right-4 rounded-full bg-black/55 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[.08em] text-white/80">{art?.startsWith("brand-") ? "Project artwork" : art ? "3D render" : "Illustration"}</span>
+        <span className="pointer-events-none absolute bottom-3 right-4 rounded-full bg-black/55 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[.08em] text-white/80">{art?.startsWith("brand-") ? "Project artwork" : art ? "3D render" : "Typographic cover"}</span>
       </Link>
 
       <div className="chapter-copy">
@@ -120,7 +124,7 @@ function Chapter({ p, n, flip }: { p: Project; n: number; flip: boolean }) {
         </ul>
         <div className="mt-8 flex flex-wrap gap-3">
           <ButtonLink to={to} variant="primary" icon="arrow" onClick={open} aria-label={`Read the case study: ${p.name}`}>Read the case study</ButtonLink>
-          <ButtonLink to={project3dPath(p.slug)} icon="explore" aria-label={`Explore in 3D: ${p.name}`}>Explore in 3D</ButtonLink>
+          {(HAS_3D.has(p.slug) || p.slug === "90-day-case-studies") && <ButtonLink to={project3dPath(p.slug)} icon="explore" aria-label={`Explore in 3D: ${p.name}`}>Explore in 3D</ButtonLink>}
           {p.repo && <ButtonLink to={p.repo.href} external icon="github" aria-label={`View repository: ${p.repo.label}`}>View repository</ButtonLink>}
         </div>
       </div>

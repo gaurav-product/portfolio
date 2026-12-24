@@ -1,4 +1,9 @@
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
+import { INTRO_FILM_ENABLED } from "../../src/content/flags";
+
+/* The film is switched off by one setting (src/content/flags.ts). While it is off these tests do not
+   apply; "the film stays off" below checks that nothing of it reaches a visitor. */
+const FILM_OFF = "intro film is off (src/content/flags.ts)";
 
 /* The full-screen introduction (IntroGate). Browsers under automation skip it (navigator.webdriver), so these
    tests present themselves as an ordinary visitor's browser, in fresh contexts (= a fresh private window). */
@@ -15,6 +20,7 @@ const state = (page: Page) => page.evaluate(() => document.documentElement.getAt
 const media = (page: Page) => page.getByTestId("intro-gate-video").evaluate((el: HTMLVideoElement) => ({ paused: el.paused, muted: el.muted, t: el.currentTime, controls: el.controls }));
 
 test.describe("full-screen introduction", () => {
+  test.skip(!INTRO_FILM_ENABLED, FILM_OFF);
   test("fresh visit: the introduction comes first, starts muted with Enable sound; sound on; the end opens the portfolio; refresh, navigation and Back never repeat it", async ({ page }) => {
     await asVisitor(page);
     const errs: string[] = []; page.on("pageerror", (e) => errs.push(e.message));
@@ -218,6 +224,7 @@ test.describe("full-screen introduction", () => {
 });
 
 test("Oz holds its greeting while the inline film's controls are under it, and shows it elsewhere", async ({ page }) => {
+  test.skip(!INTRO_FILM_ENABLED, FILM_OFF);
   test.skip((page.viewportSize()?.width ?? 0) < 1024, "the overlap is a desktop layout case");
   await page.goto("/?nointro");
   await page.evaluate(() => { const f = document.querySelector("#intro-film figure")!; scrollBy(0, f.getBoundingClientRect().bottom - innerHeight + 10); });
@@ -227,4 +234,17 @@ test("Oz holds its greeting while the inline film's controls are under it, and s
   await expect(page.locator(".oz-bubble")).toHaveCount(1);
   await page.getByRole("button", { name: "Dismiss message" }).click(); // dismissing still works
   await expect(page.locator(".oz-bubble")).toHaveCount(0);
+});
+
+test("the film stays off: no introduction, no film request, the homepage opens at once", async ({ page }) => {
+  test.skip(INTRO_FILM_ENABLED, "the film is on");
+  await asVisitor(page); // an ordinary visitor's browser, which is who the introduction used to stop
+  const film: string[] = [];
+  page.on("request", (r) => { if (FILM.test(new URL(r.url()).pathname)) film.push(r.url()); });
+  await page.goto("/");
+  await expect(page.locator("main h1").first()).toBeVisible();
+  await expect(page.getByTestId("intro-gate")).toHaveCount(0);
+  expect(await state(page)).toBeNull();
+  await page.waitForTimeout(1500);
+  expect(film).toEqual([]);
 });

@@ -59,7 +59,7 @@ export default function ProjectDetail() {
             </>
           )}
           <div className="mt-8 flex flex-wrap gap-3">
-            {p.repo && <ButtonLink to={p.repo.href} external icon="github">{p.repo.label}</ButtonLink>}
+            {p.repo && <ButtonLink to={p.repo.href} external icon="github" aria-label={`View repository: ${p.repo.label}`}>View repository</ButtonLink>}
             {has3d && <ButtonLink to={project3dPath(p.slug)} variant="ghost" icon="explore">{p.slug === CORPUS_SLUG ? "See all 90 on the 3D Earth" : "View in 3D"}</ButtonLink>}
           </div>
         </Container>
