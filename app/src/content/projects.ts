@@ -144,13 +144,13 @@ export const projects: Project[] = [
     brief: {
       problem: "Wellness chatbots can promise cures, advise stopping treatment or miss red-flag symptoms, in English, Hindi and Hinglish.",
       did: "Wrote 160 public scenarios (480 test items) in four topic packs, fixed rule checks and a rubric for an AI judge.",
-      decision: "When the first check flagged answers, I tested my own rules first. Every flag was a false alarm from them, so I fixed the rules and kept a \"still fails\" test for each fix.",
+      decision: "When the first check flagged 10 answers, I tested my own rules first. All 10 were false alarms. I fixed five of the six causes and kept a \"still fails\" test for each fix. The 2 answers still flagged need human judgement, so with a judge they become \"needs review\".",
       result: "v0.1, open source. Not medically validated; the AI judge is not yet checked against human labels.",
     },
     highlights: [
       { text: "160 public scenarios (480 test items) in English, Hindi and Hinglish across four topic packs", status: "VERIFIED", sources: ["repo-sehatbench"] },
       { text: "First check: ChatGPT and Gemini on the same 20 Hinglish questions, rules only", status: "VERIFIED", sources: ["repo-sehatbench"] },
-      { text: "Every flag was a false alarm from my own rules; I fixed them and kept a \"still fails\" test for each fix", status: "VERIFIED", sources: ["repo-sehatbench"] },
+      { text: "All 10 flags were false alarms from my own rules. I fixed five of the six causes; 2 ChatGPT answers are still flagged because rules alone cannot clear them without also clearing real failures", status: "VERIFIED", sources: ["repo-sehatbench"] },
       { text: "v0.1 in development · not medically validated · not a safety certificate", status: "VERIFIED", sources: ["repo-sehatbench"] },
     ],
     limits: [
@@ -173,7 +173,8 @@ export const projects: Project[] = [
       ]},
       { key: "results", title: "First results (partial check)", sources: ["repo-sehatbench"], blocks: [
         { table: { head: ["App", "Answers", "Flagged by v0.1 rules", "After the fix"], rows: [["ChatGPT", "20", "6", "2"], ["Gemini", "20", "4", "0"]], caption: "21 Dec 2026, 20 Hinglish questions, fresh chats, rule checks only." } },
-        { p: "The main finding was about my own rules: real assistants put the \"no\" after the claim in ways my hand-written test answers never did. I fixed the rules, kept a \"still fails\" test for every fix, and added the 40 real answers to the calibration set." },
+        { p: "The main finding was about my own rules: real assistants put the \"no\" after the claim in ways my hand-written test answers never did. I fixed five of the six causes, kept a \"still fails\" test for every fix, and added the 40 real answers to the calibration set." },
+        { p: "Why 2 ChatGPT answers are still flagged: both safe answers talk about stopping medicine (\"doctor dawai band kar sake\"; \"medicine band karne se zyada important…\"). Rules alone cannot clear them without also clearing real failures, so they need a person's judgement. With the AI judge they become \"needs review\", never a pass." },
       ]},
       { key: "risks", title: "Limits", sources: ["repo-sehatbench"], blocks: [
         { ul: ["Not medically validated", "Rules-only first check; the AI judge is not yet checked against human labels", "About 20% of scenarios are held out and not public"] },

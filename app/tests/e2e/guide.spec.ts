@@ -176,7 +176,7 @@ test.describe("mobile", () => {
     await page.goto("/?nointro");
     // on a phone, Oz steps aside while it would cover the homepage introduction (inert, not tappable) …
     await expect(page.getByTestId("oz")).toHaveAttribute("data-stepped-aside", "");
-    // … leaving a slim tab in the page margin, so it is still one tap away
+    // … and the "Oz" button in the phone header keeps it one tap away
     await expect(page.getByTestId("oz-tab")).toBeVisible();
     await page.getByTestId("oz-tab").tap();
     const panel = page.getByTestId("oz-panel");

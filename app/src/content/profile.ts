@@ -21,7 +21,7 @@ export const profile = {
   availability: "Available to interview immediately",
   /** Roles Gaurav is applying for (not roles held). */
   roles: [
-    "Associate Product Manager", "Product Associate", "Product Analyst", "Product Research", "Product internships", // roles applying for
+    "Associate Product Manager", "Product Associate", "Product Analyst", "Product Research", "Product internship", // roles applying for
   ],
 
   capabilityTags: [

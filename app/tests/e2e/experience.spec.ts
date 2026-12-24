@@ -70,7 +70,7 @@ test.describe("final corrections", () => {
       });
       const bottom = await intro.evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
       for (let y = 0; y <= bottom; y += 60) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(80); expect(await covered(), `scrolled to ${y}`).toBe(false); }
-      // wherever the page is, Oz is one tap away: its own button, or the slim tab in the page margin while it steps aside
+      // wherever the page is, Oz is one tap away: its own button, or the "Oz" button in the phone header
       await page.evaluate((v) => scrollTo(0, v + 200), bottom);
       const tabCoversText = await page.evaluate(() => {
         const t = document.querySelector("[data-testid=oz-tab]"); if (!t) return false; const b = t.getBoundingClientRect();

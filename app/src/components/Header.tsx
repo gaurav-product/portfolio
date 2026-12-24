@@ -69,6 +69,8 @@ export function Header() {
           <Link to="/recruiter" data-magnetic onClick={() => track("recruiter_mode_opened")} aria-label="Recruiter Mode" title="Recruiter Mode"
             className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm text-muted transition-colors hover:bg-raise hover:text-ink"><Icon name="recruiter" /><span className="hidden xl:inline whitespace-nowrap">Recruiter Mode</span></Link>
           <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" data-magnetic onClick={() => track("cv_downloaded")} className="hidden md:inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-bg transition-colors hover:bg-white"><Icon name="download" size={16} />CV</a>
+          <button type="button" onClick={() => dispatchEvent(new Event("gos:open-oz"))} aria-label="Open Oz, the Gaurav.OS AI Guide" data-testid="oz-tab"
+            className="inline-flex h-10 items-center rounded-full px-2.5 text-sm font-bold text-muted transition-colors hover:bg-raise hover:text-ink sm:hidden">Oz</button>
           <button ref={menuBtn} type="button" data-menu-open onClick={() => setOpen(true)} aria-expanded={open} aria-controls="nav-drawer" aria-label="Open menu" title="Menu"
             className="inline-flex size-10 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-raise"><Icon name="menu" /></button>
         </div>

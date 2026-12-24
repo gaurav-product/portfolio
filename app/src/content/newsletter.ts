@@ -12,7 +12,7 @@ export const newsletter = {
   cadence: "Weekly",
   tagline: "Products, strategy and lessons", // from the newsletter's own logo
   /** the newsletter's own description on LinkedIn */
-  description: "One product taken apart every week. What broke, why it broke, and what I would ship next.",
+  description: "One product taken apart every week. What broke, why it broke, and what I would ship next as a PM.",
   subscribers: "806",
   subscribersNote: "self-reported, 10 Nov 2026",
   url: "https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=7488215816266584064" as string | null, // LinkedIn subscribe page, supplied by Gaurav

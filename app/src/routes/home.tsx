@@ -135,7 +135,7 @@ export default function Home() {
       <section aria-labelledby="contact-h" className="border-t border-line-soft py-20 lg:py-28">
         <Container wide>
           <h2 id="contact-h" className="max-w-[18ch] font-display text-4xl font-bold sm:text-6xl">Hiring for product, analytics or research?</h2>
-          <p className="mt-5 max-w-2xl text-lg text-muted">{profile.availability}. Applying for {profile.roles.join(", ").replace(/, ([^,]*)$/, " and $1")} roles.</p>
+          <p className="mt-5 max-w-2xl text-lg text-muted">{profile.availability}. Applying for {profile.roles.map((r) => (r === "Product internship" ? "product internship" : r)).join(", ").replace(/, ([^,]*)$/, " and $1")} roles.</p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <ButtonLink to={`mailto:${profile.contact.email}`} external variant="primary" icon="mail" onClick={() => track("contact_click", { via: "home" })}>Email me</ButtonLink>
             <ButtonLink to={profile.contact.linkedin} external icon="linkedin">LinkedIn</ButtonLink>
