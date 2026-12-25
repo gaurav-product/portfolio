@@ -11,7 +11,7 @@
       "id": "video/intro-film",
       "purpose": "Intro film.",
       "format": "MP4 H.264/AAC 1920×1080 + poster",
-      "rule": "Existing docs/media/gaurav-os-intro.mp4 (65 s) is reused. Lovable references a -v2 film that is not in any repository; supply it if it should replace v1.",
+      "rule": "The legacy docs/media/gaurav-os-intro.mp4 (65 s) was reused at the time (docs/media deleted 25 Dec 2026; the app ships its own 45 s film). Lovable references a -v2 film that is not in any repository; supply it if it should replace v1.",
       "status": "v1 AVAILABLE · v2 NOT SUPPLIED"
     },
     {

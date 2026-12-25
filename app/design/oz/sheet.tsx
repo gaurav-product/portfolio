@@ -1,5 +1,5 @@
 /**
- * Builds the Oz design sheet as one static HTML page (both versions, nine
+ * Builds the Oz design sheet as one static HTML page (version B, nine
  * expressions, large and at the real 56 px size).
  * Run: node design/oz/render.mjs   (bundles this file, writes HTML and a PNG)
  */
@@ -11,7 +11,6 @@ const LABEL: Record<string, string> = {
   talking: "Talking · screen, pointing", proud: "Proud · flag", confused: "Confused", sorry: "Sorry", sleepy: "Sleepy",
 };
 const ABOUT: Record<Variant, [string, string]> = {
-  a: ["A · Soft", "Closest to today's Oz. Soft gradient shading, a light rim on the right, a taller bean body. Hoodie with drawstrings, the G centred, full sleeves."],
   b: ["B · Crisp", "Cel-shaded with a firm outline that holds up at small size. Rounder body, longer legs, eyes with a green iris. Zip hoodie, a small G on the chest, sleeves pushed up."],
 };
 
@@ -37,9 +36,9 @@ function Version({ v }: { v: Variant }) {
 export function sheetHtml(fontDir: string) {
   const body = renderToStaticMarkup(
     <main>
-      <h1>Oz: two versions to choose from</h1>
-      <p className="lede">Same character, nine expressions each. Pick A or B (or tell me what to take from each). Nothing is animated yet.</p>
-      <div className="versions"><Version v="a" /><Version v="b" /></div>
+      <h1>Oz: version B (Crisp), chosen</h1>
+      <p className="lede">Nine expressions, large and at the real 56 px size.</p>
+      <div className="versions"><Version v="b" /></div>
     </main>,
   );
   return `<!doctype html><html><head><meta charset="utf-8"><title>Oz design sheet</title><style>

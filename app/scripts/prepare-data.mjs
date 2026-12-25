@@ -111,7 +111,7 @@ const { studies: _omit, ...summary } = corpus;
 fs.writeFileSync(path.join(OUT, "corpus-summary.json"), JSON.stringify(summary));
 
 // media: the app ships ONE film and its poster, both committed in public/media (gaurav-os-intro-45s.mp4 and
-// gaurav-os-intro-45s-poster.jpg). Nothing is copied from docs/media: that folder belongs to the legacy static site.
+// gaurav-os-intro-45s-poster.jpg). Nothing is copied from docs/media (the legacy static site, deleted 25 Dec 2026).
 fs.mkdirSync(path.join(APP, "public/media"), { recursive: true });
 // cinematic illustrations: the manifest is read by the app; images live in public/cinematic
 fs.copyFileSync(path.join(REPO, "brand/cinematic/manifest.json"), path.join(OUT, "cinematic.json"));

@@ -1,5 +1,5 @@
 /**
- * Oz, full-body drafts for the Phase 2 design sheet (two versions).
+ * Oz, full-body draft B (Crisp) for the Phase 2 design sheet. Draft A was removed after B was chosen.
  * Not shipped: nothing in src/ imports this. The chosen version becomes
  * src/guide/Oz.tsx; the other is deleted.
  *
@@ -11,7 +11,7 @@
 import type { ReactNode } from "react";
 
 export type Expr = "happy" | "thinking" | "curious" | "listening" | "talking" | "proud" | "confused" | "sorry" | "sleepy";
-export type Variant = "a" | "b";
+export type Variant = "b"; // B Crisp, chosen 25 Dec 2026 (draft A removed)
 export const EXPRESSIONS: Expr[] = ["happy", "thinking", "curious", "listening", "talking", "proud", "confused", "sorry", "sleepy"];
 
 type P = [number, number];
@@ -35,21 +35,12 @@ const C = {
 
 /** Per-version geometry and style. */
 const V = {
-  a: {
-    name: "Soft", top: 50,
-    body: "M100 50 C 141 50, 162 80, 162 120 C 162 161, 136 188, 100 188 C 64 188, 38 161, 38 120 C 38 80, 59 50, 100 50 Z",
-    eyeY: 100, eyeX: [78, 122] as P, eyeR: [15, 17] as P, browY: 77, cheekY: 123, cheekX: [61, 139] as P, mouthY: 128,
-    collarY: 155, legY: [178, 205] as P, footY: 210, shadowY: 222,
-    skin: "#8FE15A", limb: "#6FD062", line: "#178A52", lineW: 2.2, o: 1.4, lid: "#A6EE55", brow: "#0F5A35",
-    sleeve: "full" as const,
-  },
   b: {
     name: "Crisp", top: 54,
     body: "M100 54 C 137 54, 161 81, 161 116 C 161 151, 135 176, 100 176 C 65 176, 39 151, 39 116 C 39 81, 63 54, 100 54 Z",
     eyeY: 101, eyeX: [77, 123] as P, eyeR: [17, 19.5] as P, browY: 75, cheekY: 126, cheekX: [58, 142] as P, mouthY: 128,
     collarY: 150, legY: [166, 202] as P, footY: 208, shadowY: 220,
     skin: "#A8F24A", limb: "#95E446", line: "#0D4A2C", lineW: 3, o: 1.7, lid: "#A8F24A", brow: "#0D4A2C",
-    sleeve: "pushed" as const,
   },
 };
 type VV = (typeof V)[Variant];
@@ -148,15 +139,7 @@ function ArmShape({ s, arm, v, side }: { s: P; arm: Arm; v: VV; side: "l" | "r" 
   const { e, w } = arm;
   const d = `M${s[0]} ${s[1]} Q ${e[0]} ${e[1]} ${w[0]} ${w[1]}`;
   let body: ReactNode;
-  if (v.sleeve === "full") {
-    const c = qp(s, e, w, 0.84);
-    body = (
-      <>
-        <Stroke d={d} w={12.5} fill={C.hood} line={C.hoodRim} o={1.6} />
-        <path d={`M${c[0]} ${c[1]} L${w[0]} ${w[1]}`} stroke={C.hoodBand} strokeWidth="13" strokeLinecap="round" />
-      </>
-    );
-  } else {
+  {
     // sleeves pushed up: hoodie on the upper arm, a rolled cuff, green forearm
     const m = qp(s, e, w, 0.5);
     const c1: P = [(s[0] + e[0]) / 2, (s[1] + e[1]) / 2];
@@ -190,26 +173,19 @@ function Eye({ cx, cy, v, kind, look, scale, lid, uid, i }: { cx: number; cy: nu
     const h = kind === "happy" ? 10 : 6.5;
     return <path d={`M${cx - 11} ${cy + 3} Q ${cx} ${cy + 3 - h * 1.25} ${cx + 11} ${cy + 3}`} fill="none" stroke={C.ink} strokeWidth="4.6" strokeLinecap="round" />;
   }
-  const crisp = v === V.b;
   const clip = `ozeye-${uid}-${i}`;
   return (
     <g transform={`translate(${cx} ${cy}) scale(${scale}) translate(${-cx} ${-cy})`}>
       <defs><clipPath id={clip}><ellipse cx={cx} cy={cy} rx={rx} ry={ry} /></clipPath></defs>
-      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={C.white} stroke={v.line} strokeWidth={crisp ? 2.4 : 1.6} />
+      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={C.white} stroke={v.line} strokeWidth={2.4} />
       <g clipPath={`url(#${clip})`}>
         <g transform={`translate(${look[0]} ${look[1]})`}>
-          {crisp ? (
+          {(
             <>
               <circle cx={cx} cy={cy + 2} r="10.5" fill="#1C5B47" />
               <circle cx={cx} cy={cy + 2} r="6" fill="#050807" />
               <circle cx={cx - 3.8} cy={cy - 2.4} r="3.6" fill={C.white} />
               <circle cx={cx + 3.8} cy={cy + 5.6} r="1.7" fill={C.white} />
-            </>
-          ) : (
-            <>
-              <circle cx={cx} cy={cy + 2} r="8.6" fill={C.ink} />
-              <circle cx={cx - 3} cy={cy - 1.6} r="3.1" fill={C.white} />
-              <circle cx={cx + 3.1} cy={cy + 5.2} r="1.4" fill={C.white} opacity=".85" />
             </>
           )}
         </g>
@@ -323,8 +299,7 @@ function Spark({ x, y, s }: { x: number; y: number; s: number }) {
 export function OzDraft({ variant, expr, size = 220, uid = "x" }: { variant: Variant; expr: Expr; size?: number; uid?: string }) {
   const v = V[variant], p = POSES[expr];
   const id = `${variant}-${expr}-${uid}`;
-  const crisp = variant === "b";
-  const sL: P = [46, crisp ? 153 : 157], sR: P = [154, crisp ? 153 : 157];
+  const sL: P = [46, 153], sR: P = [154, 153];
   const footY = v.footY;
   const scale = p.eyeScale ?? [1, 1];
   const lid = p.lid ?? [0, 0];
@@ -334,17 +309,11 @@ export function OzDraft({ variant, expr, size = 220, uid = "x" }: { variant: Var
   if (prop === "notebook") behindArms.push(<Notebook key="n" x={23} y={137} rot={-10} />);
   if (prop === "screen") behindArms.push(<Screen key="s" x={24} y={134} rot={-8} />);
   if (prop === "flag") behindArms.push(<Flag key="f" x={30} top={50} bottom={footY + 4} />);
-  if (prop === "magnifier") behindArms.push(<Magnifier key="m" c={[v.eyeX[1] + 1, v.eyeY]} r={crisp ? 23 : 21} h={[150, 128]} />);
+  if (prop === "magnifier") behindArms.push(<Magnifier key="m" c={[v.eyeX[1] + 1, v.eyeY]} r={23} h={[150, 128]} />);
 
   return (
     <svg viewBox="0 0 200 240" width={size} height={size * 1.2} role="img" aria-label={`Oz, ${expr}`} style={{ overflow: "visible" }}>
       <defs>
-        <radialGradient id={`skin-${id}`} cx="36%" cy="28%" r="82%">
-          <stop offset="0" stopColor="#D8FFE3" /><stop offset=".42" stopColor="#B7FF35" /><stop offset="1" stopColor="#22A563" />
-        </radialGradient>
-        <radialGradient id={`shade-${id}`} cx="36%" cy="30%" r="80%">
-          <stop offset=".55" stopColor="#0A4A2A" stopOpacity="0" /><stop offset="1" stopColor="#0A4A2A" stopOpacity=".42" />
-        </radialGradient>
         <linearGradient id={`hood-${id}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#1E2822" /><stop offset="1" stopColor={C.hoodShade} />
         </linearGradient>
@@ -372,7 +341,7 @@ export function OzDraft({ variant, expr, size = 220, uid = "x" }: { variant: Var
         {[false, true].map((m) => (
           <g key={String(m)} transform={m ? "translate(200 0) scale(-1 1)" : undefined}>
             <path d={`M66 ${footY + 3} C 66 ${footY - 5}, 74 ${footY - 7.5}, 82 ${footY - 7.5} C 90 ${footY - 7.5}, 93.5 ${footY - 3}, 93.5 ${footY + 1} C 93.5 ${footY + 4}, 90 ${footY + 5}, 86 ${footY + 5} L70 ${footY + 5} C 67 ${footY + 5}, 66 ${footY + 4}, 66 ${footY + 3} Z`}
-              fill={C.paper} stroke={crisp ? v.line : "#2A3530"} strokeWidth={crisp ? 2 : 1.6} strokeLinejoin="round" />
+              fill={C.paper} stroke={v.line} strokeWidth={2} strokeLinejoin="round" />
             <path d={`M67.5 ${footY + 2.6} L92.5 ${footY + 2.6}`} stroke={C.gray} strokeWidth="1.8" strokeLinecap="round" />
             <path d={`M76 ${footY - 5.5} L80 ${footY - 1.5} M80 ${footY - 6.5} L84 ${footY - 2.5}`} stroke={C.gray} strokeWidth="1.1" strokeLinecap="round" />
           </g>
@@ -380,16 +349,16 @@ export function OzDraft({ variant, expr, size = 220, uid = "x" }: { variant: Var
 
         {/* sprout with a glowing bulb */}
         <g transform={`rotate(${p.droop ?? 0} 100 ${v.top + 2})`}>
-          <path d={`M100 ${v.top + 2} C 99 ${v.top - 8}, 104 ${v.top - 15}, 106 ${v.top - 23}`} stroke={crisp ? v.line : "#24A866"} strokeWidth={crisp ? 4.2 : 3.6} fill="none" strokeLinecap="round" />
+          <path d={`M100 ${v.top + 2} C 99 ${v.top - 8}, 104 ${v.top - 15}, 106 ${v.top - 23}`} stroke={v.line} strokeWidth={4.2} fill="none" strokeLinecap="round" />
           <path d={`M100.6 ${v.top - 7} C 91 ${v.top - 9}, 86 ${v.top - 16}, 88 ${v.top - 22} C 96 ${v.top - 22}, 101 ${v.top - 15}, 100.6 ${v.top - 7} Z`}
-            fill={crisp ? "#C6FA6A" : C.neon} stroke={crisp ? v.line : "#24A866"} strokeWidth={crisp ? 2 : 1.4} strokeLinejoin="round" />
+            fill={"#C6FA6A"} stroke={v.line} strokeWidth={2} strokeLinejoin="round" />
           {!p.dim && <circle cx="107" cy={v.top - 27} r="16" fill={`url(#glow-${id})`} />}
-          <circle cx="107" cy={v.top - 27} r="7.2" fill={`url(#bulb-${id})`} stroke={crisp ? v.line : "none"} strokeWidth={crisp ? 1.8 : 0} opacity={p.dim ? 0.55 : 1} />
+          <circle cx="107" cy={v.top - 27} r="7.2" fill={`url(#bulb-${id})`} stroke={v.line} strokeWidth={1.8} opacity={p.dim ? 0.55 : 1} />
           <circle cx="104.6" cy={v.top - 29.6} r="2.1" fill="#fff" opacity={p.dim ? 0.4 : 0.85} />
         </g>
 
         {/* body */}
-        {crisp ? (
+        {(
           <>
             <g clipPath={`url(#body-${id})`}>
               <path d={v.body} fill="#4CC46A" />
@@ -399,14 +368,6 @@ export function OzDraft({ variant, expr, size = 220, uid = "x" }: { variant: Var
             </g>
             <path d={v.body} fill="none" stroke={v.line} strokeWidth={v.lineW} />
           </>
-        ) : (
-          <>
-            <path d={v.body} fill={`url(#skin-${id})`} stroke={v.line} strokeWidth={v.lineW} />
-            <path d={v.body} fill={`url(#shade-${id})`} />
-            <ellipse cx="73" cy="71" rx="15" ry="7.5" fill="#fff" opacity=".42" transform="rotate(-26 73 71)" />
-            <circle cx="92" cy="61" r="2.6" fill="#fff" opacity=".6" />
-            <path d="M151 80 C 160 93, 163 108, 161.4 126" fill="none" stroke="#F0FFF5" strokeOpacity=".6" strokeWidth="2.4" strokeLinecap="round" />
-          </>
         )}
 
         {/* hoodie: lower third, light edge, hood band, neon G */}
@@ -414,19 +375,13 @@ export function OzDraft({ variant, expr, size = 220, uid = "x" }: { variant: Var
           <path d={v.body} fill={`url(#hood-${id})`} stroke={C.hoodRim} strokeWidth="3.2" />
         </g>
         <g clipPath={`url(#body-${id})`}>
-          <path d={`M30 ${v.collarY + 1} Q 100 ${v.collarY - 16} 170 ${v.collarY + 1}`} fill="none" stroke={C.hoodBand} strokeWidth={crisp ? 10 : 8} strokeLinecap="round" />
+          <path d={`M30 ${v.collarY + 1} Q 100 ${v.collarY - 16} 170 ${v.collarY + 1}`} fill="none" stroke={C.hoodBand} strokeWidth={10} strokeLinecap="round" />
           <path d={`M34 ${v.collarY - 3.5} Q 100 ${v.collarY - 20} 166 ${v.collarY - 3.5}`} fill="none" stroke={C.hoodRim} strokeWidth="1.4" />
-          {crisp ? (
+          {(
             <>
               <path d={`M100 ${v.collarY - 3} L100 190`} stroke="#3D4D43" strokeWidth="1.6" />
               <rect x="97.6" y={v.collarY + 2} width="4.8" height="8" rx="2" fill={C.metal} />
               <G x={124} y={v.collarY + 13} s={10} w={2.6} />
-            </>
-          ) : (
-            <>
-              <path d={`M93 ${v.collarY - 6} L91.5 ${v.collarY + 5} M107 ${v.collarY - 6} L108.5 ${v.collarY + 5}`} stroke={C.paper} strokeWidth="1.8" strokeLinecap="round" />
-              <circle cx="91.5" cy={v.collarY + 6.5} r="1.6" fill={C.paper} /><circle cx="108.5" cy={v.collarY + 6.5} r="1.6" fill={C.paper} />
-              <G x={100} y={v.collarY + 18} s={11.5} w={2.8} />
             </>
           )}
         </g>
@@ -437,8 +392,8 @@ export function OzDraft({ variant, expr, size = 220, uid = "x" }: { variant: Var
           <Eye cx={v.eyeX[1]} cy={v.eyeY} v={v} kind={p.eyes[1]} look={p.look} scale={scale[1]} lid={lid[1]} uid={id} i={1} />
           <Brow cx={v.eyeX[0]} y={v.browY} dy={p.brows[0][0]} ang={p.brows[0][1]} side="l" v={v} />
           <Brow cx={v.eyeX[1]} y={v.browY} dy={p.brows[1][0]} ang={p.brows[1][1]} side="r" v={v} />
-          <ellipse cx={v.cheekX[0]} cy={v.cheekY} rx="7" ry="4.2" fill={C.cheek} opacity={crisp ? 0.9 : 0.72} />
-          <ellipse cx={v.cheekX[1]} cy={v.cheekY} rx="7" ry="4.2" fill={C.cheek} opacity={crisp ? 0.9 : 0.72} />
+          <ellipse cx={v.cheekX[0]} cy={v.cheekY} rx="7" ry="4.2" fill={C.cheek} opacity={0.9} />
+          <ellipse cx={v.cheekX[1]} cy={v.cheekY} rx="7" ry="4.2" fill={C.cheek} opacity={0.9} />
           <Mouth kind={p.mouth} y={v.mouthY} />
         </g>
 
