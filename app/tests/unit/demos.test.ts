@@ -8,15 +8,15 @@ import { replyLang } from "~/guide/lang";
 const ask = (q: string) => answerLocally(q, replyLang(q, "auto"));
 
 describe("Try my products (/demos)", () => {
-  it("shows the five that open without a login, in the owner's order", () =>
-    expect(DEMOS.map((d) => d.slug)).toEqual(["sehatbench", "proofflow", "oauth-setup-navigator", "composio-app-research", "vetready"]));
+  it("shows the ones that open without a login, in the owner's order: the five first, then CareConnect", () =>
+    expect(DEMOS.map((d) => d.slug)).toEqual(["sehatbench", "proofflow", "oauth-setup-navigator", "composio-app-research", "vetready", "careconnect"]));
   it("each has a real picture, what to try, a time and one honest limit", () => {
     for (const d of DEMOS) {
       expect(FRAMES[d.slug], d.slug).toBeTruthy();
       expect(d.try.length, d.slug).toBeGreaterThan(20);
       expect(d.minutes, d.slug).toBeGreaterThan(0);
       expect(d.limit.length, d.slug).toBeGreaterThan(20);
-      if (d.external) expect(d.to, d.slug).toMatch(/^https:\/\/(gaurav-product\.github\.io|vet-ready-handover\.lovable\.app)/);
+      if (d.external) expect(d.to, d.slug).toMatch(/^https:\/\/(gaurav-product\.github\.io|vet-ready-handover\.lovable\.app)(\/|$)/);
     }
   });
   it("labels stay: take-homes say so, Composio's hand check is not done, ProofFlow has no users", () => {
@@ -25,9 +25,11 @@ describe("Try my products (/demos)", () => {
     expect(by("composio-app-research").limit).toMatch(/hand check is not done/);
     expect(by("proofflow").limit).toMatch(/no users/);
     expect(by("vetready").limit).toMatch(/no diagnosis/);
+    expect(by("careconnect").limit).toMatch(/No users yet/);
+    expect(by("careconnect").to).toBe("https://gaurav-product.github.io/portfolio/live/careconnect/");
   });
-  it("CareConnect, GharGyaan and Nexus come next, with real screens", () => {
-    expect([...NEXT_DEMOS]).toEqual(["careconnect", "ghargyaan", "nexus"]);
+  it("GharGyaan and Nexus come next, with real screens", () => {
+    expect([...NEXT_DEMOS]).toEqual(["ghargyaan", "nexus"]);
     for (const s of NEXT_DEMOS) expect(FRAMES[s], s).toBeTruthy();
   });
   it("the menu entry and Oz open /demos; Oz no longer says only two can be tried", () => {
