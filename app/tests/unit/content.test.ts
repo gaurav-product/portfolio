@@ -256,7 +256,9 @@ describe("certifications and learning", () => {
   });
   it("shows issue dates where stated, and no invented credential links", () => {
     for (const g of certificationGroups.filter((x) => x.issuer !== "Product and AI")) for (const i of g.items) expect(i.date, i.title).toMatch(/^(May|Jun|Jul|Aug) 2026$/);
-    expect(certificationGroups.flatMap((g) => g.items).some((i) => i.url)).toBe(false);
+    // links come only from the owner's certificate list, and each opens the issuer's own check page
+    const HOSTS = ["verify.skilljar.com", "www.credly.com", "www.geeksforgeeks.org", "www.life-global.org"];
+    for (const i of certificationGroups.flatMap((g) => g.items)) if (i.url) expect(HOSTS, i.title).toContain(new URL(i.url).host);
     for (const g of certificationGroups) if (g.logo) expect(fs.existsSync(path.join(ROOT, "public", g.logo)), g.logo).toBe(true);
     expect(certifications.reduce((n, g) => n + g.items.length, 0)).toBe(17);
   });

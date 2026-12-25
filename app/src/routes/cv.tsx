@@ -4,6 +4,7 @@ import { projects } from "~/content/projects";
 import { Container, ButtonLink, Button } from "~/components/ui";
 import { seo, asset } from "~/lib/meta";
 import { sentenceLabel } from "~/lib/label";
+import { Proved, ProofMark } from "~/components/Proof";
 
 export const meta = () => seo("CV", `${profile.name} (${profile.legalName}) — CV. ${profile.cvHeadline}.`, "/cv");
 
@@ -29,25 +30,25 @@ export default function CV() {
           {/* the one thin green line (design add-on): a mark, never text */}
           <div aria-hidden className="mt-2 h-[3px] w-16 bg-[#B7FF35] print:mt-1" />
         </header>
-        <CvSection title="Summary"><p>{profile.summary}</p></CvSection>
+        <CvSection title="Summary"><p><Proved>{profile.summary}</Proved></p></CvSection>
         <CvSection title="Skills">
           {Object.entries(tools).map(([k, v]) => <p key={k}><b>{k}:</b> {v.join(", ")}</p>)}
         </CvSection>
         <CvSection title="Experience">
           {experience.map((r) => (
             <div key={r.id} className="mb-2.5 print:mb-1.5">
-              <p className="flex justify-between gap-4"><b>{r.role} — {r.employer}, {r.location}</b><span className="whitespace-nowrap">{r.period}</span></p>
+              <p className="flex justify-between gap-4"><b>{r.role} — {r.employer}, {r.location}</b><span className="whitespace-nowrap"><Proved>{r.period}</Proved></span></p>
               {r.focus && <p className="italic">{r.focus}</p>}
-              {r.work.length > 0 && <ul className="ml-5 list-disc">{r.work.map((w) => <li key={w}>{w}</li>)}</ul>}
+              {r.work.length > 0 && <ul className="ml-5 list-disc">{r.work.map((w) => <li key={w}><Proved>{w}</Proved></li>)}</ul>}
             </div>
           ))}
-          <p className="flex justify-between gap-4"><b>{learningByBuilding.title} ({learningByBuilding.label.toLowerCase()})</b><span className="whitespace-nowrap">{learningByBuilding.period}</span></p>
+          <p className="flex justify-between gap-4"><b>{learningByBuilding.title} ({learningByBuilding.label.toLowerCase()})</b><span className="whitespace-nowrap"><Proved>{learningByBuilding.period}</Proved></span></p>
         </CvSection>
         <CvSection title="Projects">
           {list.map((p) => (
             <div key={p.slug} className="mb-2 print:mb-1">
-              <p className="flex justify-between gap-4"><span><b>{p.name} — {p.subtitle}</b> | {p.kind === "academic" ? "Academic capstone" : p.role} | {sentenceLabel(p.status)}</span><span className="whitespace-nowrap">{p.period}</span></p>
-              <p className="ml-5">{p.oneLine}</p>
+              <p className="flex justify-between gap-4"><span><b>{p.name} — {p.subtitle}</b> | {p.kind === "academic" ? "Academic capstone" : p.role} | {sentenceLabel(p.status)}<ProofMark id={`project:${p.slug}`} /></span><span className="whitespace-nowrap">{p.period}</span></p>
+              <p className="ml-5"><Proved>{p.oneLine}</Proved></p>
             </div>
           ))}
         </CvSection>
@@ -56,7 +57,7 @@ export default function CV() {
         </CvSection>
         <CvSection title="Certifications and writing">
           <p><b>Selected:</b> {certificationGroups.flatMap((g) => g.items.filter((i) => TOP_CERTS.includes(i.title)).map((i) => `${i.title} (${g.issuer === "Product and AI" ? "" : g.issuer + ", "}${i.date ?? "date not stated"})`.replace("(, ", "("))).join("; ")}. Full list on the website.</p>
-          <p><b>Writing:</b> {writing.map((w) => `${w.title} (${w.detail})`).join("; ")}</p>
+          <p><b>Writing:</b> <Proved>{writing.map((w) => `${w.title} (${w.detail})`).join("; ")}</Proved></p>
         </CvSection>
       </article>
     </Container>

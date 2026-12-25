@@ -31,7 +31,7 @@ export function Footer() {
             </picture>
           </span>
           <p className="sr-only">{profile.brand}: {profile.brandLine}</p>
-          <p className="mt-4 max-w-sm text-sm text-muted">Every figure on this site is traced to the CV or a public repository, and labelled with its evidence status. Where evidence is missing, the page says so.</p>
+          <p className="mt-4 max-w-sm text-sm text-muted">Open the proof next to any claim. If I can't prove it, the label says so. <Link to="/proof" className="text-ink underline underline-offset-4">Every claim and its proof</Link></p>
         </div>
         <nav aria-label="Footer">
           <p className="label mb-3">Site</p>

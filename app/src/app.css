@@ -395,3 +395,39 @@ html.gos-cursor .intro-gate button { cursor: pointer !important; }
   .js-only { display: none !important; }
   .nojs-only { display: revert; }
 }
+
+/* Proof marks and slips (owner, 25 Dec 2026): a quiet mark beside a claim opens a paper slip, on paper and on
+   black pages alike. Phones get the slip at the bottom of the screen; wide screens anchor it under the mark
+   where the browser supports anchor positioning. */
+@layer components {
+  .proof-mark {
+    display: inline-grid; place-items: center; width: 24px; height: 24px; margin: -6px 0 -6px 2px;
+    vertical-align: middle; color: var(--color-muted); border-radius: 999px; cursor: pointer; background: none;
+  }
+  .proof-mark:hover { color: var(--color-ink); }
+  .proof-mark:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 1px; }
+  .proof-glyph { display: inline-block; width: 8px; height: 8px; border-radius: 999px; border: 1.5px solid currentColor; flex: none; }
+  .proof-glyph--public { background: currentColor; }
+  .proof-glyph--request { background: linear-gradient(90deg, transparent 50%, currentColor 50%); }
+  .proof-glyph--unproven { border-style: dashed; }
+
+  .proof-slip {
+    position: fixed; inset: auto 12px 12px 12px; margin: 0 auto; width: auto; max-width: 26rem;
+    padding: 16px 18px; border: 1px solid #CDD4CE; border-radius: 14px; background: #FFFFFF; color: #080B09;
+    font-family: var(--font-sans); font-size: var(--text-small); line-height: 1.5; text-align: left;
+    font-weight: 400; letter-spacing: normal; white-space: normal;
+    box-shadow: 0 12px 32px rgb(8 11 9 / .18);
+  }
+  .proof-slip:not(:popover-open) { display: none; }
+  .proof-slip a, .proof-slip button { color: #080B09; }
+  .proof-slip .proof-glyph { color: #080B09; }
+  .proof-muted { color: #4B534D; }
+  .proof-close { display: inline-grid; place-items: center; width: 32px; height: 32px; margin: -6px -8px -6px 0; border-radius: 10px; }
+  .proof-close:focus-visible, .proof-slip a:focus-visible { outline: 2px solid #080B09; outline-offset: 2px; }
+  @media (min-width: 640px) {
+    @supports (position-area: bottom) {
+      .proof-slip { inset: auto; margin: 6px 0; width: 22rem; position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline; }
+    }
+  }
+}
+@media print { .proof-mark, .proof-slip { display: none !important; } }

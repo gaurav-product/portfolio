@@ -103,35 +103,35 @@ export const education = [
   { id: "bsc", what: "B.Sc.", org: "University of Patanjali, Haridwar", period: "2017 – 2020", kind: "Degree" },
 ] as const;
 
-/** Certifications and learning (owner-supplied, Nov 2026). Issuer, title and issue
- *  date only. A credential link appears only where the owner has supplied its URL —
- *  none has been supplied yet, so none is shown; no credential IDs are invented.
+/** Certifications and learning (owner-supplied, Nov 2026). Issuer, title and issue date.
+ *  url: the public certificate page, opened from the owner's LinkedIn on 25 Dec 2026 (certificates.json).
+ *  Items without a url have no proof yet; proof.ts labels them.
  *  The generic "Qualcomm AI Upskilling" entry is now listed as its two certificates. */
 /** badge: the issuer's own badge image for that certificate, supplied by Gaurav (shown beside it) */
 export interface Certification { title: string; date?: string; url?: string; badge?: string }
 export interface CertificationGroup { issuer: string; logo?: string; items: Certification[] }
 export const certificationGroups: CertificationGroup[] = [
   { issuer: "Qualcomm", logo: "/brand/issuers/qualcomm.svg", items: [
-    { title: "AI Upskilling Certificate: Technical Foundations", date: "Aug 2026", badge: "/brand/issuers/qualcomm-ai-upskilling-technical-foundations.webp" },
-    { title: "AI Upskilling Certificate: Hands-On Development from Model to App", date: "Aug 2026" },
+    { title: "AI Upskilling Certificate: Technical Foundations", date: "Aug 2026", url: "https://www.credly.com/badges/087f1b9d-be4d-4af7-9383-2ec87e822908", badge: "/brand/issuers/qualcomm-ai-upskilling-technical-foundations.webp" },
+    { title: "AI Upskilling Certificate: Hands-On Development from Model to App", date: "Aug 2026", url: "https://www.credly.com/badges/5873f37d-1000-46e8-b995-19a9f4a82dea" },
   ] },
   { issuer: "Anthropic", logo: "/brand/issuers/anthropic.svg", items: [
-    { title: "Claude on Cloud Platforms", date: "Jul 2026" },
-    { title: "AI Fluency", date: "Jul 2026" },
-    { title: "Claude Agent Development", date: "Jul 2026" },
-    { title: "Model Context Protocol (MCP)", date: "Jul 2026" },
-    { title: "Claude Developer Platform", date: "Jul 2026" },
-    { title: "Claude Code Learning Path", date: "Jul 2026" },
-    { title: "Claude Fundamentals", date: "Jul 2026" },
+    { title: "Claude on Cloud Platforms", date: "Jul 2026", url: "https://verify.skilljar.com/c/4wa9jqy4xy4d" },
+    { title: "AI Fluency", date: "Jul 2026", url: "https://verify.skilljar.com/c/54w4ou4ii7rv" },
+    { title: "Claude Agent Development", date: "Jul 2026", url: "https://verify.skilljar.com/c/jm89skzwb7vu" },
+    { title: "Model Context Protocol (MCP)", date: "Jul 2026", url: "https://verify.skilljar.com/c/mb6trwzc2692" },
+    { title: "Claude Developer Platform", date: "Jul 2026", url: "https://verify.skilljar.com/c/n7c9dg62wpsg" },
+    { title: "Claude Code Learning Path", date: "Jul 2026", url: "https://verify.skilljar.com/c/2mozf6xt3h2i" },
+    { title: "Claude Fundamentals", date: "Jul 2026", url: "https://verify.skilljar.com/c/hpctvnifv3ey" },
   ] },
   { issuer: "HP LIFE", logo: "/brand/issuers/hp.svg", items: [
-    { title: "Data Science & Analytics", date: "Jun 2026" },
-    { title: "Agile Project Management Certifications", date: "May 2026" },
-    { title: "Critical Thinking in the AI Era", date: "May 2026" },
-    { title: "AI for Business Professionals", date: "May 2026" },
+    { title: "Data Science & Analytics", date: "Jun 2026", url: "https://www.life-global.org/certificate/bc6904d9-cf08-4d58-be8f-5f03e40f410c" },
+    { title: "Agile Project Management Certifications", date: "May 2026", url: "https://www.life-global.org/certificate/27e8b00b-9399-4b71-8af6-2d3193a65773" },
+    { title: "Critical Thinking in the AI Era", date: "May 2026", url: "https://www.life-global.org/certificate/1b5e4e95-df81-4fe3-b659-8fca5eee1269" },
+    { title: "AI for Business Professionals", date: "May 2026", url: "https://www.life-global.org/certificate/5667e19a-281a-4380-9886-6acfa214b0eb" },
   ] },
   { issuer: "GeeksforGeeks", logo: "/brand/issuers/geeksforgeeks.svg", items: [
-    { title: "Breaking into Product Management", date: "Jun 2026" },
+    { title: "Breaking into Product Management", date: "Jun 2026", url: "https://www.geeksforgeeks.org/certificate/a81fa70514ee37963453297211f7b20a" },
   ] },
   { issuer: "Product and AI", items: [
     { title: "AI in Product Management and Product Strategy (Product School)" },
