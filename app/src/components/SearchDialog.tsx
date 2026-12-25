@@ -43,7 +43,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
           <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Search projects, skills, research, notes…"
             aria-label="Search query" role="combobox" aria-expanded={hits.length > 0} aria-controls="search-results" aria-autocomplete="list"
             aria-activedescendant={hits.length ? `sr-${active}` : undefined}
-            className="h-14 w-full bg-transparent text-[17px] outline-none placeholder:text-dim [&::-webkit-search-cancel-button]:hidden" />
+            className="h-14 w-full bg-transparent text-base outline-none placeholder:text-dim [&::-webkit-search-cancel-button]:hidden" />
           {q && <button type="button" onClick={() => { setQ(""); input.current?.focus(); }} className="label hover:text-ink">Clear</button>}
           <button id="search-close" type="button" onClick={onClose} aria-label="Close search" className="inline-flex size-9 items-center justify-center rounded-lg text-muted hover:text-ink"><Icon name="close" /></button>
         </div>
@@ -51,7 +51,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
           {!q && (
             <div className="p-4">
               <p className="label mb-3">Try</p>
-              <div className="flex flex-wrap gap-2">{SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => setQ(s)} className="rounded-full border border-line px-3 py-1 text-sm text-muted hover:text-ink hover:border-green/60">{s}</button>)}</div>
+              <div className="flex flex-wrap gap-2">{SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => setQ(s)} className="rounded-lg border border-line px-3 py-1 text-sm text-muted hover:text-ink hover:border-green/60">{s}</button>)}</div>
             </div>
           )}
           {q && !hits.length && <p role="status" className="p-6 text-center text-muted">No results for “{q}”. Try a project name, a skill, or a company from the case studies.</p>}

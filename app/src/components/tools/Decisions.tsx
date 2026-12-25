@@ -53,7 +53,7 @@ export function DecisionsTool() {
                 <Pill tone={d.status === "Decided" ? "green" : d.status === "Revisited" ? "amber" : "dim"}>{d.status}</Pill>
               </div>
               <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-                {([["Context", d.context], ["Rationale / evidence", d.rationale], ["Trade-offs", d.tradeoffs], ["Options", d.options]] as const).map(([k, v]) => v && <div key={k}><dt className="label">{k}</dt><dd className="text-[#C9D2CD]">{v}</dd></div>)}
+                {([["Context", d.context], ["Rationale / evidence", d.rationale], ["Trade-offs", d.tradeoffs], ["Options", d.options]] as const).map(([k, v]) => v && <div key={k}><dt className="label">{k}</dt><dd className="text-ink-soft">{v}</dd></div>)}
               </dl>
               <div className="mt-3 flex gap-2">
                 <Button icon="edit" onClick={() => setDraft(d)} aria-label={`Edit decision: ${d.decision}`}>Edit</Button>

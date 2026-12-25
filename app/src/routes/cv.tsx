@@ -20,8 +20,8 @@ export default function CV() {
         <Button icon="download" onClick={() => window.print()}>Print</Button>
       </div>
       <article id="cv" className="cv mx-auto max-w-[860px] rounded-2xl bg-white p-8 text-[#111] sm:p-12 print:rounded-none print:p-0">
-        <header className="border-b-2 border-[#0B3D0B] pb-3 text-center print:pb-2 print:text-[12px]">
-          <h1 className="font-display text-3xl font-bold text-[#0B3D0B] print:text-[24px]">{profile.legalName}</h1>
+        <header className="border-b-2 border-[#0B3D0B] pb-3 text-center print:pb-2 print:text-sm">
+          <h1 className="font-display text-3xl font-bold text-[#0B3D0B] print:text-xl">{profile.legalName}</h1>
           <p className="mt-1 font-semibold">{profile.cvHeadline} | Applying for: {profile.roles.slice(0, 4).join(" · ")}</p>
           <p className="mt-1 text-sm print:mt-0.5">{profile.location} | {profile.contact.email} | {profile.contact.linkedinLabel} | {profile.contact.githubLabel}</p>
           <p className="text-sm">{profile.availability}</p>
@@ -62,8 +62,8 @@ export default function CV() {
 
 function CvSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-4 text-[13.5px] leading-snug print:mt-2 print:text-[11.5px] print:leading-[1.3]">
-      <h2 className="mb-1.5 border-b border-[#0B3D0B] pb-0.5 font-display text-[15px] font-bold uppercase print:mb-1 print:text-[12.5px] tracking-wide text-[#0B3D0B]">{title}</h2>
+    <section className="mt-4 text-sm leading-snug print:mt-2 print:text-sm print:leading-[1.3]">
+      <h2 className="mb-1.5 border-b border-[#0B3D0B] pb-0.5 font-display text-sm font-bold print:mb-1 print:text-sm text-[#0B3D0B]">{title}</h2>
       {children}
     </section>
   );

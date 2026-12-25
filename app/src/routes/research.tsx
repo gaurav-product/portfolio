@@ -32,7 +32,7 @@ export default function Research() {
         <div role="group" aria-label="Category" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" data-testid="research-categories">
           {["All", ...cats].map((c) => (
             <button key={c} type="button" aria-pressed={cat === c} onClick={() => set("category", c)}
-              className={cx("inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm transition-colors", cat === c ? "border-green bg-green/10 text-ink" : "border-line text-muted hover:border-green/50 hover:text-ink")}>
+              className={cx("inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border px-4 text-sm transition-colors", cat === c ? "border-green bg-green/10 text-ink" : "border-line text-muted hover:border-green/50 hover:text-ink")}>
               {c !== "All" && <span aria-hidden className="size-2 rounded-full" style={{ background: CAT_COLOR[c] ?? "#A1ADA7" }} />}
               {c === "All" ? "All categories" : c}<span className="text-xs text-dim">{c === "All" ? corpus.counts.written : corpus.categories[c]}</span>
             </button>

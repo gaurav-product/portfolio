@@ -16,7 +16,7 @@ export default function LabNote() {
       <header className="mt-6"><div className="flex flex-wrap items-center gap-2"><Pill tone="amber">{n.status} · unpublished elsewhere</Pill><span className="label">{n.category} · {n.reading_time}</span></div>
         <h1 className="mt-3 text-4xl font-bold">{n.title}</h1><p className="mt-3 text-lg text-muted">{n.excerpt}</p></header>
       {/* First-party content from site/content.js, not user input. */}
-      <div className="prose-os mt-8 text-[17px]" dangerouslySetInnerHTML={{ __html: n.content.replace(/<(\/?)h4\b/g, (_, c) => (c ? "</h2" : '<h2 class="as-label"')) /* section labels sit directly under the h1: h2 in the outline, label styling kept */ }} />
+      <div className="prose-os mt-8 text-base" dangerouslySetInnerHTML={{ __html: n.content.replace(/<(\/?)h4\b/g, (_, c) => (c ? "</h2" : '<h2 class="as-label"')) /* section labels sit directly under the h1: h2 in the outline, label styling kept */ }} />
       <nav aria-label="Other notes" className="mt-12 flex flex-wrap justify-between gap-3 border-t border-line pt-6">
         {prev ? <ButtonLink to={`/lab-notes/${prev.slug}`} icon="left">Previous note</ButtonLink> : <span />}
         {next && <ButtonLink to={`/lab-notes/${next.slug}`}>Next note <Icon name="right" /></ButtonLink>}

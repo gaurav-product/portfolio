@@ -59,7 +59,7 @@ export function MoscowTool() {
                         <label htmlFor={`e-${it.id}`} className="sr-only">Edit item</label>
                         <input id={`e-${it.id}`} autoFocus value={it.text} onChange={(e) => setItems(items.map((x) => (x.id === it.id ? { ...x, text: e.target.value } : x)))} onBlur={() => setEditing(null)} className="field" />
                       </form>
-                    ) : <p className="text-[15px]">{it.text}</p>}
+                    ) : <p className="text-sm">{it.text}</p>}
                     <div className="mt-2 flex flex-wrap gap-1">
                       <IB icon="left" label={`Move ${it.text} to previous column`} disabled={ci === 0} onClick={() => move(it.id, -1)} />
                       <IB icon="right" label={`Move ${it.text} to next column`} disabled={ci === COLS.length - 1} onClick={() => move(it.id, 1)} />

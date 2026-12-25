@@ -33,10 +33,10 @@ function CertSummary() {
   const dated = all.filter((i) => i.date).sort((a, b) => monthIdx(a.date) - monthIdx(b.date));
   return (
     <ul className="mb-5 flex flex-wrap gap-2 text-sm" data-testid="cert-summary">
-      <li className="rounded-full border border-line px-3 py-1"><b className="font-semibold text-ink">{all.length}</b> <span className="text-muted">certificates</span></li>
-      <li className="rounded-full border border-line px-3 py-1"><b className="font-semibold text-ink">{certificationGroups.length}</b> <span className="text-muted">issuers</span></li>
-      {dated.length > 0 && <li className="rounded-full border border-line px-3 py-1 text-muted">{dated[0].date} – {dated[dated.length - 1].date}</li>}
-      <li className="rounded-full border border-dashed border-line px-3 py-1 text-dim">{all.length - dated.length} without a stated date</li>
+      <li className="rounded-lg border border-line px-3 py-1"><b className="font-semibold text-ink">{all.length}</b> <span className="text-muted">certificates</span></li>
+      <li className="rounded-lg border border-line px-3 py-1"><b className="font-semibold text-ink">{certificationGroups.length}</b> <span className="text-muted">issuers</span></li>
+      {dated.length > 0 && <li className="rounded-lg border border-line px-3 py-1 text-muted">{dated[0].date} – {dated[dated.length - 1].date}</li>}
+      <li className="rounded-lg border border-dashed border-line px-3 py-1 text-dim">{all.length - dated.length} without a stated date</li>
     </ul>
   );
 }
@@ -76,7 +76,7 @@ export default function About() {
             {education.filter((e) => e.kind === "Degree").map((e) => (
               <li key={e.id} className="relative" data-testid="degree">
                 <span aria-hidden className="absolute -left-[31px] top-1.5 size-3 rounded-full border-2 border-green bg-bg" />
-                <p className="font-mono text-xs uppercase tracking-[.14em] text-dim">{e.period}</p>
+                <p className="font-mono text-xs text-dim">{e.period}</p>
                 <p className="mt-1 font-display text-xl font-bold">{e.what}</p>
                 <p className="text-muted">{e.org}</p>
               </li>
@@ -92,12 +92,12 @@ export default function About() {
               <li key={c.title} className="card flex flex-col p-5">
                 <p className="label">{c.issuer}</p>
                 <p className="mt-3 font-display text-lg font-bold leading-snug">{c.title}</p>
-                <p className="mt-auto pt-4 font-mono text-[11px] text-dim">{c.date ?? "Date not stated"}</p>
+                <p className="mt-auto pt-4 font-mono text-sm text-dim">{c.date ?? "Date not stated"}</p>
               </li>
             ))}
           </ul>
           <details className="group mt-6" data-testid="all-certs">
-            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border border-line px-5 text-[15px] font-medium hover:border-ink">
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line px-5 text-sm font-medium hover:border-ink">
               All certificates ({certificationCount})<Icon name="arrow" size={16} className="rotate-90 transition-transform group-open:-rotate-90" />
             </summary>
           <div className="mt-6"><CertSummary /></div>
@@ -114,14 +114,14 @@ export default function About() {
                       : <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl border border-line font-display text-sm font-bold text-ink">{c.issuer.split(/\s+/).map((w) => w[0]).join("").slice(0, 3)}</span>}
                     <div className="min-w-0">
                       <h3 className="font-display text-lg font-bold leading-tight">{c.issuer}</h3>
-                      <p className="font-mono text-[11px] uppercase tracking-[.12em] text-dim">{c.items.length} {c.items.length === 1 ? "certificate" : "certificates"} · {span}</p>
+                      <p className="font-mono text-sm text-dim">{c.items.length} {c.items.length === 1 ? "certificate" : "certificates"} · {span}</p>
                     </div>
                   </header>
                   <ul className="grid flex-1 content-start gap-0 px-5 py-2">
                     {items.map((i) => (
                       <li key={i.title} className="grid grid-cols-[1fr_auto] items-start gap-3 border-t border-line-soft py-3 first:border-0">
-                        <span className="text-[15px] leading-snug text-[#D7DEDA]">{i.url ? <a href={i.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{i.title}</a> : i.title}</span>
-                        <span className={cx("mt-0.5 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[11px]", i.date ? "border-line text-muted" : "border-dashed border-line text-dim")}>{i.date ?? "Date not stated"}</span>
+                        <span className="text-sm leading-snug text-ink-soft">{i.url ? <a href={i.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{i.title}</a> : i.title}</span>
+                        <span className={cx("mt-0.5 whitespace-nowrap rounded-lg border px-2 py-0.5 font-mono text-sm", i.date ? "border-line text-muted" : "border-dashed border-line text-dim")}>{i.date ?? "Date not stated"}</span>
                       </li>
                     ))}
                   </ul>
@@ -138,7 +138,7 @@ export default function About() {
           <ul className="grid gap-3 md:grid-cols-2">
             {education.filter((e) => e.kind !== "Degree").map((e) => (
               <li key={e.id} className="card p-5" data-testid="programme">
-                <p className="font-mono text-xs uppercase tracking-[.14em] text-dim">{e.period} · {e.kind}</p>
+                <p className="font-mono text-xs text-dim">{e.period} · {e.kind}</p>
                 <p className="mt-1 font-display text-lg font-bold">{e.what}</p>
                 <p className="text-muted">{e.org}</p>
                 {"note" in e && e.note && <p className="mt-2 text-sm text-dim">{e.note}</p>}
@@ -168,7 +168,7 @@ export default function About() {
           <SectionHeader id="tools-h" eyebrow="Skills & tools" title="From the CV" action={<ButtonLink to="/skills" icon="arrow">Skills library with evidence</ButtonLink>} />
           <div className="grid gap-4 md:grid-cols-2">
             {Object.entries(tools).map(([g, items]) => (
-              <div key={g} className="card p-5"><p className="label mb-3">{g}</p><ul className="flex flex-wrap gap-1.5">{items.map((i) => <li key={i} className="rounded-md bg-raise px-2 py-0.5 text-sm text-[#C9D2CD]">{i}</li>)}</ul></div>
+              <div key={g} className="card p-5"><p className="label mb-3">{g}</p><ul className="flex flex-wrap gap-1.5">{items.map((i) => <li key={i} className="rounded-md bg-raise px-2 py-0.5 text-sm text-ink-soft">{i}</li>)}</ul></div>
             ))}
           </div>
         </section>
@@ -177,7 +177,7 @@ export default function About() {
           <SectionHeader id="evidence-h" eyebrow="Evidence system" title="How claims are labelled" intro="The site makes unsupported claims hard to state. Every highlight carries one of these labels." />
           <dl className="grid gap-3 md:grid-cols-2">
             {LEVELS.map(([k, tone, d]) => (
-              <div key={k} className="card flex flex-col gap-2 p-5"><dt><Pill tone={tone as "green"}>{k}</Pill></dt><dd className="text-[#C9D2CD]">{d}</dd></div>
+              <div key={k} className="card flex flex-col gap-2 p-5"><dt><Pill tone={tone as "green"}>{k}</Pill></dt><dd className="text-ink-soft">{d}</dd></div>
             ))}
           </dl>
         </section>

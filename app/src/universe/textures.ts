@@ -36,7 +36,7 @@ export function labelTexture(tag: string, title: string, accent: string) {
   g.fillStyle = "rgba(11,17,16,.88)"; g.fillRect(0, 0, 1024, 160);
   g.fillStyle = accent; g.fillRect(0, 0, 8, 160);
   g.font = "600 30px 'IBM Plex Mono', ui-monospace, monospace"; g.fillStyle = accent; g.fillText(tag.toUpperCase().slice(0, 52), 32, 58);
-  g.font = "600 46px 'Space Grotesk', Inter, system-ui, sans-serif"; g.fillStyle = "#F3F6F4"; g.fillText(fit(g, title, 960), 32, 122);
+  g.font = "600 46px 'Hanken Grotesk', system-ui, sans-serif"; g.fillStyle = "#F3F6F4"; g.fillText(fit(g, title, 960), 32, 122);
   return finish(c);
 }
 function fit(g: CanvasRenderingContext2D, s: string, w: number) { let t = s; while (g.measureText(t).width > w && t.length > 4) t = t.slice(0, -2); return t === s ? s : t.trimEnd() + "…"; }
@@ -53,7 +53,7 @@ export function boardTexture(lines: string[], tag: string, accent: string) {
   lines.forEach((l, i) => {
     if (!l) { y += 26; return; }
     const head = i === 0;
-    g.font = head ? "700 64px 'Space Grotesk', Inter, sans-serif" : "500 40px Inter, system-ui, sans-serif";
+    g.font = head ? "700 64px 'Hanken Grotesk', sans-serif" : "500 40px 'Hanken Grotesk', system-ui, sans-serif";
     g.fillStyle = head ? "#F3F6F4" : "#C9D2CD";
     for (const part of wrap(g, l, 1130)) { g.fillText(part, 72, y); y += head ? 78 : 54; }
   });
@@ -74,7 +74,7 @@ export function placeholderTexture(lines: string[], tag: string, accent: string)
   lines.forEach((l, i) => {
     if (!l) { y += 22; return; }
     const head = i < 2;
-    g.font = head ? "700 60px 'Space Grotesk', Inter, sans-serif" : "500 32px Inter, system-ui, sans-serif";
+    g.font = head ? "700 60px 'Hanken Grotesk', sans-serif" : "500 32px 'Hanken Grotesk', system-ui, sans-serif";
     g.fillStyle = head ? "#F3F6F4" : "#B9C4BF";
     for (const part of wrap(g, l, 600)) { g.fillText(part, 72, y); y += head ? 70 : 46; }
   });

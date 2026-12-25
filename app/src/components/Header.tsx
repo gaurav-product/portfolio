@@ -10,7 +10,7 @@ import { asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
 
 export function Wordmark({ className = "" }: { className?: string }) {
-  return <span className={cx("font-display text-[22px] font-bold tracking-tight", className)}>Gaurav<span className="text-muted">.OS</span></span>;
+  return <span className={cx("font-display text-xl font-bold tracking-tight", className)}>Gaurav<span className="text-muted">.OS</span></span>;
 }
 
 /** "Open menu" works from first paint. Until the header has hydrated, a click on the prerendered button only
@@ -52,7 +52,7 @@ export function Header() {
   }, [open]);
 
   const navCls = ({ isActive }: { isActive: boolean }) =>
-    cx("relative whitespace-nowrap px-3 py-2 text-[14px] transition-colors", isActive ? "text-ink after:absolute after:inset-x-3 after:-bottom-[21px] after:h-px after:bg-green" : "text-muted hover:text-ink");
+    cx("relative whitespace-nowrap px-3 py-2 text-sm transition-colors", isActive ? "text-ink after:absolute after:inset-x-3 after:-bottom-[21px] after:h-px after:bg-green" : "text-muted hover:text-ink");
 
   return (
     <header className="sticky top-0 z-40 border-b border-line-soft/80 bg-bg/80 backdrop-blur-xl print:hidden">
@@ -63,16 +63,16 @@ export function Header() {
         </nav>
         <div className="ml-auto flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
           <Link to={EXPLORE_3D.to} onClick={() => track("cta_click", { cta: "explore_3d", from: "header" })} aria-label={EXPLORE_3D.label} title={EXPLORE_3D.label}
-            className="inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-raise hover:text-ink max-[359px]:hidden"><Icon name="explore" /></Link>
+            className="inline-flex size-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-raise hover:text-ink max-[359px]:hidden"><Icon name="explore" /></Link>
           <button type="button" onClick={openSearch} aria-label="Search the portfolio" aria-keyshortcuts="Control+K /" title="Search (Ctrl K)"
-            className="inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-raise hover:text-ink"><Icon name="search" /></button>
+            className="inline-flex size-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-raise hover:text-ink"><Icon name="search" /></button>
           <Link to="/recruiter" data-magnetic onClick={() => track("recruiter_mode_opened")} aria-label="Recruiter Mode" title="Recruiter Mode"
-            className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm text-muted transition-colors hover:bg-raise hover:text-ink"><Icon name="recruiter" /><span className="hidden xl:inline whitespace-nowrap">Recruiter Mode</span></Link>
-          <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" data-magnetic onClick={() => track("cv_downloaded")} className="hidden md:inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-bg transition-colors hover:bg-white"><Icon name="download" size={16} />CV</a>
+            className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm text-muted transition-colors hover:bg-raise hover:text-ink"><Icon name="recruiter" /><span className="hidden xl:inline whitespace-nowrap">Recruiter Mode</span></Link>
+          <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" data-magnetic onClick={() => track("cv_downloaded")} className="hidden md:inline-flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-semibold text-bg transition-colors hover:bg-white"><Icon name="download" size={16} />CV</a>
           <button type="button" onClick={() => dispatchEvent(new Event("gos:open-oz"))} aria-label="Open Oz, the Gaurav.OS AI Guide" data-testid="oz-tab"
-            className="inline-flex h-10 items-center rounded-full px-2.5 text-sm font-bold text-muted transition-colors hover:bg-raise hover:text-ink sm:hidden">Oz</button>
+            className="inline-flex h-10 items-center rounded-lg px-2.5 text-sm font-bold text-muted transition-colors hover:bg-raise hover:text-ink sm:hidden">Oz</button>
           <button ref={menuBtn} type="button" data-menu-open onClick={() => setOpen(true)} aria-expanded={open} aria-controls="nav-drawer" aria-label="Open menu" title="Menu"
-            className="inline-flex size-10 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-raise"><Icon name="menu" /></button>
+            className="inline-flex size-10 items-center justify-center rounded-lg border border-line text-ink transition-colors hover:bg-raise"><Icon name="menu" /></button>
         </div>
       </div>
       {/* portalled to <body>: inside the sticky, backdrop-blurred header the drawer was trapped in the header's
@@ -85,13 +85,13 @@ export function Header() {
             className="absolute right-0 top-0 flex h-dvh w-[min(360px,88vw)] flex-col overflow-y-auto border-l border-line bg-surface p-5">
             <div className="mb-4 flex items-center justify-between">
               <Wordmark />
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="inline-flex size-10 items-center justify-center rounded-full border border-line hover:bg-raise"><Icon name="close" /></button>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="inline-flex size-10 items-center justify-center rounded-lg border border-line hover:bg-raise"><Icon name="close" /></button>
             </div>
             <nav aria-label="Mobile">
               <ul className="grid gap-1">
-                <li><NavLink to="/" end className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-[17px]", isActive ? "bg-raise text-ink" : "text-ink hover:bg-raise")}>Home</NavLink></li>
+                <li><NavLink to="/" end className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-base", isActive ? "bg-raise text-ink" : "text-ink hover:bg-raise")}>Home</NavLink></li>
                 {NAV.map((n) => (
-                  <li key={n.to}><NavLink to={n.to} className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-[17px]", isActive ? "bg-raise text-ink" : "text-ink hover:bg-raise")}>{n.label}</NavLink></li>
+                  <li key={n.to}><NavLink to={n.to} className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-base", isActive ? "bg-raise text-ink" : "text-ink hover:bg-raise")}>{n.label}</NavLink></li>
                 ))}
               </ul>
             </nav>
@@ -102,11 +102,11 @@ export function Header() {
             <div className="mt-4 border-t border-line pt-4">
               <p className="label px-3 pb-2">More</p>
               <ul className="grid gap-1">
-                {MORE_NAV.map((n) => <li key={n.to}><Link to={n.to} className="flex min-h-11 items-center rounded-lg px-3 text-[15px] text-muted hover:bg-raise hover:text-ink">{n.label}</Link></li>)}
+                {MORE_NAV.map((n) => <li key={n.to}><Link to={n.to} className="flex min-h-11 items-center rounded-lg px-3 text-sm text-muted hover:bg-raise hover:text-ink">{n.label}</Link></li>)}
               </ul>
             </div>
             <div className="mt-4">
-              <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-full bg-green font-semibold text-green-ink"><Icon name="download" />Download CV</a>
+              <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-lg bg-green font-semibold text-green-ink"><Icon name="download" />Download CV</a>
             </div>
           </div>
         </div>,

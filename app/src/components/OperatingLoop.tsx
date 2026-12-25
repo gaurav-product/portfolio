@@ -49,11 +49,11 @@ export function OperatingLoop({ figure, idPrefix = "loop" }: { figure?: ReactNod
             {loop.map((_, i) => { const a = -90 + ((i + 0.5) / n) * 360; return <path key={i} d="M -1 -1.1 L 0.9 0 L -1 1.1" fill="none" stroke="currentColor" strokeWidth=".45" className={i < stage ? "text-green" : "text-dim"} transform={`rotate(${a} 50 50) translate(${50 + R} 50) rotate(90)`} />; })}
           </svg>
           {/* centre: the selected stage */}
-          <div className="pointer-events-none absolute inset-[24%] grid place-items-center rounded-full text-center" aria-hidden>
+          <div className="pointer-events-none absolute inset-[24%] grid place-items-center rounded-lg text-center" aria-hidden>
             <div>
-              <p className="font-mono text-[11px] tracking-[.2em] text-dim">{String(stage + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</p>
+              <p className="font-mono text-sm text-dim">{String(stage + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</p>
               <p className="mt-1 font-display text-2xl font-bold sm:text-3xl">{LABEL(s.k)}</p>
-              <p className="mt-1 font-mono text-[10px] uppercase tracking-[.2em] text-green">Operating loop</p>
+              <p className="mt-1 font-mono text-sm text-green">Operating loop</p>
             </div>
           </div>
           <div role="tablist" aria-label="Loop stages" onKeyDown={onKey}>
@@ -63,11 +63,11 @@ export function OperatingLoop({ figure, idPrefix = "loop" }: { figure?: ReactNod
                 <button key={l.id} role="tab" type="button" id={`${idPrefix}-tab-${l.id}`} aria-selected={on} aria-controls={`${idPrefix}-panel`} tabIndex={on ? 0 : -1}
                   aria-label={LABEL(l.k)} onClick={() => go(i)} style={{ left: `${p.x}%`, top: `${p.y}%` }}
                   className="group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 outline-none">
-                  <span className={cx("grid size-11 place-items-center rounded-full border transition-[background-color,border-color,box-shadow] duration-300 group-focus-visible:ring-2 group-focus-visible:ring-green sm:size-12",
+                  <span className={cx("grid size-11 place-items-center rounded-lg border transition-[background-color,border-color,box-shadow] duration-300 group-focus-visible:ring-2 group-focus-visible:ring-green sm:size-12",
                     on ? "border-green bg-green text-green-ink shadow-[0_0_24px_rgba(77,255,77,.45)]" : done ? "border-green/60 bg-raise text-green" : "border-line bg-surface text-muted group-hover:border-green/60 group-hover:text-ink")}>
                     <StageGlyph id={l.id} />
                   </span>
-                  <span className={cx("whitespace-nowrap rounded-full px-1.5 font-mono text-[10px] uppercase tracking-[.12em] sm:text-[10.5px]", on ? "text-green" : "text-dim group-hover:text-ink")}>{LABEL(l.k)}</span>
+                  <span className={cx("whitespace-nowrap rounded-lg px-1.5 font-mono text-sm", on ? "text-green" : "text-dim group-hover:text-ink")}>{LABEL(l.k)}</span>
                 </button>
               );
             })}
@@ -85,11 +85,11 @@ export function OperatingLoop({ figure, idPrefix = "loop" }: { figure?: ReactNod
           </div>
         </div>
         <div className="p-6">
-          <p className="text-lg text-[#C9D2CD]">{s.d}</p>
+          <p className="text-lg text-ink-soft">{s.d}</p>
           <h4 className="label mb-3 mt-6">Evidence</h4>
           <ul className="grid gap-2.5">{s.e.map(([num, l]) => (
             <li key={l} className="grid grid-cols-[minmax(5.5rem,auto)_1fr] gap-3 border-t border-line-soft pt-2.5 first:border-0 first:pt-0">
-              <span className="font-mono text-green">{num}</span><span className="text-[#C9D2CD]">{l}</span>
+              <span className="font-mono text-green">{num}</span><span className="text-ink-soft">{l}</span>
             </li>
           ))}</ul>
           <div className="mt-6 flex flex-wrap items-center gap-2">

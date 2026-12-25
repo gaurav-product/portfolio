@@ -4,9 +4,19 @@
   @media (min-width: 900px) { @slot; }
   @media (orientation: landscape) and (max-height: 520px) { @slot; }
 }
-@import "@fontsource-variable/inter/wght.css";
-@import "@fontsource/space-grotesk/500.css";
-@import "@fontsource/space-grotesk/700.css";
+/* Fonts (design add-on, style A; SIL Open Font License, licences in src/fonts/). Self-hosted, no Google request.
+   Hanken Grotesk: everything. Newsreader: only text on paper. Mukta: Hindi only, fetched when Devanagari is on screen.
+   The fallbacks are sized to match (Liberation Sans/Arial, Liberation Serif/Times), so the page doesn't jump. */
+@font-face { font-family: "Hanken Grotesk"; src: url("./fonts/hanken-grotesk-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("./fonts/newsreader-display-latin.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "Mukta"; src: url("./fonts/mukta-devanagari-400.woff2") format("woff2"); font-weight: 400; font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+@font-face { font-family: "Mukta"; src: url("./fonts/mukta-devanagari-600.woff2") format("woff2"); font-weight: 600; font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+@font-face { font-family: "Hanken Fallback"; src: local("Arial"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 102.7%; ascent-override: 97.4%; descent-override: 29.5%; line-gap-override: 0%; }
+@font-face { font-family: "Newsreader Fallback"; src: local("Times New Roman"), local("Liberation Serif"), local("Times");
+  size-adjust: 105%; ascent-override: 70%; descent-override: 25.2%; line-gap-override: 0%; }
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 
@@ -32,22 +42,85 @@
   --color-paper-ink: #080B09;
   --color-paper-muted: #4B534D;
   --color-paper-rule: #CDD4CE;
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Hanken Grotesk", "Mukta", "Hanken Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk", "Mukta", "Hanken Fallback", ui-sans-serif, system-ui, sans-serif;
+  /* only on paper: research notes, key decisions, my own quotes, large numbers on paper */
+  --font-paper: "Newsreader", "Mukta", "Newsreader Fallback", Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius-card: 14px;
   --shadow-glow: 0 0 0 1px rgb(183 255 53 / .3), 0 0 20px -8px rgb(183 255 53 / .35);
+
+  /* the highlighter: the one colour no tone changes */
+  --color-marker: #B7FF35;
+  --color-good: #B7FF35;
+  --color-focus: #B7FF35;
+  --color-ink-soft: #C9D2CD;
+  --color-hover-line: #3A433D;
+  --color-hover-bg: #121814;
+
+  /* Ten text styles, and no others (design add-on). Phone 390 px -> desktop 1280 px, in rem for zoom. */
+  --text-hero: clamp(2.75rem, 1.764rem + 4.0449vw, 5rem);           --text-hero--line-height: 1;    --text-hero--letter-spacing: -0.035em;   --text-hero--font-weight: 600;
+  --text-title: clamp(2.25rem, 1.7022rem + 2.2472vw, 3.5rem);       --text-title--line-height: 1.05; --text-title--letter-spacing: -0.03em;  --text-title--font-weight: 600;
+  --text-section: clamp(1.75rem, 1.4213rem + 1.3483vw, 2.5rem);     --text-section--line-height: 1.12; --text-section--letter-spacing: -0.022em; --text-section--font-weight: 600;
+  --text-card: clamp(1.3125rem, 1.2303rem + 0.3371vw, 1.5rem);      --text-card--line-height: 1.25; --text-card--letter-spacing: -0.01em;    --text-card--font-weight: 600;
+  --text-sheet: clamp(1.6875rem, 1.3862rem + 1.236vw, 2.375rem);    --text-sheet--line-height: 1.15; --text-sheet--letter-spacing: -0.016em; --text-sheet--font-weight: 480;
+  --text-sheet-num: clamp(2.5rem, 2.0618rem + 1.7978vw, 3.5rem);    --text-sheet-num--line-height: 1; --text-sheet-num--letter-spacing: -0.02em; --text-sheet-num--font-weight: 480;
+  --text-lead: clamp(1.1875rem, 1.1327rem + 0.2247vw, 1.3125rem);   --text-lead--line-height: 1.45;
+  --text-body: clamp(1.0625rem, 1.0351rem + 0.1124vw, 1.125rem);    --text-body--line-height: 1.6;
+  --text-small: clamp(0.9375rem, 0.9101rem + 0.1124vw, 1rem);       --text-small--line-height: 1.45;
+  --text-code: 0.9375rem;                                           --text-code--line-height: 1.6;
+  /* Tailwind's own sizes fold into the ten, so older classes can't make an eleventh style */
+  --text-xs: var(--text-small); --text-xs--line-height: 1.45;
+  --text-sm: var(--text-small); --text-sm--line-height: 1.45;
+  --text-base: var(--text-body); --text-base--line-height: 1.6;
+  --text-lg: var(--text-lead); --text-lg--line-height: 1.45;
+  --text-xl: var(--text-card); --text-xl--line-height: 1.25;
+  --text-2xl: var(--text-card); --text-2xl--line-height: 1.25;
+  --text-3xl: var(--text-section); --text-3xl--line-height: 1.12;
+  --text-4xl: var(--text-section); --text-4xl--line-height: 1.12;
+  --text-5xl: var(--text-title); --text-5xl--line-height: 1.05;
+  --text-6xl: var(--text-title); --text-6xl--line-height: 1.05;
+  --text-7xl: var(--text-hero); --text-7xl--line-height: 1;
+
+  /* Paper has sharp corners, products round ones: 0 (sheets), 10 px (buttons, fields), 14 px (frames, cards) */
+  --radius-xs: 10px; --radius-sm: 10px; --radius-md: 10px; --radius-lg: 10px;
+  --radius-xl: 14px; --radius-2xl: 14px; --radius-3xl: 14px;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* Two tones (design add-on): paper is research and reading, Obsidian is the product. Every colour
+   utility reads these variables, so a section changes tone with one class. On paper the accent
+   becomes ink: a green button turns black with paper text, and green text or borders turn black,
+   because green on paper can't be read (1.1:1). Only the highlighter (--color-marker) stays green. */
+.tone-dark {
+  --color-bg: #080B09; --color-surface: #0F1411; --color-raise: #171D19; --color-line: #262D28; --color-line-soft: #161B18;
+  --color-ink: #F4F7F4; --color-ink-soft: #C9D2CD; --color-muted: #A3ABA5; --color-dim: #A3ABA5;
+  --color-green: #B7FF35; --color-green-ink: #0A1200; --color-good: #B7FF35; --color-amber: #F2C14E; --color-red: #FF7A70;
+  --color-focus: #B7FF35; --color-hover-line: #3A433D; --color-hover-bg: #121814;
+  color-scheme: dark; background-color: var(--color-bg); color: var(--color-ink);
+}
+.tone-paper {
+  --color-bg: #F4F7F4; --color-surface: #FFFFFF; --color-raise: #E9EEE9; --color-line: #CDD4CE; --color-line-soft: #E1E7E2;
+  --color-ink: #080B09; --color-ink-soft: #1F2621; --color-muted: #4B534D; --color-dim: #4B534D;
+  --color-green: #080B09; --color-green-ink: #F4F7F4; --color-good: #2F6B00; --color-amber: #7A5600; --color-red: #B3261E;
+  --color-cyan: #4B534D; --color-violet: #4B534D;
+  --color-focus: #080B09; --color-hover-line: #8A928C; --color-hover-bg: #FFFFFF;
+  color-scheme: light; background-color: var(--color-bg); color: var(--color-ink);
 }
 
 @layer base {
   html { color-scheme: dark; background: var(--color-bg); -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
-  body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.6;
+  body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.6;
          text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.025em; line-height: 1.12; text-wrap: balance; }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
+  h1 { font-size: var(--text-title); line-height: 1.05; letter-spacing: -0.03em; }
+  h2 { font-size: var(--text-section); line-height: 1.12; letter-spacing: -0.022em; }
+  h3, h4 { font-size: var(--text-card); line-height: 1.25; letter-spacing: -0.01em; }
+  :lang(hi) { font-size: 1.05em; line-height: max(1.7, 1em); letter-spacing: 0; }
   p { text-wrap: pretty; }
   a { color: inherit; }
-  ::selection { background: rgb(183 255 53 / .3); }
-  :focus-visible { outline: 2px solid var(--color-green); outline-offset: 3px; border-radius: 6px; }
+  ::selection { background: var(--color-marker); color: #080B09; }
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
   [hidden] { display: none !important; }
 }
 
@@ -58,25 +131,25 @@
 }
 
 @layer components {
-  .eyebrow { font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--color-muted); } /* the accent is kept for one element per view */
-  .label { font-family: var(--font-sans); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--color-dim); }
+  /* no small spaced capitals above titles (design add-on): a quiet sentence in the Small style */
+  .eyebrow, .label { font-family: var(--font-sans); font-size: var(--text-small); line-height: 1.45; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--color-muted); }
   .card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
-  .card-link { transition: border-color .25s ease, transform .25s ease, background .25s ease; }
-  .card-link:hover { border-color: #3A433D; background: #121814; transform: translateY(-2px); }
+  .card-link { transition: border-color 120ms var(--ease-out), background 120ms var(--ease-out); }
+  .card-link:hover { border-color: var(--color-hover-line); background: var(--color-hover-bg); }
   .card-link:focus-within { border-color: #5A645D; }
   .hero-glow { background: radial-gradient(60% 120% at 85% 0%, rgb(183 255 53 / .07), transparent 60%), radial-gradient(40% 80% at 0% 100%, rgb(53 214 208 / .04), transparent 70%); }
   .grid-bg { background-image: linear-gradient(rgb(243 246 244 / .035) 1px, transparent 1px), linear-gradient(90deg, rgb(243 246 244 / .035) 1px, transparent 1px); background-size: 64px 64px; }
-  .prose-os p, .prose-os li { color: #C9D2CD; }
+  .prose-os p, .prose-os li { color: var(--color-ink-soft); }
   .prose-os p + p { margin-top: .85em; }
   .prose-os ul { list-style: none; padding: 0; display: grid; gap: .5em; }
   .prose-os ul li { position: relative; padding-left: 1.25em; }
   .prose-os ul li::before { content: ""; position: absolute; left: 0; top: .72em; width: 6px; height: 6px; border-radius: 2px; background: var(--color-muted); }
   .prose-os ol { counter-reset: s; list-style: none; padding: 0; display: grid; gap: .55em; }
   .prose-os ol li { counter-increment: s; padding-left: 2.1em; position: relative; }
-  .prose-os ol li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-dim); top: .25em; }
-  .prose-os h4, .prose-os h2.as-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--color-dim); margin-top: 1.6em; }
-  .field { width: 100%; background: var(--color-bg); border: 1px solid var(--color-line); border-radius: 10px; padding: .6rem .75rem; color: var(--color-ink); font-size: 15px; }
-  .field:focus-visible { outline: 2px solid var(--color-green); outline-offset: 1px; border-color: transparent; }
+  .prose-os ol li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 0; font-family: var(--font-sans); font-size: var(--text-small); font-variant-numeric: tabular-nums; color: var(--color-muted); top: .05em; }
+  .prose-os h4, .prose-os h2.as-label { font-family: var(--font-sans); font-size: var(--text-card); font-weight: 600; letter-spacing: -0.01em; color: var(--color-ink); margin-top: 1.6em; }
+  .field { width: 100%; background: var(--color-bg); border: 1px solid var(--color-line); border-radius: 10px; padding: .6rem .75rem; color: var(--color-ink); font-size: max(16px, var(--text-small)); }
+  .field:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
   .field[aria-invalid="true"] { border-color: var(--color-red); }
   .skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--color-green); color: var(--color-green-ink); padding: 10px 14px; border-radius: 8px; font-weight: 600; }
   .skip-link:focus { top: 12px; }
@@ -248,15 +321,17 @@ html.gos-cursor .intro-gate button { cursor: pointer !important; }
 
 /* ---------- premium: paper, highlighter, one screenshot frame ---------- */
 @layer components {
-  .paper { background-color: var(--color-paper); color: var(--color-paper-ink);
-    background-image: linear-gradient(to right, rgb(8 11 9 / .035) 1px, transparent 1px), linear-gradient(to bottom, rgb(8 11 9 / .035) 1px, transparent 1px);
-    background-size: 24px 24px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 1px 0 rgb(8 11 9 / .06), 0 30px 60px -30px rgb(0 0 0 / .65); }
+  /* a sheet of paper: white, sharp corners, the one shadow on the site (light from the top right) */
+  .paper { background-color: #FFFFFF; color: var(--color-paper-ink); border-radius: 0 !important;
+    --color-ink: #080B09; --color-muted: #4B534D; --color-dim: #4B534D; --color-line: #CDD4CE; --color-green: #080B09; --color-green-ink: #F4F7F4; --color-focus: #080B09;
+    box-shadow: -18px 24px 48px -28px rgb(8 11 9 / .38), 0 1px 2px rgb(8 11 9 / .06); }
+  .paper-text { font-family: var(--font-paper); }
   .paper :focus-visible { outline-color: var(--color-paper-ink); }
   /* one phrase per view: a marker stroke behind dark text */
   .hl { color: var(--color-paper-ink); padding: 0 .18em; margin: 0 -.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
-    background: linear-gradient(100deg, transparent .2em, var(--color-green) .2em, var(--color-green) calc(100% - .15em), transparent calc(100% - .15em)) 0 58% / 100% 78% no-repeat; }
+    background: linear-gradient(100deg, transparent .2em, var(--color-marker) .2em, var(--color-marker) calc(100% - .15em), transparent calc(100% - .15em)) 0 58% / 100% 78% no-repeat; }
   .hl-off .hl { background: none; }
-  .mono-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: .02em; }
+  .mono-label { font-family: var(--font-sans); font-size: var(--text-small); line-height: 1.45; letter-spacing: 0; }
   .screen { position: relative; overflow: hidden; border-radius: 14px; background: #0F1411;
     border: 1px solid rgb(244 247 244 / .12); box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 40px 80px -40px rgb(0 0 0 / .8), 0 12px 24px -16px rgb(0 0 0 / .6); }
   .screen-bar { display: flex; align-items: center; gap: .5rem; height: 30px; padding: 0 .8rem; border-bottom: 1px solid rgb(244 247 244 / .08); background: #121815; color: #A3ABA5; }

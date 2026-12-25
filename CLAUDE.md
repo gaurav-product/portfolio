@@ -22,7 +22,7 @@ Push, merge, open or close a PR, deploy (GitHub Pages, Lovable publish), run SQL
 - Do not add dependencies or tools without saying why and what they cost.
 
 ## Brand (UI work)
-Obsidian #080B09 background, neon green #B7FF35 accent (one per view), off-white #F4F7F4 text, soft gray #A3ABA5 secondary, Space Grotesk. #4DFF4D is legacy; never use it in new work. Check contrast for any new colour pair.
+Paper #F4F7F4 (white #FFFFFF for a sheet on it) for research and reading, at least 60% of each main page; Obsidian #080B09 for products and "try it" sections. Grey #4B534D on paper, #A3ABA5 on black. Green #B7FF35 is a highlighter: behind black text on paper (one marked line per view, never green text or icons on paper) and the main button on black; the main button on paper is black. Fonts: Hanken Grotesk for everything, Newsreader only for text on paper, Mukta for Hindi, IBM Plex Mono only for real code (self-hosted, SIL OFL). #4DFF4D, Inter and Space Grotesk are legacy; never use them in new work. Check contrast for any new colour pair.
 
 ## Quality bar
 - Mobile first: test at 390, 768 and 1280 px; no horizontal scroll.

@@ -19,7 +19,7 @@ export function CinematicImage({ id, className = "", decorative = false, tag = f
           loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} decoding={priority ? "sync" : "async"}
           className={cx("block h-auto w-full", imgClassName)} />
       </picture>
-      {tag && <span className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[.14em] text-white/80">Illustration</span>}
+      {tag && <span className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-0.5 font-mono text-sm text-white/80">Illustration</span>}
     </span>
   );
 }

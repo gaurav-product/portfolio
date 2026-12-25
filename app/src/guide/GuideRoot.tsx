@@ -284,7 +284,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
         {bubble && !open && !avoid && !bubbleBlocked && (
           <div role="status" className={`oz-bubble absolute bottom-[86px] w-max max-w-[240px] rounded-2xl rounded-br-sm border border-green/40 bg-surface px-3.5 py-2.5 text-sm text-ink shadow-[0_12px_40px_-10px_rgb(0_0_0/.8)] ${onLeft ? "left-0 rounded-bl-sm rounded-br-2xl" : "right-0"}`}>
             {bubble}
-            <button type="button" onClick={() => setBubble(null)} aria-label="Dismiss message" className="ml-2 inline-flex size-6 items-center justify-center rounded-full align-middle text-dim hover:text-ink">×</button>
+            <button type="button" onClick={() => setBubble(null)} aria-label="Dismiss message" className="ml-2 inline-flex size-6 items-center justify-center rounded-lg align-middle text-dim hover:text-ink">×</button>
           </div>
         )}
         <button type="button" aria-label={open ? "Minimise Oz, the Gaurav.OS AI Guide" : "Open Oz, the Gaurav.OS AI Guide"} aria-expanded={open} aria-controls="oz-panel"

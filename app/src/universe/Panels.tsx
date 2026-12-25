@@ -52,10 +52,10 @@ export function CaseStudyPanel({ d, section, onSection, onGallery, onBack, backL
         <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">{d.name}</h1>
         <p className="mt-1 text-sm text-muted">{d.category}</p>
         {(open || !compact) && (
-          <div role="tablist" aria-label="Case study views" className="mt-4 flex gap-1 rounded-full border border-white/10 p-1 text-sm">
+          <div role="tablist" aria-label="Case study views" className="mt-4 flex gap-1 rounded-lg border border-white/10 p-1 text-sm">
             {(["summary", "case", "journey", "gallery"] as Tab[]).filter((t) => (t !== "case" || sections.length) && (t !== "journey" || d.journey?.length)).map((t) => (
               <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => choose(t)}
-                className={cx("min-h-9 flex-1 rounded-full px-3", tab === t ? "bg-green font-semibold text-green-ink" : "text-muted hover:text-ink")}>
+                className={cx("min-h-9 flex-1 rounded-lg px-3", tab === t ? "bg-green font-semibold text-green-ink" : "text-muted hover:text-ink")}>
                 {t === "summary" ? (d.concept ? "Concept" : "Recruiter summary") : t === "case" ? "Case study" : t === "journey" ? "Journey" : `Gallery (${d.gallery.length})`}
               </button>
             ))}
@@ -64,7 +64,7 @@ export function CaseStudyPanel({ d, section, onSection, onGallery, onBack, backL
       </header>
 
       {(open || !compact) && (
-        <div ref={body} role="tabpanel" tabIndex={0} aria-label="Case study content" className="oz-clear min-h-0 flex-1 overflow-y-auto px-5 py-5 text-[15px] leading-relaxed">
+        <div ref={body} role="tabpanel" tabIndex={0} aria-label="Case study content" className="oz-clear min-h-0 flex-1 overflow-y-auto px-5 py-5 text-sm leading-relaxed">
           {tab === "summary" && (v ? <VentureBody v={v} bare headingLevel={1} /> : p ? (
             <div className="grid gap-5">
               <dl className="grid grid-cols-[110px_1fr] gap-x-4 gap-y-2 text-sm">
@@ -73,7 +73,7 @@ export function CaseStudyPanel({ d, section, onSection, onGallery, onBack, backL
                 <dt className="label pt-0.5">Type</dt><dd>{p.kindLabel}</dd>
                 <dt className="label pt-0.5">Status</dt><dd>{p.status}</dd>
               </dl>
-              <p className="text-[#D7DEDA]">{p.oneLine}</p>
+              <p className="text-ink-soft">{p.oneLine}</p>
               {THIRD_PARTY_MARK[p.slug] && <p className="text-sm text-dim">{THIRD_PARTY_MARK[p.slug]}</p>}
               <div><h2 className="label mb-2">Evidence-backed highlights</h2>
                 <ul className="grid gap-2">{p.highlights.map((h) => <li key={h.text} className="flex gap-2"><Icon name="check" size={18} className="mt-0.5 shrink-0 text-green" /><span>{h.text} <Pill tone={evidenceTone(h.status)} className="ml-1 align-middle">{h.status}</Pill></span></li>)}</ul></div>
@@ -81,7 +81,7 @@ export function CaseStudyPanel({ d, section, onSection, onGallery, onBack, backL
             </div>
           ) : (
             <div className="grid gap-4">
-              <p className="text-[#D7DEDA]">{d.oneLine}</p>
+              <p className="text-ink-soft">{d.oneLine}</p>
               <p className="text-sm text-dim">Subscriber count is self-reported by Gaurav ({newsletter.subscribersNote}).</p>
             </div>
           ))}
@@ -120,7 +120,7 @@ export function CaseStudyPanel({ d, section, onSection, onGallery, onBack, backL
                   <button type="button" onClick={() => onGallery(i)} data-cursor="open" className="group block w-full overflow-hidden rounded-xl border border-white/10 text-left hover:border-green/50">
                     {g.src ? <img src={asset(g.panel ?? g.src)} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover object-top" />
                       : <span className={cx("grid aspect-[16/10] place-items-center bg-[#121C19] px-3 text-center text-xs text-muted", g.kind === "missing" && "border border-dashed border-green/40")}>{g.kind === "missing" && g.lines ? g.lines.slice(0, 2).join(" ") : g.lines?.[0] ?? g.title}</span>}
-                    <span className="block px-2.5 py-2 text-xs"><span className="block truncate font-medium text-ink">{g.title}</span><span className="block truncate text-[10.5px] uppercase tracking-[.08em] text-amber">{g.label}</span></span>
+                    <span className="block px-2.5 py-2 text-xs"><span className="block truncate font-medium text-ink">{g.title}</span><span className="block truncate text-sm text-amber">{g.label}</span></span>
                   </button>
                 </li>
               ))}
@@ -130,10 +130,10 @@ export function CaseStudyPanel({ d, section, onSection, onGallery, onBack, backL
       )}
 
       <footer className="flex flex-wrap gap-2 border-t border-white/10 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-5 pr-24 pt-3 side:pb-3 side:pr-5">{/* room for Oz on phones */}
-        <button type="button" onClick={onBack} data-cursor="back" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-green px-4 text-sm font-semibold text-green-ink"><Icon name="back" />Back to {backLabel}</button>
+        <button type="button" onClick={onBack} data-cursor="back" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-green px-4 text-sm font-semibold text-green-ink"><Icon name="back" />Back to {backLabel}</button>
         {d.external
-          ? <a href={d.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-sm hover:bg-white/10">Subscribe on LinkedIn<Icon name="external" size={16} /></a>
-          : <Link to={d.href} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-sm hover:bg-white/10">Read the full page<Icon name="arrow" size={16} /></Link>}
+          ? <a href={d.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 px-4 text-sm hover:bg-white/10">Subscribe on LinkedIn<Icon name="external" size={16} /></a>
+          : <Link to={d.href} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 px-4 text-sm hover:bg-white/10">Read the full page<Icon name="arrow" size={16} /></Link>}
         {tour && <div className="w-full sm:hidden">{tour}</div>}
       </footer>
     </aside>
@@ -182,11 +182,11 @@ export function Lightbox({ items, index, onIndex, onClose }: { items: GalleryIte
     <div ref={dialog} role="dialog" aria-modal="true" aria-label={`${g.title} — image ${index + 1} of ${items.length}`} data-testid="lightbox"
       className="pointer-events-auto fixed inset-0 z-[60] flex flex-col bg-black/92 backdrop-blur-sm">
       <div className="flex items-center justify-between gap-3 px-4 pb-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(0.75rem,env(safe-area-inset-top))] text-white">
-        <div className="min-w-0"><p className="truncate font-medium">{g.title} <span className="font-normal text-white/60">· {index + 1} / {items.length}</span></p><p className="truncate text-xs uppercase tracking-[.08em] text-amber">{g.label}</p></div>
+        <div className="min-w-0"><p className="truncate font-medium">{g.title} <span className="font-normal text-white/60">· {index + 1} / {items.length}</span></p><p className="truncate text-xs text-amber">{g.label}</p></div>
         <div className="flex shrink-0 gap-2">
-          <button type="button" aria-label="Previous image" onClick={prev} className="inline-flex size-11 items-center justify-center rounded-full border border-white/20 hover:bg-white/10"><Icon name="left" /></button>
-          <button type="button" aria-label="Next image" onClick={next} className="inline-flex size-11 items-center justify-center rounded-full border border-white/20 hover:bg-white/10"><Icon name="right" /></button>
-          <button ref={close} type="button" aria-label="Close image" onClick={onClose} className="inline-flex size-11 items-center justify-center rounded-full bg-white text-black"><Icon name="close" /></button>
+          <button type="button" aria-label="Previous image" onClick={prev} className="inline-flex size-11 items-center justify-center rounded-lg border border-white/20 hover:bg-white/10"><Icon name="left" /></button>
+          <button type="button" aria-label="Next image" onClick={next} className="inline-flex size-11 items-center justify-center rounded-lg border border-white/20 hover:bg-white/10"><Icon name="right" /></button>
+          <button ref={close} type="button" aria-label="Close image" onClick={onClose} className="inline-flex size-11 items-center justify-center rounded-lg bg-white text-black"><Icon name="close" /></button>
         </div>
       </div>
       <div className="min-h-0 flex-1 touch-pan-y overflow-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))]" tabIndex={0} aria-label="Image (scroll for tall screens; swipe or use the arrow keys for the next image)"

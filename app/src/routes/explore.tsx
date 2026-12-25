@@ -120,9 +120,9 @@ export default function Explore() {
       <div className="relative -mt-10 p-5">
         <div className="flex items-start justify-between gap-3">
           <div><p className="eyebrow">District {d.index}</p><h2 className="mt-2 text-2xl font-bold">{d.name}</h2></div>
-          <button type="button" onClick={() => { setTour(null); select(null); }} aria-label="Close district" className="inline-flex size-10 items-center justify-center rounded-full border border-line bg-bg/70 hover:bg-raise"><Icon name="close" /></button>
+          <button type="button" onClick={() => { setTour(null); select(null); }} aria-label="Close district" className="inline-flex size-10 items-center justify-center rounded-lg border border-line bg-bg/70 hover:bg-raise"><Icon name="close" /></button>
         </div>
-        <p className="mt-2 text-[#C9D2CD]">{d.summary}</p>
+        <p className="mt-2 text-ink-soft">{d.summary}</p>
         <ul className="mt-4 grid gap-2">
           {d.destinations.map((x) => (
             <li key={x.to}><Link to={x.to} className="flex items-center justify-between gap-3 rounded-xl border border-line-soft bg-bg/70 px-4 py-3 transition-colors hover:border-green/40 hover:bg-raise">
@@ -140,7 +140,7 @@ export default function Explore() {
       <Container wide className="flex flex-wrap items-end justify-between gap-5 py-10">
         <div>
           <p className="eyebrow mb-2">Explore Mode · Gaurav.OS world</p>
-          <h1 className="text-3xl font-bold sm:text-[44px] sm:leading-[1.05]">Six districts, one portfolio</h1>
+          <h1 className="text-3xl font-bold sm:leading-[1.05]">Six districts, one portfolio</h1>
           <p className="mt-3 max-w-2xl text-muted">Every district opens real content. Nothing essential lives only here — <Link to="/recruiter" className="text-green underline underline-offset-4">Recruiter Mode</Link> has it all on one page.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -150,7 +150,7 @@ export default function Explore() {
           {mode === "2d" && webglOkSafe() && <Button onClick={() => switchTo("3d")} icon="explore">3D view</Button>}
           {/* a toggle keeps one stable name; its state is announced through aria-pressed (WCAG 2.5.3 label in name) */}
           <Button icon={sound ? "sound" : "mute"} onClick={toggleSound} aria-pressed={sound}>Ambient sound</Button>
-          <Link to="/recruiter" onClick={() => track("recruiter_mode_opened", { from: "explore" })} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 text-[15px] font-medium transition-colors hover:border-ink/30 hover:bg-raise"><Icon name="recruiter" />Exit to Recruiter Mode</Link>
+          <Link to="/recruiter" onClick={() => track("recruiter_mode_opened", { from: "explore" })} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line px-5 text-sm font-medium transition-colors hover:border-ink/30 hover:bg-raise"><Icon name="recruiter" />Exit to Recruiter Mode</Link>
         </div>
         {soundError && <p role="alert" className="w-full text-sm text-amber">{soundError}</p>}
       </Container>
@@ -174,7 +174,7 @@ export default function Explore() {
                 {districts.map((x) => (
                   <li key={x.id}>
                     <button ref={(el) => { labels.current[x.id] = el; }} type="button" onClick={() => { setTour(null); select(x.id); }} aria-pressed={selected === x.id}
-                      className={cx("group pointer-events-auto absolute left-0 top-0 inline-flex min-h-10 focus-visible:z-30 items-center whitespace-nowrap rounded-full border px-3 text-sm backdrop-blur-md transition-colors",
+                      className={cx("group pointer-events-auto absolute left-0 top-0 inline-flex min-h-10 focus-visible:z-30 items-center whitespace-nowrap rounded-lg border px-3 text-sm backdrop-blur-md transition-colors",
                         selected === x.id ? "border-green bg-green text-green-ink font-semibold" : "border-line bg-bg/75 text-ink hover:border-green/60 focus-visible:border-green")}>
                       <Icon name={x.icon} size={16} />
                       {/* the name is always in the accessible name; visually it opens on hover, focus or selection — the world sign carries it otherwise */}
@@ -230,7 +230,7 @@ export default function Explore() {
                 </ul>
               </nav>
               </div>
-              <figcaption className="absolute bottom-2 left-3 rounded-full bg-black/60 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[.08em] text-white/85">Illustration · select a district</figcaption>
+              <figcaption className="absolute bottom-2 left-3 rounded-lg bg-black/60 px-2.5 py-0.5 text-sm font-semibold text-white/85">Illustration · select a district</figcaption>
             </figure>
             <div>{Panel ?? (
               <ul className="grid gap-2">
@@ -245,6 +245,6 @@ export default function Explore() {
 }
 
 function ButtonLinkLike({ to }: { to: string }) {
-  return <Link to={to} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-green px-5 font-semibold text-green-ink hover:bg-[#8cebb2]">Finish in Recruiter Mode <Icon name="arrow" /></Link>;
+  return <Link to={to} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 font-semibold text-green-ink hover:bg-[#8cebb2]">Finish in Recruiter Mode <Icon name="arrow" /></Link>;
 }
 function webglOkSafe() { return typeof document !== "undefined" && webglOk(); }

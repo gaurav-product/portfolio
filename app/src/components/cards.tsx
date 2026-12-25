@@ -24,7 +24,7 @@ export function ProjectCard({ p, compact = false, headingLevel = 3 }: { p: Proje
           <Link to={`/projects/${p.slug}`} onClick={() => track("project_opened", { slug: p.slug })} className="after:absolute after:inset-0 focus-visible:outline-none">{p.name}</Link>
         </H>
         <p className="text-sm text-muted">{p.subtitle} · {p.period}</p>
-        <p className="mt-3 text-[15px] text-[#C9D2CD]">{p.oneLine}</p>
+        <p className="mt-3 text-sm text-ink-soft">{p.oneLine}</p>
         {THIRD_PARTY_MARK[p.slug] && <p className="mt-2 text-xs text-dim">{THIRD_PARTY_MARK[p.slug]}</p>}
         {!compact && (
           <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Relevant skills">

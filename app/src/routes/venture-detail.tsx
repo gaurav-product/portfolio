@@ -36,14 +36,14 @@ export function VentureBody({ v, headingLevel = 2, bare = false }: { v: Venture;
         <div className="flex flex-wrap items-center gap-2"><Pill tone="amber">{v.status}</Pill><span className="text-sm text-dim">{v.category}</span></div>
         <H className="mt-4 text-4xl font-bold sm:text-5xl">{v.name}</H>
       </>}
-      <p className={bare ? "text-lg text-[#D7DEDA]" : "mt-3 text-xl text-[#D7DEDA]"}>“{v.vision}”</p>
+      <p className={bare ? "text-lg text-ink-soft" : "mt-3 text-xl text-ink-soft"}>“{v.vision}”</p>
       <p role="note" className="mt-5 rounded-xl border border-amber/40 bg-amber/10 px-4 py-3 text-sm text-ink">{VENTURES_NOTE}</p>
 
       <section className="mt-10"><S className="text-2xl font-bold">Problem</S><ul className="mt-3 grid gap-2 text-muted">{v.problem.map((p) => <li key={p}>{p}</li>)}</ul></section>
       <section className="mt-8"><S className="text-2xl font-bold">Proposed solution</S><p className="mt-3 text-muted">{v.solution}</p></section>
       {v.market?.map((m) => (
         <section key={m.label} className="mt-8"><S className="text-2xl font-bold">{m.label}</S>
-          <ul className="mt-3 flex flex-wrap gap-2">{m.items.map((i) => <li key={i} className="rounded-full border border-line px-3 py-1 text-sm text-muted">{i}</li>)}</ul></section>
+          <ul className="mt-3 flex flex-wrap gap-2">{m.items.map((i) => <li key={i} className="rounded-lg border border-line px-3 py-1 text-sm text-muted">{i}</li>)}</ul></section>
       ))}
       <section className="mt-8"><S className="text-2xl font-bold">Proposed features</S>
         <ol className="mt-3 grid gap-3 sm:grid-cols-2">{v.features.map((f, i) => (

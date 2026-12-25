@@ -33,8 +33,8 @@ export function FunnelTool() {
     </>}>
       <div role="group" aria-label="Dataset" className="mb-4 flex flex-wrap items-center gap-2">
         <span className="label mr-1">Dataset</span>
-        <button type="button" aria-pressed={state.source === "sample"} onClick={() => setState({ source: "sample", steps: SAMPLE })} className="min-h-10 rounded-full border border-line px-3.5 text-sm aria-pressed:border-green aria-pressed:text-green">Illustrative sample</button>
-        <button type="button" aria-pressed={state.source !== "sample"} onClick={() => setState({ source: "capstone", steps: CAPSTONE })} className="min-h-10 rounded-full border border-line px-3.5 text-sm aria-pressed:border-green aria-pressed:text-green">PhonePe capstone — case data</button>
+        <button type="button" aria-pressed={state.source === "sample"} onClick={() => setState({ source: "sample", steps: SAMPLE })} className="min-h-10 rounded-lg border border-line px-3.5 text-sm aria-pressed:border-green aria-pressed:text-green">Illustrative sample</button>
+        <button type="button" aria-pressed={state.source !== "sample"} onClick={() => setState({ source: "capstone", steps: CAPSTONE })} className="min-h-10 rounded-lg border border-line px-3.5 text-sm aria-pressed:border-green aria-pressed:text-green">PhonePe capstone — case data</button>
       </div>
       <div className="mb-6" role="status">
         {state.source === "sample" && <SampleBadge />}
@@ -46,7 +46,7 @@ export function FunnelTool() {
         <div className="relative overflow-x-auto rounded-xl border border-line">
           <table className="w-full min-w-[640px] text-left text-sm">
             <caption className="sr-only">Funnel steps, editable</caption>
-            <thead className="bg-raise"><tr>{["Step", "Users", "Step conv.", "Drop-off", "Overall", ""].map((h) => <th key={h} scope="col" className="px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[.08em] text-muted">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
+            <thead className="bg-raise"><tr>{["Step", "Users", "Step conv.", "Drop-off", "Overall", ""].map((h) => <th key={h} scope="col" className="px-3 py-2.5 text-sm font-semibold text-muted">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
             <tbody>
               {rows.map((r, i) => (
                 <tr key={r.id} className="border-t border-line-soft">
@@ -71,7 +71,7 @@ export function FunnelTool() {
               </li>
             ))}
           </ol>
-          <p className="mt-5 text-sm text-[#C9D2CD]">Overall conversion: <b className="font-mono text-green">{pct(rows.at(-1)?.overall ?? 0, 2)}</b>{worst && <> · Largest step loss: <b>{worst.label}</b> ({pct(worst.dropOff)} drop-off)</>}</p>
+          <p className="mt-5 text-sm text-ink-soft">Overall conversion: <b className="font-mono text-green">{pct(rows.at(-1)?.overall ?? 0, 2)}</b>{worst && <> · Largest step loss: <b>{worst.label}</b> ({pct(worst.dropOff)} drop-off)</>}</p>
         </figure>
       </div>
     </ToolShell>

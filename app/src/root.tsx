@@ -11,6 +11,7 @@ import { GuideRoot, OZ_EARLY_SCRIPT } from "./guide/GuideRoot";
 import { Transitions } from "./interaction/Transitions";
 import { IntroGate, INTRO_HEAD_SCRIPT } from "./components/IntroGate";
 import { INTRO_FILM_ENABLED } from "./content/flags";
+import { toneFor, TONE_COLOR } from "./lib/tone";
 import { SafeScrollRestoration } from "./lib/SafeScrollRestoration";
 
 export const links: Route.LinksFunction = () => [
@@ -18,12 +19,13 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const tone = toneFor(useLocation().pathname);
   return (
-    <html lang="en">
+    <html lang="en" className={`tone-${tone}`}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content="#080B09" />
+        <meta name="theme-color" content={TONE_COLOR[tone]} />
         <meta name="author" content="Gaurav Singh" />
         <Meta />
         {/* old addresses (prerendered redirect pages): carry the query string and hash to the new address before the meta refresh fires */}

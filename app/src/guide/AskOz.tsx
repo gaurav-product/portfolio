@@ -28,11 +28,11 @@ export function AskOz({ compact = false }: { compact?: boolean }) {
         </p>
         <div className="mt-2 flex items-center gap-2">
           <label className="sr-only" htmlFor="oz-page-lang">Reply language</label>
-          <select id="oz-page-lang" value={lang} onChange={(e) => setLang(e.target.value as LangPref)} className="h-9 w-[92px] rounded-full border border-line bg-bg px-2 text-xs text-ink">
+          <select id="oz-page-lang" value={lang} onChange={(e) => setLang(e.target.value as LangPref)} className="h-9 w-[92px] rounded-lg border border-line bg-bg px-2 text-xs text-ink">
             <option value="auto">Auto</option><option value="en">English</option><option value="hi">हिंदी</option>
           </select>
           <button type="button" onClick={() => setSound(!sound)} aria-pressed={sound} aria-label="Speak replies aloud" title={sound ? "Voice on" : "Voice off"}
-            className="inline-flex size-9 items-center justify-center rounded-full border border-line text-ink hover:bg-raise"><Icon name={sound ? "sound" : "mute"} size={16} /></button>
+            className="inline-flex size-9 items-center justify-center rounded-lg border border-line text-ink hover:bg-raise"><Icon name={sound ? "sound" : "mute"} size={16} /></button>
         </div>
       </div>
     </div>

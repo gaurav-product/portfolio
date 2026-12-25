@@ -45,7 +45,7 @@ export function RiceTool() {
       <div className="relative overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[820px] text-left text-sm">
           <caption className="sr-only">RICE scores, editable</caption>
-          <thead className="bg-raise"><tr>{["#", "Feature", "Reach", "Impact", "Confidence %", "Effort", "Score", ""].map((h) => <th key={h} scope="col" className="px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
+          <thead className="bg-raise"><tr>{["#", "Feature", "Reach", "Impact", "Confidence %", "Effort", "Score", ""].map((h) => <th key={h} scope="col" className="px-3 py-2.5 text-sm font-semibold text-muted">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
           <tbody>
             {view.map((r, i) => (
               <tr key={r.id} className="border-t border-line-soft">

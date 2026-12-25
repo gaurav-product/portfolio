@@ -13,7 +13,7 @@ export function SocialLinks({ show = "all", label, className }: { show?: "all" |
         {accounts.map((s) => (
           <li key={s.id}>
             <a href={s.href} target="_blank" rel="noopener noreferrer"
-              className={cx("inline-flex min-h-10 items-center gap-2 rounded-full border border-line px-3 text-[13.5px] text-muted transition-colors hover:border-ink/40 hover:text-ink")}>
+              className={cx("inline-flex min-h-10 items-center gap-2 rounded-lg border border-line px-3 text-sm text-muted transition-colors hover:border-ink/40 hover:text-ink")}>
               <Icon name={s.id} size={16} />{s.name}
             </a>
           </li>

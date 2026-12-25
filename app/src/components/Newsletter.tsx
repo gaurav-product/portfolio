@@ -27,7 +27,7 @@ export function NewsletterFeature({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
         <p className="eyebrow">My newsletter · {newsletter.cadence} on {newsletter.platform}</p>
         <H className="mt-3 text-4xl font-bold sm:text-5xl">{newsletter.name}</H>
         <p className="mt-4 max-w-md text-lg leading-relaxed text-muted">{newsletter.description}</p>
-        <p className="mt-4 inline-flex w-fit items-center gap-2 rounded-full border border-green/40 bg-green/10 px-3 py-1 text-sm text-ink" data-testid="newsletter-latest">
+        <p className="mt-4 inline-flex w-fit items-center gap-2 rounded-lg border border-green/40 bg-green/10 px-3 py-1 text-sm text-ink" data-testid="newsletter-latest">
           <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-green" /><span>Latest edition, {s.latestPublished}: {s.latestTopic}</span>
         </p>
         <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="newsletter-stats">

@@ -47,7 +47,7 @@ const STAGES: Stage[] = [
           <span className="label">{r.period}</span>
           <span className="mt-2 block font-display text-lg font-bold leading-tight">{r.role}</span>
           <span className="block text-sm text-muted">{r.employer}</span>
-          <span className="mt-3 flex flex-wrap gap-1.5">{r.outcomes.slice(0, 2).map((o) => <span key={o.label} className="rounded-full border border-line-soft px-2.5 py-0.5 text-xs text-muted"><b className="text-ink">{o.value}</b> {o.label}</span>)}</span>
+          <span className="mt-3 flex flex-wrap gap-1.5">{r.outcomes.slice(0, 2).map((o) => <span key={o.label} className="rounded-lg border border-line-soft px-2.5 py-0.5 text-xs text-muted"><b className="text-ink">{o.value}</b> {o.label}</span>)}</span>
         </Link></li>
       ))}
     </ol>
@@ -57,8 +57,8 @@ const STAGES: Stage[] = [
       <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {legacy.loop.map((l, i) => (
           <li key={l.id} className="tour-card block !p-3">
-            <span className="font-mono text-[11px] text-green">{String(i + 1).padStart(2, "0")}</span>
-            <span className="mt-1 block font-display text-sm font-bold tracking-wide">{l.k}</span>
+            <span className="font-mono text-sm text-green">{String(i + 1).padStart(2, "0")}</span>
+            <span className="mt-1 block font-display text-sm font-bold">{l.k}</span>
             {l.e[0] && <span className="mt-1 block text-xs leading-snug text-muted"><b className="text-ink">{l.e[0][0]}</b> {l.e[0][1]}</span>}
           </li>
         ))}
@@ -124,7 +124,7 @@ const STAGES: Stage[] = [
     <>
       <p className="max-w-2xl text-lg text-muted">{profile.availability}. Everything in this tour has a page of its own.</p>
       <p className="mt-6 flex flex-wrap gap-3">
-        <Link to="/contact" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-green px-5 font-semibold text-green-ink"><Icon name="mail" size={16} />Get in touch</Link>
+        <Link to="/contact" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 font-semibold text-green-ink"><Icon name="mail" size={16} />Get in touch</Link>
         <Link to="/recruiter" className="tour-pill"><Icon name="recruiter" size={16} />Recruiter Mode</Link>
         <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" className="tour-pill"><Icon name="download" size={16} />Download CV</a>
       </p>
@@ -215,12 +215,12 @@ export default function Tour() {
       {/* top bar */}
       <header className="relative z-10 flex items-center justify-between gap-3 p-3 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:p-4">
         <button type="button" onClick={exit} className="tour-pill max-[379px]:px-3" data-testid="tour-exit"><Icon name="close" size={16} /><span className="max-[379px]:sr-only">Exit<span className="max-sm:hidden"> tour</span></span></button>
-        <p className="font-display text-lg font-bold max-md:hidden">Gaurav<span className="text-green">.OS</span> <span className="ml-2 font-mono text-[11px] font-normal uppercase tracking-[.22em] text-white/50">Guided tour</span></p>
+        <p className="font-display text-lg font-bold max-md:hidden">Gaurav<span className="text-green">.OS</span> <span className="ml-2 font-mono text-sm font-normal text-white/50">Guided tour</span></p>
         <div className="flex items-center gap-2">
-          <div role="radiogroup" aria-label="Tour mode" className="flex rounded-full border border-white/15 bg-black/40 p-1 text-sm backdrop-blur-md">
+          <div role="radiogroup" aria-label="Tour mode" className="flex rounded-lg border border-white/15 bg-black/40 p-1 text-sm backdrop-blur-md">
             {(["auto", "manual"] as const).map((m) => (
               <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setModeTo(m)} data-testid={`mode-${m}`}
-                className={cx("min-h-10 rounded-full px-3.5", mode === m ? "bg-green font-semibold text-green-ink" : "text-white/75 hover:text-white")}>{m === "auto" ? "Auto" : "Manual"}</button>
+                className={cx("min-h-10 rounded-lg px-3.5", mode === m ? "bg-green font-semibold text-green-ink" : "text-white/75 hover:text-white")}>{m === "auto" ? "Auto" : "Manual"}</button>
             ))}
           </div>
           <Link to="/projects" className="tour-pill max-sm:px-3" data-testid="tour-skip">Skip<span className="max-sm:hidden"> tour</span><Icon name="arrow" size={16} /></Link>
@@ -248,11 +248,11 @@ export default function Tour() {
               <button type="button" onClick={() => go(n, "user")} aria-current={n === i ? "step" : undefined} aria-label={`Chapter ${n + 1}: ${s.kicker}`} data-testid="tour-chapter"
                 className="group flex min-h-6 w-full flex-col justify-center text-left">
                 <span className="relative block h-1 w-full overflow-hidden rounded-full bg-white/15">
-                  <span className={cx("absolute inset-y-0 left-0 rounded-full bg-green", n < i && "w-full", n > i && "w-0")}
+                  <span className={cx("absolute inset-y-0 left-0 rounded-lg bg-green", n < i && "w-full", n > i && "w-0")}
                     style={n === i ? (mounted && mode === "auto" && !last ? { width: "100%", animation: `tourprogress ${s.dwell}ms linear both`, animationPlayState: running ? "running" : "paused" } : { width: "100%" }) : undefined}
                     onAnimationEnd={n === i ? () => go(i + 1, "auto") : undefined} data-testid={n === i ? "tour-progress" : undefined} />
                 </span>
-                <span className={cx("mt-1.5 block truncate text-[11px] max-md:hidden", n === i ? "text-white" : "text-white/50 group-hover:text-white/80")}>{s.kicker}</span>
+                <span className={cx("mt-1.5 block truncate text-sm max-md:hidden", n === i ? "text-white" : "text-white/50 group-hover:text-white/80")}>{s.kicker}</span>
               </button>
             </li>
           ))}

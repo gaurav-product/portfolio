@@ -22,7 +22,7 @@ export function detectTier(forced: string | null): Tier {
 export { SIDE_QUERY, sideLayout, SHEET, TOP_BAR_PX } from "./layout";
 export const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } } };
 
-const btn = "inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-black/40 px-4 text-sm backdrop-blur-md hover:bg-white/10";
+const btn = "inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/15 bg-black/40 px-4 text-sm backdrop-blur-md hover:bg-white/10";
 
 /** The full-screen frame: Exit, an optional back link, the title, page-specific actions, Recruiter view and sound. */
 export function Shell({ children, exit, back, title, actions }: {
@@ -35,7 +35,7 @@ export function Shell({ children, exit, back, title, actions }: {
           <button type="button" onClick={exit} className={btn} data-testid="exit-universe"><Icon name="close" size={16} /><span>Exit<span className="max-sm:hidden"> cinematic mode</span></span></button>
           {back && <Link to={back.to} onClick={back.onClick} data-cursor="back" className={btn} data-testid="world-back" aria-label={back.label}><Icon name="back" size={16} /><span className="max-sm:sr-only">{back.label}</span></Link>}
         </div>
-        <p className="pointer-events-none font-display text-lg font-bold max-md:hidden">Gaurav<span className="text-green">.OS</span> <span className="ml-2 font-mono text-[11px] font-normal uppercase tracking-[.22em] text-white/50">{title}</span></p>
+        <p className="pointer-events-none font-display text-lg font-bold max-md:hidden">Gaurav<span className="text-green">.OS</span> <span className="ml-2 font-mono text-sm font-normal text-white/50">{title}</span></p>
         <div className="pointer-events-auto flex items-center gap-2">
           {actions}
           <Link to="/recruiter" className={btn}><Icon name="recruiter" size={16} /><span className="max-sm:sr-only">Recruiter view</span></Link>

@@ -138,7 +138,7 @@ function useMermaid(ref: React.RefObject<HTMLDivElement | null>, key: string) {
     let cancelled = false;
     (async () => {
       const { default: mermaid } = await import("mermaid");
-      mermaid.initialize({ startOnLoad: false, theme: "dark", securityLevel: "strict", fontFamily: "Inter Variable, sans-serif",
+      mermaid.initialize({ startOnLoad: false, theme: "dark", securityLevel: "strict", fontFamily: "Hanken Grotesk, sans-serif",
         // readable labels on the site background (WCAG AA): light text on a solid label background
         themeVariables: { background: "#121C19", primaryTextColor: "#F3F6F4", textColor: "#E6ECE9", lineColor: "#A1ADA7", edgeLabelBackground: "#1B2924", tertiaryTextColor: "#E6ECE9", secondaryTextColor: "#E6ECE9" } });
       for (const [n, fig] of blocks.entries()) {

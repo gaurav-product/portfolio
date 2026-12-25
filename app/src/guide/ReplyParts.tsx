@@ -18,7 +18,7 @@ export function splitReply(r: GuideReply): { short: string; more: string } {
   return { short: first, more: rest.join("\n").trim() };
 }
 
-const CHIP = "inline-flex min-h-8 items-center gap-1 rounded-full border px-3 text-xs";
+const CHIP = "inline-flex min-h-8 items-center gap-1 rounded-lg border px-3 text-xs";
 
 export function LinkChip({ link, primary, children }: { link: GuideLink; primary?: boolean; children?: React.ReactNode }) {
   const cls = cx(CHIP, primary ? "border-green/50 text-green hover:bg-green/10" : "border-line text-ink hover:bg-surface");
@@ -35,9 +35,9 @@ export function ProjectCardView({ card }: { card: ProjectCard }) {
     <div className="mt-2.5 max-w-[340px] overflow-hidden rounded-xl border border-line bg-surface" data-testid="oz-card">
       {f
         ? <img src={asset(f.small)} alt={f.alt} width={800} height={500} loading="lazy" decoding="async" className="block aspect-[16/10] w-full object-cover object-top" />
-        : <p className="border-b border-line-soft px-3 py-2 text-[11px] text-dim">No public screenshot</p>}
+        : <p className="border-b border-line-soft px-3 py-2 text-sm text-dim">No public screenshot</p>}
       <div className="p-3">
-        <p className="font-display text-[15px] font-bold leading-tight text-ink">{card.name}</p>
+        <p className="font-display text-sm font-bold leading-tight text-ink">{card.name}</p>
         <p className="mt-0.5 text-xs text-muted">{card.status.replace(/^./, (c) => c.toUpperCase())}</p>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {card.tryIt && <LinkChip link={card.tryIt} primary>Try it</LinkChip>}

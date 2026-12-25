@@ -49,9 +49,9 @@ export default function DistrictPage() {
         <Container wide className="relative py-16 sm:py-24">
           <Link to="/explore" data-cursor="back" className="inline-flex min-h-8 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="back" size={16} />All districts</Link>
           <p className="eyebrow mt-8">District {d.index}</p>
-          <h1 className="mt-4 flex items-center gap-4 text-[40px] font-bold leading-[1.04] sm:text-6xl"><Icon name={d.icon} size={40} className={tone} />{d.name}</h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[#D7DEDA]">{d.summary}</p>
-          <ul className="mt-6 flex max-w-2xl flex-wrap gap-x-2 gap-y-1 text-[15px] text-muted" aria-label="What this district represents">
+          <h1 className="mt-4 flex items-center gap-4 text-5xl font-bold leading-[1.04] sm:text-6xl"><Icon name={d.icon} size={40} className={tone} />{d.name}</h1>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft">{d.summary}</p>
+          <ul className="mt-6 flex max-w-2xl flex-wrap gap-x-2 gap-y-1 text-sm text-muted" aria-label="What this district represents">
             {d.represents.map((r, k) => <li key={r} className="inline-flex items-center gap-2">{k > 0 && <span aria-hidden className="size-1 rounded-full bg-dim" />}{r}</li>)}
           </ul>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -81,7 +81,7 @@ export default function DistrictPage() {
                 <li key={p.slug}><Link to={`/projects/${p.slug}`} className="card card-link block h-full p-5">
                   <span className="flex flex-wrap items-center gap-2"><Pill tone={statusTone(p.status)}>{p.status}</Pill><span className="label">{p.kindLabel}</span></span>
                   <span className="mt-3 block font-display text-xl font-bold">{p.name}</span>
-                  <span className="mt-1 block text-[15px] text-[#C9D2CD]">{p.oneLine}</span>
+                  <span className="mt-1 block text-sm text-ink-soft">{p.oneLine}</span>
                 </Link></li>
               ))}
             </ul>
