@@ -12,6 +12,7 @@
  */
 import { profile, recruiterFacts } from "~/content/profile";
 import { projects, workNotes } from "~/content/projects";
+import { DEMOS } from "~/content/demos";
 import { experience, education, tools, learningByBuilding } from "~/content/experience";
 import { INJECTION, SYMPTOM, ADVICE, MONEY_PHONE, PRIVATE, FIGURES } from "./patterns";
 import { newsletter } from "~/content/newsletter";
@@ -104,11 +105,8 @@ const ALIAS: Record<string, string[]> = {
   "gaurav-os": ["this site", "this portfolio", "this website"],
 };
 
-/** Demos a visitor can open today. Only these two are live: the rest are built in Phase 3. */
-const TRY: Record<string, GuideLink> = {
-  sehatbench: { label: "Try SehatBench", to: "/projects/sehatbench#try", action: true },
-  vetready: { label: "Open the VetReady prototype", to: "https://vet-ready-handover.lovable.app", action: true },
-};
+/** Demos a visitor can open today, without a login: the five on Try my products (/demos). */
+const TRY: Record<string, GuideLink> = Object.fromEntries(DEMOS.map((d) => [d.slug, { label: `Open ${d.name}`, to: d.to, action: true }]));
 
 const ITEMS: Item[] = [
   ...projects.map((p): Item => ({
@@ -205,7 +203,7 @@ const PAGE: Record<Topic, string> = {
   join: "/recruiter", location: "/recruiter", relocation: "/recruiter", remote: "/recruiter", languages: "/recruiter", roles: "/recruiter",
   experience: "/experience", fit: "/fit", whyHire: "/recruiter", strengths: "/recruiter", gaps: "/recruiter", hardest: "/recruiter",
   competitions: "/projects", sixty: "/recruiter", social: "/contact", contact: "/contact", tools: "/skills", sql: "/skills",
-  education: "/about", newsletter: "/writing/the-teardown", title: "/experience", employer: "/experience", demo: "/projects", team: "/experience",
+  education: "/about", newsletter: "/writing/the-teardown", title: "/experience", employer: "/experience", demo: "/demos", team: "/experience",
 };
 const PAGE_LABEL: Record<string, string> = {
   "/recruiter": "Recruiter Mode", "/experience": "Experience", "/fit": "Check my fit", "/projects": "Explore my work", "/contact": "Contact",
@@ -339,11 +337,12 @@ function employerDetail(es: (typeof experience)[number][], r: Reply) {
 }
 
 function demoAnswer(r: Reply) {
+  const names = DEMOS.map((d) => d.name).join(", ");
   return say(r, "demo", L(
-    `Two things you can try today:\n• Try SehatBench: three scenarios from its public yoga-and-breathing pack, on its page.\n• VetReady: the take-home prototype. It opens without a login and uses fictional demo data.\nThe other projects have case studies and code, but no live demo yet.`,
-    `Aaj aap do cheezein try kar sakte hain:\n• Try SehatBench: uske public yoga-and-breathing pack ke teen scenarios, uske page par.\n• VetReady: take-home prototype. Login ke bina khulta hai, fictional demo data ke saath.\nBaaki projects ki case studies aur code hain, par abhi live demo nahi.`,
-    `आज आप दो चीज़ें आज़मा सकते हैं:\n• Try SehatBench: उसके सार्वजनिक yoga-and-breathing पैक के तीन परिदृश्य, उसके पेज पर।\n• VetReady: टेक-होम प्रोटोटाइप। यह बिना लॉगिन खुलता है, काल्पनिक डेमो डेटा के साथ।\nबाक़ी प्रोजेक्ट्स की केस स्टडी और कोड हैं, पर अभी लाइव डेमो नहीं।`, r),
-    [TRY.sehatbench, TRY.vetready]);
+    `${DEMOS.length} things you can try today, without a login:\n${DEMOS.map((d) => `• ${d.name}: ${d.try}`).join("\n")}\nCareConnect, GharGyaan and Nexus are next; they have real screens but no live demo yet.`,
+    `Aaj aap ${DEMOS.length} cheezein login ke bina try kar sakte hain: ${names}. Sab "Try my products" page par hain. CareConnect, GharGyaan aur Nexus agle hain; unke real screens hain, par abhi live demo nahi.`,
+    `आज आप ${DEMOS.length} चीज़ें बिना लॉगिन आज़मा सकते हैं: ${names}। सब "Try my products" पेज पर हैं। CareConnect, GharGyaan और Nexus अगले हैं; उनकी असली स्क्रीन हैं, पर अभी लाइव डेमो नहीं।`, r),
+    [{ label: "Try my products", to: "/demos", action: true }, TRY.sehatbench]);
 }
 
 const teamAnswer = (r: Reply) => say(r, "team", L(

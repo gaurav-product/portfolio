@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router";
-import { NAV, PRIMARY_NAV, EXPLORE_3D, MORE_NAV } from "~/content/nav";
+import { NAV, PRIMARY_NAV, EXPLORE_3D, MORE_NAV, TRY_NAV } from "~/content/nav";
 import { profile } from "~/content/profile";
 import { Icon } from "./Icon";
 import { cx } from "./ui";
@@ -90,6 +90,7 @@ export function Header() {
             <nav aria-label="Mobile">
               <ul className="grid gap-1">
                 <li><NavLink to="/" end className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-base", isActive ? "bg-raise text-ink" : "text-ink hover:bg-raise")}>Home</NavLink></li>
+                <li><NavLink to={TRY_NAV.to} className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-base", isActive ? "bg-raise text-ink" : "text-ink hover:bg-raise")}>{TRY_NAV.label}</NavLink></li>
                 {NAV.map((n) => (
                   <li key={n.to}><NavLink to={n.to} className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-base", isActive ? "bg-raise text-ink" : "text-ink hover:bg-raise")}>{n.label}</NavLink></li>
                 ))}

@@ -203,8 +203,9 @@ test("'Check my fit' opens the tool, and 'Show me a demo' offers the demos that 
   await openOz(page);
   await page.getByTestId("oz-quick").getByRole("button", { name: "Show me a demo" }).click();
   // a way to try something is a button straight away, not folded into the evidence
-  await expect(page.getByTestId("oz-log").getByRole("link", { name: /Try SehatBench/ })).toHaveAttribute("href", /\/projects\/sehatbench#try$/);
-  await expect(page.getByTestId("oz-log").getByRole("link", { name: /VetReady/ })).toBeVisible();
+  await expect(page.getByTestId("oz-log").getByRole("link", { name: /Try my products/ })).toHaveAttribute("href", /\/demos$/);
+  await expect(page.getByTestId("oz-log").getByRole("link", { name: /Open SehatBench/ })).toHaveAttribute("href", /\/projects\/sehatbench#try$/);
+  await expect(page.getByTestId("oz-log")).toContainText("VetReady");
   await page.locator("#oz-input").fill("Check my fit");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/fit\/?$/);

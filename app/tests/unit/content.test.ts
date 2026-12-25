@@ -87,8 +87,8 @@ describe("referential integrity", () => {
     expect(new Set(corpus.studies.map((s) => s.day)).size).toBe(90);
   });
   it("prerenders one route per project, role, skill, tool, study, note, venture, world and old universe address", () => {
-    // 29 static pages (STATIC_PAGES, /proof, Playground and the Teardown 3D workshop included; /research, /now and the old ShopLedger address are counted as moved pages)
-    expect(paths.size).toBe(29 + ventures.length + worlds.length + ventureWorlds.length + Object.keys(UNIVERSE_REDIRECTS).length + projects.length + experience.length + Object.keys(OLD_ROLE_REDIRECTS).length + capabilities.length + TOOLS.length + corpus.studies.length + legacy.lab_notes.length + districts.length);
+    // 30 static pages (/demos added) (STATIC_PAGES, /proof, Playground and the Teardown 3D workshop included; /research, /now and the old ShopLedger address are counted as moved pages)
+    expect(paths.size).toBe(30 + ventures.length + worlds.length + ventureWorlds.length + Object.keys(UNIVERSE_REDIRECTS).length + projects.length + experience.length + Object.keys(OLD_ROLE_REDIRECTS).length + capabilities.length + TOOLS.length + corpus.studies.length + legacy.lab_notes.length + districts.length);
   });
 });
 

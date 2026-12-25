@@ -12,6 +12,9 @@ export const NAV = [
 
 export const PRIMARY_NAV = NAV;
 
+/** Try my products: the five demos that open without a login. In the menu, on Home and in Oz. */
+export const TRY_NAV = { to: "/demos", label: "Try my products" } as const;
+
 /** The one 3D entry. The 3D city, project worlds and ventures keep their pages but leave the menus. */
 export const EXPLORE_3D = { to: "/universe", label: "Explore in 3D" } as const;
 

@@ -14,7 +14,7 @@ test.describe("home hero", () => {
     await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Gaurav Singh.I turn research into products you can try.");
     // innerText leaves out the closed proof slips beside the words
     expect((await hero.locator("p").filter({ hasText: "Available now" }).first().innerText()).replace(/\s*\n\s*/g, " ").replace(/ +·/g, " ·")).toBe("AI and product · 3+ years in research and product · New Delhi · Available now");
-    await expect(hero.getByRole("link", { name: "Try my products" })).toHaveAttribute("href", /\/projects$/);
+    await expect(hero.getByRole("link", { name: "Try my products" })).toHaveAttribute("href", /\/demos$/);
     await expect(hero.getByRole("link", { name: "Hiring? Make this page about your job" })).toHaveAttribute("href", /\/fit$/);
     await expect(hero.getByRole("link")).toHaveCount(2); // nothing else competes for the first click; the CV stays in the header
     expect(errs).toEqual([]);

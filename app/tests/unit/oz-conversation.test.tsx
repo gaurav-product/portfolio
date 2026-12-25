@@ -89,9 +89,9 @@ describe("Oz conversation: checked answers", () => {
     fireEvent.click(screen.getByRole("button", { name: "Show me a demo" }));
     await answered();
     const turn = screen.getAllByTestId("oz-tag").at(-1)!.closest("[data-turn]") as HTMLElement;
-    expect(within(turn).getByRole("link", { name: /Try SehatBench/ }).getAttribute("href")).toBe("/projects/sehatbench#try");
-    expect(within(turn).getByRole("link", { name: /VetReady/ }).getAttribute("href")).toBe("https://vet-ready-handover.lovable.app");
-    expect(within(turn).queryByTestId("oz-evidence")?.textContent ?? "").not.toMatch(/Try SehatBench|VetReady prototype/);
+    expect(within(turn).getByRole("link", { name: /Try my products/ }).getAttribute("href")).toMatch(/\/demos$/);
+    expect(within(turn).getByRole("link", { name: /Open SehatBench/ }).getAttribute("href")).toMatch(/\/projects\/sehatbench#try$/);
+    expect(within(turn).queryByTestId("oz-evidence")?.textContent ?? "").not.toMatch(/Try my products|Open SehatBench/);
   });
 
   it("a refusal shows its link straight away", async () => {

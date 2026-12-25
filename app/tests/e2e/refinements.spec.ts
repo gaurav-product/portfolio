@@ -12,7 +12,7 @@ test("J12 hero: who, what, and the two actions — Try my products and the job l
   await expect(hero.getByRole("heading", { level: 1 })).toContainText("I turn research into products you can try.");
   await expect(hero.getByRole("link", { name: "Hiring? Make this page about your job" })).toHaveAttribute("href", /\/fit$/);
   await hero.getByRole("link", { name: "Try my products" }).click();
-  await expect(page).toHaveURL(/\/projects$/);
+  await expect(page).toHaveURL(/\/demos$/);
   const cv = page.locator('header a[download="Gaurav-Kumar-Singh-CV.pdf"]').first();
   expect((await page.request.get((await cv.getAttribute("href"))!)).status()).toBe(200);
   expect(errs).toEqual([]);

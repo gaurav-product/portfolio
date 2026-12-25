@@ -12,8 +12,8 @@ test("J1 home → try my products → featured project → case study → next �
   const errs = noErrors(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("I turn research into products you can try.");
-  await page.getByRole("link", { name: "Try my products" }).click();
-  await expect(page).toHaveURL(/\/projects$/);
+  await page.locator("main").getByRole("link", { name: "Try my products" }).click();
+  await expect(page).toHaveURL(/\/demos$/);
   await page.goBack();
   await page.locator("#work").scrollIntoViewIfNeeded();
   await expect(page.locator("#work")).toBeInViewport();

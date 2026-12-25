@@ -1,0 +1,41 @@
+// @vitest-environment node
+import { describe, it, expect } from "vitest";
+import { DEMOS, NEXT_DEMOS } from "~/content/demos";
+import { FRAMES } from "~/content/frames";
+import { NAV, TRY_NAV } from "~/content/nav";
+import { answerLocally } from "~/guide/brain/local";
+import { replyLang } from "~/guide/lang";
+const ask = (q: string) => answerLocally(q, replyLang(q, "auto"));
+
+describe("Try my products (/demos)", () => {
+  it("shows the five that open without a login, in the owner's order", () =>
+    expect(DEMOS.map((d) => d.slug)).toEqual(["sehatbench", "proofflow", "oauth-setup-navigator", "composio-app-research", "vetready"]));
+  it("each has a real picture, what to try, a time and one honest limit", () => {
+    for (const d of DEMOS) {
+      expect(FRAMES[d.slug], d.slug).toBeTruthy();
+      expect(d.try.length, d.slug).toBeGreaterThan(20);
+      expect(d.minutes, d.slug).toBeGreaterThan(0);
+      expect(d.limit.length, d.slug).toBeGreaterThan(20);
+      if (d.external) expect(d.to, d.slug).toMatch(/^https:\/\/(gaurav-product\.github\.io|vet-ready-handover\.lovable\.app)/);
+    }
+  });
+  it("labels stay: take-homes say so, Composio's hand check is not done, ProofFlow has no users", () => {
+    const by = (s: string) => DEMOS.find((d) => d.slug === s)!;
+    for (const s of ["oauth-setup-navigator", "composio-app-research", "vetready"]) expect(by(s).kind).toBe("Take-home assignment");
+    expect(by("composio-app-research").limit).toMatch(/hand check is not done/);
+    expect(by("proofflow").limit).toMatch(/no users/);
+    expect(by("vetready").limit).toMatch(/no diagnosis/);
+  });
+  it("CareConnect, GharGyaan and Nexus come next, with real screens", () => {
+    expect([...NEXT_DEMOS]).toEqual(["careconnect", "ghargyaan", "nexus"]);
+    for (const s of NEXT_DEMOS) expect(FRAMES[s], s).toBeTruthy();
+  });
+  it("the menu entry and Oz open /demos; Oz no longer says only two can be tried", () => {
+    expect(TRY_NAV.to).toBe("/demos");
+    expect(NAV.map((n) => n.to)).not.toContain("/demos"); // the menu drawer, not the six main items
+    const a = ask("Show me a demo");
+    expect(a.text).not.toMatch(/Two things/);
+    for (const d of DEMOS) expect(a.text).toContain(d.name);
+    expect(a.links?.[0]?.to).toBe("/demos");
+  });
+});
