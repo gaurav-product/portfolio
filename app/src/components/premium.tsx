@@ -7,13 +7,12 @@ import { profile } from "~/content/profile";
 import { asset } from "~/lib/meta";
 import { norm } from "~/lib/text";
 import { useHydratedSearchParams } from "~/lib/useHydratedSearchParams";
-import { Portrait } from "~/components/Portrait";
 import { Icon } from "~/components/Icon";
 import { cx } from "~/components/ui";
 import { track } from "~/lib/analytics";
 import { ROLE_VIEWS, lensById, lensScore } from "~/content/lenses";
 
-/** "OPEN SOURCE · v0.1 · NOT MEDICALLY VALIDATED" -> "Open source · v0.1 · not medically validated" */
+/** "OPEN SOURCE · v0.1.0 · NOT MEDICALLY VALIDATED" -> "Open source · v0.1.0 · not medically validated" */
 export const statusText = (s: string) =>
   s.toLowerCase().replace(/\bmvp\b/g, "MVP").replace(/\bai\b/g, "AI").replace(/^./, (c) => c.toUpperCase());
 
@@ -57,7 +56,7 @@ export function TextCover({ slug, className, paper }: { slug: string; className?
   if (c) return (
     <div className={cx("relative flex min-h-[220px] flex-col overflow-hidden rounded-[14px] p-5 sm:aspect-[16/10] sm:min-h-0 sm:p-7",
       paper ? "paper" : "border border-line bg-surface grid-faint", className)} data-testid={`cover-${slug}`}>
-      <p className={cx("mono-label", muted)}>Text cover · {why}</p>
+      <p className={cx("mono-label", muted)}>{why}</p>
       <p className={cx("mono-label mt-auto", muted)}>{c.label}</p>
       <ul className="mt-2 grid gap-1">
         {c.steps.map((step) => (
@@ -71,7 +70,7 @@ export function TextCover({ slug, className, paper }: { slug: string; className?
   return (
     <div className={cx("relative flex min-h-[220px] flex-col overflow-hidden rounded-[14px] p-5 sm:aspect-[16/10] sm:min-h-0 sm:p-7",
       paper ? "paper" : "border border-line bg-surface grid-faint", className)}>
-      <p className={cx("mono-label", paper ? "text-paper-muted" : "text-muted")}>Text cover · {why}</p>
+      <p className={cx("mono-label", paper ? "text-paper-muted" : "text-muted")}>{why}</p>
       <p className="mt-auto font-display text-[clamp(28px,4.4vw,52px)] font-bold leading-[.95] tracking-tight">{w.name}</p>
       <p className={cx("mt-3 max-w-[46ch] text-[14px] leading-snug sm:text-[15px]", paper ? "text-paper-muted" : "text-muted")}>{"subtitle" in w ? w.subtitle : w.oneLine.split(". ")[0] + "."}</p>
       <p className={cx("mono-label mt-3 border-t pt-3", paper ? "border-paper-rule text-paper-muted" : "border-line-soft text-muted")}>{role}</p>
@@ -105,22 +104,18 @@ export function PremiumHero() {
   return (
     <section id="p-hero" aria-labelledby="hero-title" className="grid-faint border-b border-line-soft" data-hero>
       <div className="mx-auto grid max-w-[1440px] gap-12 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-10 lg:pb-28 lg:pt-20">
-        <div className="lg:col-span-6" data-oz-avoid>
-          <div className="flex items-center gap-4">
-            <Portrait size={60} className="!mx-0" />
-            <p className="mono-label text-muted">{profile.availability}<br />{profile.location}</p>
-          </div>
-          <h1 id="hero-title" className="mt-10 font-display text-[44px] font-bold leading-[1.02] tracking-tight sm:text-[64px] xl:text-[76px]">
+        <div className="lg:col-span-7" data-oz-avoid>
+          <h1 id="hero-title" className="font-display text-[44px] font-bold leading-[1.02] tracking-tight sm:text-[60px] xl:text-[68px]">
             <span className="block text-muted">{profile.name}.</span>
             <span className="block" data-split>{profile.tagline}</span>
           </h1>
-          <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-muted">{profile.heroSupport}</p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <a href="#work" data-press onClick={() => track("cta_click", { cta: "see_work" })} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-bg transition-transform active:scale-[.97]">See my work <Icon name="arrow" size={16} /></a>
-            <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" data-press onClick={() => track("cv_downloaded", { from: "hero" })} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 text-[15px] text-ink transition-transform hover:bg-raise active:scale-[.97]"><Icon name="download" size={16} />Download CV</a>
+          <p className="mt-6 max-w-[64ch] text-lg leading-relaxed text-muted">{profile.heroSupport}</p>
+          <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link to="/projects" data-press onClick={() => track("cta_click", { cta: "try_products" })} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-bg transition-transform active:scale-[.97]">Try my products <Icon name="arrow" size={16} /></Link>
+            <Link to="/fit" onClick={() => track("cta_click", { cta: "job_page" })} className="inline-flex min-h-11 items-center text-[15px] text-muted underline decoration-line underline-offset-4 hover:text-ink">Hiring? Make this page about your job</Link>
           </div>
         </div>
-        <div className="relative lg:col-span-6 lg:pl-6" data-hero-visual>
+        <div className="relative lg:col-span-5" data-hero-visual>
           <div data-hero-screen><ScreenFrame slug="careconnect" label="careconnect · demo data" eager className="ml-6 sm:ml-16" /></div>
           <div data-hero-note className="relative -mt-16 w-[88%] sm:-mt-24 sm:w-[70%]">
             <PaperNote marker label={NOTE_LABEL} className="-rotate-[1.5deg]">{NOTE}</PaperNote>

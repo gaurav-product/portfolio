@@ -3,17 +3,17 @@ import fs from "node:fs";
 
 const FILM_RE = /\/media\/gaurav-os-intro-45s\.mp4$/;
 
-test("J12 hero: who, what, and the two actions — See my work and Download CV", async ({ page }) => {
+test("J12 hero: who, what, and the two actions — Try my products and the job link; the CV stays in the header", async ({ page }) => {
   const errs: string[] = [];
   page.on("pageerror", (e) => errs.push(e.message));
   await page.goto("/");
   const hero = page.locator('section[aria-labelledby="hero-title"]');
   await expect(hero.getByRole("heading", { level: 1 })).toContainText("Gaurav Singh.");
-  await expect(hero.getByRole("heading", { level: 1 })).toContainText("Researcher moving into product.");
-  await hero.getByRole("link", { name: "See my work" }).click();
-  await expect(page.locator("#work")).toBeInViewport();
-  const cv = hero.getByRole("link", { name: "Download CV" });
-  await expect(cv).toHaveAttribute("download", "Gaurav-Kumar-Singh-CV.pdf");
+  await expect(hero.getByRole("heading", { level: 1 })).toContainText("I turn research into products you can try.");
+  await expect(hero.getByRole("link", { name: "Hiring? Make this page about your job" })).toHaveAttribute("href", /\/fit$/);
+  await hero.getByRole("link", { name: "Try my products" }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  const cv = page.locator('header a[download="Gaurav-Kumar-Singh-CV.pdf"]').first();
   expect((await page.request.get((await cv.getAttribute("href"))!)).status()).toBe(200);
   expect(errs).toEqual([]);
 });
@@ -89,12 +89,7 @@ test("J15 research reading page — full text, contents, assumptions, next study
   expect(await text.textContent()).not.toMatch(/8127|\+91 ?8/); // owner's phone is redacted
 });
 
-test("J16 portrait, and Oz docked on the Ask page", async ({ page }) => {
-  // the calm hero (chosen at STOP 1) keeps a small portrait beside the availability line at every width
-  await page.goto("/");
-  const portrait = page.getByTestId("portrait").filter({ visible: true });
-  await expect(portrait.getByRole("img", { name: "Gaurav Singh" })).toBeVisible();
-  expect((await portrait.boundingBox())!.width).toBeLessThanOrEqual(64);
+test("J16 Oz docked on the Ask page", async ({ page }) => {
   // one character everywhere: the Ask page shows a large Oz beside the conversation and the floating launcher steps away
   await page.goto("/ask");
   const ask = page.getByTestId("oz-ask");

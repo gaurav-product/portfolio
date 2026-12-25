@@ -13,7 +13,7 @@ const STATUS: Record<string, Record<Reply, string>> = {
   "ACADEMIC CASE": { en: "academic case study", hi: "अकादमिक केस स्टडी", hinglish: "academic case study" },
   "PUBLISHED": { en: "published", hi: "प्रकाशित", hinglish: "published" },
   "PROFESSIONAL · TEAM PRODUCT": { en: "team product, his PRD and modules", hi: "टीम का प्रोडक्ट, उनका PRD और मॉड्यूल", hinglish: "team product, unka PRD aur modules" },
-  "OPEN SOURCE · v0.1 · NOT MEDICALLY VALIDATED": { en: "open source v0.1, not medically validated", hi: "ओपन सोर्स v0.1, चिकित्सकीय रूप से प्रमाणित नहीं", hinglish: "open source v0.1, medically validated nahi" },
+  "OPEN SOURCE · v0.1.0 · NOT MEDICALLY VALIDATED": { en: "open source v0.1.0, not medically validated", hi: "ओपन सोर्स v0.1.0, चिकित्सकीय रूप से प्रमाणित नहीं", hinglish: "open source v0.1.0, medically validated nahi" },
   "TAKE-HOME ASSIGNMENT": { en: "take-home assignment", hi: "टेक-होम असाइनमेंट", hinglish: "take-home assignment" },
   "CHALLENGE · PARTICIPANT": { en: "challenge entry, participant", hi: "प्रतियोगिता में हिस्सा, प्रतिभागी", hinglish: "challenge entry, participant" },
   "PRIVATE TOOL": { en: "private tool", hi: "निजी टूल", hinglish: "private tool" },

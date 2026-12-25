@@ -8,11 +8,14 @@ const openNav = async (page: Page, name: string) => {
   else await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name, exact: true }).click();
 };
 
-test("J1 home → see my work → featured project → case study → next → home", async ({ page }) => {
+test("J1 home → try my products → featured project → case study → next → home", async ({ page }) => {
   const errs = noErrors(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Researcher moving into product.");
-  await page.getByRole("link", { name: "See my work" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("I turn research into products you can try.");
+  await page.getByRole("link", { name: "Try my products" }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await page.goBack();
+  await page.locator("#work").scrollIntoViewIfNeeded();
   await expect(page.locator("#work")).toBeInViewport();
   await page.getByTestId("featured-card").filter({ hasText: "CareConnect" }).getByRole("link", { name: "CareConnect" }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "CareConnect" })).toBeVisible();
@@ -40,8 +43,8 @@ test("J2 home → recruiter mode → experience → projects → CV download", a
   expect(dl.suggestedFilename()).toBe("Gaurav-Kumar-Singh-CV.pdf");
   const file = await dl.path();
   expect(fs.readFileSync(file!).subarray(0, 4).toString()).toBe("%PDF");
-  await page.getByRole("link", { name: /Associate Researcher/ }).first().click();
-  await expect(page.getByRole("heading", { level: 1, name: "Associate Researcher" })).toBeVisible();
+  await page.getByRole("link", { name: /Product Associate – Research & Analytics/ }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Product Associate – Research & Analytics" })).toBeVisible();
   await openNav(page, "Work");
   await expect(page).toHaveURL(/\/projects$/);
 });

@@ -25,7 +25,7 @@ export const SOURCES: Record<string, Source> = {
   "repo-composio-research": { id: "repo-composio-research", label: "github.com/gaurav-product/composio-app-research", kind: "repo", href: "https://github.com/gaurav-product/composio-app-research" },
   "repo-shopledger": { id: "repo-shopledger", label: "github.com/gaurav-product/shopledger-legacy-workshop", kind: "repo", href: "https://github.com/gaurav-product/shopledger-legacy-workshop" },
   "repo-proofflow": { id: "repo-proofflow", label: "github.com/gaurav-product/proofflow", kind: "repo", href: "https://github.com/gaurav-product/proofflow" },
-  owner: { id: "owner", label: "Owner's career facts (December 2026)", kind: "self" },
+  owner: { id: "owner", label: "Gaurav's own account (Dec 2026)", kind: "self" },
   self: { id: "self", label: "Owner-stated", kind: "self" },
 };
 

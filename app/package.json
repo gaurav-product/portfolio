@@ -5,7 +5,7 @@
   "scripts": {
     "prepare-data": "node scripts/prepare-data.mjs && node scripts/build-studies.mjs",
     "dev": "npm run prepare-data && react-router dev",
-    "build": "npm run prepare-data && react-router build && node scripts/postbuild.mjs && npm run knowledge",
+    "build": "npm run prepare-data && react-router build && node scripts/postbuild.mjs && npm run knowledge && node scripts/check-words.mjs",
     "knowledge": "node scripts/build-guide-knowledge.mjs",
     "preview": "node scripts/serve.mjs",
     "typecheck": "react-router typegen && tsc",

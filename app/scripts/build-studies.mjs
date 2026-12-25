@@ -76,17 +76,18 @@ const TEXT_FIXES = new Map([
 /** Facts the archive still states in its author notes (the archive repo is never edited; this
  *  site shows the corrected wording). Owner's facts, Dec 2026: the public name is Gaurav Singh
  *  (legal name on the CV only); Associate Product Manager is a role he is applying for, never one
- *  he held — he is an Associate Researcher; the programme was renamed. "If I joined X as an
+ *  he held. His title was retitled twice; it is now Product Associate – Research & Analytics
+ *  (confirmed 25 Dec 2026); the programme was renamed. "If I joined X as an
  *  Associate Product Manager" is a hypothetical and stays. */
 const FACT_FIXES = [
   [/Gaurav Kumar Singh/g, "Gaurav Singh"],
-  [/\bis an Associate Product Manager\b/g, "is an Associate Researcher"],
-  [/(Gaurav Singh(?:<\/a>|<\/strong>)?(?: ·|,| —)) Associate Product Manager\b/g, "$1 Associate Researcher"],
+  [/\bis an Associate (?:Product Manager|Researcher)\b/g, "is a Product Associate – Research & Analytics"],
+  [/(Gaurav Singh(?:<\/a>|<\/strong>)?(?: ·|,| —)) Associate (?:Product Manager|Researcher)\b/g, "$1 Product Associate – Research & Analytics"],
   [/AI-Enabled Product Management Program by Masai School × IIT Roorkee/g, "Future-Ready Product Management with Applied AI Program (iHUB DivyaSampark, IIT Roorkee, with Masai School)"],
   [/AI-Enabled Product Management certification(?:,| from) Masai School (?:in collaboration )?with IIT Roorkee faculty/g, "Future-Ready Product Management with Applied AI Program certificate (iHUB DivyaSampark, IIT Roorkee, with Masai School)"],
 ];
 const fixFacts = (html) => FACT_FIXES.reduce((h, [re, to]) => h.replace(re, to), html);
-const SELF_CLAIM = /(?<!\bas an )Associate Product Manager|AI-Enabled Product Management|Gaurav Kumar Singh/;
+const SELF_CLAIM = /(?<!\bas an )Associate Product Manager|Associate Researcher|AI-Enabled Product Management|Gaurav Kumar Singh/;
 const deadImageNote = (alt) =>
   `<span class="my-2 inline-block rounded-md border border-line-soft px-2.5 py-1 text-xs text-dim" data-missing-image="">Image unavailable at its source${alt ? `: ${alt}` : ""}</span>`;
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

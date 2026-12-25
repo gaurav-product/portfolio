@@ -5,14 +5,14 @@ import { projects } from "../../src/content/projects";
 
 const noErrors = (page: Page) => { const errs: string[] = []; page.on("pageerror", (e) => errs.push(e.message)); page.on("console", (m) => m.type() === "error" && errs.push(m.text())); return errs; };
 
-test("J18 home hero: name, one-line story, See my work + Download CV, honest metadata", async ({ page }) => {
+test("J18 home hero: name, the first line, Try my products + the job link, honest metadata", async ({ page }) => {
   const errs = noErrors(page);
   await page.goto("/");
   const hero = page.locator('section[aria-labelledby="hero-title"]');
-  await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Gaurav Singh.Researcher moving into product.");
-  await expect(hero.getByRole("link", { name: "See my work" })).toBeVisible();
-  await expect(hero.getByRole("link", { name: "Download CV" })).toBeVisible();
-  await expect(page).toHaveTitle("Gaurav Singh — Researcher moving into product · Gaurav.OS");
+  await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Gaurav Singh.I turn research into products you can try.");
+  await expect(hero.getByRole("link", { name: "Try my products" })).toBeVisible();
+  await expect(hero.getByRole("link", { name: "Hiring? Make this page about your job" })).toBeVisible();
+  await expect(page).toHaveTitle("Gaurav Singh — I turn research into products you can try");
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   // sameAs: every public account, from the one list in content/profile.ts (LinkedIn and GitHub first)
   expect(ld["@graph"][0]).toMatchObject({ "@type": "Person", name: "Gaurav Singh", sameAs: profile.social.map((s) => s.href) });
@@ -20,7 +20,7 @@ test("J18 home hero: name, one-line story, See my work + Download CV, honest met
   expect(JSON.stringify(ld)).not.toMatch(/8127|\+91/); // no phone number
   expect(await page.locator("body").innerText()).not.toContain("Gaurav Kumar Singh"); // legal name is for the formal CV only
   expect(await page.locator('meta[property="og:title"]').getAttribute("content")).toMatch(/^Gaurav Singh/);
-  expect(await page.locator('meta[name="description"]').getAttribute("content")).toMatch(/^Gaurav Singh — a researcher moving into product/);
+  expect(await page.locator('meta[name="description"]').getAttribute("content")).toMatch(/^Gaurav Singh — product, research and analysis\. I turn research into products you can try/);
   // the four featured pieces, in order, each with an honest status
   await expect(page.getByTestId("featured-card").locator("h3")).toHaveText(["Evamastu", "Aaroh", "SehatBench", "CareConnect"]);
   await expect(page.getByRole("link", { name: "Explore in 3D" }).first()).toHaveAttribute("href", /\/universe$/);

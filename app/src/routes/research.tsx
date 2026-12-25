@@ -24,7 +24,7 @@ export default function Research() {
   return (
     <>
       <PageHero backdrop={<CinematicImage id="research-analytics" decorative sizes="52vw" className="h-full" />} eyebrow="Research library" title={`${corpus.counts.written} product case studies`}
-        intro={<>Read from <a href={corpus.repo} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">the public repository</a> by a build step — never retyped. Audited {corpus.audited}. Category is derived by rule; the evidence level counts what a study carries, not its quality.</>}>
+        intro={<>Each study comes straight from <a href={corpus.repo} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">the public repository</a>, checked {corpus.audited}. The evidence label shows how much evidence a study carries, not how good it is.</>}>
         <div className="mt-6 flex flex-wrap gap-3"><ButtonLink to="/universe?at=earth" icon="explore">See all 90 on the 3D Earth</ButtonLink><ButtonLink to="/atlas" icon="arrow">Product Atlas (2D)</ButtonLink></div>
       </PageHero>
       <Container wide className="py-10">

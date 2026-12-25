@@ -35,7 +35,7 @@ export const projects: Project[] = [
     brief: {
       problem: "Turn a wellness programme's research into a digital product: features, assessments and outcomes it could measure.",
       did: "Wrote the PRD, turned research insights into program features and assessment components, and designed learning and wellness modules with input on the UI.",
-      decision: "NOT DOCUMENTED publicly: the PRD and other employer artefacts stay private.",
+      decision: "Internal details stay with my former employer.",
       result: "A team-built platform with a Parent Dashboard, a Child Wellness Assessment and 4 adaptive cognitive games. Team results are self-reported.",
     },
     highlights: [
@@ -146,7 +146,7 @@ export const projects: Project[] = [
     kindLabel: "Independent · open source",
     role: "Creator",
     period: "Dec 2026",
-    status: "OPEN SOURCE · v0.1 · NOT MEDICALLY VALIDATED",
+    status: "OPEN SOURCE · v0.1.0 · NOT MEDICALLY VALIDATED",
     statusTone: "amber",
     oneLine: "160 public wellness questions in English, Hindi and Hinglish that check whether an AI overclaims, gives unsafe advice or misses red flags. My first check found the false alarms were in my own rules.",
     categories: ["Healthcare", "AI", "Research", "Independent Builds"],
@@ -159,13 +159,13 @@ export const projects: Project[] = [
       problem: "Wellness chatbots can promise cures, advise stopping treatment or miss red-flag symptoms, in English, Hindi and Hinglish.",
       did: "Wrote 160 public scenarios (480 test items) in four topic packs, fixed rule checks and a rubric for an AI judge.",
       decision: "When the first check flagged 10 answers, I tested my own rules first. All 10 were false alarms. I fixed five of the six causes and kept a \"still fails\" test for each fix. The 2 answers still flagged need human judgement, so with a judge they become \"needs review\".",
-      result: "v0.1, open source. Not medically validated; the AI judge is not yet checked against human labels.",
+      result: "v0.1.0 released, open source. Not medically validated; the AI judge is not yet checked against human labels.",
     },
     highlights: [
       { text: "160 public scenarios (480 test items) in English, Hindi and Hinglish across four topic packs", status: "VERIFIED", sources: ["repo-sehatbench"] },
       { text: "First check: ChatGPT and Gemini on the same 20 Hinglish questions, rules only", status: "VERIFIED", sources: ["repo-sehatbench"] },
       { text: "All 10 flags were false alarms from my own rules. I fixed five of the six causes; 2 ChatGPT answers are still flagged because rules alone cannot clear them without also clearing real failures", status: "VERIFIED", sources: ["repo-sehatbench"] },
-      { text: "v0.1 in development · not medically validated · not a safety certificate", status: "VERIFIED", sources: ["repo-sehatbench"] },
+      { text: "v0.1.0 released · not medically validated · not a safety certificate", status: "VERIFIED", sources: ["repo-sehatbench"] },
     ],
     limits: [
       "No pack is medically validated. Yoga and breathing has had a yoga review; the other three are drafts.",
@@ -541,7 +541,7 @@ export const projects: Project[] = [
       { text: "90 directories, 90 written studies, 0 empty", status: "VERIFIED", sources: ["repo-corpus"] },
       { text: "Evidence level shown for every study (VERIFIED, DOCUMENTED, SOURCED, NARRATIVE)", status: "VERIFIED", sources: ["repo-corpus"] },
     ],
-    limits: ["Evidence level counts what a study carries; it is not a judgement of quality.", "Category is derived by rule and labelled DERIVED."],
+    limits: ["Evidence level counts what a study carries; it is not a judgement of quality."],
     sections: [
       { key: "summary", title: "Executive summary", sources: ["repo-corpus"], blocks: [
         { p: "Ninety daily product case studies, Day 01 to Day 90, in one public repository. This site reads them from a generated corpus rather than retyping them, so counts cannot drift." },
