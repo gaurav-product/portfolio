@@ -116,6 +116,10 @@ const CLAIMS: Omit<Proof, "checked">[] = [
     href: `${GH}/ghargyaan#readme`, source: "GharGyaan README and code",
     limit: "The rules have not been reviewed by a doctor.", match: ["Red-flag rules (21)", "21 emergency"] },
 
+  { id: "skills", kind: "skill", topic: "ai", label: "public", claim: "Five Claude skills I made, October to December 2026, published here in full",
+    href: `${GH}/portfolio/blob/main/docs/qa/2026-12-24-release-qa.md`, source: "This site's release check, which used two of them",
+    limit: "The full texts are on this page. Decision brief has no public example yet. No time saved is claimed." },
+
   /* writing and research */
   { id: "corpus", kind: "number", topic: "research", label: "public", claim: "90 product case studies, written in public",
     href: `${GH}/product-management-case-studies`, source: "The case-study repository",

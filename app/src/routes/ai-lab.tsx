@@ -7,6 +7,8 @@ import { Icon } from "~/components/Icon";
 import { Proved, ProofMark } from "~/components/Proof";
 import { FAILURES, NOT_PROVEN, LEARNED } from "~/content/ai-failures";
 import { seo } from "~/lib/meta";
+import { SkillCards } from "~/components/SkillCards";
+import { ClaimTaste } from "~/components/ClaimTaste";
 
 export const meta = () => seo("AI Lab", "Responsible AI product work: GharGyaan's safety-first architecture and evaluation, Aaroh's non-diagnostic boundary, Nexus's grounding, and live experiments.", "/ai-lab");
 
@@ -30,6 +32,14 @@ export default function AiLab() {
           <SectionHeader id="gg" eyebrow="GharGyaan · prototype in demo mode" title="What I built: a safety-first architecture" action={<ButtonLink to="/projects/ghargyaan" icon="arrow">Full case study</ButtonLink>} />
           <div className="grid gap-6">
             <div className="card p-6" data-proof-scope><p className="mb-4 text-sm text-muted">From the GharGyaan code and README<ProofMark id="gg-rules" /></p><Blocks blocks={flows.blocks} /></div>
+          </div>
+        </section>
+
+        <section aria-labelledby="skills-h" id="skills">
+          <SectionHeader id="skills-h" eyebrow="Claude skills" title="The methods I hand to Claude" />
+          <div className="grid gap-6">
+            <SkillCards />
+            <ClaimTaste />
           </div>
         </section>
 
