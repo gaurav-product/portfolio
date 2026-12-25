@@ -1,5 +1,6 @@
 import type { CaseSection } from "./types";
 import { ASK_TITLE, INTERN_TITLE, PROGRAMME } from "./roles";
+import { careconnectTestsLine } from "./test-counts";
 
 /**
  * Detailed narratives for the five featured case studies. Every section cites
@@ -38,7 +39,7 @@ export const evamastu: CaseSection[] = [
 /* ================================================================== AAROH */
 export const aaroh: CaseSection[] = [
   { key: "summary", title: "Executive summary", sources: ["cv", "repo-aaroh"], blocks: [
-    { p: "Aaroh is an AI root-cause health platform I have been building as founder and product lead since May 2026. Its hard constraint: understand, explain, recommend, support — never diagnose." },
+    { p: "Aaroh is a wellness guide that explains, and never diagnoses. I have been building it as founder and product lead since May 2026. Its hard constraint: understand, explain, recommend, support — never diagnose." },
     { p: "It is pre-launch. There is a 37-screen interactive prototype, 8 consented practitioners, zero live users, and a strategy reset on positioning and scope. This page shows a product mid-correction, not a tidy story." },
   ]},
   { key: "metadata", title: "Project metadata", sources: ["cv", "aaroh-roadmap"], blocks: [
@@ -166,7 +167,7 @@ export const careconnect: CaseSection[] = [
   ]},
   { key: "execution", title: "Build and QA", sources: ["cv", "cc-case"], blocks: [
     { p: "React + Vite + TypeScript on the front; Express + SQLite behind; one process in production. Cookie auth with role-scoped authorisation, 17 tables where nothing is deleted or silently rewritten, a deterministic alert engine, and first-party analytics that never touch free text. WhatsApp/SMS delivery is stubbed and labelled inside the product." },
-    { p: "At the time of the CV: 65 unit and integration tests and 30 end-to-end journeys. The repository's case study now reports 142 automated checks (70 unit/integration, 72 end-to-end, plus an accessibility sweep)." },
+    { p: `${careconnectTestsLine}, plus an accessibility sweep. Counted by running them.` },
     { p: "QA changed the product seven times. The one that mattered most: care entries could be silently rewritten — an attendant could record “missed — strip finished” and change it to “given” before closing the shift. In a product whose only asset is the record, that made it unfalsifiable. Entries are now append-only and the family sees previous → new with time and author." },
   ]},
   { key: "analytics", title: "Metrics", sources: ["cc-metrics", "cc-case"], blocks: [

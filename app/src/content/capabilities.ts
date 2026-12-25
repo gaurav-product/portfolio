@@ -10,6 +10,7 @@
  * There are no proficiency percentages.
  */
 import { ASK_ROLE_ID, LYBL_ROLE_ID } from "./roles";
+import { careconnectTestsLine } from "./test-counts";
 
 export type CapabilityCategory =
   | "Product Strategy" | "Discovery" | "Execution" | "Analytics" | "Growth"
@@ -221,7 +222,7 @@ const RAW: Raw[] = [
   ["react-typescript", "React and TypeScript", "Technical", "Building web interfaces.", "Lets a PM prototype and talk build.", [P("careconnect", "React 19 + TypeScript MVP."), P("ghargyaan", "React 19 + TypeScript PWA.")]],
   ["sqlite", "SQLite", "Technical", "Embedded relational database.", "Simple, real persistence.", [P("careconnect", "better-sqlite3 with 17 tables.")]],
   ["claude-api", "Claude API and MCP", "Technical", "Building with Anthropic's platform.", "Hands-on AI building.", [P("aaroh", "Prototype work with the Claude API, Cursor and Lovable.")]],
-  ["testing-automation", "Automated testing", "Technical", "Unit, integration and end-to-end tests.", "Evidence that software works.", [P("careconnect", "65 unit/integration + 30 E2E (CV)."), P("ghargyaan", "214 tests.")]],
+  ["testing-automation", "Automated testing", "Technical", "Unit, integration and end-to-end tests.", "Evidence that software works.", [P("careconnect", `${careconnectTestsLine}.`), P("ghargyaan", "214 tests.")]],
   ["github", "GitHub", "Technical", "Version control and public artefacts.", "Work you can inspect.", [P("90-day-case-studies", "Public case-study repository.")]],
 
   /* --------------------------------------- COMMUNICATION & COLLABORATION */

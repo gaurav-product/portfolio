@@ -6,7 +6,7 @@ export const NOW_UPDATED = "December 2026";
 
 export const now = [
   { id: "build", label: "Build", name: "Aaroh", to: "/projects/aaroh",
-    text: "A non-diagnostic AI health platform. Pre-launch, with no live users; I am resetting its positioning and scope.",
+    text: "A wellness guide that explains, and never diagnoses. Pre-launch, with no live users; I am resetting its positioning and scope.",
     status: "PRE-LAUNCH · PROTOTYPE" },
   { id: "learn", label: "Learn", name: "Gaurav.OS", to: "/case-studies",
     text: `This site and the 90 product case studies behind it, where I practise product thinking in public. Alongside it: the ${PROGRAMME} (Dec 2025 – Aug 2026).`,

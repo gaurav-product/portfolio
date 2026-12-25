@@ -12,6 +12,8 @@ import { cx } from "~/components/ui";
 import { track } from "~/lib/analytics";
 import { sentenceLabel } from "~/lib/label";
 import { ROLE_VIEWS, lensById, lensScore } from "~/content/lenses";
+import { careconnectTestTotal } from "~/content/test-counts";
+const careconnectTotalShort = `${careconnectTestTotal} automated tests, all passing`;
 
 /** "OPEN SOURCE · v0.1.0 · NOT MEDICALLY VALIDATED" -> "Open source · v0.1.0 · Not medically validated" */
 export const statusText = sentenceLabel;
@@ -136,7 +138,7 @@ export function PremiumHero() {
         <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-16 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-10 lg:py-24">
           <div className="lg:col-span-5">
             <h2 id="hero-product" className="text-section">Then it became a product.</h2>
-            <p className="mt-4 max-w-[46ch] text-lg text-muted">CareConnect: a working MVP with demo data. 65 tests and 30 end-to-end journeys. No users yet.</p>
+            <p className="mt-4 max-w-[46ch] text-lg text-muted">CareConnect: a working MVP with demo data. {careconnectTotalShort}. No users yet.</p>
             <Link to="/projects/careconnect" className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 text-sm font-semibold text-green-ink transition-[opacity,translate] duration-[120ms] hover:opacity-90 active:translate-y-px">See CareConnect</Link>
           </div>
           <div className="lg:col-span-7" data-hero-screen>

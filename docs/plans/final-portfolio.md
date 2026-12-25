@@ -189,14 +189,14 @@ interaction states (Stage 3 layout work, 3.4). ₹ and the Hindi test words chec
 ### AI and proof (owner's prompt "AI and product, with proof for everything", 25 Dec 2026; wins over this plan where they differ)
 Rule: no proof, no claim. One step at a time, one draft PR each; ask before every merge, publish or deletion.
 - [ ] **Step 1, fix first (on PR #14)**
-  - [ ] 1.1 "Note" boxes on project pages readable (text #E9DDBA on cream, about 1.2:1; needs 4.5:1)
-  - [ ] 1.2 Oz's first message on AI Lab readable (#DDE5E1 on #E9EEE9)
-  - [ ] 1.3 CV page: find and fix React error #418 (hydration)
-  - [ ] 1.4 CareConnect test count: run its tests, one true number with its date, kept in one place
-  - [ ] 1.5 Home "From research to product": all text readable from the start at 1280 px
-  - [ ] 1.6 SehatBench picture: the "pick the unsafe answer" demo instead of "Rule precision: 0.0%"; true result explained on the project page
-  - [ ] 1.7 Aaroh: "A wellness guide that explains, and never diagnoses" everywhere (site, CV, Oz)
-  - [ ] 1.8 Automatic accessibility check (axe) on every main page in the browser tests
+  - [x] 1.1 "Note" boxes on project pages readable (text #E9DDBA on cream, about 1.2:1; needs 4.5:1). Done: theme text colour, passes AA on paper and black
+  - [x] 1.2 Oz's first message on AI Lab readable (#DDE5E1 on #E9EEE9). Done: same fix in Oz's bubble and error line
+  - [x] 1.3 CV page: find and fix React error #418 (hydration). Done: Oz hid only at /cv but Pages serves /cv/; ozHiddenOn() + browser test at folder addresses
+  - [x] 1.4 CareConnect test count: run its tests, one true number with its date, kept in one place. Done: 142 (70 + 72), run 25 Dec 2026 on CareConnect 638a4b0; app/src/content/test-counts.ts
+  - [x] 1.5 Home "From research to product": all text readable from the start at 1280 px. Done: borders and the screen picture animate, text never fades
+  - [x] 1.6 SehatBench picture: the "pick the unsafe answer" demo instead of "Rule precision: 0.0%"; true result explained on the project page. Done: new picture and share card; "0.0%" explained on the project page
+  - [x] 1.7 Aaroh: "A wellness guide that explains, and never diagnoses" everywhere (site, CV, Oz). Done: site, CV, Oz, case study; guard test added
+  - [x] 1.8 Automatic accessibility check (axe) on every main page in the browser tests. Done: tests/e2e/a11y.spec.ts, 16 pages at 390 and 1280 px
 - [ ] **Step 2, proof system** (`feat/proof-system`): `content/proof.ts` with four labels (Public proof, On request, My word,
   Not proven); a quiet proof mark on every claim; `/proof` page with real label counts; build fails on an unproven number;
   weekly link check; footer line changes (the CV is not proof). Replaces 7.6. Adhyatm Sadhna Kendra title and dates:

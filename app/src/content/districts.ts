@@ -35,7 +35,7 @@ export const districts: District[] = [
     ] },
   { id: "healthtech-innovation", index: "02", name: "HealthTech Innovation", icon: "health", tone: "green",
     summary: "Health products designed with safety in mind — prototypes and an MVP, none presented as more than it is.",
-    represents: ["Aaroh — non-diagnostic AI health platform", "CareConnect — post-discharge care record", "Healthcare product design"],
+    represents: ["Aaroh — a wellness guide that explains, and never diagnoses", "CareConnect — post-discharge care record", "Healthcare product design"],
     image: "gaurav-world-hero", background: "/brand/districts/district-02-healthtech-innovation.svg", pos: [6, -8], world: [78.1, 31.3],
     destinations: [
       { label: "Aaroh", to: "/projects/aaroh", note: "Pre-launch · interactive prototype" },

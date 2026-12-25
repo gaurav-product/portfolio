@@ -97,7 +97,7 @@ const sentences = (s: string) => s.split(/(?<=[.!?।])\s+|\n+/).map((x) => x.tr
 
 /**
  * The pack's facts: every sentence, each with the first sentence of its entry in front, because that
- * is where the pack says what the entry is about ("- Aaroh — AI root-cause health platform.").
+ * is where the pack says what the entry is about ("- Aaroh — a wellness guide that explains, and never diagnoses.").
  * An entry is a line and the indented lines below it.
  */
 function facts(pack: string): string[] {

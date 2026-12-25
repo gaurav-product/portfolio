@@ -13,6 +13,8 @@ const REMOVED: [RegExp, string][] = [
   [/AI-Enabled Product Management/i, "the old programme name"],
   [/discovery through release|owned (it|the product|evamastu|discovery)|end to end, PRD/i, "ownership claims about Evamastu"],
   [/Associate Product Manager\s*(—|–|-|,|\()\s*(Adhyatm|May 2025)/i, "Associate Product Manager as a held role"],
+  [/root-cause health platform/i, "Aaroh's old description (now: a wellness guide that explains, and never diagnoses)"],
+  [/\b65 (unit|tests)|30 end-to-end|30 E2E/i, "CareConnect's old test count (the counted number lives in content/test-counts.ts)"],
 ];
 /** "Associate Product Manager" may appear only as a role being applied for. */
 const APM_ALLOWED = /applying|apply for|seeking|target roles|roles?:|not one he (has )?held|\(applying for\)/i;

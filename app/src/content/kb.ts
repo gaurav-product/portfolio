@@ -36,7 +36,7 @@ export const kb: KbEntry[] = [
       { ul: [
         `Evamastu — a digital wellness platform built by a team at Adhyatm Sadhna Kendra; Gaurav wrote the PRD and designed modules as ${ASK_TITLE} (employment).`,
         "SehatBench — open-source safety test for wellness AI: 160 public scenarios in English, Hindi and Hinglish. v0.1.0, not medically validated.",
-        "Aaroh — AI root-cause health platform, as founder and product lead. Pre-launch interactive prototype, 0 live users.",
+        "Aaroh — a wellness guide that explains, and never diagnoses. Founder and product lead. Pre-launch interactive prototype, 0 live users.",
         "CareConnect — post-discharge care accountability layer. Independent build; working MVP, no users.",
         "GharGyaan — self-care knowledge app with a safety engine. Independent build; prototype in demo mode, not deployed.",
         "Nexus — situation inbox over email, calendar and documents. Independent build; demo mode with fictional data.",
@@ -111,7 +111,7 @@ export const kb: KbEntry[] = [
       { ul: [
         "Evamastu — a team-built child and family wellness platform; Gaurav wrote the PRD (employment).",
         "SehatBench — open safety test for wellness AI; not medically validated.",
-        "Aaroh — non-diagnostic AI health platform, 8 consented practitioners, 0 live users.",
+        "Aaroh — a wellness guide that explains, and never diagnoses; 8 consented practitioners, 0 live users.",
         "CareConnect — the first 30 days after hospital discharge; MVP, no users.",
         "GharGyaan — everyday self-care with safety-first routing; prototype in demo mode, not clinically reviewed.",
         "24 of the 90 case studies are about healthcare or health-AI products.",
