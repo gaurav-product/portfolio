@@ -1,6 +1,6 @@
 import { Icon } from "~/components/Icon";
-import { Link, useLocation } from "react-router";
-import { useEffect, useRef } from "react";
+import { Link } from "react-router";
+import { useOpenOnHash } from "~/lib/useOpenOnHash";
 import { profile } from "~/content/profile";
 import { education, certificationGroups, certificationCount, writing, tools, topCertificates } from "~/content/experience";
 import { NewsletterFeature } from "~/components/Newsletter";
@@ -47,13 +47,8 @@ function CertSummary() {
 }
 
 export default function About() {
-  const moreRef = useRef<HTMLDetailsElement>(null);
-  const { hash } = useLocation();
   // a link such as /about#certifications or #writing-h opens the folded panel and scrolls to the section
-  useEffect(() => {
-    const el = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
-    if (el && moreRef.current?.contains(el)) { moreRef.current.open = true; requestAnimationFrame(() => el.scrollIntoView()); }
-  }, [hash]);
+  const moreRef = useOpenOnHash();
   return (
     <>
       <PageHero {...heroArt("render-about")} eyebrow="About" title="Behavioural research first. Product second. AI where it earns its place."

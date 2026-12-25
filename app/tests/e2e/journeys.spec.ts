@@ -21,6 +21,7 @@ test("J1 home → try my products → featured project → case study → next �
   await expect(page.getByRole("heading", { level: 1, name: "CareConnect" })).toBeVisible();
   // the first screen answers problem, role, key decision and result before any scrolling
   for (const label of ["Problem", "My role", "Key decision", "Result"]) await expect(page.getByTestId("project-brief")).toContainText(label);
+  await page.getByTestId("case-more").locator(":scope > summary").click(); // the case study after its first section is folded
   await expect(page.getByRole("heading", { name: "Key decisions and trade-offs" })).toBeVisible();
   await page.getByRole("link", { name: /Next project/ }).click();
   await expect(page).toHaveURL(/\/projects\/[a-z0-9-]+$/);
@@ -311,4 +312,28 @@ test("Recruiter: joining, three proofs, and Make this page about your job", asyn
   await expect(page.getByTestId("recruiter-joining")).toContainText("Can join immediately");
   await expect(page.getByRole("link", { name: "Make this page about your job" })).toHaveAttribute("href", "/fit");
   await expect(page.locator("section[aria-labelledby=proj-h] > ol > li")).toHaveCount(3);
+});
+
+test("Product Thinking: one challenge open, the rest behind See more; principles as a thin list, none dropped", async ({ page }) => {
+  await page.goto("/product-thinking");
+  const more = page.getByTestId("more-challenges");
+  await expect(more).not.toHaveAttribute("open", "");
+  await expect(page.locator("#s-challenges article")).toHaveCount(3); // all three are on the page
+  await more.locator(":scope > summary").click();
+  await expect(more.locator("article").first()).toBeVisible();
+  await expect(page.getByTestId("principles").locator("li")).toHaveCount(7);
+});
+
+test("Project page: first section and evidence open, the rest folded; a section link opens the fold", async ({ page, isMobile }) => {
+  await page.goto("/projects/careconnect");
+  const more = page.getByTestId("case-more");
+  await expect(more).not.toHaveAttribute("open", "");
+  await expect(page.getByTestId("evidence-panel")).toBeVisible();
+  const second = await more.locator("section").first().getAttribute("id");
+  if (isMobile) await page.getByRole("navigation", { name: "Case study sections" }).locator("summary").click();
+  await page.getByRole("navigation", { name: "Case study sections" }).locator(`a[href="#${second}"]`).filter({ visible: true }).click();
+  await expect(more).toHaveAttribute("open", "");
+  await expect(page.locator(`#${second}`)).toBeInViewport();
+  await page.goto(`/projects/careconnect#${second}`);
+  await expect(page.locator(`#${second}`)).toBeVisible();
 });

@@ -67,13 +67,29 @@ export default function ProductThinking() {
 
         <section aria-labelledby="challenges" id="s-challenges" className="scroll-mt-32">
           <SectionHeader id="challenges" eyebrow="Challenge Gaurav" title="Commit to an answer, then see the reasoning" intro="Three real product scenarios. The approach is drawn from documented work — no answer is graded as right or wrong." />
-          <div className="grid gap-6">{legacy.challenges.map((c) => <Challenge key={c.id} c={c} />)}</div>
+          <div className="grid gap-6">
+            <Challenge c={legacy.challenges[0]} />
+            {legacy.challenges.length > 1 && (
+              <details className="group" data-testid="more-challenges">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line px-5 text-sm font-medium hover:border-ink [&::-webkit-details-marker]:hidden">
+                  See {legacy.challenges.length - 1} more challenges <Icon name="down" size={16} className="transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="mt-6 grid gap-6">{legacy.challenges.slice(1).map((c) => <Challenge key={c.id} c={c} />)}</div>
+              </details>
+            )}
+          </div>
         </section>
 
         <section aria-labelledby="principles" id="s-principles" className="scroll-mt-32">
           <SectionHeader id="principles" eyebrow="Principles" title="Seven product principles" />
-          <ol className="grid gap-3 md:grid-cols-2">
-            {legacy.principles.map(([t, d], i) => <li key={t} className="card p-5"><span className="tabular-nums text-sm text-green">{String(i + 1).padStart(2, "0")}</span><h3 className="mt-1 text-lg font-bold">{t}</h3><p className="mt-1 text-ink-soft">{d}</p></li>)}
+          <ol className="divide-y divide-line border-y border-line" data-testid="principles">
+            {legacy.principles.map(([t, d], i) => (
+              <li key={t} className="grid gap-1 py-4 sm:grid-cols-[2.5rem_16rem_1fr] sm:gap-6">
+                <span className="tabular-nums text-sm text-muted">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="font-semibold">{t}</h3>
+                <p className="text-ink-soft">{d}</p>
+              </li>
+            ))}
           </ol>
         </section>
       </Container>
