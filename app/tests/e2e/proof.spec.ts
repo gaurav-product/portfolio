@@ -87,8 +87,8 @@ test("Home: the first mark sits right after 3+ years, with one quiet line saying
   const line = page.locator("#p-hero p").filter({ hasText: "3+ years" }).first();
   const before = await line.evaluate((p) => {
     const m = p.querySelector('[data-proof="years"]')!;
-    let t = ""; for (let n = p.firstChild; n && n !== m && !n.contains(m); n = n.nextSibling) t += n.textContent;
-    return t.trim();
+    const r = document.createRange(); r.setStart(p, 0); r.setEndBefore(m);
+    return r.toString().trim();
   });
   expect(before).toMatch(/3\+ years$/);
   await expect(page.locator("[data-proof-hint]")).toHaveText("Tap a dot to see the proof.");

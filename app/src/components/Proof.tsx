@@ -67,8 +67,10 @@ export function Proved({ children, ids = [] }: { children: string; ids?: string[
   const parts: ReactNode[] = [];
   let from = 0;
   for (const { at, id } of places) {
-    if (at > from) parts.push(children.slice(from, at));
-    parts.push(<ProofMark key={id} id={id} />);
+    // the last word before a mark stays on its line with the mark, so a mark never starts the next line
+    const text = children.slice(from, at), cut = text.search(/\S+$/);
+    if (cut > 0) parts.push(text.slice(0, cut));
+    parts.push(<span key={id} className="whitespace-nowrap">{cut >= 0 ? text.slice(cut) : ""}<ProofMark id={id} /></span>);
     from = at;
   }
   parts.push(children.slice(from));
