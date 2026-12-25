@@ -4,7 +4,7 @@ import { useLocation } from "react-router";
 import { Oz, type OzContext } from "./Oz";
 import { next, type GuideEvent, type GuideState } from "./machine";
 import type { Turn } from "./brain/types";
-import type { GuideReply } from "./brain/types";
+import type { AiChoice, GuideReply } from "./brain/types";
 import type { LangPref } from "./lang";
 import { track } from "~/lib/analytics";
 import { audio } from "~/universe/audio";
@@ -28,6 +28,8 @@ interface Ctx {
   lang: LangPref; setLang: (l: LangPref) => void;
   /** replies are spoken aloud only when the visitor turns sound on (off by default, remembered) */
   sound: boolean; setSound: (v: boolean) => void;
+  /** whether questions without a checked answer may go to Google's AI (asked once, remembered; only used when the AI is configured) */
+  ai: AiChoice; setAi: (v: AiChoice) => void;
   /** a page is showing Oz and the conversation itself (the Ask page) */
   docked: boolean; setDocked: (v: boolean) => void;
   /** what Oz is showing: a product (small screen) or a page he opened (flag) */
@@ -39,7 +41,7 @@ export const useGuide = () => useContext(GuideCtx)!;
 /** Inline in the page head: remembers a question typed into Oz's box before the app has loaded, so hydration can't lose it. */
 export const OZ_EARLY_SCRIPT = `document.addEventListener("input",function(e){var t=e.target;if(t&&t.id==="oz-input"&&!window.__ozReady)window.__ozEarlyDraft=t.value},true)`;
 
-const KEY = { pos: "oz-pos", seen: "oz-seen", lang: "oz-lang", nudged: "oz-nudged", sound: "oz-sound" };
+const KEY = { pos: "oz-pos", seen: "oz-seen", lang: "oz-lang", nudged: "oz-nudged", sound: "oz-sound", ai: "oz-ai" };
 const store = {
   get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
@@ -80,6 +82,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   const [mood, setMood] = useState<"dance" | "poke" | null>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null); // offset from bottom-right, px
   const [sound, setSoundRaw] = useState(false);
+  const [ai, setAiRaw] = useState<AiChoice>("ask");
   const [docked, setDockedRaw] = useState(false);
   const [ozContext, setOzContext] = useState<OzContext>(null);
   const host = useRef<HTMLDivElement | null>(null);
@@ -89,10 +92,12 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   useEffect(() => {
     const l = store.get(KEY.lang); if (l === "en" || l === "hi" || l === "auto") setLangRaw(l);
     setSoundRaw(store.get(KEY.sound) === "on");
+    const a = store.get(KEY.ai); if (a === "on" || a === "off") setAiRaw(a);
     try { const p = JSON.parse(store.get(KEY.pos) ?? "null"); if (p && typeof p.x === "number" && typeof p.y === "number") setPos(clamp(p)); } catch { /* ignore */ }
   }, []);
   const setLang = (l: LangPref) => { setLangRaw(l); store.set(KEY.lang, l); };
   const setSound = useCallback((v: boolean) => { setSoundRaw(v); store.set(KEY.sound, v ? "on" : "off"); }, []);
+  const setAi = useCallback((v: AiChoice) => { setAiRaw(v); store.set(KEY.ai, v); }, []);
 
   const setOpen = useCallback((v: boolean) => {
     setOpenRaw(v); setBubble(null);
@@ -271,7 +276,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   const off = pos ?? { x: 0, y: 0 };
   const onLeft = typeof window !== "undefined" && off.x > window.innerWidth / 2 - 60;
   return (
-    <GuideCtx.Provider value={{ state, send, open, setOpen, turns, setTurns, lang, setLang, sound, setSound, docked, setDocked, ozContext, setOzContext }}>
+    <GuideCtx.Provider value={{ state, send, open, setOpen, turns, setTurns, lang, setLang, sound, setSound, ai, setAi, docked, setDocked, ozContext, setOzContext }}>
       {children}
       {/* on a phone, Oz opens from the header button (Header.tsx), so nothing floats over the text */}
       {!hidden && !docked && <div ref={host} className="oz-root fixed z-[45] print:hidden" style={{ right: `calc(16px + ${off.x}px)`, bottom: `calc(16px + ${off.y}px + env(safe-area-inset-bottom, 0px))` }} data-testid="oz"

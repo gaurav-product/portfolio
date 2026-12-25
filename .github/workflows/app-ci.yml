@@ -2,9 +2,9 @@
 name: app-ci
 on:
   push:
-    paths: ["app/**", "brand/**", "site/content.js", "site/corpus.js", ".github/workflows/app-ci.yml"]
+    paths: ["app/**", "guide-api/**", "brand/**", "site/content.js", "site/corpus.js", ".github/workflows/app-ci.yml"]
   pull_request:
-    paths: ["app/**", "brand/**", "site/content.js", "site/corpus.js"]
+    paths: ["app/**", "guide-api/**", "brand/**", "site/content.js", "site/corpus.js"]
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -17,6 +17,9 @@ jobs:
       - run: npm run prepare-data   # generated data is not committed
       - run: npx playwright install --with-deps chromium
       - run: npm run typecheck
+      - name: Type-check the AI endpoint (guide-api)
+        run: npm ci && npx tsc --noEmit
+        working-directory: guide-api
       - run: npm test
       - run: npm run build
       - run: npm run test:e2e

@@ -21,6 +21,8 @@ jobs:
     env:
       VITE_SITE_URL: ${{ inputs.site_url }}
       BASE_PATH: ${{ inputs.base_path }}
+      # Optional AI answers for Oz: the public URL of guide-api, set as a repository variable (never a key). Unset: checked answers only.
+      VITE_GUIDE_API_URL: ${{ vars.VITE_GUIDE_API_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

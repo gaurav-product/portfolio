@@ -4,7 +4,7 @@ import { useGuide, type ChatTurn } from "./GuideRoot";
 import { replyLang, SPEECH_TAG, LISTEN_TAG } from "./lang";
 import { localBrain, GREETING } from "./brain/local";
 import { remoteBrain, GUIDE_API_URL } from "./brain/remote";
-import type { GuideReply } from "./brain/types";
+import type { AiChoice, GuideReply, Turn } from "./brain/types";
 import type { OzContext } from "./Oz";
 import { browserTTS } from "./voice/tts";
 import { browserSTT } from "./voice/stt";
@@ -50,7 +50,7 @@ export function Conversation({ variant, stage, autoFocus = false }: {
   stage?: ReactNode;
   autoFocus?: boolean;
 }) {
-  const { state, send, turns, setTurns, lang, sound, setSound, setOzContext } = useGuide();
+  const { state, send, turns, setTurns, lang, sound, setSound, ai, setAi, setOzContext } = useGuide();
   const navigate = useNavigate();
   const tts = useMemo(() => browserTTS(), []);
   const stt = useMemo(() => browserSTT(), []);
@@ -115,25 +115,28 @@ export function Conversation({ variant, stage, autoFocus = false }: {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tts, rate, send, settleSoon, setSound]);
 
-  const askOz = useCallback(async (raw: string, via: "text" | "voice" | "prompt") => {
+  /** `again`: ask the last question once more, now with the visitor's AI choice (no second visitor bubble). */
+  const askOz = useCallback(async (raw: string, via: "text" | "voice" | "prompt", again?: { ai: AiChoice }) => {
     const text = raw.trim();
     if (!text) { setError("Type or say a question first."); input.current?.focus(); return; }
     if (text.length > MAX) { setError(`Please keep questions under ${MAX} characters.`); return; }
-    setError(""); setDraft("");
+    setError(""); if (!again) setDraft("");
     tts.stop(); stt.abort(); inflight.current?.abort(); aimAt(null);
     send({ type: "ASK" });
     track(via === "voice" ? "guide_voice" : via === "prompt" ? "guide_prompt" : "guide_text");
     const r = replyLang(text, lang);
-    const history = turns.map((t) => ({ role: t.role, text: t.text }));
+    // only exchanges that already went to the AI go with a new AI question: never messages typed before the visitor chose it
+    const history: Turn[] = turns.flatMap((t, i) => t.role === "guide" && t.reply?.source === "remote" && turns[i - 1]?.role === "visitor"
+      ? [{ role: "visitor" as const, text: turns[i - 1].text }, { role: "guide" as const, text: t.text }] : []);
     // what the last answer was about, so "tell me more", "why?" and "show me" follow it
     const topic = [...turns].reverse().map((t) => t.reply?.topic).find((x) => x && x !== "refused");
-    const visitor: ChatTurn = { id: Date.now(), role: "visitor", text };
-    setTurns((t) => [...t, visitor]);
+    const id = Date.now();
+    if (!again) setTurns((t) => [...t, { id, role: "visitor", text }]);
     const ctl = new AbortController(); inflight.current = ctl;
     try {
-      const [reply] = await Promise.all([brain.answer({ text, reply: r, history, topic }, ctl.signal), new Promise((res) => setTimeout(res, 450))]);
+      const [reply] = await Promise.all([brain.answer({ text, reply: r, history, topic, ai: again?.ai ?? ai }, ctl.signal), new Promise((res) => setTimeout(res, 450))]);
       if (ctl.signal.aborted) return;
-      const turn: ChatTurn = { id: visitor.id + 1, role: "guide", text: reply.text, reply };
+      const turn: ChatTurn = { id: id + 1, role: "guide", text: reply.text, reply };
       setTurns((t) => [...t, turn]);
       setOzContext(contextFor(reply));
       send({ type: "ANSWER", kind: reply.kind });
@@ -144,7 +147,16 @@ export function Conversation({ variant, stage, autoFocus = false }: {
       if (ctl.signal.aborted) return;
       send({ type: "FAIL" }); setError("I couldn't get an answer just now. Please try again."); settleSoon(3000);
     }
-  }, [lang, turns, setTurns, brain, send, sound, speak, settleSoon, navigate, tts, stt, setOzContext]);
+  }, [lang, turns, setTurns, brain, send, sound, speak, settleSoon, navigate, tts, stt, setOzContext, ai]);
+
+  /* the visitor agreed: the question that had no checked answer goes to Google's AI */
+  const askAi = (turnId: number) => {
+    const i = turns.findIndex((t) => t.id === turnId);
+    const q = turns[i - 1]?.role === "visitor" ? turns[i - 1].text : "";
+    setAi("on");
+    if (q) void askOz(q, "text", { ai: "on" });
+  };
+  const lastGuideId = [...turns].reverse().find((t) => t.role === "guide")?.id;
 
   /* microphone: one utterance per press, only after the visitor asks for it */
   const mic = () => {
@@ -217,6 +229,16 @@ export function Conversation({ variant, stage, autoFocus = false }: {
                   : <Link key={l.to} data-turn-link to={l.to} onClick={() => track("guide_navigate")} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-green/40 px-3 text-xs text-green hover:bg-green/10">{l.label}<Icon name="arrow" size={12} /></Link>)}
               </span>
             )}
+            {t.reply?.aiOffer && ai === "ask" && t.id === lastGuideId && (
+              <span className="mt-3 block rounded-xl border border-line p-3 text-xs" role="group" aria-label="Ask Google's AI" data-testid="oz-ai-offer">
+                <span className="block text-ink">Google's AI can try this, using only what this site says.</span>
+                <span className="mt-1 block text-muted">This answer uses Google's AI. Don't type personal details.</span>
+                <span className="mt-2 flex flex-wrap gap-1.5">
+                  <button type="button" onClick={() => askAi(t.id)} className="min-h-8 rounded-full border border-green/40 px-3 text-xs text-green hover:bg-green/10">Ask Google's AI</button>
+                  <button type="button" onClick={() => setAi("off")} className="min-h-8 rounded-full border border-line px-3 text-xs text-ink hover:bg-raise">Checked answers only</button>
+                </span>
+              </span>
+            )}
             <span className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-dim">
               {tts.supported && (speakingId === t.id
                 ? <button type="button" onClick={stopSpeech} className="inline-flex min-h-7 items-center gap-1 rounded-full border border-line px-2.5 text-ink hover:bg-raise"><Icon name="mute" size={12} />Stop</button>
@@ -262,6 +284,13 @@ export function Conversation({ variant, stage, autoFocus = false }: {
             {RATES.map((r) => <option key={r.v} value={r.v}>{r.label}</option>)}
           </select>
         </label>
+        {brain.name === "remote" && (
+          <label className="inline-flex items-center gap-1.5">
+            <input type="checkbox" checked={ai === "off"} onChange={(e) => setAi(e.target.checked ? "off" : "on")} className="size-3.5 accent-[#B7FF35]" />
+            Checked answers only
+          </label>
+        )}
+        {brain.name === "remote" && ai === "on" && <span className="w-full">Some answers use Google's AI. Don't type personal details.</span>}
       </div>
     </form>
   );

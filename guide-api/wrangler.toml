@@ -1,10 +1,23 @@
-# Cloudflare Workers config (only used if the owner approves deployment).
-# Secrets are NOT stored here: run `npx wrangler secret put AI_API_KEY`.
+# Cloudflare Workers config (used only if the owner approves deployment).
+# Keys are NOT stored here or anywhere in the repository. Type them at the prompt of:
+#   npx wrangler secret put GEMINI_API_KEY
+# See README.md for every step.
 name = "gaurav-os-guide-api"
 main = "src/worker.ts"
 compatibility_date = "2026-10-01"
 
 [vars]
-AI_PROVIDER = "anthropic"
-AI_MODEL = "claude-opus-5-5"
+AI_PROVIDER = "gemini"
+AI_MODEL = "gemini-3.5-flash-lite"
+# Gemini stays off until the owner changes this to "true" and deploys again.
+GEMINI_READY = "false"
 ALLOWED_ORIGIN = "https://gaurav-product.github.io"
+# AI answers per day (US Pacific days, when Google resets its quota): the whole site, and one visitor.
+DAILY_LIMIT = "200"
+VISITOR_DAILY_LIMIT = "20"
+
+# Optional: shares the daily counts between instances (without it, each instance counts on its own).
+# Create it with `npx wrangler kv namespace create GUIDE_KV`, then uncomment and paste the id it prints.
+# [[kv_namespaces]]
+# binding = "GUIDE_KV"
+# id = "<id from the command above>"

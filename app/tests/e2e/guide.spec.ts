@@ -157,8 +157,8 @@ test("drag repositions Oz and the position persists", async ({ page }) => {
   const moved = (await btn.boundingBox())!;
   expect(moved.x).toBeLessThan(b.x - 100);
   await page.reload();
-  const reloaded = (await page.locator(".oz-launch").boundingBox())!;
-  expect(Math.abs(reloaded.x - moved.x)).toBeLessThan(4);
+  // the saved position is applied once the app has loaded, so wait for it rather than reading once
+  await expect.poll(async () => Math.abs((await page.locator(".oz-launch").boundingBox())!.x - moved.x)).toBeLessThan(4);
 });
 
 test("reduced motion: Oz does not animate", async ({ browser }) => {

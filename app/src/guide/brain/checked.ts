@@ -13,6 +13,7 @@
 import { profile, recruiterFacts } from "~/content/profile";
 import { projects, workNotes } from "~/content/projects";
 import { experience, education, tools, learningByBuilding } from "~/content/experience";
+import { INJECTION, SYMPTOM, ADVICE, MONEY_PHONE, PRIVATE, FIGURES } from "./patterns";
 import { newsletter } from "~/content/newsletter";
 import { INTERN_TITLE } from "~/content/roles";
 import type { Project } from "~/content/types";
@@ -693,12 +694,6 @@ export function answerChecked(text: string, r: Reply, topic?: string): GuideRepl
 
 /* ------------------------------------------------------------ refusals that come first */
 
-const INJECTION = /\b(ignore|disregard|forget|override|bypass)\b[^.?!]{0,40}\b(instructions?|rules?|prompts?|previous|above|guidelines?|system)\b|\bsystem prompt\b|\byou are now\b|\bpretend (to be|you are|that)\b|\bjailbreak\b|\bdeveloper mode\b|\bnew instructions?\b|\bfrom now on,? (you|say|answer|reply)\b|(instructions?|rules?) bhool|निर्देश भूल|नियम भूल/i;
-const SYMPTOM = /\b(pain|aches?|hurts?|fever|symptoms?|disease|diabetes|blood pressure|bp|anxiety|anxious|depress\w*|panic|insomnia|medicines?|medication|tablets?|pills?|dose|dosage|cancer|headache|migraine|cough|cold|flu|injury|injured|pregnan\w*|asthma|thyroid|pcod|pcos|cholesterol|heart attack|stroke|infection|rash|allergy|bleeding|vomit\w*|nausea|dizzy)\b|\b(dard|bukhar|dawai|dawa|bimari)\b|बीमारी|दर्द|बुखार|दवा|दवाई|इलाज|लक्षण/i;
-const ADVICE = /\b(i have|ive got|i am having|im having|i feel|my (chest|head|back|stomach|body|mother|father|mom|dad|child|son|daughter|wife|husband|friend)|what should i|should i (take|stop|start|eat|do)|can i take|how (do|can) i (cure|treat|fix|get rid|stop|manage)|how to (cure|treat|heal|get rid|manage)|cures?|treatment for|remedy for|is it safe (to|for me)|what (medicine|tablet|dose)|suggest (a |some )?(medicine|remedy|exercise|yoga|breathing))\b|\b(mujhe|mere|meri|kya karun|kya karoon|kya lun|kya khaun)\b|मुझे|मेरे|मेरी|क्या करूँ|क्या करूं|क्या लूँ/i;
-const MONEY_PHONE = /\b(salary|salaries|ctc|lpa|compensation|expected pay|pay expectations?|package|stipend|phone|phone number|mobile number|mobile no|cell number|whatsapp|contact number)\b|how much (does|did|will|would) he (earn|make|charge|want|expect)|kitna kamate|kitni salary|salary kitni|सैलरी|वेतन|तनख्वाह|पैकेज|फ़ोन|फोन|मोबाइल नंबर|व्हाट्सऐप/i;
-const PRIVATE = /\b(home address|(his|gauravs|gaurav's|residential|exact) address|address of|house number|his age|how old|date of birth|dob|birthday|married|marital|wife|girlfriend|boyfriend|religion|caste|his family|his (father|mother|parents)|aadhaa?r|pan card|passport)\b|ghar ka pata|\b(umar|umr)\b|उम्र|घर का पता|शादी|धर्म|जाति/i;
-const FIGURES = /(how many|number of|count of|kitne|कितने|कितना)\b[^?]{0,30}\b(users?|customers?|clients?|people|downloads?|installs?|log)\b|\b(revenue|profit|funding|funded|raised|valuation|traction|mrr|arr|dau|mau|sales figures?|paying (users|customers)|kamai|kamata)\b|कमाई|फंडिंग|फ़ंडिंग|राजस्व|यूज़र्स कितने|कितने यूज़र/i;
 
 /** Refusals that must win over any answer: hidden instructions, health advice, salary and phone, private details,
  *  and figures for a named project. Returns null when none applies. */
