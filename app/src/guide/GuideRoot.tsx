@@ -59,8 +59,10 @@ export const NUDGES = [
 ];
 
 const READABLE = "a,button,input,select,textarea,label,p,li,dt,dd,h1,h2,h3,h4,h5,h6,figcaption,img,td,th,summary";
-/** True when a link, control or text sits under any of nine points of Oz's box (Oz's own subtree excluded). */
-function readableUnder(box: DOMRect, self: HTMLElement | null) {
+/** True when a link, control or text sits under any of nine points of Oz's box (Oz's own subtree excluded).
+ *  Some environments (older browsers, jsdom in tests) have no elementsFromPoint: then nothing is found and Oz stays put. */
+export function readableUnder(box: DOMRect, self: HTMLElement | null) {
+  if (typeof document === "undefined" || typeof document.elementsFromPoint !== "function") return false;
   for (const fx of [0.15, 0.5, 0.85]) for (const fy of [0.15, 0.5, 0.85]) {
     const x = box.left + box.width * fx, y = box.top + box.height * fy;
     if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
