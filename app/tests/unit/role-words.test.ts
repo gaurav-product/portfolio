@@ -1,3 +1,4 @@
+import { NAV } from "~/content/nav";
 import { describe, expect, it } from "vitest";
 import { ASK_TITLE, ASK_ROLE_ID, OLD_ROLE_REDIRECTS } from "~/content/roles";
 import { experience } from "~/content/experience";
@@ -43,7 +44,18 @@ describe("Stage 1: the role at Adhyatm Sadhna Kendra", () => {
 describe("Stage 1: the words", () => {
   it("Home's first line and the line under it are the owner's", () => {
     expect(profile.tagline).toBe("I turn research into products you can try.");
-    expect(profile.heroSupport).toBe("Product, research and analysis · 3+ years · New Delhi · Available now");
+    expect(profile.heroSupport).toBe("AI and product · 3+ years in research and product · New Delhi · Available now");
+    // never "years of AI" or "years of PM" (proof pack, section 3)
+    expect(profile.heroSupport).not.toMatch(/years of (AI|PM|product)/i);
+  });
+
+  it("one roles list, used everywhere", () => {
+    expect(profile.roles).toEqual(["AI Product Associate", "Associate Product Manager", "Product Analyst", "Product Research", "AI or product internships"]);
+  });
+
+  it("the main menu names the AI page AI, right after Work", () => {
+    expect(NAV.map((n) => n.label)).toEqual(["Work", "AI", "Experience", "Case studies", "About", "Contact"]);
+    expect(NAV[1].to).toBe("/ai-lab");
   });
 
   it("Evamastu's key decision and SehatBench's release say it plainly", () => {

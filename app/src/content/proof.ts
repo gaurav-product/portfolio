@@ -20,6 +20,7 @@ import { ASK_TITLE, INTERN_TITLE, PROGRAMME } from "./roles";
 import { careconnectTestTotal, CARECONNECT_TESTS } from "./test-counts";
 import { newsletter } from "./newsletter";
 import { asset } from "../lib/meta";
+import { AI_USE } from "./ai-use";
 
 export interface Proof {
   id: string;
@@ -132,7 +133,16 @@ const CLAIMS: Omit<Proof, "checked">[] = [
   /* take-home and course work */
   { id: "composio-apps", kind: "number", topic: "ai", label: "public", claim: "Composio research: auth, credentials, API surface and MCP support for 100 apps, each answer with a docs link",
     href: `${GH}/composio-app-research`, source: "The research repository",
-    limit: "A take-home assignment, not a job. An agent did the research and verifier agents checked it, as the repository describes.", match: ["100 apps"] },
+    limit: "A take-home assignment, not a job. An agent did the research and verifier agents checked it. My own hand check of 8 apps is not done yet.", match: ["100 apps"] },
+  { id: "pf-charter", kind: "result", topic: "ai", label: "public", claim: "ProofFlow's charter: no AI decision-making in the core approval record",
+    href: `${GH}/proofflow/blob/main/docs/product-charter.md`, source: "ProofFlow product charter",
+    limit: "A rule in the charter of a challenge entry. ProofFlow has no users." },
+  { id: "nexus-no-model", kind: "result", topic: "ai", label: "public", claim: "Nexus: in demo mode it calls no AI model; any AI rephrasing must add nothing that is not in the evidence",
+    href: `${GH}/nexus#readme`, source: "Nexus README and PRD (FR-21)",
+    limit: "Demo mode with fictional data. The AI rephrasing rule is written in the PRD; it is not switched on." },
+  { id: "site-open", kind: "result", topic: "ai", label: "public", claim: "This site's plans, tests and pull requests are public",
+    href: `${GH}/portfolio`, source: "This site's repository",
+    limit: "Public work shows how the site was built. It does not show anyone has used it." },
   { id: "oauth-score", kind: "result", topic: "ai", label: "public", claim: "OAuth Setup Navigator: for any app, a 1–5 difficulty score, time to production and what could block you",
     href: `${GH}/oauth-setup-navigator`, source: "The tool's repository",
     limit: "A take-home assignment, not a job. The code shows the tool, not how accurate its scores are.", match: ["1–5 difficulty score"] },
@@ -221,7 +231,14 @@ const IDEA_PROOF: Proof[] = IDEAS_NOT_BUILT.map((i) => ({
   href: i.href, source: "The idea page", limit: "An idea on paper. No product, no users and no result.",
 }));
 
-export const PROOF: Proof[] = [...CLAIMS.map((c) => ({ ...c, checked: CHECKED })), ...PROJECT_PROOF, ...CASE_PROOF, ...CERT_PROOF, ...EXPERIMENT_PROOF, ...IDEA_PROOF];
+/** "What AI did" lines on project pages: commit counts open the commit history. */
+const AI_USE_PROOF: Proof[] = Object.entries(AI_USE).filter(([, u]) => u.href).map(([slug, u]) => ({
+  id: `ai-use:${slug}`, kind: "result", topic: "ai", label: "public", checked: CHECKED, claim: `What AI did: ${u.ai}`,
+  href: u.href, source: u.href!.endsWith("AGENTS.md") ? "The instructions for Codex" : "The commit history",
+  limit: u.href!.endsWith("AGENTS.md") ? "Shows Codex was given instructions. It does not show which code Codex wrote."
+    : "Counts only commits whose message names Claude as co-author. Others may also have used AI. It does not show how much each of us wrote." }));
+
+export const PROOF: Proof[] = [...CLAIMS.map((c) => ({ ...c, checked: CHECKED })), ...PROJECT_PROOF, ...CASE_PROOF, ...CERT_PROOF, ...EXPERIMENT_PROOF, ...IDEA_PROOF, ...AI_USE_PROOF];
 
 const BY_ID = new Map(PROOF.map((p) => [p.id, p]));
 /** A row's address on /proof: letters, digits and dashes only, so it is a valid HTML id and needs no escaping. */

@@ -294,15 +294,21 @@ test("About: five-part story on one line, Gaurav's photo, folded detail opens fr
   await expect(page.locator("#certifications")).toBeVisible();
 });
 
-test("AI Lab: What failed comes second, with sources; older detail behind See more", async ({ page }) => {
+test("AI page: A abilities, B skills, C what failed, D how I build, E learning; older detail behind See more", async ({ page }) => {
   await page.goto("/ai-lab");
   const failed = page.getByTestId("ai-failed");
   await expect(failed.getByRole("heading", { name: "What failed, and what I changed" })).toBeVisible();
   await expect(page.getByTestId("ai-failure")).toHaveCount(3);
   await expect(failed).toContainText("37 of 42");
   await expect(failed).toContainText("No doctor has reviewed GharGyaan or SehatBench.");
-  const built = (await page.locator("section[aria-labelledby=gg]").boundingBox())!, f = (await failed.boundingBox())!;
-  expect(built.y).toBeLessThan(f.y);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How I work with AI");
+  await expect(page.getByTestId("ai-ability")).toHaveCount(6);
+  await expect(page.getByTestId("ai-abilities")).toContainText("My own hand check of 8 apps is not done yet.");
+  await expect(page.getByTestId("ai-abilities")).toContainText("The live AI mode is written but not deployed.");
+  await expect(page.getByTestId("ai-how")).toContainText("Claude Code and Codex write most of the code.");
+  await expect(page.getByTestId("ai-learning")).toContainText("Introduction to agent skills");
+  const ys = await Promise.all(["ai-abilities", "skill-cards", "ai-failed", "ai-how", "ai-learning"].map(async (t) => (await page.getByTestId(t).boundingBox())!.y));
+  expect([...ys].sort((a, b) => a - b)).toEqual(ys);
   await expect(page.getByText("Disclose the misses")).toHaveCount(0);
   await expect(page.getByTestId("ai-more")).not.toHaveAttribute("open", "");
 });

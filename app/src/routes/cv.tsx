@@ -24,7 +24,7 @@ export default function CV() {
       <article id="cv" className="cv mx-auto max-w-[860px] rounded-2xl bg-white p-8 text-[#111] sm:p-12 print:rounded-none print:p-0">
         <header className="pb-1 print:pb-0 print:text-sm">
           <h1 className="text-3xl font-semibold text-[#080B09] print:text-xl">{profile.legalName}</h1>
-          <p className="mt-1 font-semibold">{profile.cvHeadline} | Applying for: {profile.roles.slice(0, 4).join(" · ")}</p>
+          <p className="mt-1 font-semibold">{profile.cvHeadline} | Applying for: {profile.roles.join(" · ")}</p>
           <p className="mt-1 text-sm print:mt-0.5">{profile.location} | {profile.contact.email} | {profile.contact.linkedinLabel} | {profile.contact.githubLabel}</p>
           <p className="text-sm">{profile.availability}</p>
           {/* the one thin green line (design add-on): a mark, never text */}

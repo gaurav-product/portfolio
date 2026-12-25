@@ -32,3 +32,32 @@ test("claim checker taste marks risky words and clears for careful wording", asy
   await expect(taste.getByTestId("claim-flags")).toContainText("Superlative");
   await expect(taste.getByTestId("claim-flags")).toContainText("Number without a source");
 });
+
+for (const [slug, ai] of [["careconnect", "10 of 11 commits"], ["sehatbench", "47 of 65 commits"], ["aaroh", "2 of 5 commits"]] as const) {
+  test(`/projects/${slug}: What AI did and What I did, with proof and the record`, async ({ page }) => {
+    await page.goto(`/projects/${slug}`);
+    const line = page.getByTestId("ai-use");
+    await expect(line).toContainText("What AI did");
+    await expect(line).toContainText(ai);
+    await expect(line).toContainText("What I did");
+    await expect(line.getByRole("link", { name: "See the record" })).toHaveAttribute("href", /github\.com\/gaurav-product\//);
+    await expect(line.locator("[data-proof]")).toHaveCount(1);
+  });
+}
+
+test("a project without records says Not recorded; Case studies carries the AI line", async ({ page }) => {
+  await page.goto("/projects/evamastu");
+  await expect(page.getByTestId("ai-use")).toContainText("Not recorded");
+  await page.goto("/case-studies");
+  await expect(page.getByTestId("ai-use")).toContainText("AI helped me research and write the studies.");
+});
+
+test("the main menu has AI after Work, and it opens How I work with AI", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const links = page.getByRole("navigation").first().getByRole("link");
+  const names = (await links.allInnerTexts()).map((t) => t.trim());
+  expect(names.indexOf("AI")).toBe(names.indexOf("Work") + 1);
+  await page.getByRole("navigation").first().getByRole("link", { name: "AI", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How I work with AI");
+});
