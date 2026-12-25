@@ -149,7 +149,7 @@ import { newsletter } from "./newsletter";
 export { newsletter };
 
 export const writing = [
-  { title: "90 daily product case studies", detail: "Jul – Sep 2026 · public repository", href: "/research", status: "VERIFIED" },
+  { title: "90 daily product case studies", detail: "Jul – Sep 2026 · public repository", href: "/case-studies", status: "VERIFIED" },
   // derived from the dated snapshot, so updating `newsletter` updates this line too
   { title: newsletter.name, detail: `${newsletter.cadence} ${newsletter.platform} newsletter · ${newsletter.snapshot.subscribers} subscribers, ${newsletter.snapshot.editions} editions (self-reported, ${newsletter.snapshot.asOf})`, href: newsletter.url ?? newsletter.page, status: "SELF-REPORTED" },
 ] as const;

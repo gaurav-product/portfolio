@@ -16,9 +16,9 @@ const blockText = (b: Block): string =>
   "kv" in b ? b.kv.flat().join(" ") : "table" in b ? [...b.table.head, ...b.table.rows.flat()].join(" ") : "quote" in b ? b.quote : "";
 
 const PAGES: Doc[] = [
-  ["/", "Home", "Gaurav.OS overview"], ["/about", "About", "background education certifications writing"],
+  ["/", "Home", "Gaurav.OS overview"], ["/about", "About", "background education certifications writing now currently working on"],
   ["/recruiter", "Recruiter Mode", "30-second overview CV skills experience"], ["/explore", "Explore Mode", "3D districts city map"], ["/universe", "Solar system in 3D", "3D solar system planets projects earth globe product universe research 90 case studies map"], ["/worlds", "Project worlds", "3D buildings project worlds universe screenshots"], ["/writing/the-teardown", "The Teardown in 3D", "newsletter writing workshop 3D"], ["/ventures", "Emerging Ventures", "concepts interview radar repass startup ideas"],
-  ["/case-studies", "Case Studies", "in-depth case studies"], ["/product-thinking", "Product Thinking", "operating loop principles challenge tools"],
+  ["/case-studies", "Case studies", "case studies research library 90 daily studies evidence"], ["/product-thinking", "Product Thinking", "operating loop principles challenge tools"],
   ["/skills", "Skills library", "product management capabilities evidence"], ["/atlas", "Product Atlas", "90 studies constellation evolution filters"],
   ["/ai-lab", "AI Lab", "AI safety evaluation guardrails experiments"], ["/ask", "Ask Gaurav", "questions grounded answers"],
   ["/contact", "Contact", "email linkedin github cv"], ["/lab-notes", "Lab Notes", "writing drafts"], ["/cv", "CV", "curriculum vitae resume download"],

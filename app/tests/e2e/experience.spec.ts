@@ -36,8 +36,8 @@ test.describe("home hero", () => {
     await page.goto("/");
     await expect(page.getByTestId("featured-card")).toHaveCount(4);
     for (const card of await page.getByTestId("featured-card").all()) await expect(card).toContainText(/Problem/);
-    await page.locator('section[aria-labelledby="writing-h"] a[href$="/research"]').click();
-    await expect(page).toHaveURL(/\/research$/);
+    await page.locator('section[aria-labelledby="writing-h"] a[href$="/case-studies"]').click();
+    await expect(page).toHaveURL(/\/case-studies$/);
   });
 });
 
@@ -297,7 +297,7 @@ test.describe("library pages", () => {
     await page.getByRole("group", { name: "Evidence" }).getByRole("button", { name: "Demonstrated in work" }).click();
     expect(await cards.count()).toBeLessThanOrEqual(hc);
     // every "Shown in" chip is a real link to a project, role or the research corpus
-    const hrefs = await page.getByTestId("skill-card").locator('a[href^="/projects/"], a[href^="/experience/"], a[href="/research"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    const hrefs = await page.getByTestId("skill-card").locator('a[href^="/projects/"], a[href^="/experience/"], a[href="/case-studies"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     expect(hrefs.length).toBeGreaterThan(0);
     expect(errs).toEqual([]);
   });
@@ -330,7 +330,7 @@ test.describe("library pages", () => {
   });
 
   test("research: colour-coded category chips filter the 90 studies and can be cleared", async ({ page }) => {
-    await page.goto("/research");
+    await page.goto("/case-studies");
     const g = page.getByTestId("research-categories");
     await expect(g.getByRole("button", { name: /^All categories/ })).toHaveAttribute("aria-pressed", "true");
     await g.getByRole("button", { name: /^Fintech/ }).click();

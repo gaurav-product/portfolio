@@ -19,7 +19,7 @@ function resolve(ref: string) {
   if (kind === "project") { const p = projects.find((x) => x.slug === id); return p && { label: p.name, kind: p.kindLabel, to: `/projects/${id}` }; }
   if (kind === "role") { const r = experience.find((x) => x.id === id); return r && { label: `${r.role} — ${r.employer}`, kind: "Employment", to: `/experience/${id}` }; }
   const st = corpusSummary.stages.find((s) => s.id === id) ?? corpusSummary.capabilities.find((s) => s.id === id);
-  return { label: `90-day case studies${st ? ` — ${st.count} of ${corpusSummary.counts.directories} studies` : ""}`, kind: "Case-study corpus", to: "/research" };
+  return { label: `90-day case studies${st ? ` — ${st.count} of ${corpusSummary.counts.directories} studies` : ""}`, kind: "Case-study corpus", to: "/case-studies" };
 }
 
 export default function SkillDetail() {

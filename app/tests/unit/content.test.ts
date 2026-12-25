@@ -253,7 +253,7 @@ describe("districts reach their projects", () => {
     for (const p of projects.filter((x) => x.district)) {
       const d = districts.find((x) => x.id === p.district)!;
       // the 90-study corpus is read at /research; every actual project at its own page
-      const home = p.slug === "90-day-case-studies" ? "/research" : `/projects/${p.slug}`;
+      const home = p.slug === "90-day-case-studies" ? "/case-studies" : `/projects/${p.slug}`;
       expect(d.destinations.map((x) => x.to), `${p.slug} in ${p.district}`).toContain(home);
     }
   });

@@ -20,7 +20,7 @@ function evidenceLink(ref: string): { label: string; to: string } {
   const [kind, id] = ref.split(":");
   if (kind === "project") { const p = projects.find((x) => x.slug === id); return { label: p?.name ?? id, to: `/projects/${id}` }; }
   if (kind === "role") { const r = experience.find((x) => x.id === id); return { label: r ? r.employer : id, to: `/experience/${id}` }; }
-  return { label: "Research corpus", to: "/research" };
+  return { label: "Research corpus", to: "/case-studies" };
 }
 const shortStatus = (s: CapabilityStatus) => (s === "Demonstrated in work" ? "Work" : s === "Applied in case studies" ? "Case studies" : "Not yet");
 

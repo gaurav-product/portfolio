@@ -157,7 +157,7 @@ test.describe("pages", () => {
     expect(await cards.count()).toBeGreaterThan(0);
     await cards.first().getByTestId("skill-how").click();
     await expect(cards.first().getByTestId("skill-how")).toHaveAttribute("aria-expanded", "true");
-    await expect(cards.first().locator('a[href^="/projects/"], a[href^="/experience/"], a[href="/research"]').first()).toBeVisible();
+    await expect(cards.first().locator('a[href^="/projects/"], a[href^="/experience/"], a[href="/case-studies"]').first()).toBeVisible();
     // "Shown in": pick the first real project or role offered (options come from the evidence itself)
     const first = await page.getByTestId("skill-source").locator("option").nth(1).getAttribute("value");
     await page.getByTestId("skill-source").selectOption(first!);

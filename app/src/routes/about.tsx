@@ -10,6 +10,9 @@ import { PageHero, Container, SectionHeader, Pill, ButtonLink, cx } from "~/comp
 import { seo, asset } from "~/lib/meta";
 import { OperatingLoop } from "~/components/OperatingLoop";
 import { CinematicImage, heroArt } from "~/components/CinematicImage";
+import { NowGrid } from "~/components/NowGrid";
+import { NOW_UPDATED } from "~/content/now";
+import { learningByBuilding } from "~/content/experience";
 
 export const meta = () => seo("About", `About ${profile.name}: background, education, certifications and how evidence is labelled on this site.`, "/about");
 
@@ -53,6 +56,13 @@ export default function About() {
         </div>
       </PageHero>
       <Container className="grid gap-16 py-16">
+        {/* Now (was its own page, /now, which redirects here) */}
+        <section aria-labelledby="now-h" id="now" className="scroll-mt-24" data-testid="about-now">
+          <SectionHeader id="now-h" eyebrow={`Now · updated ${NOW_UPDATED}`} title="What I am working on"
+            intro={`${learningByBuilding.title} (${learningByBuilding.period}). ${learningByBuilding.label}: ${learningByBuilding.summary}`} />
+          <NowGrid headingLevel={3} />
+        </section>
+
         <section aria-labelledby="question">
           <SectionHeader id="question" eyebrow="The question behind the work" title={legacy.product_question.text} intro={legacy.product_question.note} />
         </section>

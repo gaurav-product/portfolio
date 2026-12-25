@@ -121,7 +121,7 @@ test("J24 Work — seven groups; every piece has a status, and a link or a note 
   const groups = page.locator("#p-work section[aria-labelledby^='g-']");
   await expect(groups).toHaveCount(7);
   // every project page is reachable from Work
-  for (const p of projects) await expect(page.locator(p.slug === "90-day-case-studies" ? `#p-work a[href$="/research"]` : `#p-work a[href$="/projects/${p.slug}"]`).first()).toBeAttached();
+  for (const p of projects) await expect(page.locator(p.slug === "90-day-case-studies" ? `#p-work a[href$="/case-studies"]` : `#p-work a[href$="/projects/${p.slug}"]`).first()).toBeAttached();
   // group filter (Flip-animated), kept in the URL and restored by All
   await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /Competitions and challenges/ }).click();
   await expect(page).toHaveURL(/group=challenges/);

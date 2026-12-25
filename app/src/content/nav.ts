@@ -1,11 +1,10 @@
 /** Navigation and tool registry — deliberately free of content data so the
  *  header does not pull the corpus into every page. */
-/** Primary navigation: six items, every one a real, prerendered route. */
+/** Primary navigation: five items, every one a real, prerendered route. */
 export const NAV = [
   { to: "/projects", label: "Work" },
   { to: "/experience", label: "Experience" },
-  { to: "/research", label: "Case studies" },
-  { to: "/now", label: "Now" },
+  { to: "/case-studies", label: "Case studies" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ] as const;
@@ -17,7 +16,6 @@ export const EXPLORE_3D = { to: "/universe", label: "Explore in 3D" } as const;
 
 /** Secondary pages, in the menu drawer only. */
 export const MORE_NAV = [
-  { to: "/case-studies", label: "Project case studies" },
   { to: "/product-thinking", label: "Product Thinking tools" },
   { to: "/skills", label: "Skills library" },
   { to: "/ask", label: "Ask Gaurav" },

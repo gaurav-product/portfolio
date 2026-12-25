@@ -5,6 +5,7 @@ import { OLD_ROLE_REDIRECTS } from "./roles";
 import { districts } from "./districts";
 import { ventures } from "./ventures";
 import { worlds, ventureWorlds, UNIVERSE_REDIRECTS } from "./universe";
+import { MOVED } from "./moved";
 import corpus from "../data/generated/corpus.json";
 import legacy from "../data/generated/legacy.json";
 
@@ -13,7 +14,7 @@ export { NAV, TOOLS } from "./nav";
 
 export const STATIC_PAGES = [
   "/", "/about", "/experience", "/projects", "/case-studies", "/product-thinking", "/skills",
-  "/research", "/atlas", "/ai-lab", "/ask", "/lab-notes", "/contact", "/now", "/recruiter", "/fit", "/explore", "/explore/city", "/tour", "/universe", "/worlds", "/writing/the-teardown", "/ventures", "/cv", "/search",
+  "/atlas", "/ai-lab", "/ask", "/lab-notes", "/contact", "/recruiter", "/fit", "/explore", "/explore/city", "/tour", "/universe", "/worlds", "/writing/the-teardown", "/ventures", "/cv", "/search",
 ];
 
 export function staticPaths(): string[] {
@@ -25,6 +26,7 @@ export function staticPaths(): string[] {
     ...ventureWorlds.map((d) => `/ventures/${d.slug}/world`),
     // old addresses: prerendered redirect pages
     ...Object.keys(UNIVERSE_REDIRECTS).map((s) => `/universe/${s}`),
+    ...Object.keys(MOVED),
     ...experience.map((r) => `/experience/${r.id}`),
     ...Object.keys(OLD_ROLE_REDIRECTS).map((id) => `/experience/${id}`),
     ...districts.map((d) => `/districts/${d.id}`),

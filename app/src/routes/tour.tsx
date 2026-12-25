@@ -102,7 +102,7 @@ const STAGES: Stage[] = [
         ))}
       </dl>
       <p className="mt-4 max-w-2xl text-muted">Research and analysis of real companies’ products — not products I launched. Every study shows its evidence level.</p>
-      <p className="mt-4 flex flex-wrap gap-3 text-sm"><Link to="/research" className="tour-link">Research library</Link><Link to="/universe?at=earth" className="tour-link">All 90 on the 3D Earth</Link><Link to="/atlas" className="tour-link">Atlas</Link></p>
+      <p className="mt-4 flex flex-wrap gap-3 text-sm"><Link to="/case-studies" className="tour-link">Case studies</Link><Link to="/universe?at=earth" className="tour-link">All 90 on the 3D Earth</Link><Link to="/atlas" className="tour-link">Atlas</Link></p>
     </>
   ) },
   { id: "learning", title: "Education and structured learning", kicker: "Learning", art: "render-about", dwell: 9000, body: () => (

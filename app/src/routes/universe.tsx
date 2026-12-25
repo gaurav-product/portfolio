@@ -418,7 +418,7 @@ function StudyBrowser({ flat, why, filter, shown, selected, onFilter, onPick, on
         ))}
       </ol>
       {!shown.length && <p className="p-4 text-sm text-white/70">No study matches. <button type="button" className="underline underline-offset-4" onClick={() => { setQ(""); onFilter({ q: "", cats: [], levels: [], has: [] }); }}>Clear filters</button></p>}
-      {flat && <p className="mt-10 text-sm text-white/60"><Link to="/research" className="underline underline-offset-4">Research index</Link> · <Link to="/atlas" className="underline underline-offset-4">Atlas (2D map)</Link> · <Link to="/worlds" className="underline underline-offset-4">Project worlds</Link></p>}
+      {flat && <p className="mt-10 text-sm text-white/60"><Link to="/case-studies" className="underline underline-offset-4">Case studies list</Link> · <Link to="/atlas" className="underline underline-offset-4">Atlas (2D map)</Link> · <Link to="/worlds" className="underline underline-offset-4">Project worlds</Link></p>}
     </section>
   );
 }
@@ -499,7 +499,7 @@ function PlanetPanel({ p, onClose, onEarth, onPrev, onNext }: { p: Planet; onClo
           {p.kind === "earth" ? (
             <>
               <button type="button" onClick={onEarth} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 text-sm font-semibold text-green-ink" data-testid="enter-earth"><Icon name="explore" size={16} />Explore the 90 case studies</button>
-              <Link to="/research" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/15 px-4 text-sm hover:bg-white/10">Research library</Link>
+              <Link to="/case-studies" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/15 px-4 text-sm hover:bg-white/10">Case studies list</Link>
             </>
           ) : (
             <>

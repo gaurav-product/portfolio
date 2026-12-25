@@ -125,7 +125,7 @@ test("J6 PRD builder → enter details → export Markdown", async ({ page }) =>
 });
 
 test("J7 research → filter → article → back to library", async ({ page }) => {
-  await page.goto("/research");
+  await page.goto("/case-studies");
   await page.getByRole("group", { name: "Category" }).getByRole("button", { name: /^Healthcare/ }).click(); // category chips (was a dropdown)
   await expect(page.getByRole("status").filter({ hasText: /of 90 studies/ })).toContainText("24 of 90");
   await page.getByLabel("Evidence level").selectOption("VERIFIED");
@@ -133,8 +133,8 @@ test("J7 research → filter → article → back to library", async ({ page }) 
   await page.locator('a[href^="/research/"]').first().click();
   await expect(page.getByTestId("study-text")).not.toBeEmpty();
   await expect(page.getByRole("link", { name: "View source on GitHub" })).toHaveAttribute("href", /^https:\/\/github\.com\/gaurav-product\/product-management-case-studies\/blob\/[0-9a-f]{40}\//);
-  await page.getByRole("link", { name: "Research library" }).click();
-  await expect(page).toHaveURL(/\/research$/);
+  await page.getByRole("link", { name: "All case studies" }).click();
+  await expect(page).toHaveURL(/\/case-studies$/);
 });
 
 test("J8 Ask Gaurav → Oz gives a checked answer, refuses an unsupported ask, asks for a question", async ({ page }) => {
@@ -216,4 +216,19 @@ test("J11 product orbit — select and arrow-key through domains", async ({ page
   await page.keyboard.press("ArrowRight");
   await expect(tabs.getByRole("tab", { name: "HEALTHCARE" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#orbit-panel")).toContainText("trust, safety");
+});
+
+test("merged pages: /research and /now move on, keeping filters; every study keeps its address", async ({ page }) => {
+  await page.goto("/research?category=Fintech");
+  await expect(page).toHaveURL(/\/case-studies\?category=Fintech$/);
+  await expect(page.getByTestId("research-categories").getByRole("button", { name: /^Fintech/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("own-case-studies")).toBeVisible();
+  await page.goto("/now");
+  await expect(page).toHaveURL(/\/about#now$/);
+  await expect(page.getByTestId("about-now")).toBeVisible();
+  const r = await page.goto("/research/12");
+  expect(r?.status()).toBe(200);
+  await expect(page.getByTestId("study-text")).not.toBeEmpty();
+  const nav = await page.getByRole("navigation", { name: /main|primary/i }).first().getByRole("link").allTextContents();
+  expect(nav.join("|")).not.toMatch(/\bNow\b/);
 });

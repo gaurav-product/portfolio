@@ -75,7 +75,7 @@ export default function Home() {
       {/* 5 ----------------------------------------------------------- NOW */}
       <section aria-labelledby="now-h" className="border-t border-line-soft py-20 lg:py-24">
         <Container wide>
-          <SectionHeader id="now-h" eyebrow="Now" title="Build · Learn · Open source" action={<ButtonLink to="/now" icon="arrow">Now page</ButtonLink>} />
+          <SectionHeader id="now-h" eyebrow="Now" title="Build · Learn · Open source" action={<ButtonLink to="/about#now" icon="arrow">More on About</ButtonLink>} />
           <NowGrid />
         </Container>
       </section>
@@ -85,7 +85,7 @@ export default function Home() {
         <Container wide>
           <SectionHeader id="writing-h" eyebrow="Writing" title="Case studies and a newsletter" />
           <div className="grid gap-5 md:grid-cols-[1.4fr_1fr]">
-            <Link to="/research" className="card card-link flex flex-col p-7 sm:p-9">
+            <Link to="/case-studies" className="card card-link flex flex-col p-7 sm:p-9">
               <span className="label">Product case studies</span>
               <span className="mt-4 font-display text-7xl font-bold leading-none">{corpusSummary.counts.written}</span>
               <span className="mt-3 max-w-[40ch] text-lg text-ink-soft">Studies of real companies' products, written in public, each with its evidence level shown.</span>

@@ -545,7 +545,7 @@ export const projects: Project[] = [
     sections: [
       { key: "summary", title: "Executive summary", sources: ["repo-corpus"], blocks: [
         { p: "Ninety daily product case studies, Day 01 to Day 90, in one public repository. This site reads them from a generated corpus rather than retyping them, so counts cannot drift." },
-        { p: "Browse them in the Research library and the Product Atlas." },
+        { p: "Browse them on the Case studies page and in the Product Atlas." },
       ]},
       { key: "methodology", title: "Method", sources: ["repo-corpus"], blocks: [
         { ul: ["Assumptions became mandatory: every study from Day 28 carries an ASSUMPTIONS file", "Verification became programmatic: executed checks appear from Day 57", "Later studies work primary regulatory and filing sources directly"] },

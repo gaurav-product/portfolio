@@ -193,7 +193,7 @@ const LEAD: Record<ProjectGroup, string[]> = {
   tools: ["gaurav-os"], writing: ["90-day-case-studies"],
 };
 const isProject = (w: Item): w is Project & { group: ProjectGroup } => "kind" in w;
-const hrefOf = (w: Item) => (isProject(w) ? (w.slug === "90-day-case-studies" ? "/research" : `/projects/${w.slug}`) : w.href);
+const hrefOf = (w: Item) => (isProject(w) ? (w.slug === "90-day-case-studies" ? "/case-studies" : `/projects/${w.slug}`) : w.href);
 const metaLine = (w: Item) => (isProject(w) && w.workLine) || `${statusText(w.status)} · ${w.period}`;
 const sub = (w: Item) => (isProject(w) ? w.subtitle : w.oneLine.split(". ")[0] + ".");
 
