@@ -73,10 +73,12 @@ test("Project worlds uses the full page width and status pills fit their text", 
   for (const w of widths) expect(w).toBeLessThan(260);
 });
 
-test("case-study template chips are whole-chip links", async ({ page }) => {
+test("Case studies: my product case studies first, then Company teardowns; no 28-part template grid", async ({ page }) => {
   await page.goto("/case-studies");
-  const minH = await page.locator('ul[aria-label^="Template coverage"] a').evaluateAll((a) => Math.min(...a.map((x) => x.getBoundingClientRect().height)));
-  expect(minH).toBeGreaterThanOrEqual(24);
+  const own = (await page.getByTestId("own-case-studies").boundingBox())!, lib = (await page.getByTestId("study-library").boundingBox())!;
+  expect(own.y).toBeLessThan(lib.y);
+  await expect(page.getByRole("heading", { name: "Company teardowns" })).toBeVisible();
+  await expect(page.locator('ul[aria-label^="Template coverage"]')).toHaveCount(0);
 });
 
 test("Contact fits a 320px phone: the long email address wraps instead of widening the page", async ({ browser }) => {

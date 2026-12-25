@@ -22,8 +22,8 @@ export function StudyLibrary({ headingId }: { headingId: string }) {
     (!q || norm(`${s.company} ${s.title} ${s.summary}`).includes(norm(q)))), [cat, lvl, q, from, to]);
   return (
     <section aria-labelledby={headingId} className="py-10" data-testid="study-library">
-      <h2 id={headingId} className="text-2xl font-semibold">{corpus.counts.written} daily product case studies</h2>
-      <p className="mt-3 max-w-2xl text-muted">Written one a day from Jul to Sep 2026 and published in <a href={corpus.repo} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">the public repository</a>, checked {corpus.audited}. The evidence label shows how much evidence a study carries, not how good it is.</p>
+      <h2 id={headingId} className="text-2xl font-semibold">Company teardowns</h2>
+      <p className="mt-3 max-w-2xl text-muted">{corpus.counts.written} short case studies of other companies' products, written one a day from Jul to Sep 2026 and published in <a href={corpus.repo} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">the public repository</a>, checked {corpus.audited}. The evidence label shows how much evidence a study carries, not how good it is.</p>
       <div className="mb-8 mt-5 flex flex-wrap gap-3"><ButtonLink to="/universe?at=earth" icon="explore">See all 90 on the 3D Earth</ButtonLink><ButtonLink to="/atlas" icon="arrow">Product Atlas (2D)</ButtonLink></div>
         {/* categories as colour-coded chips (the colours of the 3D Earth and the Atlas), with counts */}
         <div role="group" aria-label="Category" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" data-testid="research-categories">

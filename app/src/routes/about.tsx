@@ -161,14 +161,16 @@ export default function About() {
           <SectionHeader id="writing-h" eyebrow="Writing" title="Writing and research" />
           <div className="mb-6"><NewsletterFeature headingLevel={3} /></div>
           <p className="mb-6"><ButtonLink to="/writing/the-teardown" icon="explore">See it in 3D</ButtonLink> <span className="ml-2 text-sm text-dim">The Teardown's workshop: the brand artwork and the newsletter, in a small 3D scene.</span></p>
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="divide-y divide-line border-y border-line">
             {/* The Teardown is already featured just above (NewsletterFeature); list only the other writing */}
             {writing.filter((w) => w.title !== newsletter.name).map((w) => (
-              <li key={w.title} className="card p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-medium">{w.title}</span><Pill tone={w.status === "VERIFIED" ? "green" : "amber"}>{w.status}</Pill></div>
-                <p className="mt-1 text-sm text-muted">{w.detail}</p>
-                {w.href.startsWith("http") ? <a href={w.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-ink underline underline-offset-4">Open on LinkedIn</a>
-                  : <Link to={w.href} className="mt-3 inline-block text-sm text-ink underline underline-offset-4">Open the library</Link>}
+              <li key={w.title} className="grid gap-1 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-6">
+                <span>
+                  <span className="font-medium">{w.title}</span> <Pill tone={w.status === "VERIFIED" ? "green" : "amber"} className="ml-1 align-middle">{w.status}</Pill>
+                  <span className="mt-1 block text-sm text-muted">{w.detail}</span>
+                </span>
+                {w.href.startsWith("http") ? <a href={w.href} target="_blank" rel="noopener noreferrer" className="text-sm text-ink underline underline-offset-4">Open on LinkedIn</a>
+                  : <Link to={w.href} className="text-sm text-ink underline underline-offset-4">Open the case studies</Link>}
               </li>
             ))}
           </ul>
@@ -176,18 +178,18 @@ export default function About() {
 
         <section aria-labelledby="tools-h">
           <SectionHeader id="tools-h" eyebrow="Skills & tools" title="From the CV" action={<ButtonLink to="/skills" icon="arrow">Skills library with evidence</ButtonLink>} />
-          <div className="grid gap-4 md:grid-cols-2">
+          <dl className="divide-y divide-line border-y border-line">
             {Object.entries(tools).map(([g, items]) => (
-              <div key={g} className="card p-5"><p className="label mb-3">{g}</p><ul className="flex flex-wrap gap-1.5">{items.map((i) => <li key={i} className="rounded-md bg-raise px-2 py-0.5 text-sm text-ink-soft">{i}</li>)}</ul></div>
+              <div key={g} className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr] sm:gap-6"><dt className="font-medium">{g}</dt><dd className="text-ink-soft">{items.join(", ")}</dd></div>
             ))}
-          </div>
+          </dl>
         </section>
 
         <section aria-labelledby="evidence-h" id="evidence">
           <SectionHeader id="evidence-h" eyebrow="Evidence system" title="How claims are labelled" intro="The site makes unsupported claims hard to state. Every highlight carries one of these labels." />
-          <dl className="grid gap-3 md:grid-cols-2">
+          <dl className="divide-y divide-line border-y border-line">
             {LEVELS.map(([k, tone, d]) => (
-              <div key={k} className="card flex flex-col gap-2 p-5"><dt><Pill tone={tone as "green"}>{k}</Pill></dt><dd className="text-ink-soft">{d}</dd></div>
+              <div key={k} className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr] sm:items-baseline sm:gap-6"><dt><Pill tone={tone as "green"}>{k}</Pill></dt><dd className="text-ink-soft">{d}</dd></div>
             ))}
           </dl>
         </section>

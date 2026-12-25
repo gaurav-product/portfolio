@@ -292,6 +292,8 @@ test.describe("library pages", () => {
     await expect(groups).toHaveCount(4);
     for (const g of await groups.all()) { const n = await g.getByTestId("core-skill").count(); expect(n).toBeGreaterThan(0); expect(n).toBeLessThanOrEqual(6); }
     for (const row of await page.getByTestId("core-skill").all()) await expect(row.locator('a[href^="/projects/"], a[href^="/experience/"], a[href="/case-studies"]')).toHaveCount(1);
+    // no "Not yet" items in the main view
+    await expect(page.getByText(/Not yet/).filter({ visible: true })).toHaveCount(0);
     await page.getByTestId("all-skills").locator("summary").click();
     const cards = page.getByTestId("skill-card");
     const all = await cards.count();

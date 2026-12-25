@@ -66,7 +66,6 @@ export default function Skills() {
     <>
       <PageHero {...heroArt("render-skills")} eyebrow="Skills library" title="Capabilities, mapped to evidence"
         intro="No percentages, no self-ratings. A capability is “demonstrated” only when a project or role shows it; otherwise it says what kind of evidence exists, or that none does. Open any skill to see how it was used." >
-        <ul className="flex flex-wrap gap-2">{counts.map(([s, n]) => <li key={s}><Pill tone={statusPillTone(s)}>{n} · {s}</Pill></li>)}</ul>
       </PageHero>
       <Container wide className="py-10">
         <section aria-labelledby="core-h" data-testid="core-skills">
@@ -95,9 +94,10 @@ export default function Skills() {
 
         <details className="group mt-14 border-t border-line pt-6" open={allOpen} onToggle={(e) => setAllOpen(e.currentTarget.open)} data-testid="all-skills">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-lg font-semibold">
-            <Icon name="down" size={20} className="transition-transform group-open:rotate-180" />All {capabilities.length} capabilities, with search and filters
+            <Icon name="down" size={20} className="transition-transform group-open:rotate-180" />See all skills ({capabilities.length}, with search and filters)
           </summary>
           <div className="mt-8">
+            <ul className="mb-8 flex flex-wrap gap-2">{counts.map(([s, n]) => <li key={s}><Pill tone={statusPillTone(s)}>{n} · {s}</Pill></li>)}</ul>
         {/* the seven domains: what each holds and how much of it is evidenced */}
         <section aria-labelledby="domains-h" className="mb-10">
           <h2 id="domains-h" className="label mb-4">Seven domains · select one to focus</h2>
