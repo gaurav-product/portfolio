@@ -15,7 +15,7 @@ export const LABELS: Record<ProofLabel, { name: string; meaning: string }> = {
 
 import { projects, workNotes, IDEAS_NOT_BUILT } from "./projects";
 import { legacy } from "./data";
-import { certificationGroups } from "./experience";
+import { CERTIFICATES, PROGRAMME_PICTURE } from "./certificates";
 import { ASK_TITLE, INTERN_TITLE, PROGRAMME } from "./roles";
 import { careconnectTestTotal, CARECONNECT_TESTS } from "./test-counts";
 import { newsletter } from "./newsletter";
@@ -194,7 +194,7 @@ const CASE_PROOF: Proof[] = [
 export const caseProof = (slug: string) => (CASE_PROOF.some((c) => c.id === `case:${slug}`) ? `case:${slug}` : undefined);
 
 /** The IIT Roorkee programme certificate, as a picture (never the PDF, which holds a private email). */
-export const CERT_PICTURE = "/certificates/future-ready-product-management-applied-ai.webp";
+export const CERT_PICTURE = PROGRAMME_PICTURE;
 /** A proof link as the browser needs it: public links as they are, files and pages on this site under the base path. */
 export const proofHref = (href: string) => (/^https?:/.test(href) ? href : asset(href));
 
@@ -205,12 +205,12 @@ const CERT_PROOF: Proof[] = [
     also: { href: "https://tih.iitr.ac.in/contact", text: "iHUB DivyaSampark can confirm this ID" },
     limit: "There is no public check page; the institute confirms the ID when asked. One certificate course, not an IIT degree.", checked: CHECKED,
     match: [PROGRAMME] },
-  ...certificationGroups.flatMap((g) => g.items.map((c): Proof => ({
-    id: `cert:${c.title}`, kind: "certificate", topic: "learning", label: c.url ? "public" : "word", claim: `${c.title}, ${g.issuer}${c.date ? `, ${c.date}` : ""}`,
-    href: c.url, source: c.url ? `Certificate page at ${new URL(c.url).hostname.replace(/^www\./, "")}` : undefined,
-    limit: c.url ? "Shows I finished the course. It does not show how well I can do the work." : "No link or date yet. It will be hidden unless I send proof.",
+  ...CERTIFICATES.filter((c) => c.id !== "programme").map((c): Proof => ({
+    id: `cert:${c.id}`, kind: "certificate", topic: "learning", label: "public", claim: `${c.name}, ${c.issuer}, ${c.date}`,
+    href: c.url, source: `Certificate page at ${new URL(c.url).hostname.replace(/^www\./, "")}`,
+    limit: "A course completion. It shows I finished the course, not how well I can do the work.",
     checked: CHECKED,
-  }))),
+  })),
 ];
 
 /** The AI Lab experiments, labelled as recorded: only the running one can be opened. */

@@ -122,9 +122,9 @@ export default function Recruiter() {
         </div>
       </section>
 
-      <section className="mt-10 grid gap-8 border-t border-line pt-6 lg:grid-cols-3" aria-label="Education, certifications and writing">
+      <section className="mt-10 grid gap-8 border-t border-line pt-6 lg:grid-cols-3" aria-label="Education, certificates and writing">
         <div><h2 className="label mb-4">Education</h2><ul className="grid gap-3 text-sm">{education.map((e) => <li key={e.id}><span className="font-medium">{e.what}</span><span className="block text-muted">{e.org} · {e.period}</span></li>)}</ul></div>
-        <div><h2 className="label mb-4">Certifications</h2>
+        <div><h2 className="label mb-4">Certificates</h2>
           {/* two or three useful certificates (master prompt, Stage 3); the rest fold */}
           <ul className="grid gap-2 text-sm">{topCertificates.slice(0, 3).map((c) => <li key={c.title}><span className="text-ink-soft">{c.title}</span><span className="block text-muted">{c.issuer}{c.date ? ` · ${c.date}` : ""}</span></li>)}</ul>
           <details className="mt-3"><summary className="cursor-pointer text-sm text-ink underline underline-offset-4">All {certificationCount} certificates</summary>

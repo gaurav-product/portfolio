@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { staticPaths } from "~/content/routes-manifest";
 import { projects, workNotes } from "~/content/projects";
-import { certificationGroups } from "~/content/experience";
+import { CERTIFICATES } from "~/content/certificates";
 import { claimDigits, unmarked } from "../../scripts/proof-scan.mjs";
 import { classify, sitePath } from "../../scripts/proof-links.mjs";
 
@@ -35,12 +35,12 @@ describe("proof file: no proof, no claim", () => {
 
   it("every project, work note and certificate has an entry", () => {
     for (const p of [...projects, ...workNotes]) expect(() => proof(`project:${p.slug}`)).not.toThrow();
-    for (const g of certificationGroups) for (const c of g.items) expect(() => proof(`cert:${c.title}`)).not.toThrow();
+    for (const c of CERTIFICATES) expect(() => proof(`cert:${c.id}`)).not.toThrow();
     expect(() => proof("cert:programme")).not.toThrow();
   });
 
   it("a certificate is Public proof only with its public page", () => {
-    for (const g of certificationGroups) for (const c of g.items) expect(proof(`cert:${c.title}`).label).toBe(c.url ? "public" : "word");
+    for (const c of CERTIFICATES) expect(proof(`cert:${c.id}`).label).toBe("public");
   });
 
   it("the Adhyatm Sadhna Kendra title and dates are On request; the work under them is not", () => {
