@@ -134,18 +134,20 @@ test("J7 research → filter → article → back to library", async ({ page }) 
   await expect(page).toHaveURL(/\/research$/);
 });
 
-test("J8 Ask Gaurav → grounded answer, refusal, clear", async ({ page }) => {
+test("J8 Ask Gaurav → Oz gives a checked answer, refuses an unsupported ask, asks for a question", async ({ page }) => {
   await page.goto("/ask");
-  await page.getByRole("button", { name: "Tell me about Evamastu." }).click();
-  await expect(page.getByTestId("ask-answer")).toContainText("Wrote the PRD");
-  await expect(page.getByTestId("ask-answer")).toContainText("self-reported");
-  await page.getByLabel("Your question").fill("What is Aaroh's revenue?");
+  const log = page.getByTestId("oz-log");
+  const input = page.locator("#oz-input");
+  await input.fill("Tell me about Evamastu.");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByTestId("ask-refused")).toContainText("no live users and no revenue");
-  await page.getByLabel("Your question").press("Enter");
-  await expect(page.getByRole("alert")).toHaveText("Type a question first.");
-  await page.getByRole("button", { name: "Clear conversation" }).click();
-  await expect(page.getByTestId("ask-answer")).toHaveCount(0);
+  await expect(log).toContainText("Wrote the PRD");
+  await expect(log).toContainText("self-reported");
+  await input.fill("What is Aaroh's revenue?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(log).toContainText("I don't have verified information about that");
+  await expect(page.getByTestId("oz-ask").locator("svg.oz")).toHaveAttribute("data-expr", "sorry");
+  await input.press("Enter");
+  await expect(page.getByRole("alert")).toHaveText("Type or say a question first.");
 });
 
 test("J9 explore → select district → open content → reset camera", async ({ page }) => {

@@ -3,8 +3,7 @@ import { CinematicImage } from "~/components/CinematicImage";
 import { legacy } from "~/content/data";
 import { projectBySlug } from "~/content/projects";
 import { PageHero, Container, SectionHeader, Pill, Blocks, ButtonLink } from "~/components/ui";
-import { AskGaurav } from "~/components/AskGaurav";
-import { RoboGuide } from "~/components/RoboGuide";
+import { AskOz } from "~/guide/AskOz";
 import { seo } from "~/lib/meta";
 
 export const meta = () => seo("AI Lab", "Responsible AI product work: GharGyaan's safety-first architecture and evaluation, Aaroh's non-diagnostic boundary, Nexus's grounding, and live experiments.", "/ai-lab");
@@ -63,8 +62,8 @@ export default function AiLab() {
         </section>
 
         <section aria-labelledby="try">
-          <SectionHeader id="try" eyebrow="Experiment 001 · running" title="Try Ask Gaurav" intro="A local, deterministic index — the interface of a retrieval pipeline without a model behind it." />
-          <div className="grid items-start gap-6 lg:grid-cols-[1fr_200px]"><AskGaurav compact /><RoboGuide className="max-lg:hidden" /></div>
+          <SectionHeader id="try" eyebrow="Experiment 001 · running" title="Try Ask Gaurav" intro="Oz answers from a local, checked index — the interface of a retrieval pipeline without a model behind it." />
+          <AskOz compact />
         </section>
       </Container>
     </>
