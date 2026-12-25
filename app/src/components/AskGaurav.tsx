@@ -45,9 +45,9 @@ export function AskGaurav({ compact = false }: { compact?: boolean }) {
       <div className={cx("overflow-y-auto px-5 py-4", compact ? "max-h-[420px]" : "max-h-[60vh] min-h-[260px]")} aria-live="polite" aria-busy={busy}>
         {!turns.length && (
           <div>
-            <p className="text-[#C9D2CD]">Answers come only from a fixed index of verified portfolio facts. Questions about figures the portfolio does not contain — revenue, user counts, test results, private details — are refused before anything else is matched.</p>
+            <p className="text-ink-soft">Answers come only from a fixed index of verified portfolio facts. Questions about figures the portfolio does not contain — revenue, user counts, test results, private details — are refused before anything else is matched.</p>
             <p className="label mb-2 mt-5">Suggested questions</p>
-            <ul className="flex flex-wrap gap-2">{suggested.map((s) => <li key={s}><button type="button" onClick={() => submit(s)} className="rounded-full border border-line px-3 py-1.5 text-left text-sm text-muted hover:border-green/60 hover:text-ink">{s}</button></li>)}</ul>
+            <ul className="flex flex-wrap gap-2">{suggested.map((s) => <li key={s}><button type="button" onClick={() => submit(s)} className="rounded-lg border border-line px-3 py-1.5 text-left text-sm text-muted hover:border-green/60 hover:text-ink">{s}</button></li>)}</ul>
           </div>
         )}
         <ol className="grid gap-5">
@@ -55,7 +55,7 @@ export function AskGaurav({ compact = false }: { compact?: boolean }) {
             <li key={t.id} className="grid gap-3">
               <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-raise px-4 py-2.5"><span className="sr-only">You asked: </span>{t.q}</p>
               <div className="max-w-[95%]">
-                <ol aria-label="Retrieval path" className="mb-2 flex flex-wrap gap-1 font-mono text-[10.5px] tracking-wider">
+                <ol aria-label="Retrieval path" className="mb-2 flex flex-wrap gap-1 tabular-nums text-sm">
                   {TRACE.map((s, i) => {
                     const reached = t.r.kind === "refused" ? i <= 1 : t.r.kind === "answer" ? true : i <= 2;
                     return <li key={s} className={cx("rounded border px-1.5 py-0.5", reached ? "border-green/40 text-green" : "border-line-soft text-dim")}>{s}</li>;
@@ -72,11 +72,11 @@ export function AskGaurav({ compact = false }: { compact?: boolean }) {
                 {t.r.kind === "related" && (
                   <div data-testid="ask-related">
                     <Pill tone="cyan">No stored answer — related pages</Pill>
-                    <p className="mt-2 text-[#C9D2CD]">There is no pre-written answer to that. These pages mention it:</p>
+                    <p className="mt-2 text-ink-soft">There is no pre-written answer to that. These pages mention it:</p>
                     <ul className="mt-2 grid gap-1">{t.r.hits.map((h) => <li key={h.id}><Link to={h.to} className="text-green underline underline-offset-4">{h.title}</Link> <span className="text-xs text-dim">· {h.type}</span></li>)}</ul>
                   </div>
                 )}
-                {t.r.kind === "none" && <div data-testid="ask-none"><Pill>Not documented</Pill><p className="mt-2 text-[#C9D2CD]">I don't have portfolio evidence to answer that, and I won't guess. Try a suggested question, or <Link to="/contact" className="text-green underline">ask Gaurav directly</Link>.</p></div>}
+                {t.r.kind === "none" && <div data-testid="ask-none"><Pill>Not documented</Pill><p className="mt-2 text-ink-soft">I don't have portfolio evidence to answer that, and I won't guess. Try a suggested question, or <Link to="/contact" className="text-green underline">ask Gaurav directly</Link>.</p></div>}
               </div>
             </li>
           ))}

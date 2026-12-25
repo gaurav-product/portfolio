@@ -47,7 +47,7 @@ export default function RoleDetail() {
       </header>
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_320px]">
         <div className="grid gap-10">
-          <section aria-labelledby="scope"><h2 id="scope" className="label mb-3">Scope</h2><p className="text-lg text-[#C9D2CD]">{r.scope}</p></section>
+          <section aria-labelledby="scope"><h2 id="scope" className="label mb-3">Scope</h2><p className="text-lg text-ink-soft">{r.scope}</p></section>
           {r.work.length > 0 && <section aria-labelledby="work"><h2 id="work" className="label mb-3">Key work</h2>
             <div className="prose-os"><ul>{r.work.map((w) => <li key={w}>{w}</li>)}</ul></div></section>}
           {r.outcomes.length > 0 && <section aria-labelledby="outcomes"><h2 id="outcomes" className="label mb-3">Evidence-supported outcomes</h2>

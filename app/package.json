@@ -5,7 +5,7 @@
   "scripts": {
     "prepare-data": "node scripts/prepare-data.mjs && node scripts/build-studies.mjs",
     "dev": "npm run prepare-data && react-router dev",
-    "build": "npm run prepare-data && react-router build && node scripts/postbuild.mjs && npm run knowledge && node scripts/check-words.mjs",
+    "build": "npm run prepare-data && react-router build && node scripts/postbuild.mjs && npm run knowledge && node scripts/check-words.mjs && node scripts/check-design.mjs",
     "knowledge": "node scripts/build-guide-knowledge.mjs",
     "preview": "node scripts/serve.mjs",
     "typecheck": "react-router typegen && tsc",
@@ -16,9 +16,7 @@
     "audit": "node scripts/a11y-audit.cjs reports/a11y-desktop.json desktop 6 && node scripts/a11y-audit.cjs reports/a11y-mobile.json mobile 6"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.2.6",
     "@fontsource/ibm-plex-mono": "^5.2.6",
-    "@fontsource/space-grotesk": "^5.2.8",
     "@react-router/node": "7.18.5",
     "@react-three/fiber": "9.3.0",
     "gsap": "3.13.0",

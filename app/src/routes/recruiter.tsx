@@ -27,7 +27,7 @@ export default function Recruiter() {
       <header className="flex flex-col gap-6 border-b border-line-soft pb-10 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="eyebrow mb-4">Recruiter Mode · 30-second overview</p>
-          <h1 className="text-[40px] font-bold leading-[1.04] sm:text-6xl">{profile.name}</h1>
+          <h1 className="text-5xl font-bold leading-[1.04] sm:text-6xl">{profile.name}</h1>
           <p className="mt-4 font-display text-xl text-ink">{profile.cvHeadline}</p>
           <p className="mt-2 text-muted">{profile.location} · {profile.availability}</p>
         </div>
@@ -42,7 +42,7 @@ export default function Recruiter() {
         <span className="label mr-1">Emphasise for</span>
         {LENSES.map((l) => (
           <button key={l.id} type="button" aria-pressed={lens.id === l.id} onClick={() => { const n = new URLSearchParams(params); l.id === "all" ? n.delete("role") : n.set("role", l.id); setParams(n, { replace: true, preventScrollReset: true }); }}
-            className={cx("min-h-10 rounded-full border px-3.5 text-sm", lens.id === l.id ? "border-green bg-green font-semibold text-green-ink" : "border-line text-muted hover:text-ink")}>{l.label}</button>
+            className={cx("min-h-10 rounded-lg border px-3.5 text-sm", lens.id === l.id ? "border-green bg-green font-semibold text-green-ink" : "border-line text-muted hover:text-ink")}>{l.label}</button>
         ))}
       </div>
       <p className="mt-2 text-sm text-dim" role="status">{lens.why} Content is the same for every role; only the order changes.</p>
@@ -51,7 +51,7 @@ export default function Recruiter() {
       <section aria-labelledby="summary-h" className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="card p-6">
           <h2 id="summary-h" className="label mb-3">Summary</h2>
-          <p className="text-[17px] leading-relaxed text-[#D7DEDA]">{profile.summary}</p>
+          <p className="text-base leading-relaxed text-ink-soft">{profile.summary}</p>
           <h3 className="label mb-2 mt-5">Positioning</h3>
           <p className="text-muted">{profile.headline}</p>
         </div>
@@ -69,7 +69,7 @@ export default function Recruiter() {
               <span className="mt-2 block font-display text-lg font-bold">{r.role}</span>
               {r.focus && <span className="block text-sm text-ink/85">{r.focus}</span>}
               <span className="block text-sm text-muted">{r.employer} · {r.location}</span>
-              {detail && <ul className="mt-3 grid gap-1.5 text-sm text-[#C9D2CD]">{r.work.map((w) => <li key={w}>· {w}</li>)}</ul>}
+              {detail && <ul className="mt-3 grid gap-1.5 text-sm text-ink-soft">{r.work.map((w) => <li key={w}>· {w}</li>)}</ul>}
             </Link></li>
           ))}
         </ol>
@@ -80,8 +80,8 @@ export default function Recruiter() {
         <ol className="grid gap-3">
           {ordered.map((p, i) => (
             <li key={p.slug}><Link to={`/projects/${p.slug}`} className="card card-link grid gap-2 p-5 sm:grid-cols-[32px_1fr_auto] sm:items-center">
-              <span className="font-mono text-sm text-dim">{String(i + 1).padStart(2, "0")}</span>
-              <span><span className="font-medium">{p.name}</span> <span className="text-muted">— {p.subtitle}</span><span className="block text-sm text-dim">{p.kindLabel} · {p.role} · {p.period}</span>{detail && <span className="mt-1 block text-sm text-[#C9D2CD]">{p.oneLine}</span>}</span>
+              <span className="tabular-nums text-sm text-dim">{String(i + 1).padStart(2, "0")}</span>
+              <span><span className="font-medium">{p.name}</span> <span className="text-muted">— {p.subtitle}</span><span className="block text-sm text-dim">{p.kindLabel} · {p.role} · {p.period}</span>{detail && <span className="mt-1 block text-sm text-ink-soft">{p.oneLine}</span>}</span>
               <Pill tone={statusTone(p.status)}>{p.status}</Pill>
             </Link></li>
           ))}
@@ -101,14 +101,14 @@ export default function Recruiter() {
         </div>
         <div className="card p-6">
           <h2 className="label mb-4">Tools</h2>
-          <p className="text-sm text-[#C9D2CD]">{tools.Tools.join(" · ")}</p>
+          <p className="text-sm text-ink-soft">{tools.Tools.join(" · ")}</p>
           {detail && Object.entries(tools).filter(([k]) => k !== "Tools").map(([k, v]) => <p key={k} className="mt-3 text-sm text-muted"><span className="text-ink">{k}:</span> {v.join(", ")}</p>)}
         </div>
       </section>
 
       <section className="mt-6 grid gap-6 lg:grid-cols-3" aria-label="Education, certifications and writing">
         <div className="card p-6"><h2 className="label mb-4">Education</h2><ul className="grid gap-3 text-sm">{education.map((e) => <li key={e.id}><span className="font-medium">{e.what}</span><span className="block text-muted">{e.org} · {e.period}</span></li>)}</ul></div>
-        <div className="card p-6"><h2 className="label mb-4">Certifications</h2>{certifications.map((c) => <div key={c.issuer} className="mb-3"><p className="text-xs text-dim">{c.issuer}</p><ul className="mt-1 grid gap-1 text-sm">{c.items.map((i) => <li key={i} className="text-[#C9D2CD]">{i}</li>)}</ul></div>)}</div>
+        <div className="card p-6"><h2 className="label mb-4">Certifications</h2>{certifications.map((c) => <div key={c.issuer} className="mb-3"><p className="text-xs text-dim">{c.issuer}</p><ul className="mt-1 grid gap-1 text-sm">{c.items.map((i) => <li key={i} className="text-ink-soft">{i}</li>)}</ul></div>)}</div>
         <div className="card p-6"><h2 className="label mb-4">Research and writing</h2><ul className="grid gap-3 text-sm">{writing.map((w) => <li key={w.title}><span className="font-medium">{w.title}</span><span className="block text-muted">{w.detail}</span></li>)}</ul>
           <Link to="/research" className="mt-4 inline-block text-sm text-ink underline underline-offset-4">Open the research library</Link></div>
       </section>

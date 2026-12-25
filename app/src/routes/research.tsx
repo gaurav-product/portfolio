@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { CinematicImage } from "~/components/CinematicImage";
 import { Link } from "react-router";
 import { useHydratedSearchParams } from "~/lib/useHydratedSearchParams";
 import { corpus } from "~/content/corpus";
@@ -23,7 +22,7 @@ export default function Research() {
     (!q || norm(`${s.company} ${s.title} ${s.summary}`).includes(norm(q)))), [cat, lvl, q, from, to]);
   return (
     <>
-      <PageHero backdrop={<CinematicImage id="research-analytics" decorative sizes="52vw" className="h-full" />} eyebrow="Research library" title={`${corpus.counts.written} product case studies`}
+      <PageHero scene="research" eyebrow="Research library" title={`${corpus.counts.written} product case studies`}
         intro={<>Each study comes straight from <a href={corpus.repo} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">the public repository</a>, checked {corpus.audited}. The evidence label shows how much evidence a study carries, not how good it is.</>}>
         <div className="mt-6 flex flex-wrap gap-3"><ButtonLink to="/universe?at=earth" icon="explore">See all 90 on the 3D Earth</ButtonLink><ButtonLink to="/atlas" icon="arrow">Product Atlas (2D)</ButtonLink></div>
       </PageHero>
@@ -32,7 +31,7 @@ export default function Research() {
         <div role="group" aria-label="Category" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" data-testid="research-categories">
           {["All", ...cats].map((c) => (
             <button key={c} type="button" aria-pressed={cat === c} onClick={() => set("category", c)}
-              className={cx("inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm transition-colors", cat === c ? "border-green bg-green/10 text-ink" : "border-line text-muted hover:border-green/50 hover:text-ink")}>
+              className={cx("inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border px-4 text-sm transition-colors", cat === c ? "border-green bg-green/10 text-ink" : "border-line text-muted hover:border-green/50 hover:text-ink")}>
               {c !== "All" && <span aria-hidden className="size-2 rounded-full" style={{ background: CAT_COLOR[c] ?? "#A1ADA7" }} />}
               {c === "All" ? "All categories" : c}<span className="text-xs text-dim">{c === "All" ? corpus.counts.written : corpus.categories[c]}</span>
             </button>
@@ -50,7 +49,7 @@ export default function Research() {
             <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {list.slice(0, shownCount).map((s) => (
                 <li key={s.day}><Link to={`/research/${s.day}`} data-cursor="open" className="card card-link flex h-full flex-col p-5">
-                  <span className="flex items-center justify-between gap-2"><span className="font-mono text-sm text-ink">DAY {String(s.day).padStart(2, "0")}</span><Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill></span>
+                  <span className="flex items-center justify-between gap-2"><span className="tabular-nums text-sm text-ink">DAY {String(s.day).padStart(2, "0")}</span><Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill></span>
                   <span className="mt-2 font-display text-lg font-bold">{s.company}</span>
                   <span className="mt-1 line-clamp-2 text-sm text-muted">{s.title}</span>
                   <span className="mt-3 flex flex-wrap gap-1.5 text-xs text-dim"><span>{s.category} (derived)</span>·<span>{s.words.toLocaleString("en-IN")} words</span>·<span>{s.sources} refs</span></span>

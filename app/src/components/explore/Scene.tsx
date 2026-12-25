@@ -100,8 +100,8 @@ function Sign({ d, tone, lit, offsetX = 0 }: { d: District; tone: THREE.Color; l
     g.font = "500 44px 'IBM Plex Mono', ui-monospace, monospace"; g.textBaseline = "middle";
     g.fillText(d.index, 44, 96);
     g.fillStyle = "#F3F6F4";
-    g.font = "700 64px 'Space Grotesk', ui-sans-serif, system-ui, sans-serif";
-    let size = 64; while (g.measureText(d.name).width > 820 && size > 36) { size -= 2; g.font = `700 ${size}px 'Space Grotesk', ui-sans-serif, system-ui, sans-serif`; }
+    g.font = "700 64px 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif";
+    let size = 64; while (g.measureText(d.name).width > 820 && size > 36) { size -= 2; g.font = `700 ${size}px 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif`; }
     g.fillText(d.name, 140, 100);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     return t;

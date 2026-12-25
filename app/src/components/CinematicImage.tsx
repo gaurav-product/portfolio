@@ -19,15 +19,13 @@ export function CinematicImage({ id, className = "", decorative = false, tag = f
           loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} decoding={priority ? "sync" : "async"}
           className={cx("block h-auto w-full", imgClassName)} />
       </picture>
-      {tag && <span className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[.14em] text-white/80">Illustration</span>}
+      {tag && <span className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-0.5 tabular-nums text-sm text-white/80">Illustration</span>}
     </span>
   );
 }
 
-/** Header art for a page: the 3D render beside the title on desktop, a slim banner on phones. */
-export function heroArt(id: string) {
-  return {
-    backdrop: <CinematicImage id={id} decorative sizes="52vw" className="h-full" imgClassName="!object-center" />,
-    mobileArt: <CinematicImage id={id} decorative priority sizes="100vw" className="h-full" imgClassName="h-full object-cover" />,
-  };
+/** Header art for a page. The dark 3D renders do not sit on paper (design add-on: pages without their own
+ *  paper object get paper and light only), so this gives no picture; pages with an object pass `scene`. */
+export function heroArt(_id: string): { backdrop?: React.ReactNode; mobileArt?: React.ReactNode } {
+  return {};
 }

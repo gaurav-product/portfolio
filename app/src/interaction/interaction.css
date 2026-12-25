@@ -4,19 +4,19 @@
 .gos-cursor-visible .gos-dot, .gos-cursor-visible .gos-ring { opacity: 1; }
 .gos-cursor-visible .gos-spot { opacity: 1; }
 
-.gos-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9999px; background: #B7FF35; box-shadow: 0 0 8px rgb(77 255 77 / .75); z-index: 2147483602; transition: opacity .2s, width .2s, height .2s, margin .2s; }
+.gos-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9999px; background: var(--color-ink); z-index: 2147483602; transition: opacity .2s, width .2s, height .2s, margin .2s; }
 .gos-ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; z-index: 2147483601; transition: opacity .25s; display: grid; place-items: center; }
-.gos-ring-circle { position: absolute; inset: 0; border-radius: 9999px; border: 1px solid rgb(77 255 77 / .55); box-shadow: 0 0 14px rgb(77 255 77 / .14); transition: transform .32s cubic-bezier(.2,.8,.2,1), border-color .25s, background-color .25s; }
-.gos-label { position: relative; font: 600 9.5px/1 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #080B09; opacity: 0; transition: opacity .2s; white-space: nowrap; }
+.gos-ring-circle { position: absolute; inset: 0; border-radius: 9999px; border: 1px solid color-mix(in srgb, var(--color-ink) 50%, transparent); transition: transform .32s cubic-bezier(.2,.8,.2,1), border-color .25s, background-color .25s; }
+.gos-label { position: relative; font: 600 15px/1 var(--font-sans); color: #080B09; opacity: 0; transition: opacity .2s; white-space: nowrap; }
 
 /* states */
-.gos-ring[data-state="hover"] .gos-ring-circle { transform: scale(1.45); border-color: rgb(77 255 77 / .85); }
-.gos-ring[data-state="label"] .gos-ring-circle { transform: scale(2.05); background: #B7FF35; border-color: #B7FF35; box-shadow: 0 0 24px rgb(77 255 77 / .35); }
+.gos-ring[data-state="hover"] .gos-ring-circle { transform: scale(1.45); border-color: var(--color-ink); }
+.gos-ring[data-state="label"] .gos-ring-circle { transform: scale(2.05); background: var(--color-marker); border-color: var(--color-marker); }
 .gos-ring[data-state="label"] .gos-label { opacity: 1; }
 .gos-dot[data-state="label"] { opacity: 0 !important; }
 /* small targets: the ring grows and the label sits beside the pointer as a tag */
-.gos-ring[data-state="tag"] .gos-ring-circle { transform: scale(1.45); border-color: rgb(77 255 77 / .85); }
-.gos-ring[data-state="tag"] .gos-label { opacity: 1; position: absolute; left: 30px; top: 26px; padding: 5px 8px; border-radius: 9999px; background: rgb(11 17 16 / .92); color: #B7FF35; border: 1px solid rgb(77 255 77 / .45); }
+.gos-ring[data-state="tag"] .gos-ring-circle { transform: scale(1.45); border-color: var(--color-ink); }
+.gos-ring[data-state="tag"] .gos-label { opacity: 1; position: absolute; left: 30px; top: 26px; padding: 5px 8px; border-radius: 10px; background: var(--color-ink); color: var(--color-bg); border: 0; }
 .gos-ring.is-pressed .gos-ring-circle { transform: scale(.8); }
 .gos-ring[data-state="label"].is-pressed .gos-ring-circle { transform: scale(1.8); }
 /* over text fields and during text selection the custom cursor steps aside */
@@ -24,7 +24,7 @@
 
 /* soft spotlight: a fixed, pre-drawn gradient that is only moved (no repaint of the page) */
 .gos-spot { width: 560px; height: 560px; margin: -280px 0 0 -280px; z-index: 2147483599; border-radius: 9999px;
-  background: radial-gradient(circle, rgb(77 255 77 / .075) 0%, rgb(53 214 208 / .03) 38%, transparent 68%); mix-blend-mode: screen; transition: opacity .6s; }
+  background: radial-gradient(circle, rgb(183 255 53 / 0) 0%, transparent 68%); mix-blend-mode: screen; transition: opacity .6s; }
 
 /* hide the native arrow only while the custom cursor is running */
 html.gos-cursor, html.gos-cursor *, html.gos-cursor *::before, html.gos-cursor *::after { cursor: none !important; }
@@ -43,7 +43,7 @@ html.gos-cursor.gos-selecting, html.gos-cursor.gos-selecting * { cursor: text !i
 [data-tilt].is-tilting { transition: transform .14s ease-out, border-color .25s ease, background .25s ease; }
 /* restrained light that follows the pointer across the card */
 [data-tilt]::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .45s ease;
-  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / .10), rgb(77 255 77 / .04) 35%, transparent 60%); mix-blend-mode: soft-light; }
+  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / .10), transparent 60%); mix-blend-mode: soft-light; }
 [data-tilt].is-tilting::before { opacity: 1; }
 
 @media print { .gos-dot, .gos-ring, .gos-spot { display: none !important; } }

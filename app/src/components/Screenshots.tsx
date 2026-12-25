@@ -28,7 +28,7 @@ export function Screenshots({ project }: { project: string }) {
       <ul className="grid gap-4 sm:grid-cols-2">{list.slice(0, SHOWN).map(item)}</ul>
       {list.length > SHOWN && (
         <details className="mt-4">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line px-5 text-[15px] hover:border-ink/40">Show all {list.length} screens</summary>
+          <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-line px-5 text-sm hover:border-ink/40">Show all {list.length} screens</summary>
           <ul className="mt-4 grid gap-4 sm:grid-cols-2">{list.slice(SHOWN).map(item)}</ul>
         </details>
       )}

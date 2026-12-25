@@ -1,4 +1,3 @@
-import { heroArt } from "~/components/CinematicImage";
 import { Link } from "react-router";
 import { projects } from "~/content/projects";
 import type { CaseSectionKey } from "~/content/types";
@@ -20,7 +19,7 @@ export default function CaseStudies() {
   const list = projects.filter((p) => p.sections.length >= 5);
   return (
     <>
-      <PageHero {...heroArt("render-case-studies")} eyebrow="Case studies" title="One template. Only the evidence-backed parts."
+      <PageHero scene="research" eyebrow="Case studies" title="One template. Only the evidence-backed parts."
         intro="Every case study follows the same 28-part structure. The grid below shows which parts each one actually has — gaps are left as gaps rather than filled with narrative." />
       <Container wide className="grid gap-6 py-12">
         {list.map((p) => {
@@ -31,7 +30,7 @@ export default function CaseStudies() {
                 <div className="flex flex-wrap gap-2"><Pill tone={statusTone(p.status)}>{p.status}</Pill></div>
                 <h2 className="mt-3 text-2xl font-bold"><Link to={`/projects/${p.slug}`} className="hover:text-ink">{p.name}</Link></h2>
                 <p className="text-sm text-muted">{p.kindLabel} · {p.period}</p>
-                <p className="mt-3 text-[15px] text-[#C9D2CD]">{p.oneLine}</p>
+                <p className="mt-3 text-sm text-ink-soft">{p.oneLine}</p>
                 <Link to={`/projects/${p.slug}`} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink">Read the case study <Icon name="arrow" size={16} /></Link>
               </div>
               <div>

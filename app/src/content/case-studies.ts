@@ -177,7 +177,7 @@ export const careconnect: CaseSection[] = [
   { key: "results", title: "Validation status", sources: ["cc-case"], blocks: [
     { table: { head: ["", "Claim"], rows: [
       ["Validated (engineering)", "Core flows work on phone, tablet and desktop; entries cannot be silently rewritten; a family cannot open another family's case; accessibility sweep 0 issues"],
-      ["NOT YET VALIDATED", "Attendants log a shift unsupervised in under 5 minutes · families pay for a record unbundled from care · the handover pack improves continuity · families prefer this to a WhatsApp group · discovery is not the binding constraint"],
+      ["Not yet validated", "Attendants log a shift unsupervised in under 5 minutes · families pay for a record unbundled from care · the handover pack improves continuity · families prefer this to a WhatsApp group · discovery is not the binding constraint"],
     ] } },
     { note: "All validated claims are engineering facts. None is product validation." },
   ]},

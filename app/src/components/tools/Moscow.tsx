@@ -50,7 +50,7 @@ export function MoscowTool() {
             <section key={c.id} aria-labelledby={`col-${c.id}`} data-col={c.id}
               onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag) { setItems(items.map((x) => (x.id === drag ? { ...x, col: c.id } : x))); setDrag(null); } }}
               className={cx("card min-h-48 p-3", drag && "border-dashed border-green/50")}>
-              <h2 id={`col-${c.id}`} className="mb-3 flex items-center justify-between px-1 font-display text-lg font-bold">{c.label}<span className="font-mono text-sm text-dim">{list.length}</span></h2>
+              <h2 id={`col-${c.id}`} className="mb-3 flex items-center justify-between px-1 font-display text-lg font-bold">{c.label}<span className="tabular-nums text-sm text-dim">{list.length}</span></h2>
               <ul className="grid gap-2">
                 {list.map((it, k) => (
                   <li key={it.id} draggable onDragStart={() => setDrag(it.id)} onDragEnd={() => setDrag(null)} className="rounded-xl border border-line bg-bg p-3" data-testid="moscow-item">
@@ -59,7 +59,7 @@ export function MoscowTool() {
                         <label htmlFor={`e-${it.id}`} className="sr-only">Edit item</label>
                         <input id={`e-${it.id}`} autoFocus value={it.text} onChange={(e) => setItems(items.map((x) => (x.id === it.id ? { ...x, text: e.target.value } : x)))} onBlur={() => setEditing(null)} className="field" />
                       </form>
-                    ) : <p className="text-[15px]">{it.text}</p>}
+                    ) : <p className="text-sm">{it.text}</p>}
                     <div className="mt-2 flex flex-wrap gap-1">
                       <IB icon="left" label={`Move ${it.text} to previous column`} disabled={ci === 0} onClick={() => move(it.id, -1)} />
                       <IB icon="right" label={`Move ${it.text} to next column`} disabled={ci === COLS.length - 1} onClick={() => move(it.id, 1)} />

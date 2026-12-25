@@ -22,7 +22,7 @@ export function SoundController({ className = "" }: { className?: string }) {
   if (!audio.supported) return null;
   return (
     <div ref={box} className={`relative ${className}`}>
-      <div className="flex overflow-hidden rounded-full border border-white/15 bg-black/40 backdrop-blur-md">
+      <div className="flex overflow-hidden rounded-lg border border-white/15 bg-black/40 backdrop-blur-md">
         <button type="button" aria-pressed={p.enabled} onClick={() => audio.setEnabled(!p.enabled)}
           className="inline-flex min-h-11 items-center gap-2 px-4 text-sm text-white hover:bg-white/10">
           <Icon name={p.enabled ? "sound" : "mute"} /><span className="max-sm:sr-only">{p.enabled ? "Sound on" : "Sound off"}</span>

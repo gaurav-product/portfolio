@@ -24,8 +24,8 @@ export default function ProductThinking() {
         <Container wide>
           <ol className="-mx-4 flex gap-1 overflow-x-auto px-4 py-2 text-sm sm:mx-0 sm:px-0">
             {SECTIONS.map(([id, label], n) => (
-              <li key={id} className="shrink-0"><a href={`#${id}`} className="inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-muted hover:bg-raise hover:text-ink">
-                <span className="font-mono text-[11px] text-green">{String(n + 1).padStart(2, "0")}</span>{label}</a></li>
+              <li key={id} className="shrink-0"><a href={`#${id}`} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3.5 text-muted hover:bg-raise hover:text-ink">
+                <span className="tabular-nums text-sm text-green">{String(n + 1).padStart(2, "0")}</span>{label}</a></li>
             ))}
           </ol>
         </Container>
@@ -63,7 +63,7 @@ export default function ProductThinking() {
         <section aria-labelledby="principles" id="s-principles" className="scroll-mt-32">
           <SectionHeader id="principles" eyebrow="Principles" title="Seven product principles" />
           <ol className="grid gap-3 md:grid-cols-2">
-            {legacy.principles.map(([t, d], i) => <li key={t} className="card p-5"><span className="font-mono text-sm text-green">{String(i + 1).padStart(2, "0")}</span><h3 className="mt-1 text-lg font-bold">{t}</h3><p className="mt-1 text-[#C9D2CD]">{d}</p></li>)}
+            {legacy.principles.map(([t, d], i) => <li key={t} className="card p-5"><span className="tabular-nums text-sm text-green">{String(i + 1).padStart(2, "0")}</span><h3 className="mt-1 text-lg font-bold">{t}</h3><p className="mt-1 text-ink-soft">{d}</p></li>)}
           </ol>
         </section>
       </Container>
@@ -84,7 +84,7 @@ function Challenge({ c }: { c: (typeof legacy.challenges)[number] }) {
           {c.options.map((o, i) => (
             <label key={o} className={cx("flex cursor-pointer items-start gap-3 rounded-xl border p-3", pick === i ? "border-green bg-green/5" : "border-line hover:border-green/50")}>
               <input type="radio" name={c.id} checked={pick === i} onChange={() => { setPick(i); track("tool_used", { tool: "challenge", id: c.id }); }} className="mt-0.5 size-5 shrink-0 accent-[#B7FF35]" />
-              <span><span className="font-mono text-xs text-dim">{"ABCD"[i]}</span> {o}</span>
+              <span><span className="tabular-nums text-xs text-dim">{"ABCD"[i]}</span> {o}</span>
             </label>
           ))}
         </div>
@@ -92,7 +92,7 @@ function Challenge({ c }: { c: (typeof legacy.challenges)[number] }) {
       {pick === null ? <p className="mt-4 text-sm text-dim">Choose an option to reveal the reasoning.</p> : (
         <div className="mt-6 border-t border-line pt-5" aria-live="polite">
           <p className="label mb-3">You chose {"ABCD"[pick]}. Here is how I would approach it:</p>
-          <dl className="grid gap-3">{c.approach.map(([k, v]) => <div key={k} className="grid gap-1 sm:grid-cols-[140px_1fr]"><dt className="label pt-1 !text-green">{k}</dt><dd className="text-[#C9D2CD]">{stripTags(v)}</dd></div>)}</dl>
+          <dl className="grid gap-3">{c.approach.map(([k, v]) => <div key={k} className="grid gap-1 sm:grid-cols-[140px_1fr]"><dt className="label pt-1 !text-green">{k}</dt><dd className="text-ink-soft">{stripTags(v)}</dd></div>)}</dl>
           <button type="button" onClick={() => setPick(null)} className="mt-4 text-sm text-muted underline underline-offset-4 hover:text-ink">Reset this challenge</button>
         </div>
       )}

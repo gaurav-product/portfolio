@@ -2,6 +2,8 @@ import { Link } from "react-router";
 import type { ReactNode, ButtonHTMLAttributes } from "react";
 import type { Block, Claim, EvidenceStatus, ProjectStatus } from "~/content/types";
 import { SOURCES } from "~/content/sources";
+import { sentenceLabel } from "~/lib/label";
+import { PaperSceneWide, PaperScenePhone, type SceneId } from "./PaperScene";
 import { Icon, type IconName } from "./Icon";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -9,16 +11,17 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 export function Container({ children, className = "", wide = false }: { children: ReactNode; className?: string; wide?: boolean }) {
   // Narrow containers share the wide container's left edge (aligned with the header) and cap the
   // line length on the right, so every page starts from the same margin.
-  return <div className={cx("mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10", !wide && "lg:pr-[max(2.5rem,calc(min(100vw,1440px)-74.5rem))]", className)}>{children}</div>;
+  return <div className={cx("mx-auto w-full max-w-[1280px] px-5 sm:px-6 lg:px-10", !wide && "lg:pr-[max(2.5rem,calc(min(100vw,1280px)-74.5rem))]", className)}>{children}</div>;
 }
 
 type Variant = "primary" | "secondary" | "ghost";
 const BTN: Record<Variant, string> = {
-  primary: "bg-green text-green-ink hover:bg-[#8cebb2] font-semibold",
-  secondary: "border border-line bg-surface/60 text-ink hover:border-ink/30 hover:bg-raise",
+  // green with dark text on black; on paper the tone makes it black with paper text (design add-on)
+  primary: "bg-green text-green-ink hover:opacity-90 font-semibold",
+  secondary: "border border-ink/40 text-ink hover:border-ink hover:bg-raise",
   ghost: "text-muted hover:text-ink hover:bg-raise",
 };
-const base = "inline-flex items-center justify-center gap-2 rounded-full px-5 min-h-11 text-[15px] font-medium transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
+const base = "inline-flex items-center justify-center gap-2 rounded-lg px-5 min-h-11 text-sm font-medium transition-[color,background-color,border-color,opacity,translate] duration-[120ms] active:translate-y-px whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
 
 export function ButtonLink({ to, children, variant = "secondary", icon, className = "", external, download, onClick, ...rest }:
   { to: string; children: ReactNode; variant?: Variant; icon?: IconName; className?: string; external?: boolean; download?: string | boolean; onClick?: () => void; "aria-label"?: string }) {
@@ -42,17 +45,18 @@ export function IconButton({ icon, label, className = "", ...rest }: ButtonHTMLA
   );
 }
 
+/** Status: a dot and plain words, never colour alone (design add-on). Good, warning, problem, neutral. */
 const TONES = {
-  green: "text-green border-green/40 bg-green/10",
-  cyan: "text-cyan border-cyan/40 bg-cyan/10",
-  amber: "text-amber border-amber/40 bg-amber/10",
-  violet: "text-violet border-violet/40 bg-violet/10",
-  dim: "text-muted border-line bg-raise",
-  red: "text-red border-red/40 bg-red/10",
+  green: "bg-good",
+  cyan: "bg-muted",
+  amber: "bg-amber",
+  violet: "bg-muted",
+  dim: "bg-muted",
+  red: "bg-red",
 } as const;
 export type Tone = keyof typeof TONES;
 export function Pill({ children, tone = "dim", className = "" }: { children: ReactNode; tone?: Tone; className?: string }) {
-  return <span className={cx("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[.08em]", TONES[tone], className)}>{children}</span>;
+  return <span className={cx("inline-flex items-center gap-2 text-sm text-ink", className)}><span aria-hidden className={cx("size-2 shrink-0 rounded-full", TONES[tone])} />{typeof children === "string" ? sentenceLabel(children) : children}</span>;
 }
 
 export const statusTone = (s: ProjectStatus): Tone =>
@@ -75,9 +79,15 @@ export function SectionHeader({ eyebrow, title, intro, id, as: H = "h2", action 
 
 /** Section header. `backdrop` is desktop-only art beside the title; `mobileArt` is a slim banner
  *  above it on phones (pass both via heroArt() for the 3D renders). */
-export function PageHero({ eyebrow, title, intro, children, backdrop, mobileArt }: { eyebrow: string; title: string; intro?: ReactNode; children?: ReactNode; backdrop?: ReactNode; mobileArt?: ReactNode }) {
+export function PageHero({ eyebrow, title, intro, children, backdrop, mobileArt, scene }: { eyebrow: string; title: string; intro?: ReactNode; children?: ReactNode; backdrop?: ReactNode; mobileArt?: ReactNode; scene?: SceneId }) {
   return (
-    <header className={cx("relative overflow-hidden border-b border-line-soft", !backdrop && "hero-glow")}>
+    <header className={cx("relative overflow-hidden border-b border-line-soft", backdrop ? "tone-dark" : undefined)}>
+      {scene && (
+        <>
+          <div aria-hidden="true" className="relative aspect-[5/2] max-h-60 overflow-hidden lg:hidden" data-testid="hero-scene-phone"><PaperScenePhone id={scene} /></div>
+          <div aria-hidden="true" className="absolute inset-y-0 right-0 w-[62%] max-lg:hidden" data-testid="hero-scene"><PaperSceneWide id={scene} /></div>
+        </>
+      )}
       {mobileArt && (
         <div aria-hidden="true" className="relative h-44 overflow-hidden sm:h-56 lg:hidden" data-testid="hero-mobile-art">
           {mobileArt}
@@ -92,9 +102,9 @@ export function PageHero({ eyebrow, title, intro, children, backdrop, mobileArt 
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-bg to-transparent" />
         </div>
       )}
-      <Container className="relative py-16 sm:py-24">
+      <Container className={cx("relative py-16 sm:py-24", scene && "lg:[&>*]:max-w-[54%]")}>
         <p className="eyebrow mb-5">{eyebrow}</p>
-        <h1 className="max-w-4xl text-[40px] font-bold leading-[1.04] sm:text-6xl">{title}</h1>
+        <h1 className="max-w-4xl text-5xl font-bold leading-[1.04] sm:text-6xl">{title}</h1>
         {intro && <div className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{intro}</div>}
         {children && <div className="mt-8">{children}</div>}
       </Container>
@@ -109,23 +119,23 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
         if ("p" in b) return <p key={i}>{b.p}</p>;
         if ("ul" in b) return <ul key={i}>{b.ul.map((x) => <li key={x}>{x}</li>)}</ul>;
         if ("ol" in b) return <ol key={i}>{b.ol.map((x) => <li key={x}>{x}</li>)}</ol>;
-        if ("note" in b) return <p key={i} className="rounded-xl border border-amber/30 bg-amber/5 px-4 py-3 text-[15px] !text-[#E9DDBA]"><span className="label mr-2 !text-amber">Note</span>{b.note}</p>;
+        if ("note" in b) return <p key={i} className="rounded-xl border border-amber/30 bg-amber/5 px-4 py-3 text-sm !text-[#E9DDBA]"><span className="label mr-2 !text-amber">Note</span>{b.note}</p>;
         if ("flow" in b) return (
           <ol key={i} aria-label="Sequence" className="!flex flex-wrap items-center !gap-2">
-            {b.flow.map((x, j) => <li key={x} className="!pl-0 before:!hidden flex items-center gap-2"><span className="rounded-full border border-green/30 bg-green/5 px-3 py-1.5 text-xs font-medium tracking-wide text-green">{x}</span>{j < b.flow.length - 1 && <Icon name="arrow" size={14} className="text-dim" />}</li>)}
+            {b.flow.map((x, j) => <li key={x} className="!pl-0 before:!hidden flex items-center gap-2"><span className="rounded-lg border border-green/30 bg-green/5 px-3 py-1.5 text-xs font-medium text-green">{sentenceLabel(x)}</span>{j < b.flow.length - 1 && <Icon name="arrow" size={14} className="text-dim" />}</li>)}
           </ol>);
         if ("kv" in b) return (
           <dl key={i} className="grid gap-x-6 gap-y-3 sm:grid-cols-[minmax(140px,220px)_1fr]">
-            {b.kv.map(([k, v]) => <div key={k} className="contents"><dt className="label pt-1">{k}</dt><dd className="text-[#C9D2CD]">{v}</dd></div>)}
+            {b.kv.map(([k, v]) => <div key={k} className="contents"><dt className="label pt-1">{k}</dt><dd className="text-ink-soft">{v}</dd></div>)}
           </dl>);
         if ("table" in b) return (
           <div key={i}>
           <p className="mb-2 text-sm text-muted sm:hidden" aria-hidden="true">Swipe the table sideways to see every column.</p>
           <div tabIndex={0} role="region" aria-label={b.table.caption ?? `Table ${i + 1}: ${b.table.head.filter(Boolean).slice(0, 2).join(", ")}`} className="relative overflow-x-auto rounded-xl border border-line">
-            <table className="w-full min-w-[520px] text-left text-[15px]">
+            <table className="w-full min-w-[520px] text-left text-sm">
               {b.table.caption && <caption className="caption-bottom px-4 py-2 text-left text-sm text-dim">{b.table.caption}</caption>}
-              <thead className="bg-raise"><tr>{b.table.head.map((h, hi) => <th key={hi} scope="col" className="px-4 py-3 text-[11.5px] font-semibold uppercase tracking-[.08em] text-muted">{h || <span className="sr-only">Unlabelled column</span>}</th>)}</tr></thead>
-              <tbody>{b.table.rows.map((r, ri) => <tr key={ri} className="border-t border-line-soft">{r.map((c, ci) => <td key={ci} className="px-4 py-2.5 align-top text-[#C9D2CD]">{c}</td>)}</tr>)}</tbody>
+              <thead className="bg-raise"><tr>{b.table.head.map((h, hi) => <th key={hi} scope="col" className="px-4 py-3 text-sm font-semibold text-muted">{h || <span className="sr-only">Unlabelled column</span>}</th>)}</tr></thead>
+              <tbody>{b.table.rows.map((r, ri) => <tr key={ri} className="border-t border-line-soft">{r.map((c, ci) => <td key={ci} className="px-4 py-2.5 align-top text-ink-soft">{c}</td>)}</tr>)}</tbody>
             </table>
           </div>
           </div>);
@@ -160,7 +170,7 @@ export function ClaimList({ claims }: { claims: Claim[] }) {
       {claims.map((c) => (
         <li key={c.text} className="flex gap-3">
           <Icon name="check" size={18} className="mt-1 shrink-0 text-green" />
-          <span className="text-[#C9D2CD]">{c.text} <Pill tone={evidenceTone(c.status)} className="ml-1 align-middle">{c.status}</Pill></span>
+          <span className="text-ink-soft">{c.text} <Pill tone={evidenceTone(c.status)} className="ml-1 align-middle">{c.status}</Pill></span>
         </li>
       ))}
     </ul>

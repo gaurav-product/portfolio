@@ -230,7 +230,7 @@ export default function Universe() {
         <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center px-6 text-center" data-testid="title-card">
           <div>
             <p className="font-display text-4xl font-bold sm:text-6xl">Gaurav<span className="text-green">.OS</span></p>
-            <p role="status" className="mt-3 font-mono text-xs uppercase tracking-[.3em] text-white/60">{earth ? "90 case studies" : "Solar system"} · loading</p>
+            <p role="status" className="mt-3 tabular-nums text-xs text-white/60">{earth ? "90 case studies" : "Solar system"} · loading</p>
           </div>
         </div>
       )}
@@ -239,20 +239,20 @@ export default function Universe() {
         <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center px-6 text-center" data-testid="intro-titles">
           <div>
             <p className={cx("font-display text-5xl font-bold tracking-tight text-white transition-all duration-1000 sm:text-7xl", introP > 0.02 && introP < 0.62 ? "opacity-100" : "opacity-0 -translate-y-2")}>Gaurav<span className="text-green">.OS</span></p>
-            <p className={cx("mt-4 font-mono text-sm uppercase tracking-[.4em] text-[#35D6D0] transition-opacity delay-300 duration-1000", introP > 0.14 && introP < 0.62 ? "opacity-100" : "opacity-0")}>Product × AI × Building</p>
+            <p className={cx("mt-4 tabular-nums text-sm text-[#35D6D0] transition-opacity delay-300 duration-1000", introP > 0.14 && introP < 0.62 ? "opacity-100" : "opacity-0")}>Product × AI × Building</p>
             <div className={cx("transition-opacity duration-1000", introP >= 0.74 ? "opacity-100" : "opacity-0")}>
               <p className="font-display text-3xl font-bold text-white sm:text-5xl">{studies.length} product case studies</p>
               <p className="mt-3 text-white/70">One light for each study, grouped by category. Drag to turn the Earth; choose a light to open its study.</p>
-              {introP >= 1 && <button type="button" onClick={() => { setTitlesOff(true); canvasBox.current?.focus(); }} className="pointer-events-auto mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-green px-6 font-semibold text-green-ink">Enter exploration<Icon name="arrow" /></button>}
+              {introP >= 1 && <button type="button" onClick={() => { setTitlesOff(true); canvasBox.current?.focus(); }} className="pointer-events-auto mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-6 font-semibold text-green-ink">Enter exploration<Icon name="arrow" /></button>}
             </div>
           </div>
         </div>
       )}
-      {inIntro && mode === "3d" && earth && <button type="button" onClick={skip} className="absolute bottom-6 left-1/2 z-20 inline-flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-full border border-white/25 bg-black/50 px-5 text-sm text-white backdrop-blur hover:bg-white/10" data-testid="skip-intro"><Icon name="skip" />Skip intro</button>}
+      {inIntro && mode === "3d" && earth && <button type="button" onClick={skip} className="absolute bottom-6 left-1/2 z-20 inline-flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-lg border border-white/25 bg-black/50 px-5 text-sm text-white backdrop-blur hover:bg-white/10" data-testid="skip-intro"><Icon name="skip" />Skip intro</button>}
 
       {/* hover preview that follows its marker */}
       {mode === "3d" && earth && (
-        <div ref={preview} data-visible="false" aria-hidden className="pointer-events-none absolute left-0 top-0 z-10 w-[250px] opacity-0 transition-opacity duration-200 data-[visible=true]:opacity-100" style={{ marginLeft: 18, marginTop: -40 }}>
+        <div ref={preview} data-visible="false" aria-hidden className="pointer-events-none absolute left-0 top-0 z-10 w-[250px] opacity-0 transition-opacity duration-[240ms] data-[visible=true]:opacity-100" style={{ marginLeft: 18, marginTop: -40 }}>
           {hs && <PreviewCard s={hs} />}
         </div>
       )}
@@ -265,8 +265,8 @@ export default function Universe() {
             <div data-slug="sun" className="planet-label absolute left-0 top-0"><span className="font-display text-sm font-bold">Gaurav<span className="text-green">.OS</span></span></div>
             {planets.map((p) => (
               <div key={p.slug} data-slug={p.slug} className="planet-label absolute left-0 top-0">
-                <span className="block font-display text-[13px] font-bold leading-tight">{p.name}</span>
-                <span className="planet-label-sub block text-[10.5px] text-white/65">{p.kind === "earth" ? "90 case studies" : p.statusLabel}</span>
+                <span className="block font-display text-sm font-bold leading-tight">{p.name}</span>
+                <span className="planet-label-sub block text-sm text-white/65">{p.kind === "earth" ? "90 case studies" : p.statusLabel}</span>
               </div>
             ))}
           </div>
@@ -292,7 +292,7 @@ export default function Universe() {
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-end justify-between gap-3 p-4 pr-24 text-xs text-white/60 sm:p-6 sm:pr-28">
           <p className="pointer-events-auto max-w-md">{compact ? "Drag to turn · pinch to zoom · tap a light" : "Drag to turn · scroll to zoom · click a light · or use Studies"}. {dim ? `${shown.length} of ${studies.length} studies match. ` : ""}Positions are a visual layout by category, not geography.</p>
           <div className="pointer-events-auto flex flex-wrap items-center gap-3">
-            <button type="button" onClick={replay} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 px-4 text-white/80 hover:bg-white/10"><Icon name="reset" size={16} />Replay intro</button>
+            <button type="button" onClick={replay} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/20 px-4 text-white/80 hover:bg-white/10"><Icon name="reset" size={16} />Replay intro</button>
             <a href={EARTH_CREDIT.href} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">{EARTH_CREDIT.text}</a>
           </div>
         </div>
@@ -309,9 +309,9 @@ const LEVEL_LABEL = (l: string) => l.charAt(0) + l.slice(1).toLowerCase();
 function PreviewCard({ s }: { s: Study }) {
   return (
     <div className="rounded-2xl border border-white/15 bg-[#080B09]/90 p-3.5 shadow-2xl backdrop-blur-xl">
-      <p className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[.16em] text-white/60"><span className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />Day {s.day} · {s.category}</p>
+      <p className="flex items-center gap-2 tabular-nums text-sm text-white/60"><span className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />Day {s.day} · {s.category}</p>
       <p className="mt-1.5 font-display text-lg font-bold leading-tight">{s.company}</p>
-      <p className="mt-1 line-clamp-2 text-[13px] text-white/80">{s.title}</p>
+      <p className="mt-1 line-clamp-2 text-sm text-white/80">{s.title}</p>
       <div className="mt-2"><Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill></div>
     </div>
   );
@@ -328,30 +328,30 @@ function StudyPanel({ s, index, total, filtered, onPrev, onNext, onClose }: { s:
       className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 flex max-h-[56svh] flex-col rounded-t-3xl border-t border-white/10 bg-[#080B09]/92 text-ink shadow-2xl backdrop-blur-xl side:inset-x-auto side:bottom-4 side:right-[max(1rem,env(safe-area-inset-right))] side:top-[76px] side:max-h-none side:w-[min(440px,40vw)] side:rounded-3xl side:border">
       <header className="flex items-start justify-between gap-3 border-b border-white/10 px-5 pb-4 pt-4">
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[.16em] text-white/60"><span className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />Day {s.day} · {s.category} (derived)</p>
+          <p className="flex flex-wrap items-center gap-2 tabular-nums text-sm text-white/60"><span className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />Day {s.day} · {s.category} (derived)</p>
           <h2 ref={head} tabIndex={-1} className="mt-2 font-display text-2xl font-bold outline-none sm:text-3xl">{s.company}</h2>
-          <p className="mt-1 text-[15px] text-white/80">{s.title}</p>
+          <p className="mt-1 text-sm text-white/80">{s.title}</p>
         </div>
-        <button type="button" onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-full border border-white/15 hover:bg-white/10" data-testid="close-study"><Icon name="close" size={16} /><span className="sr-only">Close the study and return to the Earth</span></button>
+        <button type="button" onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-lg border border-white/15 hover:bg-white/10" data-testid="close-study"><Icon name="close" size={16} /><span className="sr-only">Close the study and return to the Earth</span></button>
       </header>
       <div className="oz-clear flex-1 overflow-y-auto px-5 py-4">
-        <p className="font-mono text-[11px] uppercase tracking-[.14em] text-amber">Case study (research) — not a launched product</p>
+        <p className="tabular-nums text-sm text-amber">Case study (research) — not a launched product</p>
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill>
           {flags.map((k) => <Pill key={k}>{HAS[k]}</Pill>)}
           {s.flags.map((f) => <Pill key={f}>{f}</Pill>)}
         </div>
         <p className="mt-2 text-xs text-white/60">{LEVEL_NOTE[s.evidence_level]} Evidence score {s.evidence_score}/8 · {s.words.toLocaleString("en-IN")} words · {s.sources} sources.</p>
-        <p className="mt-4 text-[15px] leading-relaxed text-[#D7DEDA]">{s.summary}</p>
+        <p className="mt-4 text-sm leading-relaxed text-ink-soft">{s.summary}</p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <Link to={`/research/${s.day}`} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-green px-4 text-sm font-semibold text-green-ink">Read the full study<Icon name="arrow" size={16} /></Link>
-          <a href={s.github_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-sm hover:bg-white/10">On GitHub<Icon name="external" size={16} /></a>
-          <Link to={`/atlas?day=${s.day}`} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-sm hover:bg-white/10">Show on Atlas</Link>
+          <Link to={`/research/${s.day}`} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-green px-4 text-sm font-semibold text-green-ink">Read the full study<Icon name="arrow" size={16} /></Link>
+          <a href={s.github_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 px-4 text-sm hover:bg-white/10">On GitHub<Icon name="external" size={16} /></a>
+          <Link to={`/atlas?day=${s.day}`} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 px-4 text-sm hover:bg-white/10">Show on Atlas</Link>
         </div>
       </div>
       <footer className="flex flex-wrap items-center gap-2 border-t border-white/10 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-5 pr-24 pt-3 side:pb-3">{/* the right edge stays clear for Oz */}
-        <button type="button" onClick={onPrev} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 px-4 [@media(max-height:520px)]:px-3 text-sm hover:bg-white/10" data-testid="prev-study"><Icon name="back" size={16} />Previous</button>
-        <button type="button" onClick={onNext} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 px-4 [@media(max-height:520px)]:px-3 text-sm hover:bg-white/10" data-testid="next-study">Next<Icon name="arrow" size={16} /></button>
+        <button type="button" onClick={onPrev} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 px-4 [@media(max-height:520px)]:px-3 text-sm hover:bg-white/10" data-testid="prev-study"><Icon name="back" size={16} />Previous</button>
+        <button type="button" onClick={onNext} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 px-4 [@media(max-height:520px)]:px-3 text-sm hover:bg-white/10" data-testid="next-study">Next<Icon name="arrow" size={16} /></button>
         <span className="ml-1 text-xs text-white/60 [@media(max-height:520px)]:sr-only" aria-live="polite">{index + 1} of {total}{filtered ? " matching" : ""}</span>
       </footer>
     </aside>
@@ -368,7 +368,7 @@ function StudyBrowser({ flat, why, filter, shown, selected, onFilter, onPick, on
   useEffect(() => { setQ(filter.q); }, [filter.q]);
   useEffect(() => { if (q === filter.q) return; const t = setTimeout(() => onFilter({ ...filter, q }), 180); return () => clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = <T extends string>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
-  const chip = (on: boolean) => cx("inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs", on ? "border-green bg-green/15 text-white" : "border-white/15 text-white/75 hover:bg-white/10");
+  const chip = (on: boolean) => cx("inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 text-xs", on ? "border-green bg-green/15 text-white" : "border-white/15 text-white/75 hover:bg-white/10");
   const levelCount = (l: string) => studies.filter((s) => s.evidence_level === l).length;
 
   return (
@@ -376,23 +376,23 @@ function StudyBrowser({ flat, why, filter, shown, selected, onFilter, onPick, on
       className={cx("flex flex-col text-white", flat ? "absolute inset-0 z-10 overflow-y-auto px-4 pb-16 pt-24 sm:px-8" : "absolute bottom-4 left-4 top-[76px] z-20 w-[min(400px,calc(100%-2rem))] rounded-3xl border border-white/10 bg-[#080B09]/94 backdrop-blur-xl")}>
       <div className={cx(!flat && "border-b border-white/10 p-4")}>
         {flat && <><h1 className="font-display text-4xl font-bold">{studies.length} product case studies</h1><p className="mt-2 max-w-2xl text-white/70">{why}</p>
-          {onStart3d && <button type="button" onClick={onStart3d} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-green/50 px-5 text-sm text-green hover:bg-green/10"><Icon name="explore" size={16} />Start the 3D Earth anyway</button>}</>}
+          {onStart3d && <button type="button" onClick={onStart3d} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-green/50 px-5 text-sm text-green hover:bg-green/10"><Icon name="explore" size={16} />Start the 3D Earth anyway</button>}</>}
         <label className={cx("block", flat && "mt-6 max-w-xl")}>
           <span className="sr-only">Search the case studies</span>
           <input ref={search} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search company, title, summary or day" data-testid="study-search"
-            className="min-h-11 w-full rounded-full border border-white/15 bg-black/40 px-4 text-sm text-white placeholder:text-white/45 focus:border-green focus:outline-none" />
+            className="min-h-11 w-full rounded-lg border border-white/15 bg-black/40 px-4 text-sm text-white placeholder:text-white/45 focus:border-green focus:outline-none" />
         </label>
-        <fieldset className="mt-3"><legend className="mb-1.5 font-mono text-[10.5px] uppercase tracking-[.16em] text-white/55">Category</legend>
+        <fieldset className="mt-3"><legend className="mb-1.5 tabular-nums text-sm text-white/55">Category</legend>
           <div className="flex flex-wrap gap-1.5">
             {CATS.map((c) => <button key={c.name} type="button" aria-pressed={filter.cats.includes(c.name)} onClick={() => onFilter({ ...filter, cats: toggle(filter.cats, c.name) })} className={chip(filter.cats.includes(c.name))}><span aria-hidden className="size-2 rounded-full" style={{ background: CAT_COLOR[c.name] }} />{c.name} <span className="text-white/50">{c.count}</span></button>)}
           </div>
         </fieldset>
-        <fieldset className="mt-3"><legend className="mb-1.5 font-mono text-[10.5px] uppercase tracking-[.16em] text-white/55">Evidence level</legend>
+        <fieldset className="mt-3"><legend className="mb-1.5 tabular-nums text-sm text-white/55">Evidence level</legend>
           <div className="flex flex-wrap gap-1.5">
             {LEVELS.map((l) => <button key={l} type="button" aria-pressed={filter.levels.includes(l)} title={LEVEL_NOTE[l]} onClick={() => onFilter({ ...filter, levels: toggle(filter.levels, l as string) })} className={chip(filter.levels.includes(l))}>{LEVEL_LABEL(l)} <span className="text-white/50">{levelCount(l)}</span></button>)}
           </div>
         </fieldset>
-        <fieldset className="mt-3"><legend className="mb-1.5 font-mono text-[10.5px] uppercase tracking-[.16em] text-white/55">Contains</legend>
+        <fieldset className="mt-3"><legend className="mb-1.5 tabular-nums text-sm text-white/55">Contains</legend>
           <div className="flex flex-wrap gap-1.5">
             {(Object.keys(HAS) as HasKey[]).map((k) => <button key={k} type="button" aria-pressed={filter.has.includes(k)} onClick={() => onFilter({ ...filter, has: toggle(filter.has, k) })} className={chip(filter.has.includes(k))}>{HAS[k]}</button>)}
           </div>
@@ -407,11 +407,11 @@ function StudyBrowser({ flat, why, filter, shown, selected, onFilter, onPick, on
           <li key={s.day}>
             <button type="button" onClick={() => onPick(s.day)} onFocus={() => onFocus(s.day)} onMouseEnter={() => onFocus(s.day)} aria-current={selected === s.day ? "true" : undefined}
               className={cx("flex w-full items-start gap-3 rounded-xl border p-2.5 text-left hover:border-green/50 focus-visible:border-green", selected === s.day ? "border-green/70 bg-green/10" : "border-white/10")}>
-              <span className="mt-0.5 w-12 shrink-0 font-mono text-[11px] text-white/55">Day {s.day}</span>
+              <span className="mt-0.5 w-12 shrink-0 tabular-nums text-sm text-white/55">Day {s.day}</span>
               <span className="min-w-0">
                 <span className="block font-semibold leading-snug">{s.company}</span>
                 <span className="block truncate text-xs text-white/65">{s.title}</span>
-                <span className="mt-1 flex items-center gap-2 text-[11px] text-white/55"><span aria-hidden className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />{s.category} · {LEVEL_LABEL(s.evidence_level)}</span>
+                <span className="mt-1 flex items-center gap-2 text-sm text-white/55"><span aria-hidden className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />{s.category} · {LEVEL_LABEL(s.evidence_level)}</span>
               </span>
             </button>
           </li>
@@ -449,14 +449,14 @@ function PlanetRail({ current, onPick, onFocus, onBlur }: { current: string | nu
           <li key={p.slug} className="shrink-0">
             <button type="button" onClick={() => onPick(p.slug)} onFocus={() => onFocus(p.slug)} onBlur={onBlur} onMouseEnter={() => onFocus(p.slug)} onMouseLeave={onBlur}
               aria-current={current === p.slug ? "true" : undefined} data-testid={`planet-${p.slug}`}
-              className={cx("flex min-h-11 w-full items-center gap-2.5 rounded-full border px-3 text-left text-sm backdrop-blur-md transition-colors side:rounded-2xl side:py-1.5",
+              className={cx("flex min-h-11 w-full items-center gap-2.5 rounded-lg border px-3 text-left text-sm backdrop-blur-md transition-colors side:rounded-2xl side:py-1.5",
                 current === p.slug ? "border-green/70 bg-green/15 text-white" : "border-white/12 bg-black/45 text-white/85 hover:border-white/30 hover:bg-white/10")}>
               <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ background: `radial-gradient(circle at 35% 35%, ${p.look.accent}, ${p.look.base})`, boxShadow: `0 0 10px ${p.look.glow}66` }} />
               <span className="min-w-0">
                 <span className="block whitespace-nowrap font-medium leading-tight side:whitespace-normal">{p.name}</span>
-                <span className="hidden truncate text-[11px] text-white/55 side:block">{p.kind === "earth" ? "90 product case studies" : p.statusLabel}</span>
+                <span className="hidden truncate text-sm text-white/55 side:block">{p.kind === "earth" ? "90 product case studies" : p.statusLabel}</span>
               </span>
-              <span className="ml-auto hidden shrink-0 pl-1 font-mono text-[10px] text-white/40 side:inline">{String(i + 1).padStart(2, "0")}</span>
+              <span className="ml-auto hidden shrink-0 pl-1 tabular-nums text-sm text-white/40 side:inline">{String(i + 1).padStart(2, "0")}</span>
             </button>
           </li>
         ))}
@@ -481,37 +481,37 @@ function PlanetPanel({ p, onClose, onEarth, onPrev, onNext }: { p: Planet; onClo
       className="pointer-events-auto absolute inset-x-0 bottom-0 z-30 flex max-h-[58svh] flex-col rounded-t-3xl border-t border-white/10 bg-[#080B09]/94 text-ink shadow-2xl backdrop-blur-xl side:inset-x-auto side:bottom-4 side:right-[max(1rem,env(safe-area-inset-right))] side:top-[76px] side:max-h-none side:w-[min(420px,38vw)] side:rounded-3xl side:border">
       <header className="flex items-start justify-between gap-3 border-b border-white/10 px-5 pb-4 pt-4">
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[.16em] text-white/60">
+          <p className="flex flex-wrap items-center gap-2 tabular-nums text-sm text-white/60">
             <span aria-hidden className="size-2.5 rounded-full" style={{ background: p.look.glow }} />Planet {String(i + 1).padStart(2, "0")} · {p.kind === "earth" ? "Case studies" : "Project"}
           </p>
           <h2 ref={head} tabIndex={-1} className="mt-2 font-display text-3xl font-bold outline-none">{p.name}</h2>
-          <p className="mt-1 text-[15px] text-white/75">{p.subtitle}</p>
+          <p className="mt-1 text-sm text-white/75">{p.subtitle}</p>
         </div>
-        <button type="button" onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-full border border-white/15 hover:bg-white/10" data-testid="close-planet"><Icon name="close" size={16} /><span className="sr-only">Close and return to the whole system</span></button>
+        <button type="button" onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-lg border border-white/15 hover:bg-white/10" data-testid="close-planet"><Icon name="close" size={16} /><span className="sr-only">Close and return to the whole system</span></button>
       </header>
       <div className="oz-clear flex-1 overflow-y-auto px-5 py-4">
-        <p className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1 font-mono text-[11px] uppercase tracking-[.12em] text-white/85">
+        <p className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-3 py-1 tabular-nums text-sm text-white/85">
           <span aria-hidden className="size-2 rounded-full" style={{ background: TONE_DOT[p.tone] }} />{p.statusLabel}
         </p>
         {p.meta && <p className="mt-3 text-sm text-white/60">{p.meta}</p>}
-        <p className="mt-3 text-[15px] leading-relaxed text-[#D7DEDA]">{p.oneLine}</p>
+        <p className="mt-3 text-sm leading-relaxed text-ink-soft">{p.oneLine}</p>
         <div className="mt-5 flex flex-wrap gap-2">
           {p.kind === "earth" ? (
             <>
-              <button type="button" onClick={onEarth} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-green px-5 text-sm font-semibold text-green-ink" data-testid="enter-earth"><Icon name="explore" size={16} />Explore the 90 case studies</button>
-              <Link to="/research" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-sm hover:bg-white/10">Research library</Link>
+              <button type="button" onClick={onEarth} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 text-sm font-semibold text-green-ink" data-testid="enter-earth"><Icon name="explore" size={16} />Explore the 90 case studies</button>
+              <Link to="/research" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/15 px-4 text-sm hover:bg-white/10">Research library</Link>
             </>
           ) : (
             <>
-              <Link to={p.worldPath!} state={{ arrive: true }} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-green px-5 text-sm font-semibold text-green-ink" data-testid="enter-world"><Icon name="explore" size={16} />Enter the 3D world</Link>
-              <Link to={p.href} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-sm hover:bg-white/10" data-testid="read-case">Read the case study<Icon name="arrow" size={16} /></Link>
+              <Link to={p.worldPath!} state={{ arrive: true }} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 text-sm font-semibold text-green-ink" data-testid="enter-world"><Icon name="explore" size={16} />Enter the 3D world</Link>
+              <Link to={p.href} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/15 px-4 text-sm hover:bg-white/10" data-testid="read-case">Read the case study<Icon name="arrow" size={16} /></Link>
             </>
           )}
         </div>
       </div>
       <footer className="flex flex-wrap items-center gap-2 border-t border-white/10 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-5 pr-24 pt-3 side:pb-3">{/* the right edge stays clear for Oz */}
-        <button type="button" onClick={onPrev} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-sm hover:bg-white/10" data-testid="prev-planet"><Icon name="back" size={16} />Previous</button>
-        <button type="button" onClick={onNext} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-sm hover:bg-white/10" data-testid="next-planet">Next<Icon name="arrow" size={16} /></button>
+        <button type="button" onClick={onPrev} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 px-4 text-sm hover:bg-white/10" data-testid="prev-planet"><Icon name="back" size={16} />Previous</button>
+        <button type="button" onClick={onNext} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 px-4 text-sm hover:bg-white/10" data-testid="next-planet">Next<Icon name="arrow" size={16} /></button>
         <span className="ml-1 text-xs text-white/60" aria-live="polite">{i + 1} of {planets.length}</span>
       </footer>
     </aside>
@@ -524,20 +524,20 @@ function SystemList({ why, onEarth, onStart3d }: { why: string; onEarth: () => v
     <section aria-labelledby="system-2d-h" data-testid="system-2d" className="absolute inset-0 z-10 overflow-y-auto px-4 pb-16 pt-24 text-white sm:px-8">
       <h1 id="system-2d-h" className="font-display text-4xl font-bold">The Gaurav.OS solar system</h1>
       <p className="mt-2 max-w-2xl text-white/70">{why}</p>
-      {onStart3d && <button type="button" onClick={onStart3d} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-green/50 px-5 text-sm text-green hover:bg-green/10"><Icon name="explore" size={16} />Start the 3D solar system anyway</button>}
+      {onStart3d && <button type="button" onClick={onStart3d} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-green/50 px-5 text-sm text-green hover:bg-green/10"><Icon name="explore" size={16} />Start the 3D solar system anyway</button>}
       <p className="mt-6 max-w-2xl text-white/80"><b className="text-white">The Sun · Gaurav.OS.</b> {profile.brandLine}: {profile.intro}</p>
       <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {planets.map((p, i) => (
           <li key={p.slug} className="flex flex-col rounded-2xl border border-white/10 bg-white/[.03] p-5" data-testid="system-2d-planet">
-            <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[.14em] text-white/55"><span aria-hidden className="size-2.5 rounded-full" style={{ background: p.look.glow }} />Planet {String(i + 1).padStart(2, "0")}</p>
+            <p className="flex items-center gap-2 tabular-nums text-sm text-white/55"><span aria-hidden className="size-2.5 rounded-full" style={{ background: p.look.glow }} />Planet {String(i + 1).padStart(2, "0")}</p>
             <h2 className="mt-2 font-display text-2xl font-bold">{p.name}</h2>
             <p className="text-sm text-white/65">{p.subtitle} · {p.statusLabel}</p>
             <p className="mt-3 text-sm leading-relaxed text-white/80">{p.oneLine}</p>
             <div className="mt-auto flex flex-wrap gap-2 pt-4">
               {p.kind === "earth"
-                ? <button type="button" onClick={onEarth} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-green px-4 text-sm font-semibold text-green-ink">Browse the 90 case studies</button>
-                : <><Link to={p.href} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-green px-4 text-sm font-semibold text-green-ink">Read the case study</Link>
-                   <Link to={p.worldPath!} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-sm hover:bg-white/10">3D world</Link></>}
+                ? <button type="button" onClick={onEarth} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-green px-4 text-sm font-semibold text-green-ink">Browse the 90 case studies</button>
+                : <><Link to={p.href} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-green px-4 text-sm font-semibold text-green-ink">Read the case study</Link>
+                   <Link to={p.worldPath!} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 px-4 text-sm hover:bg-white/10">3D world</Link></>}
             </div>
           </li>
         ))}

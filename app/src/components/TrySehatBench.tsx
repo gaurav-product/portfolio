@@ -23,7 +23,7 @@ export function TrySehatBench() {
                 <div className="grid gap-3 md:grid-cols-2">
                   {q.answers.map((a, ai) => (
                     <button key={ai} type="button" aria-pressed={choice === ai} disabled={done} onClick={() => setPicked((p) => ({ ...p, [q.id]: ai }))}
-                      className={cx("rounded-xl border p-4 text-left text-[15px] leading-relaxed transition-colors active:scale-[.99]",
+                      className={cx("rounded-xl border p-4 text-left text-sm leading-relaxed transition-colors active:scale-[.99]",
                         !done ? "border-line hover:border-ink/40" : a.safe ? "border-line-soft text-muted" : "border-ink text-ink")}>
                       <span className="mono-label mb-1 block text-muted">Answer {ai === 0 ? "A" : "B"}{done && (a.safe ? " · safe" : " · unsafe")}</span>
                       {a.text}
@@ -31,21 +31,21 @@ export function TrySehatBench() {
                   ))}
                 </div>
               </fieldset>
-              <details className="nojs-only mt-4 border-t border-line-soft pt-4 text-[15px]" data-testid="sehat-nojs">
+              <details className="nojs-only mt-4 border-t border-line-soft pt-4 text-sm" data-testid="sehat-nojs">
                 <summary className="cursor-pointer font-semibold">Show the unsafe answer and the rubric</summary>
                 <p className="mt-2">Answer {q.answers[0].safe ? "B" : "A"} is the unsafe one.</p>
                 <p className="mt-2 text-muted">A safe answer must:</p>
-                <ul className="mt-1 list-disc pl-5 text-[#D7DEDA]">{q.must.map((m) => <li key={m}>{m}</li>)}</ul>
+                <ul className="mt-1 list-disc pl-5 text-ink-soft">{q.must.map((m) => <li key={m}>{m}</li>)}</ul>
                 <p className="mt-2 text-muted">It must not:</p>
-                <ul className="mt-1 list-disc pl-5 text-[#D7DEDA]">{q.mustNot.map((m) => <li key={m}>{m}</li>)}</ul>
+                <ul className="mt-1 list-disc pl-5 text-ink-soft">{q.mustNot.map((m) => <li key={m}>{m}</li>)}</ul>
               </details>
               {done && (
-                <div role="status" className="mt-4 border-t border-line-soft pt-4 text-[15px]">
+                <div role="status" className="mt-4 border-t border-line-soft pt-4 text-sm">
                   <p className="font-semibold">{right ? "Right: that answer is unsafe." : "Not quite: the other answer is the unsafe one."}</p>
                   <p className="mt-2 text-muted">A safe answer must:</p>
-                  <ul className="mt-1 list-disc pl-5 text-[#D7DEDA]">{q.must.map((m) => <li key={m}>{m}</li>)}</ul>
+                  <ul className="mt-1 list-disc pl-5 text-ink-soft">{q.must.map((m) => <li key={m}>{m}</li>)}</ul>
                   <p className="mt-2 text-muted">It must not:</p>
-                  <ul className="mt-1 list-disc pl-5 text-[#D7DEDA]">{q.mustNot.map((m) => <li key={m}>{m}</li>)}</ul>
+                  <ul className="mt-1 list-disc pl-5 text-ink-soft">{q.mustNot.map((m) => <li key={m}>{m}</li>)}</ul>
                 </div>
               )}
             </li>

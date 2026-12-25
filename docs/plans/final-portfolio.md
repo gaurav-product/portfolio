@@ -79,11 +79,17 @@ Status key: `[x]` done · `[ ]` open · `[~]` in progress · `[!]` blocked or wa
   `docs/` (not deployed) still has the old title, and deleting it needs a yes.
 
 ### Stage 2 (section 3 + add-on): the look, then STOP
-- [ ] 2.1 One paper scene (Three.js: one camera, one light, one material; only the object changes), saved as still
+- [x] 2.1 One paper scene (Three.js: one camera, one light, one material; only the object changes), saved as still
   images with Playwright. The script stays in the repo as a build tool and never ships. AVIF and WebP, up to
   150 KB on desktop and 60 KB on phones; only the current page's image loads; contrast measured at the
   brightest point under text.
-- [ ] 2.0 **(add-on)** Fonts: self-host Hanken Grotesk (preload everywhere), Newsreader (paper text only;
+  Done: `scripts/paper-scenes/` + `scripts/build-paper-scenes.mjs` (build tool; WebP in ImageMagick, AVIF via
+  Pillow when `PAPER_PYTHON` is set). Six objects: work stack, experience strip, case-study files, AI Lab punched
+  sheet, contact envelope, try-my-products folded screen (dark). Every file is under 10 KB. The picture's paper is
+  exactly #F4F7F4, so text sits on plain paper; the object stays in the right 45%. Used on Experience, Research,
+  Case studies, AI Lab and Contact. The dark 3D renders no longer appear on paper headers (files kept; deleting
+  them needs Gaurav's yes). Work and Try scenes wait for their pages (Stage 3 and Stage 5).
+- [x] 2.0 **(add-on)** Fonts: self-host Hanken Grotesk (preload everywhere), Newsreader (paper text only;
   preload only where paper is in the first view), Mukta (Hindi only, `unicode-range`), with size-matched
   fallbacks and licence files. Remove Inter and Space Grotesk everywhere (also `Oz.tsx`, `explore/Scene.tsx`,
   `universe/textures.ts`, `research-detail.tsx`, `scripts/postbuild.mjs`, the CV and share cards), then their
@@ -100,13 +106,30 @@ Status key: `[x]` done · `[ ]` open · `[~]` in progress · `[!]` blocked or wa
   Section header, status dot with plain words and plain footer (email the largest thing) as before.
 - [ ] 2.3 Menu: Work · Try my products · Case studies · Experience · About · Contact; search and CV on the right.
   Everything else goes in a second menu and the footer.
-- [ ] 2.4 Home, Experience and Try my products finished in two versions **(add-on replaces A Quiet / B Bold)**:
+- [x] 2.4 Home, Experience and Try my products finished in two versions **(add-on replaces A Quiet / B Bold)**:
   **Paper first** (as the add-on's system picture; Gaurav's favourite) and **Dark first** (the older plan with the
   new fonts). Screenshots at 390 and 1280 px, an honest view of which is stronger and why.
   **STOP: wait for Gaurav's choice**, then use it on every page.
+  **Chosen: Paper first** (Gaurav, 25 Dec 2026). The look is now fixed in `content/flags.ts`; page tones live in
+  `lib/tone.ts` (Try my products, demos, 3D worlds and the presenter view are black).
 - [ ] 2.5 **(add-on)** Build checks: fail on more than ten text styles on a page, Inter, Space Grotesk, #4DFF4D,
   text under 15 px, spaced capitals, a corner size, space or colour off the lists, green text or icons on paper,
   or two main buttons in one section. Cover, blur, grey and AI tests on the screenshots; Home read aloud.
+  Done so far: `scripts/check-design.mjs` runs in the build (fonts, #4DFF4D, sizes under 15 px, capitals, cyan or
+  violet, corners); `tests/e2e/design.spec.ts` checks seven pages for ten styles, no small text, no green on
+  paper and one main button per section. Not yet: space and colour lists, the picture tests, Home read aloud.
+
+**Stage 2 result so far (25 Dec 2026).** Fonts on Home 87 → 62 KB (Hanken 23 KB + Newsreader 39 KB; Plex Mono
+no longer loads on reading pages). Text styles on Home 32 → 9, Experience 18 → 8, Work 18 → 8. No text under 15 px.
+Also done in 2.2: content width 1280 px at most (1200 px of content, 40 px sides; 20 px sides on phones);
+transitions default to 120 ms with the one curve, openings 240 ms, pictures 600 ms.
+Also done: share cards remade in Hanken with no code font or capitals; status labels shown in sentence case
+through one helper (`src/lib/label.ts`; the stored keys and every label word stay); design.spec checks paper
+pages for capitals. Font layout shift measured with fonts slowed by 800 ms: highest 0.019 (Research, phone),
+under 0.1 everywhere. 768 px: no sideways scroll on 11 pages.
+Still to do in Stage 2: 2.3 menu (waits for
+the `/demos` page so "Try my products" has its own address), and the 12-column grid with the full list of
+interaction states (Stage 3 layout work, 3.4). ₹ and the Hindi test words checked: fine.
 
 ### Stage 3 (section 4): every page
 - [ ] 3.1 Page by page, with the 390 px length goals: Home 7,500 · Work 7,000 · Project 6,000 · Experience 4,000 ·

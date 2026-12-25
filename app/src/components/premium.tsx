@@ -10,11 +10,11 @@ import { useHydratedSearchParams } from "~/lib/useHydratedSearchParams";
 import { Icon } from "~/components/Icon";
 import { cx } from "~/components/ui";
 import { track } from "~/lib/analytics";
+import { sentenceLabel } from "~/lib/label";
 import { ROLE_VIEWS, lensById, lensScore } from "~/content/lenses";
 
-/** "OPEN SOURCE · v0.1.0 · NOT MEDICALLY VALIDATED" -> "Open source · v0.1.0 · not medically validated" */
-export const statusText = (s: string) =>
-  s.toLowerCase().replace(/\bmvp\b/g, "MVP").replace(/\bai\b/g, "AI").replace(/^./, (c) => c.toUpperCase());
+/** "OPEN SOURCE · v0.1.0 · NOT MEDICALLY VALIDATED" -> "Open source · v0.1.0 · Not medically validated" */
+export const statusText = sentenceLabel;
 
 /* ------------------------------------------------------------------ pieces */
 
@@ -50,7 +50,7 @@ function NoShotLine({ slug }: { slug: string }) {
 export function TextCover({ slug, className, paper }: { slug: string; className?: string; paper?: boolean }) {
   const w = [...projects, ...workNotes].find((x) => x.slug === slug)!;
   const why = coverReason(slug);
-  const role = "role" in w ? w.role : w.status.toLowerCase().replace(/^./, (c) => c.toUpperCase());
+  const role = "role" in w ? w.role : sentenceLabel(w.status);
   const c = "coverStory" in w ? w.coverStory : undefined;
   const muted = paper ? "text-paper-muted" : "text-muted";
   if (c) return (
@@ -60,10 +60,10 @@ export function TextCover({ slug, className, paper }: { slug: string; className?
       <p className={cx("mono-label mt-auto", muted)}>{c.label}</p>
       <ul className="mt-2 grid gap-1">
         {c.steps.map((step) => (
-          <li key={step} className={cx("font-display font-bold leading-[1.05] tracking-tight", c.steps.length > 1 ? "text-[clamp(20px,2.4vw,30px)]" : "text-[clamp(28px,4.4vw,52px)] leading-[.95]")}>{step}</li>
+          <li key={step} className={cx("font-display font-bold leading-[1.05] tracking-tight", c.steps.length > 1 ? "text-xl" : "text-3xl leading-[.95]")}>{step}</li>
         ))}
       </ul>
-      <p className={cx("mt-3 max-w-[50ch] text-[14px] leading-snug sm:text-[15px]", muted)}>{c.note}</p>
+      <p className={cx("mt-3 max-w-[50ch] text-sm leading-snug", muted)}>{c.note}</p>
       <p className={cx("mono-label mt-3 border-t pt-3", paper ? "border-paper-rule text-paper-muted" : "border-line-soft text-muted")}>{w.name} · {role}</p>
     </div>
   );
@@ -71,24 +71,33 @@ export function TextCover({ slug, className, paper }: { slug: string; className?
     <div className={cx("relative flex min-h-[220px] flex-col overflow-hidden rounded-[14px] p-5 sm:aspect-[16/10] sm:min-h-0 sm:p-7",
       paper ? "paper" : "border border-line bg-surface grid-faint", className)}>
       <p className={cx("mono-label", paper ? "text-paper-muted" : "text-muted")}>{why}</p>
-      <p className="mt-auto font-display text-[clamp(28px,4.4vw,52px)] font-bold leading-[.95] tracking-tight">{w.name}</p>
-      <p className={cx("mt-3 max-w-[46ch] text-[14px] leading-snug sm:text-[15px]", paper ? "text-paper-muted" : "text-muted")}>{"subtitle" in w ? w.subtitle : w.oneLine.split(". ")[0] + "."}</p>
+      <p className="mt-auto font-display text-3xl font-bold leading-[.95] tracking-tight">{w.name}</p>
+      <p className={cx("mt-3 max-w-[46ch] text-sm leading-snug", paper ? "text-paper-muted" : "text-muted")}>{"subtitle" in w ? w.subtitle : w.oneLine.split(". ")[0] + "."}</p>
       <p className={cx("mono-label mt-3 border-t pt-3", paper ? "border-paper-rule text-paper-muted" : "border-line-soft text-muted")}>{role}</p>
     </div>
   );
 }
 
 /** A research note on paper, with the one highlighted phrase of the view. */
-export function PaperNote({ label, children, className, big, marker }: { label: string; children: ReactNode; className?: string; big?: boolean; marker?: boolean }) {
-  const text = cx("font-display font-medium leading-[1.15] tracking-tight", big ? "text-[clamp(26px,3.4vw,44px)]" : "text-[22px] sm:text-[24px]");
+/** A research note: a white sheet with sharp corners, the text in Newsreader (serif = something found or
+ *  decided, on paper), one marked phrase. `foot` is a plain sentence under it; `facts` are numbers on paper. */
+export function PaperNote({ label, children, className, marker, foot, facts }:
+  { label: string; children: ReactNode; className?: string; big?: boolean; marker?: boolean; foot?: ReactNode; facts?: { n: string; what: string }[] }) {
+  const text = "paper-text text-sheet";
   return (
-    <aside className={cx("paper rounded-[6px] p-5 sm:p-6", className)}>
-      <p className="mono-label text-paper-muted">{label}</p>
+    <aside className={cx("paper p-6 sm:p-8", className)}>
+      <p className="text-sm text-paper-muted">{label}</p>
       <div className="relative mt-3">
         <p className={text} data-note-text>{children}</p>
         {/* the highlighter pass: an identical copy whose only visible ink is the marker, revealed with clip-path */}
         {marker && <p aria-hidden="true" className={cx(text, "pointer-events-none absolute inset-0 text-transparent [&_.hl]:text-paper-ink")} data-note-marker>{children}</p>}
       </div>
+      {foot && <p className="mt-4 max-w-[52ch] text-base text-paper-muted">{foot}</p>}
+      {facts && (
+        <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-paper-rule pt-5">
+          {facts.map((f) => <div key={f.what}><dt className="sr-only">{f.what}</dt><dd className="paper-text text-sheet-num tabular-nums">{f.n}</dd><dd className="mt-1 text-sm text-paper-muted">{f.what}</dd></div>)}
+        </dl>
+      )}
     </aside>
   );
 }
@@ -99,30 +108,43 @@ const NOTE = (
   <>Finding an attendant was not the problem. <span className="hl">Proving the day's care happened</span> was.</>
 );
 const NOTE_LABEL = "Research note · CareConnect, decision D-01";
+const NOTE_FOOT = "So I rejected my own marketplace brief and built a care record for the first 30 days after discharge.";
 
+/** Home's first view: research on paper, then the product on black (design add-on). */
 export function PremiumHero() {
   return (
-    <section id="p-hero" aria-labelledby="hero-title" className="grid-faint border-b border-line-soft" data-hero>
-      <div className="mx-auto grid max-w-[1440px] gap-12 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-10 lg:pb-28 lg:pt-20">
-        <div className="lg:col-span-7" data-oz-avoid>
-          <h1 id="hero-title" className="font-display text-[44px] font-bold leading-[1.02] tracking-tight sm:text-[60px] xl:text-[68px]">
-            <span className="block text-muted">{profile.name}.</span>
-            <span className="block" data-split>{profile.tagline}</span>
-          </h1>
-          <p className="mt-6 max-w-[64ch] text-lg leading-relaxed text-muted">{profile.heroSupport}</p>
-          <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link to="/projects" data-press onClick={() => track("cta_click", { cta: "try_products" })} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-bg transition-transform active:scale-[.97]">Try my products <Icon name="arrow" size={16} /></Link>
-            <Link to="/fit" onClick={() => track("cta_click", { cta: "job_page" })} className="inline-flex min-h-11 items-center text-[15px] text-muted underline decoration-line underline-offset-4 hover:text-ink">Hiring? Make this page about your job</Link>
+    <>
+      <section id="p-hero" aria-labelledby="hero-title" className="border-b border-line-soft" data-hero>
+        <div className="mx-auto grid max-w-[1280px] gap-12 px-5 pb-16 pt-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-10 lg:pb-24 lg:pt-16">
+          <div className="lg:col-span-7" data-oz-avoid>
+            <h1 id="hero-title" className="font-display text-hero font-semibold">
+              <span className="mb-4 block text-lg font-normal tracking-normal text-muted">{profile.name}.</span>
+              <span className="block" data-split>{profile.tagline}</span>
+            </h1>
+            <p className="mt-6 max-w-[64ch] text-lg text-muted">{profile.heroSupport}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link to="/projects" data-press onClick={() => track("cta_click", { cta: "try_products" })} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 text-sm font-semibold text-green-ink transition-[opacity,translate] duration-[120ms] hover:opacity-90 active:translate-y-px">Try my products</Link>
+              <Link to="/fit" onClick={() => track("cta_click", { cta: "job_page" })} className="inline-flex min-h-11 items-center text-sm text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">Hiring? Make this page about your job</Link>
+            </div>
+          </div>
+          <div className="lg:col-span-5" data-hero-note>
+            <PaperNote marker label={NOTE_LABEL} foot={NOTE_FOOT}>{NOTE}</PaperNote>
           </div>
         </div>
-        <div className="relative lg:col-span-5" data-hero-visual>
-          <div data-hero-screen><ScreenFrame slug="careconnect" label="careconnect · demo data" eager className="ml-6 sm:ml-16" /></div>
-          <div data-hero-note className="relative -mt-16 w-[88%] sm:-mt-24 sm:w-[70%]">
-            <PaperNote marker label={NOTE_LABEL} className="-rotate-[1.5deg]">{NOTE}</PaperNote>
+      </section>
+      <section aria-labelledby="hero-product" className="tone-dark" data-hero-product>
+        <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-16 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-10 lg:py-24">
+          <div className="lg:col-span-5">
+            <h2 id="hero-product" className="text-section">Then it became a product.</h2>
+            <p className="mt-4 max-w-[46ch] text-lg text-muted">CareConnect: a working MVP with demo data. 65 tests and 30 end-to-end journeys. No users yet.</p>
+            <Link to="/projects/careconnect" className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 text-sm font-semibold text-green-ink transition-[opacity,translate] duration-[120ms] hover:opacity-90 active:translate-y-px">See CareConnect</Link>
+          </div>
+          <div className="lg:col-span-7" data-hero-screen>
+            <ScreenFrame slug="careconnect" label="CareConnect · demo data" eager />
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
@@ -150,11 +172,11 @@ export function CaseFile({ p, flip, i = 0 }: { p: Project; flip?: boolean; i?: n
           {ROWS.map(([label, k]) => (
             <div key={k} className="grid gap-1 py-4 sm:grid-cols-[7.5rem_1fr] sm:gap-6">
               <dt className="mono-label pt-1 text-muted">{label}</dt>
-              <dd className="text-[16px] leading-relaxed text-[#D7DEDA]">{p.brief![k]}</dd>
+              <dd className="text-sm leading-relaxed text-ink-soft">{p.brief![k]}</dd>
             </div>
           ))}
         </dl>
-        <Link to={to} className="link-draw mt-6 inline-flex items-center gap-2 text-[15px] font-semibold text-ink">Read the case study<span className="sr-only">: {p.name}</span> <Icon name="arrow" size={16} /></Link>
+        <Link to={to} className="link-draw mt-6 inline-flex items-center gap-2 text-sm font-semibold text-ink">Read the case study<span className="sr-only">: {p.name}</span> <Icon name="arrow" size={16} /></Link>
       </div>
     </article>
   );
@@ -208,7 +230,7 @@ export function WorkIndex() {
 
   const chip = (id: string | null, label: string, n: number) => (
     <button key={label} type="button" aria-pressed={group === id} onClick={() => set("group", id)}
-      className={cx("min-h-10 shrink-0 rounded-full border px-3.5 text-[13.5px] transition-colors active:scale-[.97]",
+      className={cx("min-h-10 shrink-0 rounded-lg border px-3.5 text-sm transition-colors active:scale-[.97]",
         group === id ? "border-ink bg-ink font-semibold text-bg" : "border-line text-muted hover:border-ink/40 hover:text-ink")}>
       {label} <span className="mono-label opacity-70">{n}</span>
     </button>
@@ -217,7 +239,7 @@ export function WorkIndex() {
   return (
     <section id="p-work" aria-labelledby="p-work-t">
       <div className={"grid-faint"}>
-        <div className="mx-auto max-w-[1440px] px-4 pb-8 pt-12 sm:px-6 lg:px-10 lg:pt-16">
+        <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-12 sm:px-6 lg:px-10 lg:pt-16">
           <h1 id="p-work-t" className={cx("font-display font-bold tracking-[-.03em]", "text-5xl sm:text-6xl")}>Work</h1>
           <p className={cx("mt-4 max-w-[60ch] text-lg leading-relaxed", "text-muted")}>
             {ALL.length} pieces in seven groups. Each says what it is: paid work, a product I'm building, a challenge entry, a take-home assignment or a private tool. <span className="hl">Screenshots are real</span>; where there is none, the cover says why.
@@ -227,12 +249,12 @@ export function WorkIndex() {
 
       <div onPointerEnter={preload} onFocusCapture={preload} className="z-20 border-b border-line-soft bg-bg/85 backdrop-blur-xl sm:sticky sm:top-[64px]">
         {/* one row from sm up: the chips scroll sideways in their own strip, so the sticky bar never grows taller and covers the work */}
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:px-6 lg:px-10">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:px-6 lg:px-10">
           <div role="group" aria-label="Show one group" className="-mx-1 flex min-w-0 flex-1 flex-nowrap gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin] sm:pr-8 sm:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]">
             {chip(null, "All", ALL.length)}
             {PROJECT_GROUPS.map((g) => chip(g.id, g.label, ALL.filter((w) => w.group === g.id).length))}
           </div>
-          <label className="flex shrink-0 items-center gap-2 text-[13.5px] text-muted">
+          <label className="flex shrink-0 items-center gap-2 text-sm text-muted">
             <span className="whitespace-nowrap sm:sr-only xl:not-sr-only">View for</span>
             <select value={role ?? ""} onChange={(e) => set("role", e.target.value || null)} className="field !h-10 !w-auto max-w-[15rem] !py-0" data-testid="role-view">
               <option value="">Any role</option>
@@ -246,7 +268,7 @@ export function WorkIndex() {
         </div>
       </div>
 
-      <div ref={listRef} className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+      <div ref={listRef} className="mx-auto max-w-[1280px] px-5 sm:px-6 lg:px-10">
         <p role="status" className="sr-only">{shown.length} of {ALL.length} shown</p>
         {lens && (
           <section aria-labelledby="role-h" className="border-b border-line-soft py-10" data-testid="role-strip">
@@ -271,7 +293,7 @@ export function WorkIndex() {
           return (
             <section key={g.id} data-flip-work data-flip-id={`g-${g.id}`} aria-labelledby={`g-${g.id}`} className="border-b border-line-soft py-12 last:border-b-0 lg:py-16">
               <div className="flex items-baseline justify-between gap-4">
-                <h2 id={`g-${g.id}`} className={cx("font-display font-bold tracking-tight", "text-[28px] sm:text-[36px]")}>{g.label}</h2>
+                <h2 id={`g-${g.id}`} className={cx("font-display font-bold tracking-tight", "text-3xl")}>{g.label}</h2>
                 <p className="mono-label shrink-0 text-muted">{items.length}</p>
               </div>
               {leads.length > 0 && (
@@ -321,7 +343,7 @@ function LeadCard({ w, wide }: { w: Item; wide: boolean }) {
         <p className="mono-label text-muted">{metaLine(w)}</p>
         <h3 className={cx("mt-2 font-display font-bold tracking-tight", "text-2xl sm:text-3xl")}>{title}</h3>
         {!FRAMES[w.slug] && !hasCover(w) && <NoShotLine slug={w.slug} />}
-        <p className="mt-2 max-w-[60ch] leading-relaxed text-[#D7DEDA]">{w.oneLine}</p>
+        <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-soft">{w.oneLine}</p>
         {!isProject(w) && w.linkNote && <p className="mt-2 text-sm text-muted">{w.linkNote}</p>}
       </div>
     </li>
@@ -336,8 +358,8 @@ function Row({ w }: { w: Item }) {
     : <span className="font-semibold text-ink">{w.name}</span>;
   return (
     <li className="grid gap-1 py-4 sm:grid-cols-[minmax(9rem,12rem)_1fr] sm:items-baseline sm:gap-x-6 lg:grid-cols-[minmax(10rem,14rem)_1fr_minmax(0,20rem)]">
-      <p className="text-[17px]">{name}</p>
-      <p className="text-[15px] leading-relaxed text-muted">{sub(w)}{!isProject(w) && w.linkNote && <span className="block text-[13.5px]">{w.linkNote}</span>}</p>
+      <p className="text-base">{name}</p>
+      <p className="text-sm leading-relaxed text-muted">{sub(w)}{!isProject(w) && w.linkNote && <span className="block text-sm">{w.linkNote}</span>}</p>
       <p className="mono-label text-muted sm:col-start-2 lg:col-start-auto lg:text-right">{metaLine(w)}</p>
     </li>
   );
@@ -353,7 +375,7 @@ export function GroupStrip() {
           return (
             <li key={g.id} className="border-b border-line-soft sm:border-r sm:[&:nth-child(2n)]:border-r-0 lg:[&:nth-child(2n)]:border-r lg:[&:nth-child(4n)]:border-r-0 xl:[&:nth-child(4n)]:border-r xl:last:border-r-0">
               <Link to={`/projects?group=${g.id}`} className="group flex h-full items-baseline justify-between gap-4 px-1 py-5 transition-colors hover:bg-raise sm:flex-col sm:items-start sm:px-5">
-                <span className="text-[15px] text-ink">{g.label}</span>
+                <span className="text-sm text-ink">{g.label}</span>
                 <span className="font-display text-3xl font-bold text-muted transition-colors group-hover:text-ink">{n}</span>
               </Link>
             </li>

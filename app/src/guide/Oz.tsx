@@ -419,10 +419,10 @@ export function Oz({ state, mood, size = 72, context = null, expr, className = "
             {/* extras */}
             {p.extras.includes("sparkles") && <g className="oz-x oz-sparkles"><Spark x={30} y={62} s={7} /><Spark x={172} y={78} s={5} /><Spark x={160} y={44} s={4} /></g>}
             {p.extras.includes("dots") && <g className="oz-x oz-dots" fill={C.teal}><circle cx="150" cy="60" r="3.2" /><circle cx="160" cy="48" r="4" /><circle cx="171" cy="35" r="5" /></g>}
-            {p.extras.includes("q") && <text className="oz-x oz-q" x="30" y="66" fontSize="32" fontWeight="700" fill={C.teal} fontFamily="Space Grotesk, sans-serif">?</text>}
+            {p.extras.includes("q") && <text className="oz-x oz-q" x="30" y="66" fontSize="32" fontWeight="700" fill={C.teal} fontFamily="Hanken Grotesk, sans-serif">?</text>}
             {p.extras.includes("sweat") && <path className="oz-x oz-sweat" d="M152 68 q 6 8.5 0 12.5 q -6 -4 0 -12.5 z" fill={C.sweat} />}
             {p.extras.includes("zzz") && (
-              <g className="oz-x oz-zzz" fill={C.teal} fontFamily="Space Grotesk, sans-serif" fontWeight="700">
+              <g className="oz-x oz-zzz" fill={C.teal} fontFamily="Hanken Grotesk, sans-serif" fontWeight="700">
                 <text x="142" y="64" fontSize="16">z</text><text x="155" y="49" fontSize="13">z</text><text x="166" y="37" fontSize="10">z</text>
               </g>
             )}

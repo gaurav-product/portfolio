@@ -13,7 +13,7 @@ import { norm } from "~/lib/text";
 export const meta = () => seo("Skills library", "Product management capabilities in seven domains, each linked to the project or role that demonstrates it — with how it was used — or marked not yet evidenced.", "/skills");
 const STATUSES: CapabilityStatus[] = ["Demonstrated in work", "Applied in case studies", "Not yet evidenced"];
 export const statusPillTone = (s: CapabilityStatus) => (s === "Demonstrated in work" ? "green" : s === "Applied in case studies" ? "cyan" : "dim") as "green";
-const STATUS_BAR: Record<CapabilityStatus, string> = { "Demonstrated in work": "bg-green", "Applied in case studies": "bg-cyan", "Not yet evidenced": "bg-line" };
+const STATUS_BAR: Record<CapabilityStatus, string> = { "Demonstrated in work": "bg-green", "Applied in case studies": "bg-muted", "Not yet evidenced": "bg-line" };
 
 /** Where a piece of evidence lives: a project, a role or the research corpus — as a short label and its page. */
 function evidenceLink(ref: string): { label: string; to: string } {
@@ -43,7 +43,7 @@ export default function Skills() {
   const counts = STATUSES.map((s) => [s, capabilities.filter((c) => c.status === s).length] as const);
   const cats = domain ? domain.categories : CAPABILITY_CATEGORIES;
   const groups = cats.map((c) => ({ c, items: shown.filter((x) => x.category === c) })).filter((g) => g.items.length);
-  const chip = (on: boolean) => cx("inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm transition-colors", on ? "border-green bg-green/10 text-ink" : "border-line text-muted hover:border-green/50 hover:text-ink");
+  const chip = (on: boolean) => cx("inline-flex min-h-10 items-center gap-2 rounded-lg border px-4 text-sm transition-colors", on ? "border-green bg-green/10 text-ink" : "border-line text-muted hover:border-green/50 hover:text-ink");
   const anyFilter = dom !== "All" || cat !== "All" || st !== "All" || q || src;
   return (
     <>
@@ -64,7 +64,7 @@ export default function Skills() {
                 <li key={d.id}>
                   <button type="button" aria-pressed={on} onClick={() => set("domain", on ? "All" : d.id)}
                     className={cx("card flex h-full w-full flex-col p-4 text-left transition-colors", on ? "border-green/70 bg-green/5" : "hover:border-green/40")}>
-                    <span className="flex items-baseline justify-between gap-2"><span className="font-display text-lg font-bold leading-tight">{d.name}</span><span className="font-mono text-xs text-dim">{items.length}</span></span>
+                    <span className="flex items-baseline justify-between gap-2"><span className="font-display text-lg font-bold leading-tight">{d.name}</span><span className="tabular-nums text-xs text-dim">{items.length}</span></span>
                     <span className="mt-1 text-sm text-muted">{d.blurb}</span>
                     <span aria-hidden className="mt-4 flex h-1.5 overflow-hidden rounded-full bg-raise">
                       {STATUSES.map((s) => { const n = items.filter((x) => x.status === s).length; return n ? <span key={s} className={STATUS_BAR[s]} style={{ width: `${(n / items.length) * 100}%` }} /> : null; })}
@@ -108,7 +108,7 @@ export default function Skills() {
             {groups.map(({ c, items }) => (
               <section key={c} aria-labelledby={`cat-${c.replace(/\W+/g, "-")}`} data-testid="skill-group">
                 <header className="mb-4 flex flex-wrap items-baseline justify-between gap-3 border-b border-line-soft pb-3">
-                  <h2 id={`cat-${c.replace(/\W+/g, "-")}`} className="font-display text-2xl font-bold">{c}<span className="ml-3 font-mono text-xs font-normal uppercase tracking-[.14em] text-dim">{domainOf(c).name}</span></h2>
+                  <h2 id={`cat-${c.replace(/\W+/g, "-")}`} className="font-display text-2xl font-bold">{c}<span className="ml-3 tabular-nums text-xs font-normal text-dim">{domainOf(c).name}</span></h2>
                   <p className="text-sm text-dim">{STATUSES.map((s) => `${items.filter((x) => x.status === s).length} ${shortStatus(s).toLowerCase()}`).join(" · ")}</p>
                 </header>
                 <ul className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">{items.map((x) => <SkillCard key={x.id} c={x} source={src} />)}</ul>
@@ -139,7 +139,7 @@ function SkillCard({ c, source }: { c: Capability; source: string }) {
         {uniq.length ? (
           <>
             <p className="flex flex-wrap items-center gap-1.5 text-xs"><span className="label mr-1">Shown in</span>
-              {uniq.slice(0, 3).map((e) => <Link key={e.to} to={e.to} className="inline-flex min-h-7 items-center rounded-full border border-line-soft px-2.5 text-muted hover:border-green/50 hover:text-ink">{e.label}</Link>)}
+              {uniq.slice(0, 3).map((e) => <Link key={e.to} to={e.to} className="inline-flex min-h-7 items-center rounded-lg border border-line-soft px-2.5 text-muted hover:border-green/50 hover:text-ink">{e.label}</Link>)}
               {uniq.length > 3 && <Link to={`/skills/${c.id}`} className="text-dim underline underline-offset-4 hover:text-ink">+{uniq.length - 3} more</Link>}
             </p>
             <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} data-testid="skill-how"

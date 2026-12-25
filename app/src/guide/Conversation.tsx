@@ -27,7 +27,7 @@ import { track } from "~/lib/analytics";
 const QUICK = ["I'm a recruiter", "Give me 60 seconds", "Show me a demo", "Check my fit"];
 /** The 60-second tour: three products he built himself, the working MVP first, then the one you can try, then his main product. */
 const TOUR = ["careconnect", "sehatbench", "aaroh"].map((slug) => projects.find((p) => p.slug === slug)!);
-const CHIP = "min-h-8 rounded-full border px-3 text-left text-xs";
+const CHIP = "min-h-8 rounded-lg border px-3 text-left text-xs";
 const QUIET = `${CHIP} border-line text-muted hover:border-green/60 hover:text-ink`;
 const PRIMARY = `${CHIP} border-green/50 text-green hover:bg-green/10`;
 const RATES = [{ v: 0.85, label: "Slow" }, { v: 1, label: "Normal" }, { v: 1.15, label: "Fast" }];
@@ -277,15 +277,15 @@ export function Conversation({ variant, stage, autoFocus = false }: {
                 <span className="block text-ink">Google's AI can try this, using only what this site says.</span>
                 <span className="mt-1 block text-muted">This answer uses Google's AI. Don't type personal details.</span>
                 <span className="mt-2 flex flex-wrap gap-1.5">
-                  <button type="button" onClick={() => askAi(t.id)} className="min-h-8 rounded-full border border-green/40 px-3 text-xs text-green hover:bg-green/10">Ask Google's AI</button>
-                  <button type="button" onClick={() => setAi("off")} className="min-h-8 rounded-full border border-line px-3 text-xs text-ink hover:bg-raise">Checked answers only</button>
+                  <button type="button" onClick={() => askAi(t.id)} className="min-h-8 rounded-lg border border-green/40 px-3 text-xs text-green hover:bg-green/10">Ask Google's AI</button>
+                  <button type="button" onClick={() => setAi("off")} className="min-h-8 rounded-lg border border-line px-3 text-xs text-ink hover:bg-raise">Checked answers only</button>
                 </span>
               </span>
             )}
-            <span className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-dim">
+            <span className="mt-2 flex flex-wrap items-center gap-2 text-sm text-dim">
               {tts.supported && (speakingId === t.id
-                ? <button type="button" onClick={stopSpeech} className="inline-flex min-h-7 items-center gap-1 rounded-full border border-line px-2.5 text-ink hover:bg-raise"><Icon name="mute" size={12} />Stop</button>
-                : <button type="button" onClick={() => t.reply && speak(t.id, t.reply)} aria-label="Replay this answer aloud" className="inline-flex min-h-7 items-center gap-1 rounded-full border border-line px-2.5 text-ink hover:bg-raise"><Icon name="sound" size={12} />Replay</button>)}
+                ? <button type="button" onClick={stopSpeech} className="inline-flex min-h-7 items-center gap-1 rounded-lg border border-line px-2.5 text-ink hover:bg-raise"><Icon name="mute" size={12} />Stop</button>
+                : <button type="button" onClick={() => t.reply && speak(t.id, t.reply)} aria-label="Replay this answer aloud" className="inline-flex min-h-7 items-center gap-1 rounded-lg border border-line px-2.5 text-ink hover:bg-raise"><Icon name="sound" size={12} />Replay</button>)}
               <span data-testid="oz-tag">{t.reply?.source === "remote" ? "AI answer" : t.reply?.fellBack ? "Checked answer (the AI didn't answer)" : "Checked answer"}</span>
             </span>
           </Bubble>)}
@@ -328,7 +328,7 @@ export function Conversation({ variant, stage, autoFocus = false }: {
       <div className="flex items-end gap-2">
         <button type="button" onClick={mic} aria-pressed={listening} aria-label={listening ? "Stop listening" : "Ask with your voice"}
           title={canListen ? (listening ? "Stop listening" : "Ask with your voice") : "Voice input isn't supported in this browser"}
-          className={cx("inline-flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors",
+          className={cx("inline-flex size-11 shrink-0 items-center justify-center rounded-lg border transition-colors",
             listening ? "border-red bg-red/15 text-red" : "border-line text-ink hover:bg-raise", !canListen && "opacity-60")}>
           <MicIcon on={listening} />
         </button>
@@ -338,13 +338,13 @@ export function Conversation({ variant, stage, autoFocus = false }: {
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void askOz(draft, "text"); } }}
           placeholder={listening ? "Listening…" : "Ask in English or Hindi…"} className="field max-h-28 min-h-11 flex-1 resize-none py-2.5" />
         {state === "speaking"
-          ? <button type="button" onClick={stopSpeech} aria-label="Stop speaking" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-bg"><span aria-hidden className="size-3.5 rounded-[3px] bg-bg" /></button>
-          : <button type="submit" aria-label="Send" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-green text-green-ink hover:bg-[#8cebb2]"><Icon name="arrow" /></button>}
+          ? <button type="button" onClick={stopSpeech} aria-label="Stop speaking" className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-ink text-bg"><span aria-hidden className="size-3.5 rounded-none bg-bg" /></button>
+          : <button type="submit" aria-label="Send" className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-green text-green-ink hover:bg-[#8cebb2]"><Icon name="arrow" /></button>}
       </div>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-dim">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-dim">
         <span>{canListen ? "Mic only listens while it's red. Your browser turns speech into text; nothing is recorded or stored here." : "Voice input isn't available in this browser. Typing works everywhere."}</span>
         <label className="inline-flex items-center gap-1">Voice speed
-          <select value={rate} onChange={(e) => setRate(Number(e.target.value))} className="rounded-full border border-line bg-bg px-1.5 py-0.5 text-[11px] text-ink">
+          <select value={rate} onChange={(e) => setRate(Number(e.target.value))} className="rounded-lg border border-line bg-bg px-1.5 py-0.5 text-sm text-ink">
             {RATES.map((r) => <option key={r.v} value={r.v}>{r.label}</option>)}
           </select>
         </label>
@@ -372,7 +372,7 @@ export function Conversation({ variant, stage, autoFocus = false }: {
 function Bubble({ who, turn, children }: { who: "guide" | "visitor"; turn?: number; children: ReactNode }) {
   return (
     <div className={cx("flex", who === "visitor" && "justify-end")} data-turn={turn}>
-      <div className={cx("max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[14.5px] leading-relaxed",
+      <div className={cx("max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
         who === "guide" ? "rounded-tl-sm bg-raise text-[#DDE5E1]" : "rounded-tr-sm bg-green/15 text-ink")}>
         <span className="sr-only">{who === "guide" ? "Oz said: " : "You said: "}</span>{children}
       </div>
@@ -387,7 +387,7 @@ function Bubble({ who, turn, children }: { who: "guide" | "visitor"; turn?: numb
 function ReplyBody({ t }: { t: ChatTurn }) {
   const r = t.reply;
   if (!r) return <Text text={t.text} />;
-  const tourLine = t.tour && <span className="mb-1 block text-[11px] text-dim">60-second tour · project {t.tour.step} of {t.tour.of}</span>;
+  const tourLine = t.tour && <span className="mb-1 block text-sm text-dim">60-second tour · project {t.tour.step} of {t.tour.of}</span>;
   if (r.kind !== "answer") return (
     <>
       {tourLine}<Text text={r.text} />

@@ -81,15 +81,15 @@ export function WorldPage({ d, title }: { d: Destination; title: string }) {
   const tour = prevW && nextW ? (
     <nav aria-label="Project worlds" className="flex items-center gap-1 max-sm:hidden" data-testid="world-tour">
       <Link to={prevW.worldPath} onClick={() => audio.cue("back")} className={shellButton} aria-label={`Previous world: ${prevW.name}`} title={`Previous: ${prevW.name}`} data-testid="prev-world"><Icon name="back" size={16} /><span className="max-xl:sr-only">Previous</span></Link>
-      <span className="px-1 font-mono text-[11px] text-white/55 max-sm:hidden" aria-hidden>{wi + 1}/{worlds.length}</span>
+      <span className="px-1 tabular-nums text-sm text-white/55 max-sm:hidden" aria-hidden>{wi + 1}/{worlds.length}</span>
       <Link to={nextW.worldPath} onClick={() => audio.cue("select")} className={shellButton} aria-label={`Next world: ${nextW.name}`} title={`Next: ${nextW.name}`} data-testid="next-world"><span className="max-xl:sr-only">Next</span><Icon name="arrow" size={16} /></Link>
     </nav>
   ) : null;
 
   const tourSheet = prevW && nextW ? (
     <nav aria-label="Project worlds (phone)" className="flex items-center gap-2 text-sm" data-testid="world-tour-sheet">
-      <Link to={prevW.worldPath} onClick={() => audio.cue("back")} className="inline-flex min-h-10 min-w-0 flex-1 items-center gap-1.5 rounded-full border border-white/15 px-3 hover:bg-white/10"><Icon name="back" size={16} /><span className="truncate">{prevW.name}</span></Link>
-      <Link to={nextW.worldPath} onClick={() => audio.cue("select")} className="inline-flex min-h-10 min-w-0 flex-1 items-center justify-end gap-1.5 rounded-full border border-white/15 px-3 hover:bg-white/10"><span className="truncate">{nextW.name}</span><Icon name="arrow" size={16} /></Link>
+      <Link to={prevW.worldPath} onClick={() => audio.cue("back")} className="inline-flex min-h-10 min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-white/15 px-3 hover:bg-white/10"><Icon name="back" size={16} /><span className="truncate">{prevW.name}</span></Link>
+      <Link to={nextW.worldPath} onClick={() => audio.cue("select")} className="inline-flex min-h-10 min-w-0 flex-1 items-center justify-end gap-1.5 rounded-lg border border-white/15 px-3 hover:bg-white/10"><span className="truncate">{nextW.name}</span><Icon name="arrow" size={16} /></Link>
     </nav>
   ) : null;
 
@@ -110,28 +110,28 @@ export function WorldPage({ d, title }: { d: Destination; title: string }) {
         <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center px-6 text-center" data-testid="title-card">
           <div>
             <p className="font-display text-4xl font-bold sm:text-6xl">Gaurav<span className="text-green">.OS</span></p>
-            <p role="status" className="mt-3 font-mono text-xs uppercase tracking-[.3em] text-white/60">Entering {d.name}…</p>
+            <p role="status" className="mt-3 tabular-nums text-xs text-white/60">Entering {d.name}…</p>
           </div>
         </div>
       )}
       {/* WorldKit v2: status first. The plaque repeats the panel's facts, so it is hidden from assistive tech. */}
       {mode === "3d" && plaque && (
         <div aria-hidden data-testid="arrival-plaque" className="pointer-events-none absolute left-1/2 top-[84px] z-10 w-[min(560px,calc(100%-2rem))] -translate-x-1/2 rounded-2xl border border-white/15 bg-black/55 px-5 py-4 text-center backdrop-blur-md motion-safe:animate-[plaque_5.2s_ease_forwards] side:top-[84px]">
-          <p className="font-mono text-[11px] uppercase tracking-[.2em] text-green">{d.statusLabel}</p>
+          <p className="tabular-nums text-sm text-green">{d.statusLabel}</p>
           <p className="mt-1 font-display text-2xl font-bold">{d.name}</p>
           {d.plaqueNote && <p className="mt-1 text-sm text-white/75">{d.plaqueNote}</p>}
         </div>
       )}
       {mode === "3d" && arriving && (
         <button type="button" onClick={() => { api.current?.skipIntro(); setArriving(false); box.current?.focus(); }} data-testid="skip-arrival"
-          className="absolute left-1/2 z-20 inline-flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-full border border-white/25 bg-black/55 px-5 text-sm text-white backdrop-blur hover:bg-white/10 bottom-[calc(56svh+12px)] side:bottom-6">
+          className="absolute left-1/2 z-20 inline-flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-lg border border-white/25 bg-black/55 px-5 text-sm text-white backdrop-blur hover:bg-white/10 bottom-[calc(56svh+12px)] side:bottom-6">
           <Icon name="skip" size={16} />Skip arrival
         </button>
       )}
       {mode === "2d" && (
         <div className="absolute inset-x-0 top-[76px] z-10 px-4 sm:px-8 side:right-[calc(min(460px,40vw)+2rem)]" data-testid="world-2d">
           <p className="max-w-xl text-sm text-white/70">{why2d}</p>
-          {software && <button type="button" onClick={() => { setSoftware(false); setTier("laptop"); setMode("3d"); }} className={cx("mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-green/50 px-5 text-sm text-green hover:bg-green/10")}><Icon name="explore" size={16} />Start the 3D world anyway</button>}
+          {software && <button type="button" onClick={() => { setSoftware(false); setTier("laptop"); setMode("3d"); }} className={cx("mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-green/50 px-5 text-sm text-green hover:bg-green/10")}><Icon name="explore" size={16} />Start the 3D world anyway</button>}
           <p className="mt-3 text-sm text-white/60">{d.external
             ? <a href={d.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Open on LinkedIn</a>
             : <Link to={d.href} className="underline underline-offset-4">Read the full page</Link>}</p>

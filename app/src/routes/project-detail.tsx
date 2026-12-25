@@ -59,7 +59,7 @@ export default function ProjectDetail() {
           <dl className="mt-4 grid gap-x-10 border-t border-line-soft md:grid-cols-2" data-testid="project-brief">
             {([["Problem", p.brief?.problem ?? p.oneLine], ["My role", p.role], ["Key decision", p.brief?.decision], ["Result or status", p.brief?.result ?? statusText(p.status)]] as const)
               .filter(([, v]) => v).map(([k, v]) => (
-              <div key={k} className="border-b border-line-soft py-5"><dt className="mono-label text-muted">{k}</dt><dd className="mt-2 text-[17px] leading-relaxed text-[#D7DEDA]">{v}</dd></div>
+              <div key={k} className="border-b border-line-soft py-5"><dt className="mono-label text-muted">{k}</dt><dd className="mt-2 text-base leading-relaxed text-ink-soft">{v}</dd></div>
             ))}
           </dl>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -106,7 +106,7 @@ export default function ProjectDetail() {
               {p.highlights.map((h) => (
                 <li key={h.text} className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-4">
                   <span><Pill tone={evidenceTone(h.status)}>{h.status}</Pill></span>
-                  <span className="text-[15px] leading-relaxed text-[#D7DEDA]">{h.text}{" "}
+                  <span className="text-sm leading-relaxed text-ink-soft">{h.text}{" "}
                     {h.sources.map((id) => {
                       const src = source(id), cls = "mono-label text-muted underline underline-offset-4 [overflow-wrap:anywhere] hover:text-ink";
                       if (!src.href) return <span key={id} className="mono-label text-muted">{src.label}</span>;
@@ -120,7 +120,7 @@ export default function ProjectDetail() {
               ))}
             </ul>
             <h3 className="mt-8 font-semibold">What this does not show</h3>
-            <ul className="mt-3 grid gap-2 text-[15px] text-muted">{p.limits.map((l) => <li key={l} className="flex gap-2"><span aria-hidden>–</span>{l}</li>)}</ul>
+            <ul className="mt-3 grid gap-2 text-sm text-muted">{p.limits.map((l) => <li key={l} className="flex gap-2"><span aria-hidden>–</span>{l}</li>)}</ul>
           </section>
 
           <section aria-labelledby="skills-h" className="mb-12">

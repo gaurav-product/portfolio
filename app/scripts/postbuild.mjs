@@ -31,10 +31,14 @@ const routes = pages.map((p) => (p === "/" ? "/" : p.replace(/\/$/, ""))).sort()
 // The stylesheet is the only render-blocking request, but React emits ~15 modulepreload hints
 // ahead of it in <head>, so on slow links it queues behind the scripts. A preload hint at the very
 // top of <head> starts it first. React 19 skips unknown tags in <head> during hydration.
-// The display face (Space Grotesk 500/700: every h1 and the hero line) is preloaded too. Found from
-// the font CSS, it arrives late on slow links and the swap re-wraps the heading, pushing the page
-// down (measured: 0.01–0.08 CLS on the phone homepage). Latin subset only; ~2 × 20 KB.
-const FONTS = fs.readdirSync(path.join(OUT, "assets")).filter((f) => /^space-grotesk-latin-(500|700)-normal-.*\.woff2$/.test(f));
+// Hanken Grotesk (every heading and line of text, 23 KB) is preloaded too: found from the font CSS
+// it arrives late on slow links and the swap re-wraps headings. Newsreader (paper text, 40 KB) only
+// where paper is in the first view: Home's research note. Mukta loads only when Hindi is on screen.
+const ASSET_FILES = fs.readdirSync(path.join(OUT, "assets"));
+const pick = (re) => ASSET_FILES.filter((f) => re.test(f));
+const FONTS = pick(/^hanken-grotesk-latin-.*\.woff2$/);
+const PAPER_FIRST_VIEW = new Set(["/"]);
+const PAPER_FONTS = pick(/^newsreader-display-latin-.*\.woff2$/);
 let hinted = 0;
 for (const p of pages) {
   const file = path.join(OUT, p, "index.html");
@@ -44,7 +48,7 @@ for (const p of pages) {
   if (!css.length) continue;
   const assets = css[0].slice(0, css[0].lastIndexOf("assets/") + "assets/".length); // keeps BASE_PATH
   const hint = css.map((h) => `<link rel="preload" as="style" href="${h}" data-css-hint=""/>`).join("")
-    + FONTS.map((f) => `<link rel="preload" as="font" type="font/woff2" href="${assets}${f}" crossorigin=""/>`).join("");
+    + [...FONTS, ...(PAPER_FIRST_VIEW.has(p) ? PAPER_FONTS : [])].map((f) => `<link rel="preload" as="font" type="font/woff2" href="${assets}${f}" crossorigin=""/>`).join("");
   // Drop React Router's modulepreload hints. On a slow phone link they are ~180 KB of high-priority
   // script that competes with the stylesheet, so first paint waits for them (Lighthouse mobile LCP
   // 3.0 s with them, 1.7 s without). Every page is prerendered and readable without JavaScript;

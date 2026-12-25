@@ -41,10 +41,10 @@ export function IntroFilm() {
     // data-oz-avoid: Oz steps aside (phones) and holds its greeting (all sizes) rather than cover the player's
     // controls; on desktop the right margin keeps the player clear of Oz's resting spot
     <figure data-oz-avoid className="relative mx-auto w-full max-w-[340px] lg:mr-20 lg:max-w-[360px]">
-      <div className="hero-glow rounded-[28px] border border-line bg-surface p-2 shadow-[0_0_0_1px_rgb(0_0_0/.4),0_30px_80px_-30px_rgb(0_0_0/.8)]">
+      <div className="hero-glow rounded-xl border border-line bg-surface p-2 shadow-[0_0_0_1px_rgb(0_0_0/.4),0_30px_80px_-30px_rgb(0_0_0/.8)]">
         <video
           data-testid="intro-video"
-          className="block aspect-[9/16] w-full rounded-[20px] bg-black object-contain"
+          className="block aspect-[9/16] w-full rounded-xl bg-black object-contain"
           width={FILM.width} height={FILM.height}
           controls playsInline preload="none" poster={asset(FILM.poster)}
           aria-label={`Gaurav.OS introduction film, ${FILM.duration}`}
