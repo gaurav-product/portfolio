@@ -14,7 +14,7 @@ const Scene = lazy(() => import("./Scene"));
 
 /**
  * One 3D world (a project building, The Teardown workshop or a concept hall),
- * wherever it lives: /worlds/<slug>, /writing/the-teardown or /ventures/<slug>/world.
+ * wherever it lives: /worlds/<slug>, /writing/the-teardown/3d or /ventures/<slug>/world.
  * The building, panels and case-study panel are the same as before; only the
  * route and the back target (`d.back`) are configurable.
  */

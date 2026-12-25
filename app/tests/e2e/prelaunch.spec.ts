@@ -173,13 +173,14 @@ test.describe("pages", () => {
 
   test("newsletter: a dated, self-reported snapshot with its source — never presented as live", async ({ page }) => {
     await page.goto("/about");
+    await page.getByTestId("about-more").locator(":scope > summary").click(); // the lower sections are folded under "Show more"
     const n = page.getByTestId("newsletter").first();
     const s = newsletter.snapshot; // the one source: content/newsletter.ts
     await expect(n.getByTestId("newsletter-stats")).toContainText(String(s.subscribers));
     await expect(n.getByTestId("newsletter-stats")).toContainText(`+${s.newLast7Days}`);
     await expect(n.getByTestId("newsletter-stats")).toContainText(String(s.editions));
-    await expect(n.getByTestId("newsletter-latest")).toContainText(s.latestTopic);
-    await expect(n.getByTestId("newsletter-latest")).toContainText(s.latestPublished);
+    await expect(n.getByTestId("newsletter-latest")).toContainText(s.latest.title);
+    await expect(n.getByTestId("newsletter-latest")).toContainText(s.latest.date);
     await expect(n.getByTestId("newsletter-source")).toContainText(`as of ${s.asOf}`);
     await expect(n.getByTestId("newsletter-source")).toContainText("Self-reported");
     await expect(n.getByTestId("newsletter-source")).toContainText("not a live feed");
@@ -190,6 +191,7 @@ test.describe("pages", () => {
   test("social accounts: every one is a named link in the footer, on Contact and on About (from the one list)", async ({ page }) => {
     for (const path of ["/contact", "/about"]) {
       await page.goto(path);
+      if (path === "/about") await page.getByTestId("about-more").locator(":scope > summary").click(); // the lower sections are folded under "Show more"
       const footer = page.getByRole("contentinfo");
       const main = page.getByRole("main");
       for (const s of profile.social) {

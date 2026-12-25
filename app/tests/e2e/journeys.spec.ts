@@ -269,3 +269,46 @@ test("Home work pieces on phones: Result shows, Problem and What I did are one t
   await more.locator("summary").click();
   await expect(more.getByText("Problem", { exact: true })).toBeVisible();
 });
+
+test("The Teardown page: count with its date, latest edition, three to start with, Subscribe, and the 3D link", async ({ page }) => {
+  await page.goto("/writing/the-teardown");
+  await expect(page.getByTestId("teardown-count")).toContainText("852 subscribers and 15 editions, on 25 Dec 2026");
+  const latest = page.getByTestId("teardown-latest").getByRole("link");
+  await expect(latest).toContainText("1% of What? The Problem With ChatGPT's New Shared Limit");
+  await expect(latest).toContainText("21 Dec 2026");
+  await expect(latest).toHaveAttribute("href", "https://www.linkedin.com/pulse/1-what-problem-chatgpts-new-shared-limit-gaurav-singh-w8guc/");
+  await expect(page.getByTestId("teardown-start").getByRole("link")).toHaveCount(3);
+  await expect(page.getByRole("link", { name: /Subscribe/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "See the workshop in 3D" })).toHaveAttribute("href", "/writing/the-teardown/3d");
+  await expect(page.locator("body")).not.toContainText("about 22 Dec");
+});
+
+test("About: five-part story on one line, Gaurav's photo, folded detail opens from a link", async ({ page }) => {
+  await page.goto("/about");
+  await expect(page.getByTestId("story-stop")).toHaveCount(5);
+  await expect(page.getByTestId("about-story")).toContainText("I can join immediately.");
+  await expect(page.getByTestId("about-photo")).toHaveAttribute("alt", "Photo of Gaurav Singh");
+  expect(await page.getByTestId("about-photo").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  await page.goto("/about#certifications");
+  await expect(page.locator("#certifications")).toBeVisible();
+});
+
+test("AI Lab: What failed comes second, with sources; older detail behind See more", async ({ page }) => {
+  await page.goto("/ai-lab");
+  const failed = page.getByTestId("ai-failed");
+  await expect(failed.getByRole("heading", { name: "What failed, and what I changed" })).toBeVisible();
+  await expect(page.getByTestId("ai-failure")).toHaveCount(3);
+  await expect(failed).toContainText("37 of 42");
+  await expect(failed).toContainText("No doctor has reviewed GharGyaan or SehatBench.");
+  const built = (await page.locator("section[aria-labelledby=gg]").boundingBox())!, f = (await failed.boundingBox())!;
+  expect(built.y).toBeLessThan(f.y);
+  await expect(page.getByText("Disclose the misses")).toHaveCount(0);
+  await expect(page.getByTestId("ai-more")).not.toHaveAttribute("open", "");
+});
+
+test("Recruiter: joining, three proofs, and Make this page about your job", async ({ page }) => {
+  await page.goto("/recruiter");
+  await expect(page.getByTestId("recruiter-joining")).toContainText("Can join immediately");
+  await expect(page.getByRole("link", { name: "Make this page about your job" })).toHaveAttribute("href", "/fit");
+  await expect(page.locator("section[aria-labelledby=proj-h] > ol > li")).toHaveCount(3);
+});

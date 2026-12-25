@@ -61,8 +61,8 @@ const PAGES: { keys: RegExp; to: string; label: string; also?: GuideLink }[] = [
   { keys: /\bexplore( mode)?\b|\b3d\b|\bcity\b/i, to: "/explore", label: "Explore Mode" },
   { keys: /\bskills?\b/i, to: "/skills", label: "Skills library" },
   { keys: /\bproduct thinking\b|\btools?\b/i, to: "/product-thinking", label: "Product Thinking" },
-  { keys: /\b(newsletter|teardown)\b.*\b3d\b|\b3d\b.*\b(newsletter|teardown)\b/i, to: "/writing/the-teardown", label: `${newsletter.name} in 3D` },
-  { keys: /\bnewsletter\b|\bteardown\b/i, to: "/about#writing-h", label: newsletter.name, also: { label: "See it in 3D", to: "/writing/the-teardown", action: true } },
+  { keys: /\b(newsletter|teardown)\b.*\b3d\b|\b3d\b.*\b(newsletter|teardown)\b/i, to: "/writing/the-teardown/3d", label: `${newsletter.name} in 3D` },
+  { keys: /\bnewsletter\b|\bteardown\b/i, to: "/writing/the-teardown", label: newsletter.name, also: { label: "See it in 3D", to: "/writing/the-teardown/3d", action: true } },
 ];
 const NAV_VERB = /\b(open|go to|goto|take me|show me|navigate|le chalo|le chaliye|kholo|khol do|dikhao|dikhaiye)\b|खोलो|दिखाओ|ले चलो/i;
 

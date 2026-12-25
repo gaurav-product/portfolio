@@ -312,6 +312,7 @@ test.describe("library pages", () => {
 
   test("about: education, certifications and professional learning are separate sections", async ({ page }) => {
     await page.goto("/about");
+    await page.getByTestId("about-more").locator(":scope > summary").click(); // the lower sections are folded under "Show more"
     await expect(page.locator("#education")).toBeVisible();
     await expect(page.locator("#certifications")).toBeVisible();
     await expect(page.locator("#learning")).toBeAttached();

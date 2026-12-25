@@ -65,8 +65,8 @@ describe("3D worlds", () => {
     for (const w of worlds) { expect(w.worldPath).toBe(`/worlds/${w.slug}`); expect(w.back.to).toBe("/worlds"); }
   });
   it("The Teardown and both concepts keep their 3D worlds at their own routes", () => {
-    expect(teardownWorld.worldPath).toBe("/writing/the-teardown");
-    expect(teardownWorld.back.to).toBe("/about#writing-h");
+    expect(teardownWorld.worldPath).toBe("/writing/the-teardown/3d");
+    expect(teardownWorld.back.to).toBe("/writing/the-teardown");
     expect(ventureWorlds.map((v) => v.worldPath).sort()).toEqual(["/ventures/interview-radar/world", "/ventures/repass/world"]);
     for (const v of ventureWorlds) expect(v.back.to).toBe(`/ventures/${v.slug}`);
     expect(destinations.length).toBe(10);
@@ -99,7 +99,7 @@ describe("3D worlds", () => {
 describe("routes and redirects", () => {
   const paths = staticPaths();
   it("prerenders the Earth, the hub, every world and every concept", () => {
-    for (const p of ["/universe", "/worlds", "/writing/the-teardown", "/ventures", "/atlas", "/explore/city"]) expect(paths).toContain(p);
+    for (const p of ["/universe", "/worlds", "/writing/the-teardown", "/writing/the-teardown/3d", "/ventures", "/atlas", "/explore/city"]) expect(paths).toContain(p);
     for (const d of destinations) expect(paths).toContain(d.worldPath);
     for (const v of ventures) expect(paths).toContain(`/ventures/${v.slug}`);
   });
@@ -107,7 +107,7 @@ describe("routes and redirects", () => {
     expect(Object.keys(UNIVERSE_REDIRECTS).sort()).toEqual([...destinations.map((d) => d.slug), "90-day-case-studies"].sort());
     for (const [slug, to] of Object.entries(UNIVERSE_REDIRECTS)) { expect(paths).toContain(`/universe/${slug}`); expect(paths.includes(to.split(/[#?]/)[0])).toBe(true); }
     expect(UNIVERSE_REDIRECTS["careconnect"]).toBe("/worlds/careconnect");
-    expect(UNIVERSE_REDIRECTS["the-teardown"]).toBe("/writing/the-teardown");
+    expect(UNIVERSE_REDIRECTS["the-teardown"]).toBe("/writing/the-teardown/3d");
     expect(UNIVERSE_REDIRECTS["repass"]).toBe("/ventures/repass/world");
     expect(UNIVERSE_REDIRECTS["90-day-case-studies"]).toBe("/universe?at=earth");
   });
@@ -124,7 +124,8 @@ describe("routes and redirects", () => {
     for (const d of destinations) expect(["pavilion", "retreat", "campus", "house", "tower", "facility", "station", "workshop", "command", "hall"]).toContain(d.building.archetype);
   });
   it("full-screen mode covers the Earth and the worlds, not the hub or concept pages", () => {
-    for (const p of ["/universe", "/universe/repass", "/worlds/nexus", "/writing/the-teardown", "/ventures/repass/world"]) expect(isImmersive(p)).toBe(true);
+    for (const p of ["/universe", "/universe/repass", "/worlds/nexus", "/writing/the-teardown/3d", "/ventures/repass/world"]) expect(isImmersive(p)).toBe(true);
+    expect(isImmersive("/writing/the-teardown")).toBe(false); // the newsletter page itself is a paper page
     for (const p of ["/worlds", "/ventures", "/ventures/repass", "/projects", "/", "/about"]) expect(isImmersive(p)).toBe(false);
     expect(project3dPath("careconnect")).toBe("/worlds/careconnect");
     expect(project3dPath("90-day-case-studies")).toBe("/universe?at=earth");

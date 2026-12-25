@@ -29,12 +29,13 @@ export default function Recruiter() {
           <p className="eyebrow mb-4">Recruiter Mode · 30-second overview</p>
           <h1 className="text-5xl font-bold leading-[1.04] sm:text-6xl">{profile.name}</h1>
           <p className="mt-4 font-display text-xl text-ink">{profile.cvHeadline}</p>
-          <p className="mt-2 text-muted">{profile.location} · {profile.availability}</p>
+          <p className="mt-2 text-muted" data-testid="recruiter-joining">{profile.location} · Can join immediately · {profile.availability}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <ButtonLink to={cv} download="Gaurav-Kumar-Singh-CV.pdf" variant="primary" icon="download" onClick={() => track("cv_downloaded", { from: "recruiter" })}>Download CV</ButtonLink>
           <ButtonLink to={`mailto:${profile.contact.email}`} icon="mail" onClick={() => track("contact_click", { via: "email" })}>Email</ButtonLink>
           <ButtonLink to={profile.contact.linkedin} external icon="linkedin">LinkedIn</ButtonLink>
+          <ButtonLink to="/fit" icon="arrow">Make this page about your job</ButtonLink>
         </div>
       </header>
 
@@ -76,9 +77,9 @@ export default function Recruiter() {
       </section>
 
       <section aria-labelledby="proj-h" className="mt-10">
-        <h2 id="proj-h" className="label mb-4">Featured projects — ordered for “{lens.label}”</h2>
+        <h2 id="proj-h" className="label mb-4">Three proofs — ordered for “{lens.label}”</h2>
         <ol className="grid gap-3">
-          {ordered.map((p, i) => (
+          {ordered.slice(0, 3).map((p, i) => (
             <li key={p.slug}><Link to={`/projects/${p.slug}`} className="card card-link grid gap-2 p-5 sm:grid-cols-[32px_1fr_auto] sm:items-center">
               <span className="tabular-nums text-sm text-dim">{String(i + 1).padStart(2, "0")}</span>
               <span><span className="font-medium">{p.name}</span> <span className="text-muted">— {p.subtitle}</span><span className="block text-sm text-dim">{p.kindLabel} · {p.role} · {p.period}</span>{detail && <span className="mt-1 block text-sm text-ink-soft">{p.oneLine}</span>}</span>
@@ -86,6 +87,18 @@ export default function Recruiter() {
             </Link></li>
           ))}
         </ol>
+        <details className="group mt-3" data-testid="recruiter-more-projects">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-ink underline underline-offset-4">See all {ordered.length} projects</summary>
+          <ol className="mt-3 grid gap-3">
+            {ordered.slice(3).map((p, i) => (
+              <li key={p.slug}><Link to={`/projects/${p.slug}`} className="card card-link grid gap-2 p-5 sm:grid-cols-[32px_1fr_auto] sm:items-center">
+                <span className="tabular-nums text-sm text-dim">{String(i + 4).padStart(2, "0")}</span>
+                <span><span className="font-medium">{p.name}</span> <span className="text-muted">— {p.subtitle}</span><span className="block text-sm text-dim">{p.kindLabel} · {p.role} · {p.period}</span>{detail && <span className="mt-1 block text-sm text-ink-soft">{p.oneLine}</span>}</span>
+                <Pill tone={statusTone(p.status)}>{p.status}</Pill>
+              </Link></li>
+            ))}
+          </ol>
+        </details>
       </section>
 
       <div className="mt-8 flex justify-center">

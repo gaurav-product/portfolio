@@ -1,5 +1,6 @@
 import { Icon } from "~/components/Icon";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
+import { useEffect, useRef } from "react";
 import { profile } from "~/content/profile";
 import { education, certificationGroups, certificationCount, writing, tools, topCertificates } from "~/content/experience";
 import { NewsletterFeature } from "~/components/Newsletter";
@@ -13,6 +14,7 @@ import { CinematicImage, heroArt } from "~/components/CinematicImage";
 import { NowGrid } from "~/components/NowGrid";
 import { NOW_UPDATED } from "~/content/now";
 import { learningByBuilding } from "~/content/experience";
+import { STORY } from "~/content/story";
 
 export const meta = () => seo("About", `About ${profile.name}: background, education, certifications and how evidence is labelled on this site.`, "/about");
 
@@ -45,6 +47,13 @@ function CertSummary() {
 }
 
 export default function About() {
+  const moreRef = useRef<HTMLDetailsElement>(null);
+  const { hash } = useLocation();
+  // a link such as /about#certifications or #writing-h opens the folded panel and scrolls to the section
+  useEffect(() => {
+    const el = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (el && moreRef.current?.contains(el)) { moreRef.current.open = true; requestAnimationFrame(() => el.scrollIntoView()); }
+  }, [hash]);
   return (
     <>
       <PageHero {...heroArt("render-about")} eyebrow="About" title="Behavioural research first. Product second. AI where it earns its place."
@@ -56,6 +65,28 @@ export default function About() {
         </div>
       </PageHero>
       <Container className="grid gap-16 py-16">
+        {/* My story in five short parts (Gaurav's own words): one drawn line with five stops */}
+        <section aria-labelledby="story-h" id="story" data-testid="about-story">
+          <div className="grid gap-10 lg:grid-cols-[1fr_18rem] lg:items-start">
+          <div>
+          <h2 id="story-h" className="text-3xl font-semibold tracking-tight">My story in five parts</h2>
+          <ol className="relative mt-8 grid gap-9 pl-9 before:absolute before:bottom-2 before:left-[7px] before:top-2 before:w-0.5 before:rounded-full before:bg-ink" data-testid="story-line">
+            {STORY.map((p, i) => (
+              <li key={p.id} className="relative" data-testid="story-stop">
+                <span aria-hidden className={cx("absolute -left-9 top-1 size-4 rounded-full border-2 border-ink", i === STORY.length - 1 ? "bg-ink" : "bg-paper")} />
+                <h3 className="text-xl font-semibold leading-snug">{i === STORY.length - 1 ? <span className="hl">{p.title}</span> : p.title}</h3>
+                <p className="paper-text mt-2 max-w-2xl text-lg leading-relaxed text-ink-soft">{p.text}</p>
+              </li>
+            ))}
+          </ol>
+          </div>
+          {/* Gaurav's own photo (supplied 25 Dec 2026): resized only, not retouched */}
+          {profile.portrait.src && <img src={asset(profile.portrait.src)} srcSet={`${asset(profile.portrait.src)} 480w, ${asset(profile.portrait.srcLarge)} 960w`}
+            sizes="(min-width: 1024px) 288px, 70vw" width={profile.portrait.width} height={profile.portrait.height} loading="lazy" decoding="async"
+            alt={profile.portrait.alt} data-testid="about-photo" className="w-full max-w-72 rounded-2xl border border-line max-lg:order-first" />}
+          </div>
+        </section>
+
         {/* Now (was its own page, /now, which redirects here) */}
         <section aria-labelledby="now-h" id="now" className="scroll-mt-24" data-testid="about-now">
           <SectionHeader id="now-h" eyebrow={`Now · updated ${NOW_UPDATED}`} title="What I am working on"
@@ -65,12 +96,6 @@ export default function About() {
 
         <section aria-labelledby="question">
           <SectionHeader id="question" eyebrow="The question behind the work" title={legacy.product_question.text} intro={legacy.product_question.note} />
-        </section>
-
-        <section aria-labelledby="how-i-think-h" id="how-i-think">
-          <SectionHeader id="how-i-think-h" eyebrow="How I think" title="Observe → frame → research → hypothesize → build → measure → learn → iterate."
-            intro="The loop I run on every problem. Select a stage to see where it shows up in real work on this site." />
-          <OperatingLoop idPrefix="about-loop" figure={<CinematicImage id="how-i-think" tag sizes="(min-width: 1024px) 460px, 100vw" className="mb-4 overflow-hidden rounded-xl border border-line" />} />
         </section>
 
         <section aria-labelledby="roles">
@@ -93,6 +118,18 @@ export default function About() {
             ))}
           </ol>
         </section>
+
+        {/* Stage 3: About stays short. The rest is folded here, not deleted; a link to one of these sections opens it. */}
+        <details ref={moreRef} className="group border-t border-line pt-6" data-testid="about-more">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden">
+            Show more: how I think, certificates, writing, tools and how claims are labelled <Icon name="down" size={18} className="transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="mt-10 grid gap-20">
+          <section aria-labelledby="how-i-think-h" id="how-i-think">
+            <SectionHeader id="how-i-think-h" eyebrow="How I think" title="Observe → frame → research → hypothesize → build → measure → learn → iterate."
+              intro="The loop I run on every problem. Select a stage to see where it shows up in real work on this site." />
+            <OperatingLoop idPrefix="about-loop" figure={<CinematicImage id="how-i-think" tag sizes="(min-width: 1024px) 460px, 100vw" className="mb-4 overflow-hidden rounded-xl border border-line" />} />
+          </section>
 
         <section aria-labelledby="certifications-h" id="certifications">
           <SectionHeader id="certifications-h" eyebrow="Certifications" title="Top certificates"
@@ -130,7 +167,7 @@ export default function About() {
                   <ul className="grid flex-1 content-start gap-0 px-5 py-2">
                     {items.map((i) => (
                       <li key={i.title} className="grid grid-cols-[1fr_auto] items-start gap-3 border-t border-line-soft py-3 first:border-0">
-                        <span className="text-sm leading-snug text-ink-soft">{i.url ? <a href={i.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{i.title}</a> : i.title}</span>
+                        <span className="flex items-start gap-3 text-sm leading-snug text-ink-soft">{i.badge && <img src={asset(i.badge)} alt={`${c.issuer} badge: ${i.title}`} width={48} height={48} loading="lazy" className="size-12 shrink-0" />}<span>{i.url ? <a href={i.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{i.title}</a> : i.title}</span></span>
                         <span className={cx("mt-0.5 whitespace-nowrap rounded-lg border px-2 py-0.5 tabular-nums text-sm", i.date ? "border-line text-muted" : "border-dashed border-line text-dim")}>{i.date ?? "Date not stated"}</span>
                       </li>
                     ))}
@@ -160,7 +197,7 @@ export default function About() {
         <section aria-labelledby="writing-h">
           <SectionHeader id="writing-h" eyebrow="Writing" title="Writing and research" />
           <div className="mb-6"><NewsletterFeature headingLevel={3} /></div>
-          <p className="mb-6"><ButtonLink to="/writing/the-teardown" icon="explore">See it in 3D</ButtonLink> <span className="ml-2 text-sm text-dim">The Teardown's workshop: the brand artwork and the newsletter, in a small 3D scene.</span></p>
+          <p className="mb-6"><ButtonLink to="/writing/the-teardown" icon="arrow">Open The Teardown</ButtonLink> <span className="ml-2 text-sm text-dim">The latest edition, three to start with, and the subscriber count.</span></p>
           <ul className="divide-y divide-line border-y border-line">
             {/* The Teardown is already featured just above (NewsletterFeature); list only the other writing */}
             {writing.filter((w) => w.title !== newsletter.name).map((w) => (
@@ -198,6 +235,8 @@ export default function About() {
           <SectionHeader id="credits-h" eyebrow="Credits" title="Third-party assets" />
           <p className="max-w-3xl text-muted">The 3D Earth of case studies uses textures by <a href={EARTH_CREDIT.href} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">Solar System Scope</a>, licensed <a href={EARTH_CREDIT.license} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">CC BY 4.0</a> and based on NASA imagery, as distributed with three.js; resized for the web. All sound is synthesised in the browser and original.</p>
         </section>
+          </div>
+        </details>
       </Container>
     </>
   );

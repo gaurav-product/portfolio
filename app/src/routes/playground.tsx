@@ -13,6 +13,7 @@ const ITEMS = [
   { to: "/universe", name: "Solar system", line: `Gaurav.OS at the centre, one planet per project, and the Earth holding all ${corpus.counts.written} daily case studies.` },
   { to: "/worlds", name: "Project worlds", line: `${worlds.length} projects, each as a 3D building with its screenshots and case study floor by floor.` },
   { to: "/explore", name: "3D city", line: "Six districts, from Product Leadership to AI & Safety, each opening real pages of this site." },
+  { to: "/writing/the-teardown/3d", name: "The Teardown workshop", line: "The newsletter as a 3D workshop, with its editions on the walls." },
   { to: "/tour", name: "Guided tour", line: "Eight stages through the work; plays on its own or step by step." },
 ] as const;
 

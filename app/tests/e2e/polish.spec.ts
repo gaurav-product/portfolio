@@ -59,6 +59,7 @@ test("a study image deleted at its source is replaced by a plain note, not a bro
 
 test("About: evidence section is labelled by its heading and The Teardown is not listed twice", async ({ page }) => {
   await page.goto("/about");
+  await page.getByTestId("about-more").locator(":scope > summary").click(); // the lower sections are folded under "Show more"
   await expect(page.getByRole("region", { name: "How claims are labelled" })).toBeVisible();
   await expect(page.locator("#writing-h ~ ul li", { hasText: "The Teardown" })).toHaveCount(0);
 });

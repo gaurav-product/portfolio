@@ -4,7 +4,6 @@
  *
  *  - site/content.js  -> src/data/generated/legacy.json   (lab notes, loop, challenges, experiments…)
  *  - site/corpus.js   -> src/data/generated/corpus.json   (the generated 90-day corpus, slimmed)
- *  - docs/media       -> public/media                     (intro film + poster, not committed twice)
  *  - brand/assets     -> public/brand                     (the approved SVG library)
  *
  * Every correction applied to legacy wording is listed in CORRECTIONS with the

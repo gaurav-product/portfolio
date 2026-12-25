@@ -107,11 +107,12 @@ export const education = [
  *  date only. A credential link appears only where the owner has supplied its URL —
  *  none has been supplied yet, so none is shown; no credential IDs are invented.
  *  The generic "Qualcomm AI Upskilling" entry is now listed as its two certificates. */
-export interface Certification { title: string; date?: string; url?: string }
+/** badge: the issuer's own badge image for that certificate, supplied by Gaurav (shown beside it) */
+export interface Certification { title: string; date?: string; url?: string; badge?: string }
 export interface CertificationGroup { issuer: string; logo?: string; items: Certification[] }
 export const certificationGroups: CertificationGroup[] = [
   { issuer: "Qualcomm", logo: "/brand/issuers/qualcomm.svg", items: [
-    { title: "AI Upskilling Certificate: Technical Foundations", date: "Aug 2026" },
+    { title: "AI Upskilling Certificate: Technical Foundations", date: "Aug 2026", badge: "/brand/issuers/qualcomm-ai-upskilling-technical-foundations.webp" },
     { title: "AI Upskilling Certificate: Hands-On Development from Model to App", date: "Aug 2026" },
   ] },
   { issuer: "Anthropic", logo: "/brand/issuers/anthropic.svg", items: [
