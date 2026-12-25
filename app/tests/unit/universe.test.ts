@@ -73,7 +73,7 @@ describe("3D worlds", () => {
   });
   it("statuses come from the content modules, unchanged", () => {
     for (const w of worlds) expect(w.status).toBe(projects.find((p) => p.slug === w.slug)!.status);
-    for (const d of ventureWorlds) expect(d.statusLabel).toBe("Concept in development");
+    for (const d of ventureWorlds) expect(d.statusLabel).toBe("Concept, not built");
   });
   it("concepts are never shown as built: amber, no screenshots, labelled concept visuals", () => {
     for (const d of ventureWorlds) {

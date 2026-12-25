@@ -14,7 +14,7 @@ export { NAV, TOOLS } from "./nav";
 
 export const STATIC_PAGES = [
   "/", "/about", "/experience", "/projects", "/case-studies", "/product-thinking", "/skills",
-  "/atlas", "/ai-lab", "/ask", "/lab-notes", "/contact", "/recruiter", "/fit", "/explore", "/explore/city", "/tour", "/universe", "/worlds", "/writing/the-teardown", "/ventures", "/cv", "/search",
+  "/atlas", "/ai-lab", "/ask", "/lab-notes", "/contact", "/recruiter", "/fit", "/explore", "/explore/city", "/tour", "/playground", "/universe", "/worlds", "/writing/the-teardown", "/ventures", "/cv", "/search",
 ];
 
 export function staticPaths(): string[] {

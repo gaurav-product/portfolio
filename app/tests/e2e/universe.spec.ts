@@ -207,7 +207,7 @@ test("The Teardown and the concepts keep their 3D worlds at their own routes, la
   for (const [slug, name] of [["interview-radar", "Interview Radar"], ["repass", "Repass"]]) {
     await page.goto(`/ventures/${slug}/world`);
     const panel = page.getByTestId("case-panel");
-    await expect(panel).toContainText("Concept in development");
+    await expect(panel).toContainText("Concept, not built");
     await expect(panel).toContainText(/Not built, not launched and not validated/);
     await expect(panel.getByRole("heading", { level: 1 })).toHaveText(name);
     await expect(page.getByTestId("world-back")).toHaveAttribute("href", `/ventures/${slug}`);

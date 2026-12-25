@@ -87,7 +87,8 @@ describe("referential integrity", () => {
     expect(new Set(corpus.studies.map((s) => s.day)).size).toBe(90);
   });
   it("prerenders one route per project, role, skill, tool, study, note, venture, world and old universe address", () => {
-    expect(paths.size).toBe(25 + ventures.length + worlds.length + ventureWorlds.length + Object.keys(UNIVERSE_REDIRECTS).length + projects.length + experience.length + Object.keys(OLD_ROLE_REDIRECTS).length + capabilities.length + TOOLS.length + corpus.studies.length + legacy.lab_notes.length + districts.length);
+    // 26 static pages (STATIC_PAGES, Playground included; /research and /now are counted as moved pages)
+    expect(paths.size).toBe(26 + ventures.length + worlds.length + ventureWorlds.length + Object.keys(UNIVERSE_REDIRECTS).length + projects.length + experience.length + Object.keys(OLD_ROLE_REDIRECTS).length + capabilities.length + TOOLS.length + corpus.studies.length + legacy.lab_notes.length + districts.length);
   });
 });
 

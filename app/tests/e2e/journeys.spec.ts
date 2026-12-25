@@ -232,3 +232,18 @@ test("merged pages: /research and /now move on, keeping filters; every study kee
   const nav = await page.getByRole("navigation", { name: /main|primary/i }).first().getByRole("link").allTextContents();
   expect(nav.join("|")).not.toMatch(/\bNow\b/);
 });
+
+test("footer: one Playground link holds the 3D pages; Lab Notes drafts are out of the menus", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.getByRole("navigation", { name: "Footer" });
+  await expect(footer.getByRole("link", { name: "Playground" })).toBeVisible();
+  await expect(footer.getByRole("link", { name: /Lab Notes|Explore in 3D/ })).toHaveCount(0);
+  await footer.getByRole("link", { name: "Playground" }).click();
+  await expect(page).toHaveURL(/\/playground$/);
+  const list = page.getByTestId("playground-list");
+  for (const href of ["/universe", "/worlds", "/explore", "/tour"]) await expect(list.locator(`a[href$="${href}"]`)).toHaveCount(1);
+  await expect(page.locator('a[href*="/districts/"]')).toHaveCount(6);
+  await page.goto("/lab-notes");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expect(page.getByText("Draft", { exact: false }).first()).toBeVisible();
+});

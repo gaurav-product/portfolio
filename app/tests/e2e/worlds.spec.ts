@@ -37,8 +37,8 @@ const WORLDS = [
   { url: "/worlds/nexus", name: "Nexus", status: "Prototype · demo mode", back: "/worlds" },
   { url: "/worlds/rupee-radar", name: "RupeeRadar", status: "Prototype · not deployed", back: "/worlds" },
   { url: "/writing/the-teardown", name: "The Teardown", status: "Product teardowns · newsletter", back: "/about#writing-h" },
-  { url: "/ventures/interview-radar/world", name: "Interview Radar", status: "Concept in development", back: "/ventures/interview-radar" },
-  { url: "/ventures/repass/world", name: "Repass", status: "Concept in development", back: "/ventures/repass" },
+  { url: "/ventures/interview-radar/world", name: "Interview Radar", status: "Concept, not built", back: "/ventures/interview-radar" },
+  { url: "/ventures/repass/world", name: "Repass", status: "Concept, not built", back: "/ventures/repass" },
 ];
 const errorsOf = (page: Page) => { const e: string[] = []; page.on("pageerror", (x) => e.push(x.message)); page.on("console", (m) => { if (m.type() === "error") e.push(m.text()); }); return e; };
 

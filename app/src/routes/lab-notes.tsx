@@ -4,7 +4,8 @@ import { Link } from "react-router";
 import { legacy } from "~/content/data";
 import { PageHero, Container, Pill, cx } from "~/components/ui";
 import { seo } from "~/lib/meta";
-export const meta = () => seo("Lab Notes", legacy.lab_config.subtitle, "/lab-notes");
+// every note is an unpublished draft, so the page is out of the menus, search and the sitemap (noindex)
+export const meta = () => [...seo("Lab Notes", legacy.lab_config.subtitle, "/lab-notes"), { name: "robots", content: "noindex" }];
 export default function LabNotes() {
   const cats = ["All", ...Array.from(new Set(legacy.lab_notes.map((n) => n.category)))];
   const [cat, setCat] = useState("All");
