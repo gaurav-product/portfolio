@@ -96,7 +96,9 @@ export default function Skills() {
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-lg font-semibold">
             <Icon name="down" size={20} className="transition-transform group-open:rotate-180" />See all skills ({capabilities.length}, with search and filters)
           </summary>
-          <div className="mt-8">
+          {/* built only once opened: the full library is about 2,800 elements, and building it on load cost ~500 ms
+              of blocked main thread on a mid-range phone (Lighthouse, 25 Dec 2026) */}
+          {allOpen && <div className="mt-8">
             <ul className="mb-8 flex flex-wrap gap-2">{counts.map(([s, n]) => <li key={s}><Pill tone={statusPillTone(s)}>{n} · {s}</Pill></li>)}</ul>
         {/* the seven domains: what each holds and how much of it is evidenced */}
         <section aria-labelledby="domains-h" className="mb-10">
@@ -162,7 +164,7 @@ export default function Skills() {
             ))}
           </div>
         )}
-          </div>
+          </div>}
         </details>
       </Container>
     </>
