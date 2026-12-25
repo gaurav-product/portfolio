@@ -290,7 +290,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
         <button type="button" aria-label={open ? "Minimise Oz, the Gaurav.OS AI Guide" : "Open Oz, the Gaurav.OS AI Guide"} aria-expanded={open} aria-controls="oz-panel"
           title="Drag me anywhere · click to chat" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onClick={onClick} onKeyDown={onKeyDown}
-          className={`oz-launch relative block touch-none select-none rounded-full p-1 outline-offset-4 transition-[translate,opacity] duration-300 motion-reduce:transition-none [-webkit-tap-highlight-color:transparent] ${open ? "max-sm:hidden" : ""} ${avoid ? "pointer-events-none translate-x-[calc(100%+24px)] opacity-0" : ""}`}>
+          className={`oz-launch relative block touch-none select-none rounded-full p-1 outline-offset-4 transition-[translate,opacity] duration-[240ms] motion-reduce:transition-none [-webkit-tap-highlight-color:transparent] ${open ? "max-sm:hidden" : ""} ${avoid ? "pointer-events-none translate-x-[calc(100%+24px)] opacity-0" : ""}`}>
           <Oz state={state === "leaving" ? "leaving" : open ? state : drowsy && !bubble ? "sleeping" : "idle"} context={open ? ozContext : null} mood={mood} size={68} />
         </button>
         {open && (

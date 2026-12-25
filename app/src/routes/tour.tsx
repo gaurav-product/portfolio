@@ -205,7 +205,7 @@ export default function Tour() {
       {/* backdrop: one image per stage, crossfaded */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         {STAGES.map((s, n) => (
-          <div key={s.id} className={cx("absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none", n === i ? "opacity-100" : "opacity-0")}>
+          <div key={s.id} className={cx("absolute inset-0 transition-opacity duration-[600ms] motion-reduce:transition-none", n === i ? "opacity-100" : "opacity-0")}>
             {Math.abs(n - i) <= 1 && <CinematicImage id={s.art} decorative sizes="100vw" className="h-full" imgClassName={cx("h-full object-cover", s.art === "gaurav-world-hero" ? "object-[100%_60%]" : "", s.art.startsWith("brand-") ? "opacity-40" : "opacity-55")} />}
           </div>
         ))}

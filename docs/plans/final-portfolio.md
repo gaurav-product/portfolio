@@ -79,10 +79,16 @@ Status key: `[x]` done · `[ ]` open · `[~]` in progress · `[!]` blocked or wa
   `docs/` (not deployed) still has the old title, and deleting it needs a yes.
 
 ### Stage 2 (section 3 + add-on): the look, then STOP
-- [ ] 2.1 One paper scene (Three.js: one camera, one light, one material; only the object changes), saved as still
+- [x] 2.1 One paper scene (Three.js: one camera, one light, one material; only the object changes), saved as still
   images with Playwright. The script stays in the repo as a build tool and never ships. AVIF and WebP, up to
   150 KB on desktop and 60 KB on phones; only the current page's image loads; contrast measured at the
   brightest point under text.
+  Done: `scripts/paper-scenes/` + `scripts/build-paper-scenes.mjs` (build tool; WebP in ImageMagick, AVIF via
+  Pillow when `PAPER_PYTHON` is set). Six objects: work stack, experience strip, case-study files, AI Lab punched
+  sheet, contact envelope, try-my-products folded screen (dark). Every file is under 10 KB. The picture's paper is
+  exactly #F4F7F4, so text sits on plain paper; the object stays in the right 45%. Used on Experience, Research,
+  Case studies, AI Lab and Contact. The dark 3D renders no longer appear on paper headers (files kept; deleting
+  them needs Gaurav's yes). Work and Try scenes wait for their pages (Stage 3 and Stage 5).
 - [x] 2.0 **(add-on)** Fonts: self-host Hanken Grotesk (preload everywhere), Newsreader (paper text only;
   preload only where paper is in the first view), Mukta (Hindi only, `unicode-range`), with size-matched
   fallbacks and licence files. Remove Inter and Space Grotesk everywhere (also `Oz.tsx`, `explore/Scene.tsx`,
@@ -115,9 +121,12 @@ Status key: `[x]` done · `[ ]` open · `[~]` in progress · `[!]` blocked or wa
 
 **Stage 2 result so far (25 Dec 2026).** Fonts on Home 87 → 62 KB (Hanken 23 KB + Newsreader 39 KB; Plex Mono
 no longer loads on reading pages). Text styles on Home 32 → 9, Experience 18 → 8, Work 18 → 8. No text under 15 px.
-Still to do in Stage 2: 2.1 paper pictures (the 3D picture heroes sit on black until then), 2.3 menu (waits for
+Also done in 2.2: content width 1280 px at most (1200 px of content, 40 px sides; 20 px sides on phones);
+transitions default to 120 ms with the one curve, openings 240 ms, pictures 600 ms.
+Still to do in Stage 2: 2.3 menu (waits for
 the `/demos` page so "Try my products" has its own address), the rest of 2.2 (12-column grid, states, motion),
-₹ and Hindi checks, font layout shift.
+font layout shift. ₹ and the Hindi test words checked: fine. For Stage 3: some content strings are typed in capitals
+(status lines such as "PROFESSIONAL · TEAM PRODUCT", AI Lab pipeline steps); rewrite them in sentence case.
 
 ### Stage 3 (section 4): every page
 - [ ] 3.1 Page by page, with the 390 px length goals: Home 7,500 · Work 7,000 · Project 6,000 · Experience 4,000 ·

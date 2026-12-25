@@ -56,7 +56,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line-soft/80 bg-bg/80 backdrop-blur-xl print:hidden">
-      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center gap-4 px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto flex h-[72px] max-w-[1280px] items-center gap-4 px-5 sm:px-6 lg:px-10">
         <Link to="/" aria-label={`${profile.brand} — home`} className="shrink-0"><Wordmark /></Link>
         <nav aria-label="Primary" className="ml-6 hidden lg:flex items-center">
           {PRIMARY_NAV.map((n) => <NavLink key={n.to} to={n.to} className={navCls}>{n.label}</NavLink>)}

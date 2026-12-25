@@ -45,3 +45,16 @@ for (const [url, tone] of PAGES) {
     expect(r.mainButtons).toEqual([]);
   });
 }
+
+// Paper pictures (2.1): pages with their own paper object show it; no dark 3D render sits on a paper header.
+for (const url of ["/experience", "/research", "/case-studies", "/ai-lab", "/contact"]) {
+  test(`${url} shows its paper scene and no dark render`, async ({ page }) => {
+    await page.goto(url);
+    const img = page.getByTestId("hero-scene").locator("img");
+    await expect(img).toBeVisible();
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
+    expect(await img.evaluate((i: HTMLImageElement) => i.currentSrc)).toMatch(/\/scenes\/[a-z-]+-(800|1600)\.(avif|webp)$/);
+    await expect(page.locator("header [data-cinematic]")).toHaveCount(0);
+    await expect(page.locator("header.tone-dark")).toHaveCount(0);
+  });
+}

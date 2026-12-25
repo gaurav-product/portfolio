@@ -24,10 +24,8 @@ export function CinematicImage({ id, className = "", decorative = false, tag = f
   );
 }
 
-/** Header art for a page: the 3D render beside the title on desktop, a slim banner on phones. */
-export function heroArt(id: string) {
-  return {
-    backdrop: <CinematicImage id={id} decorative sizes="52vw" className="h-full" imgClassName="!object-center" />,
-    mobileArt: <CinematicImage id={id} decorative priority sizes="100vw" className="h-full" imgClassName="h-full object-cover" />,
-  };
+/** Header art for a page. The dark 3D renders do not sit on paper (design add-on: pages without their own
+ *  paper object get paper and light only), so this gives no picture; pages with an object pass `scene`. */
+export function heroArt(_id: string): { backdrop?: React.ReactNode; mobileArt?: React.ReactNode } {
+  return {};
 }

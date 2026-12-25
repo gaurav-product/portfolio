@@ -1,4 +1,3 @@
-import { CinematicImage } from "~/components/CinematicImage";
 import { PageHero, Container } from "~/components/ui";
 import { ExperienceList } from "~/components/ExperienceList";
 import { ASK_TITLE, INTERN_TITLE } from "~/content/roles";
@@ -9,7 +8,7 @@ export const meta = () => seo("Experience", `Experience: ${ASK_TITLE} and ${INTE
 export default function Experience() {
   return (
     <>
-      <PageHero backdrop={<CinematicImage id="professional-experience" decorative sizes="52vw" className="h-full" />} eyebrow="Experience" title="Professional experience" intro="3+ years across research and product, internship included. Independent work since March 2026 is marked as independent, never as a job." />
+      <PageHero scene="experience" eyebrow="Experience" title="Professional experience" intro="3+ years across research and product, internship included. Independent work since March 2026 is marked as independent, never as a job." />
       <Container className="py-16">
         <h2 className="sr-only">Roles, newest first</h2>
         <ExperienceList />

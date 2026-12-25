@@ -178,15 +178,15 @@ export default function Explore() {
                         selected === x.id ? "border-green bg-green text-green-ink font-semibold" : "border-line bg-bg/75 text-ink hover:border-green/60 focus-visible:border-green")}>
                       <Icon name={x.icon} size={16} />
                       {/* the name is always in the accessible name; visually it opens on hover, focus or selection — the world sign carries it otherwise */}
-                      <span className={cx("overflow-hidden transition-[max-width,margin] duration-300", selected === x.id ? "ml-2 max-w-[260px]" : "max-w-0 group-hover:ml-2 group-hover:max-w-[260px] group-focus-visible:ml-2 group-focus-visible:max-w-[260px]")}>{x.name}</span>
+                      <span className={cx("overflow-hidden transition-[max-width,margin] duration-[240ms]", selected === x.id ? "ml-2 max-w-[260px]" : "max-w-0 group-hover:ml-2 group-hover:max-w-[260px] group-focus-visible:ml-2 group-focus-visible:max-w-[260px]")}>{x.name}</span>
                     </button>
                   </li>
                 ))}
               </ul>
             </nav>
             {/* cinematic opening: letterbox bars and a title card while the camera descends */}
-            <div aria-hidden className={cx("letterbox pointer-events-none absolute inset-x-0 top-0 bg-black transition-[height] duration-700", intro && tier === "full" ? "h-[11%]" : "h-0")} />
-            <div aria-hidden className={cx("letterbox pointer-events-none absolute inset-x-0 bottom-0 bg-black transition-[height] duration-700", intro && tier === "full" ? "h-[11%]" : "h-0")} />
+            <div aria-hidden className={cx("letterbox pointer-events-none absolute inset-x-0 top-0 bg-black transition-[height] duration-[600ms]", intro && tier === "full" ? "h-[11%]" : "h-0")} />
+            <div aria-hidden className={cx("letterbox pointer-events-none absolute inset-x-0 bottom-0 bg-black transition-[height] duration-[600ms]", intro && tier === "full" ? "h-[11%]" : "h-0")} />
             {intro && tier === "full" && (
               <div className="intro-card pointer-events-none absolute inset-0 grid place-items-center text-center" aria-hidden>
                 <div>

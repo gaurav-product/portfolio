@@ -252,7 +252,7 @@ export default function Universe() {
 
       {/* hover preview that follows its marker */}
       {mode === "3d" && earth && (
-        <div ref={preview} data-visible="false" aria-hidden className="pointer-events-none absolute left-0 top-0 z-10 w-[250px] opacity-0 transition-opacity duration-200 data-[visible=true]:opacity-100" style={{ marginLeft: 18, marginTop: -40 }}>
+        <div ref={preview} data-visible="false" aria-hidden className="pointer-events-none absolute left-0 top-0 z-10 w-[250px] opacity-0 transition-opacity duration-[240ms] data-[visible=true]:opacity-100" style={{ marginLeft: 18, marginTop: -40 }}>
           {hs && <PreviewCard s={hs} />}
         </div>
       )}

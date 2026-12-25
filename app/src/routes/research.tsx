@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { CinematicImage } from "~/components/CinematicImage";
 import { Link } from "react-router";
 import { useHydratedSearchParams } from "~/lib/useHydratedSearchParams";
 import { corpus } from "~/content/corpus";
@@ -23,7 +22,7 @@ export default function Research() {
     (!q || norm(`${s.company} ${s.title} ${s.summary}`).includes(norm(q)))), [cat, lvl, q, from, to]);
   return (
     <>
-      <PageHero backdrop={<CinematicImage id="research-analytics" decorative sizes="52vw" className="h-full" />} eyebrow="Research library" title={`${corpus.counts.written} product case studies`}
+      <PageHero scene="research" eyebrow="Research library" title={`${corpus.counts.written} product case studies`}
         intro={<>Each study comes straight from <a href={corpus.repo} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">the public repository</a>, checked {corpus.audited}. The evidence label shows how much evidence a study carries, not how good it is.</>}>
         <div className="mt-6 flex flex-wrap gap-3"><ButtonLink to="/universe?at=earth" icon="explore">See all 90 on the 3D Earth</ButtonLink><ButtonLink to="/atlas" icon="arrow">Product Atlas (2D)</ButtonLink></div>
       </PageHero>

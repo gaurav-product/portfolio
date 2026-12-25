@@ -239,7 +239,7 @@ export function WorkIndex() {
   return (
     <section id="p-work" aria-labelledby="p-work-t">
       <div className={"grid-faint"}>
-        <div className="mx-auto max-w-[1440px] px-4 pb-8 pt-12 sm:px-6 lg:px-10 lg:pt-16">
+        <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-12 sm:px-6 lg:px-10 lg:pt-16">
           <h1 id="p-work-t" className={cx("font-display font-bold tracking-[-.03em]", "text-5xl sm:text-6xl")}>Work</h1>
           <p className={cx("mt-4 max-w-[60ch] text-lg leading-relaxed", "text-muted")}>
             {ALL.length} pieces in seven groups. Each says what it is: paid work, a product I'm building, a challenge entry, a take-home assignment or a private tool. <span className="hl">Screenshots are real</span>; where there is none, the cover says why.
@@ -249,7 +249,7 @@ export function WorkIndex() {
 
       <div onPointerEnter={preload} onFocusCapture={preload} className="z-20 border-b border-line-soft bg-bg/85 backdrop-blur-xl sm:sticky sm:top-[64px]">
         {/* one row from sm up: the chips scroll sideways in their own strip, so the sticky bar never grows taller and covers the work */}
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:px-6 lg:px-10">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:px-6 lg:px-10">
           <div role="group" aria-label="Show one group" className="-mx-1 flex min-w-0 flex-1 flex-nowrap gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin] sm:pr-8 sm:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]">
             {chip(null, "All", ALL.length)}
             {PROJECT_GROUPS.map((g) => chip(g.id, g.label, ALL.filter((w) => w.group === g.id).length))}
@@ -268,7 +268,7 @@ export function WorkIndex() {
         </div>
       </div>
 
-      <div ref={listRef} className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+      <div ref={listRef} className="mx-auto max-w-[1280px] px-5 sm:px-6 lg:px-10">
         <p role="status" className="sr-only">{shown.length} of {ALL.length} shown</p>
         {lens && (
           <section aria-labelledby="role-h" className="border-b border-line-soft py-10" data-testid="role-strip">

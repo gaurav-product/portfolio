@@ -66,7 +66,9 @@ test("About: evidence section is labelled by its heading and The Teardown is not
 test("Project worlds uses the full page width and status pills fit their text", async ({ page }) => {
   await page.goto("/worlds");
   const grid = await page.getByTestId("world-cards").first().boundingBox();
-  expect(grid!.x + grid!.width).toBeGreaterThan(1380);
+  // the cards fill the content width: the page is 1280 px wide at most (1200 px of content, design add-on)
+  const vw = page.viewportSize()!.width;
+  expect(grid!.x + grid!.width).toBeGreaterThanOrEqual((vw + Math.min(vw, 1280)) / 2 - 40 - 2);
   const widths = await page.locator("[data-testid=world-cards] li span.rounded-full").evaluateAll((e) => e.map((x) => x.getBoundingClientRect().width));
   for (const w of widths) expect(w).toBeLessThan(260);
 });

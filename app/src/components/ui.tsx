@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import type { ReactNode, ButtonHTMLAttributes } from "react";
 import type { Block, Claim, EvidenceStatus, ProjectStatus } from "~/content/types";
 import { SOURCES } from "~/content/sources";
+import { PaperSceneWide, PaperScenePhone, type SceneId } from "./PaperScene";
 import { Icon, type IconName } from "./Icon";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -9,7 +10,7 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 export function Container({ children, className = "", wide = false }: { children: ReactNode; className?: string; wide?: boolean }) {
   // Narrow containers share the wide container's left edge (aligned with the header) and cap the
   // line length on the right, so every page starts from the same margin.
-  return <div className={cx("mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10", !wide && "lg:pr-[max(2.5rem,calc(min(100vw,1440px)-74.5rem))]", className)}>{children}</div>;
+  return <div className={cx("mx-auto w-full max-w-[1280px] px-5 sm:px-6 lg:px-10", !wide && "lg:pr-[max(2.5rem,calc(min(100vw,1280px)-74.5rem))]", className)}>{children}</div>;
 }
 
 type Variant = "primary" | "secondary" | "ghost";
@@ -77,9 +78,15 @@ export function SectionHeader({ eyebrow, title, intro, id, as: H = "h2", action 
 
 /** Section header. `backdrop` is desktop-only art beside the title; `mobileArt` is a slim banner
  *  above it on phones (pass both via heroArt() for the 3D renders). */
-export function PageHero({ eyebrow, title, intro, children, backdrop, mobileArt }: { eyebrow: string; title: string; intro?: ReactNode; children?: ReactNode; backdrop?: ReactNode; mobileArt?: ReactNode }) {
+export function PageHero({ eyebrow, title, intro, children, backdrop, mobileArt, scene }: { eyebrow: string; title: string; intro?: ReactNode; children?: ReactNode; backdrop?: ReactNode; mobileArt?: ReactNode; scene?: SceneId }) {
   return (
-    <header className={cx("relative overflow-hidden border-b border-line-soft", backdrop ? "tone-dark" : "hero-glow")}>
+    <header className={cx("relative overflow-hidden border-b border-line-soft", backdrop ? "tone-dark" : undefined)}>
+      {scene && (
+        <>
+          <div aria-hidden="true" className="relative aspect-[5/2] max-h-60 overflow-hidden lg:hidden" data-testid="hero-scene-phone"><PaperScenePhone id={scene} /></div>
+          <div aria-hidden="true" className="absolute inset-y-0 right-0 w-[62%] max-lg:hidden" data-testid="hero-scene"><PaperSceneWide id={scene} /></div>
+        </>
+      )}
       {mobileArt && (
         <div aria-hidden="true" className="relative h-44 overflow-hidden sm:h-56 lg:hidden" data-testid="hero-mobile-art">
           {mobileArt}
@@ -94,7 +101,7 @@ export function PageHero({ eyebrow, title, intro, children, backdrop, mobileArt 
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-bg to-transparent" />
         </div>
       )}
-      <Container className="relative py-16 sm:py-24">
+      <Container className={cx("relative py-16 sm:py-24", scene && "lg:[&>*]:max-w-[54%]")}>
         <p className="eyebrow mb-5">{eyebrow}</p>
         <h1 className="max-w-4xl text-5xl font-bold leading-[1.04] sm:text-6xl">{title}</h1>
         {intro && <div className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{intro}</div>}

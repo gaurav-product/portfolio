@@ -44,7 +44,7 @@ export function OperatingLoop({ figure, idPrefix = "loop" }: { figure?: ReactNod
             <circle cx="50" cy="50" r={R} fill="none" stroke="currentColor" className="text-line" strokeWidth=".5" />
             {/* the arc travelled so far: from Observe to the selected stage */}
             <circle cx="50" cy="50" r={R} fill="none" stroke="#B7FF35" strokeWidth=".9" strokeLinecap="round"
-              strokeDasharray={`${(C * stage) / n + 0.01} ${C}`} transform="rotate(-90 50 50)" className="transition-[stroke-dasharray] duration-500 motion-reduce:transition-none" />
+              strokeDasharray={`${(C * stage) / n + 0.01} ${C}`} transform="rotate(-90 50 50)" className="transition-[stroke-dasharray] duration-[600ms] motion-reduce:transition-none" />
             {/* direction of travel */}
             {loop.map((_, i) => { const a = -90 + ((i + 0.5) / n) * 360; return <path key={i} d="M -1 -1.1 L 0.9 0 L -1 1.1" fill="none" stroke="currentColor" strokeWidth=".45" className={i < stage ? "text-green" : "text-dim"} transform={`rotate(${a} 50 50) translate(${50 + R} 50) rotate(90)`} />; })}
           </svg>
@@ -63,7 +63,7 @@ export function OperatingLoop({ figure, idPrefix = "loop" }: { figure?: ReactNod
                 <button key={l.id} role="tab" type="button" id={`${idPrefix}-tab-${l.id}`} aria-selected={on} aria-controls={`${idPrefix}-panel`} tabIndex={on ? 0 : -1}
                   aria-label={LABEL(l.k)} onClick={() => go(i)} style={{ left: `${p.x}%`, top: `${p.y}%` }}
                   className="group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 outline-none">
-                  <span className={cx("grid size-11 place-items-center rounded-lg border transition-[background-color,border-color,box-shadow] duration-300 group-focus-visible:ring-2 group-focus-visible:ring-green sm:size-12",
+                  <span className={cx("grid size-11 place-items-center rounded-lg border transition-[background-color,border-color,box-shadow] duration-[240ms] group-focus-visible:ring-2 group-focus-visible:ring-green sm:size-12",
                     on ? "border-green bg-green text-green-ink shadow-[0_0_24px_rgba(77,255,77,.45)]" : done ? "border-green/60 bg-raise text-green" : "border-line bg-surface text-muted group-hover:border-green/60 group-hover:text-ink")}>
                     <StageGlyph id={l.id} />
                   </span>
