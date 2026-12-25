@@ -63,14 +63,17 @@ export default function Recruiter() {
 
       <section aria-labelledby="timeline-h" className="mt-10">
         <h2 id="timeline-h" className="label mb-4">Career timeline (employment, newest first)</h2>
-        <ol className="grid gap-3 lg:grid-cols-3">
+        {/* facts, so a thin-line list (design add-on): period, then role and employer */}
+        <ol className="divide-y divide-line border-y border-line" data-testid="recruiter-timeline">
           {experience.map((r) => (
-            <li key={r.id}><Link to={`/experience/${r.id}`} className="card card-link block h-full p-5">
+            <li key={r.id}><Link to={`/experience/${r.id}`} className="group grid gap-1 py-4 sm:grid-cols-[11rem_1fr] sm:gap-6">
               <span className="label">{r.period}</span>
-              <span className="mt-2 block font-display text-lg font-bold">{r.role}</span>
-              {r.focus && <span className="block text-sm text-ink/85">{r.focus}</span>}
-              <span className="block text-sm text-muted">{r.employer} · {r.location}</span>
-              {detail && <ul className="mt-3 grid gap-1.5 text-sm text-ink-soft">{r.work.map((w) => <li key={w}>· {w}</li>)}</ul>}
+              <span>
+                <span className="block font-display text-lg font-bold underline-offset-4 group-hover:underline">{r.role}</span>
+                {r.focus && <span className="block text-sm text-ink/85">{r.focus}</span>}
+                <span className="block text-sm text-muted">{r.employer} · {r.location}</span>
+                {detail && <ul className="mt-3 grid gap-1.5 text-sm text-ink-soft">{r.work.map((w) => <li key={w}>· {w}</li>)}</ul>}
+              </span>
             </Link></li>
           ))}
         </ol>
@@ -119,16 +122,16 @@ export default function Recruiter() {
         </div>
       </section>
 
-      <section className="mt-6 grid gap-6 lg:grid-cols-3" aria-label="Education, certifications and writing">
-        <div className="card p-6"><h2 className="label mb-4">Education</h2><ul className="grid gap-3 text-sm">{education.map((e) => <li key={e.id}><span className="font-medium">{e.what}</span><span className="block text-muted">{e.org} · {e.period}</span></li>)}</ul></div>
-        <div className="card p-6"><h2 className="label mb-4">Certifications</h2>
+      <section className="mt-10 grid gap-8 border-t border-line pt-6 lg:grid-cols-3" aria-label="Education, certifications and writing">
+        <div><h2 className="label mb-4">Education</h2><ul className="grid gap-3 text-sm">{education.map((e) => <li key={e.id}><span className="font-medium">{e.what}</span><span className="block text-muted">{e.org} · {e.period}</span></li>)}</ul></div>
+        <div><h2 className="label mb-4">Certifications</h2>
           {/* two or three useful certificates (master prompt, Stage 3); the rest fold */}
           <ul className="grid gap-2 text-sm">{topCertificates.slice(0, 3).map((c) => <li key={c.title}><span className="text-ink-soft">{c.title}</span><span className="block text-muted">{c.issuer}{c.date ? ` · ${c.date}` : ""}</span></li>)}</ul>
           <details className="mt-3"><summary className="cursor-pointer text-sm text-ink underline underline-offset-4">All {certificationCount} certificates</summary>
             {certifications.map((c) => <div key={c.issuer} className="mt-3"><p className="text-sm text-muted">{c.issuer}</p><ul className="mt-1 grid gap-1 text-sm">{c.items.map((i) => <li key={i} className="text-ink-soft">{i}</li>)}</ul></div>)}
           </details>
         </div>
-        <div className="card p-6"><h2 className="label mb-4">Research and writing</h2><ul className="grid gap-3 text-sm">{writing.map((w) => <li key={w.title}><span className="font-medium">{w.title}</span><span className="block text-muted">{w.detail}</span></li>)}</ul>
+        <div><h2 className="label mb-4">Research and writing</h2><ul className="grid gap-3 text-sm">{writing.map((w) => <li key={w.title}><span className="font-medium">{w.title}</span><span className="block text-muted">{w.detail}</span></li>)}</ul>
           <Link to="/case-studies" className="mt-4 inline-block text-sm text-ink underline underline-offset-4">Open the case studies</Link></div>
       </section>
 

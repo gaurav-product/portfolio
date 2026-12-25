@@ -144,14 +144,23 @@ interaction states (Stage 3 layout work, 3.4). ₹ and the Hindi test words chec
   About (`/about#now`); Skills four groups of up to six with proof, "See all skills", no "Not yet" in the main view;
   Recruiter three certificates; Product Thinking three tools first with the question each answers; Contact location;
   Lab Notes out of menus and search (all five are unpublished drafts), noindex; Ventures "Concept, not built";
-  `/playground` behind one footer link. Lengths at 390 px (goal): Skills 3,611 (5,000), Case studies ~8,300
-  (7,000), Projects 6,790 (7,000), Project 4,935 (6,000), Experience 2,894 (4,000), Contact ~2,350 (2,500),
-  Ventures 1,639 (3,000). **Open:** Home (needs `/demos` for "three products to try"), About ("my story in five
-  short parts, photo, what I look for next": needs Gaurav's story and photo), AI Lab ("what I built, what I
-  checked, what failed": needs the failures in Gaurav's words), The Teardown page (count with date, latest edition,
-  three to start with: needs edition data), Recruiter "joining" line, header 3D icon (menu work in 2.3).
+  `/playground` behind one footer link. About: story in five parts on one drawn line, Gaurav's photo (supplied
+  25 Dec, resized only), older sections under "Show more". AI Lab: "What failed, and what I changed" second, with
+  sources (replaces "Disclose the misses"); evaluation, rules and experiments under "See more". The Teardown page
+  at `/writing/the-teardown` (852 subscribers and 15 editions on 25 Dec 2026, latest edition 21 Dec 2026, three
+  to start with); its 3D workshop at `/writing/the-teardown/3d`. Recruiter: joining line, three proofs, "Make this
+  page about your job". Product Thinking: one challenge open, principles as a thin list. Project pages: first
+  section and Evidence open, the rest under "Read the full case study".
+  Lengths at 390 px, measured to the top of the site footer (goal): Work 6,790 (7,000) · CareConnect 5,531 (6,000;
+  the earlier 4,935 was measured to an inner footer and was wrong: the page was 15,162) · Experience 2,894 (4,000)
+  · Case studies 8,056 (7,000) · Skills 3,482 (5,000) · About 5,664 (5,500) · Recruiter 5,284 (4,000) · Product
+  Thinking 7,171 (6,000) · AI Lab 5,012 (5,500) · The Teardown 1,843 (4,000) · Contact 2,347 (2,500) · Ventures
+  1,639 (3,000). **Open:** Home (11,037; waits for Stage 5 "Try my products", then the new order).
 - [ ] 3.2 The maker's hand on every main page: one crafted detail, a true maker's note (or none), and a closed
   "See how it was made" with two or three real, dated pictures.
+  **Blocked on pictures (25 Dec):** the only dated pictures in the repo (docs/stop1, docs/stop2, 24 Dec) show the
+  old title and old names, so they cannot go on the site. Needs real pictures from Gaurav (sketches, notes, early
+  screens without old facts) before "See how it was made" can be built.
 - [x] 3.3 Oz never covers text or a button; on phones he hides while the visitor scrolls down. (At every width he
   steps aside over text or a button; on phones he hides on scroll-down. Browser tests at 1280 px and phone.)
 - [ ] 3.4 **(add-on)** Layout chosen from the content (one strong thing full width; 7/5 for comparisons; thin-line

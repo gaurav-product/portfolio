@@ -72,7 +72,8 @@ export default function AiLab() {
             </section>
           <section aria-labelledby="pr">
             <SectionHeader id="pr" eyebrow="Principles" title="Five rules the builds follow" />
-            <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{PRINCIPLES.map(([t, d], i) => <li key={t} className="card p-5"><span className="tabular-nums text-sm text-green">{String(i + 1).padStart(2, "0")}</span><h3 className="mt-1 text-lg font-bold">{t}</h3><p className="mt-1 text-ink-soft">{d}</p></li>)}</ol>
+            {/* rules, not steps: a thin-line list without numbers */}
+            <ul className="divide-y divide-line border-y border-line" data-testid="ai-rules">{PRINCIPLES.map(([t, d]) => <li key={t} className="grid gap-1 py-4 sm:grid-cols-[16rem_1fr] sm:gap-6"><h3 className="font-semibold">{t}</h3><p className="text-ink-soft">{d}</p></li>)}</ul>
           </section>
 
           <section aria-labelledby="exp">

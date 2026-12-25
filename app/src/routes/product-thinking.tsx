@@ -23,9 +23,9 @@ export default function ProductThinking() {
       <nav aria-label="On this page" className="sticky top-[72px] z-20 border-y border-line-soft bg-bg/85 backdrop-blur-md" data-testid="pt-nav">
         <Container wide>
           <ol className="-mx-4 flex gap-1 overflow-x-auto px-4 py-2 text-sm sm:mx-0 sm:px-0">
-            {SECTIONS.map(([id, label], n) => (
+            {SECTIONS.map(([id, label]) => (
               <li key={id} className="shrink-0"><a href={`#${id}`} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3.5 text-muted hover:bg-raise hover:text-ink">
-                <span className="tabular-nums text-sm text-green">{String(n + 1).padStart(2, "0")}</span>{label}</a></li>
+{label}</a></li>
             ))}
           </ol>
         </Container>
@@ -82,15 +82,15 @@ export default function ProductThinking() {
 
         <section aria-labelledby="principles" id="s-principles" className="scroll-mt-32">
           <SectionHeader id="principles" eyebrow="Principles" title="Seven product principles" />
-          <ol className="divide-y divide-line border-y border-line" data-testid="principles">
-            {legacy.principles.map(([t, d], i) => (
-              <li key={t} className="grid gap-1 py-4 sm:grid-cols-[2.5rem_16rem_1fr] sm:gap-6">
-                <span className="tabular-nums text-sm text-muted">{String(i + 1).padStart(2, "0")}</span>
+          {/* principles, not steps: no numbers */}
+          <ul className="divide-y divide-line border-y border-line" data-testid="principles">
+            {legacy.principles.map(([t, d]) => (
+              <li key={t} className="grid gap-1 py-4 sm:grid-cols-[16rem_1fr] sm:gap-6">
                 <h3 className="font-semibold">{t}</h3>
                 <p className="text-ink-soft">{d}</p>
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
       </Container>
     </>
