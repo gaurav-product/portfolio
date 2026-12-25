@@ -27,17 +27,17 @@ export const profile = {
   /** Full legal name — used only on the formal CV (/cv and its PDF). */
   legalName: "Gaurav Kumar Singh",
   brand: "Gaurav.OS",
-  brandLine: "Researcher moving into product",
-  tagline: "Researcher moving into product.",
+  brandLine: "Product, research and analysis",
+  tagline: "I turn research into products you can try.",
   /** One supporting sentence under the hero line. */
-  heroSupport: "Three years of user and product research in wellness, now writing PRDs, building prototypes and testing them honestly.",
-  seoDescription: "Gaurav Singh — a researcher moving into product. PRDs, prototypes and research for wellness and AI products.",
+  heroSupport: "Product, research and analysis · 3+ years · New Delhi · Available now",
+  seoDescription: "Gaurav Singh — product, research and analysis. I turn research into products you can try: PRDs, prototypes and studies in wellness and AI. New Delhi.",
   headline: "Product research · Product analysis · Prototyping · Wellness and AI",
   cvHeadline: "Product research and analysis",
   intro:
     "I build digital products by combining product discovery, user research, analytical thinking, technology and responsible AI.",
   summary:
-    "Researcher moving into product, with 3+ years across research and product (internship included). At Live Your Best Life (USA) I ran 30+ structured user interviews and the product research behind three feature iterations. At Adhyatm Sadhna Kendra I wrote the PRD for Evamastu, a digital wellness platform built by a team, and turned research into program features and assessments. Since March 2026 I have been learning product by building: Aaroh (a pre-launch health prototype), SehatBench (an open safety test for wellness AI) and CareConnect (a working MVP with no users).",
+    "Product, research and analysis, with 3+ years across research and product (internship included). At Live Your Best Life (USA) I ran 30+ structured user interviews and the product research behind three feature iterations. At Adhyatm Sadhna Kendra I wrote the PRD for Evamastu, a digital wellness platform built by a team, and turned research into program features and assessments. Since March 2026 I have been learning product by building: Aaroh (a pre-launch health prototype), SehatBench (an open safety test for wellness AI) and CareConnect (a working MVP with no users).",
   location: "New Delhi, India",
   availability: "Available to interview immediately",
   /** Roles Gaurav is applying for (not roles held). */
@@ -89,7 +89,7 @@ export const highlights = [
   },
   {
     value: "160", label: "Public safety-test scenarios",
-    definition: "SehatBench v0.1: 160 public scenarios in English, Hindi and Hinglish across four packs. Not medically validated.",
+    definition: "SehatBench v0.1.0: 160 public scenarios in English, Hindi and Hinglish across four packs. Not medically validated.",
     source: "repo-sehatbench",
   },
   {

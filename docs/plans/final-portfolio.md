@@ -4,6 +4,12 @@ Source: Gaurav's "Complete master prompt: the final Gaurav.OS portfolio" (25 Dec
 earlier prompt, and this file replaces `docs/plans/2026-12-25-master.md`. The prompt, its preview pictures and
 its start message are private working files and are never committed.
 
+**Design add-on (25 Dec 2026):** "Add-on prompt: fonts, colour balance and design details" adds to the master
+prompt. Where they disagree about **looks**, the add-on wins; facts, pages, releases and approvals don't change.
+Gaurav chose **font style A**: Hanken Grotesk for everything, Newsreader only on paper, Mukta for Hindi, IBM
+Plex Mono only for real code. The add-on and its pictures are private; the font files and their licences may
+be committed. Its tasks are marked **(add-on)** below.
+
 If Gaurav writes **"continue"**, read this file and carry on from the first open item.
 
 **The result:** every page looks premium, in one layout and one background family. Every prototype can be seen
@@ -43,33 +49,64 @@ Status key: `[x]` done · `[ ]` open · `[~]` in progress · `[!]` blocked or wa
 ## Release 1: ready to apply with
 
 ### Stage 1 (section 2): my role and the words. Branch `feat/r1-stage1-role-words`
-- [~] 1.1 Title **Product Associate – Research & Analytics** in `app/src/content/roles.ts`. The site, CV, search,
+- [x] 1.1 Title **Product Associate – Research & Analytics** in `app/src/content/roles.ts`. The site, CV, search,
   page descriptions, share images and Oz follow. "Associate Researcher" appears nowhere a visitor, a search
   engine or Oz can show it, including the author lines of six studies (rewritten at build; the archive is not
   edited).
-- [ ] 1.2 New address `/experience/product-associate-adhyatm-sadhna-kendra`. Both older addresses redirect to it.
-- [ ] 1.3 The five things he did, in the prompt's order. The internship stays its own entry.
-- [ ] 1.4 Home first line "I turn research into products you can try." and "Product, research and analysis ·
+- [x] 1.2 New address `/experience/product-associate-adhyatm-sadhna-kendra`. Both older addresses redirect to it.
+- [x] 1.3 The five things he did, in the prompt's order. The internship stays its own entry.
+- [x] 1.4 Home first line "I turn research into products you can try." and "Product, research and analysis ·
   3+ years · New Delhi · Available now". Buttons: Try my products, and a quiet "Hiring? Make this page about
   your job". At 1280 × 600 the name, the line and both buttons are visible without scrolling (browser test).
-- [ ] 1.5 Plain words: remove the notes about how the site works; Evamastu's key decision says "Internal details
+- [x] 1.5 Plain words: remove the notes about how the site works; Evamastu's key decision says "Internal details
   stay with my former employer."; SehatBench is v0.1.0 (no "in development") with an updated cover; sources as
   one small "Sources" line.
-- [ ] 1.6 The build fails if a removed phrase, the old title or the wrong university is found in the built pages,
+- [x] 1.6 The build fails if a removed phrase, the old title or the wrong university is found in the built pages,
   the search data, Oz's knowledge or the CV file.
 
-### Stage 2 (section 3): the look, then STOP
+  **Stage 1 result (25 Dec 2026).** Title, id and both redirects live in `roles.ts`; the six studies' author lines
+  are rewritten at build. Home: the new first line and support line; buttons "Try my products" (to `/projects`
+  until `/demos` exists) and "Hiring? Make this page about your job" (to `/fit` until idea 7.2 replaces it);
+  the hero CV button is gone (the header keeps it). At 1280 × 600 the buttons end at 564 px. Plain words: the
+  notes are removed, sources read "Sources: Gaurav's own account (Dec 2026)". SehatBench: v0.1.0 checked
+  against its own repository (pyproject `0.1.0`, tag `v0.1.0`); its screenshot frame was redrawn from a real
+  v0.1.0 run of the same calibration command (`app/scripts/build-sehatbench-frame.mjs`); its share card
+  regenerated. The home share card was regenerated, and a bug fixed: it had picked "LinkedIn" as the name.
+  Guard: `app/scripts/check-words.mjs` runs last in `npm run build`; `npm run cv` refuses the same phrases.
+  Tests: `tests/unit/role-words.test.ts` (7, red first), `tests/e2e/role-and-hero.spec.ts` (new address, both
+  redirects, 1280 × 600); five older specs updated to the new hero.
+  Not changed, for Gaurav: SehatBench's own README still says "v0.1, in development"; the old static copy in
+  `docs/` (not deployed) still has the old title, and deleting it needs a yes.
+
+### Stage 2 (section 3 + add-on): the look, then STOP
 - [ ] 2.1 One paper scene (Three.js: one camera, one light, one material; only the object changes), saved as still
   images with Playwright. The script stays in the repo as a build tool and never ships. AVIF and WebP, up to
   150 KB on desktop and 60 KB on phones; only the current page's image loads; contrast measured at the
   brightest point under text.
-- [ ] 2.2 One set of parts: page header, one green main button per view, outline second buttons, one card,
-  status dot with plain words, text 14 px and up (body 17–18 px desktop, 16–17 px phones), IBM Plex Mono only
-  for code and data, three section spacings, one or two light paper sections per main page, plain footer.
+- [ ] 2.0 **(add-on)** Fonts: self-host Hanken Grotesk (preload everywhere), Newsreader (paper text only;
+  preload only where paper is in the first view), Mukta (Hindi only, `unicode-range`), with size-matched
+  fallbacks and licence files. Remove Inter and Space Grotesk everywhere (also `Oz.tsx`, `explore/Scene.tsx`,
+  `universe/textures.ts`, `research-detail.tsx`, `scripts/postbuild.mjs`, the CV and share cards), then their
+  packages. Show Gaurav the changed brand lines in `CLAUDE.md` and change them in the same PR. Check ₹ and
+  joined Hindi letters. Fonts on Home ≤ 70 KB; font layout shift < 0.02.
+- [ ] 2.2 One set of parts **(add-on wins)**: ten named text styles with `clamp()` in `rem` and nothing else (no
+  `text-[11px]`, nothing under 15 px, no spaced capitals or `.label` eyebrows); paper at least 60% of each main
+  page, Obsidian for product sections; green only as a highlighter on paper (one marked line per view, drawn
+  once in 500 ms) and as the main button on black; main button on paper is black with paper text; status
+  colours from the add-on with words; paper 0 px corners, buttons and fields 10 px, product frames 14 px, round
+  only for photo, Oz and dots; one paper shadow, thin lines on frames, no glow; the space scale; 12-column grid,
+  1200 px wide, 4 columns and 20 px sides on phones; cards only for things that open; every state (hover,
+  pressed, 3 px focus ring, loading, empty, error, done, not available); one motion curve and three times.
+  Section header, status dot with plain words and plain footer (email the largest thing) as before.
 - [ ] 2.3 Menu: Work · Try my products · Case studies · Experience · About · Contact; search and CV on the right.
   Everything else goes in a second menu and the footer.
-- [ ] 2.4 Home, Experience and Try my products finished in two versions, **A Quiet** and **B Bold**.
-  Screenshots at 390 and 1280 px, with a recommendation. **STOP: wait for Gaurav's choice.**
+- [ ] 2.4 Home, Experience and Try my products finished in two versions **(add-on replaces A Quiet / B Bold)**:
+  **Paper first** (as the add-on's system picture; Gaurav's favourite) and **Dark first** (the older plan with the
+  new fonts). Screenshots at 390 and 1280 px, an honest view of which is stronger and why.
+  **STOP: wait for Gaurav's choice**, then use it on every page.
+- [ ] 2.5 **(add-on)** Build checks: fail on more than ten text styles on a page, Inter, Space Grotesk, #4DFF4D,
+  text under 15 px, spaced capitals, a corner size, space or colour off the lists, green text or icons on paper,
+  or two main buttons in one section. Cover, blur, grey and AI tests on the screenshots; Home read aloud.
 
 ### Stage 3 (section 4): every page
 - [ ] 3.1 Page by page, with the 390 px length goals: Home 7,500 · Work 7,000 · Project 6,000 · Experience 4,000 ·
@@ -82,6 +119,21 @@ Status key: `[x]` done · `[ ]` open · `[~]` in progress · `[!]` blocked or wa
 - [ ] 3.2 The maker's hand on every main page: one crafted detail, a true maker's note (or none), and a closed
   "See how it was made" with two or three real, dated pictures.
 - [ ] 3.3 Oz never covers text or a button; on phones he hides while the visitor scrolls down.
+- [ ] 3.4 **(add-on)** Layout chosen from the content (one strong thing full width; 7/5 for comparisons; thin-line
+  lists for facts; numbers only for real steps; at most one row of equal cards per page; no card in a card).
+  Real screens in one frame (thin line, 14 px, name bar) cropped to be readable at 390 px, each with a caption
+  that says what to notice. Icons at 16/20/24 only where they help. Charts: one green bar with a black edge, the
+  rest grey, the finding as title, same facts as text. Tables: numbers right; lists on phones.
+- [ ] 3.5 **(add-on)** Small things: new browser icon (paper sheet, folded corner, one #B7FF35 line; Apple touch
+  and maskable icons); one share-card template on paper with a marked line and the real screen; CV in the new
+  fonts, one column, black on white, one thin green line, text order checked; A4 print for case studies and the
+  job page; 404 "This sheet isn't in the drawer." with search and three links; no white flash between paper and
+  black; green text selection; `theme-color` per page; writing rules (sentence case, "Apr 2025 – Feb 2026",
+  British-Indian spelling, buttons say what happens, no AI-sounding words).
+- [ ] 3.6 **(add-on)** Report: before/after pictures of five pages, text styles before and after (Home had 28),
+  font KB before and after.
+  Before (Stage 1 build, 1280 px, every visible font/size/weight combination): Home 32 styles, 87 KB of fonts;
+  Experience 18, 87 KB; Work 18, 102 KB.
 
 ### Stage 5 (section 6): Try my products
 - [ ] 5.1 One demo list (link, cover, steps, status, limits). One change switches a product from screenshots to
@@ -124,7 +176,8 @@ Status key: `[x]` done · `[ ]` open · `[~]` in progress · `[!]` blocked or wa
 | 8 | aaroh (question Q-AAROH below) | [!] |
 | 9 | proofflow, oauth-setup-navigator, composio-app-research | [ ] |
 
-- [ ] Idea 1, The Fold on Home. **STOP:** screen recordings at 390 and 1280 px first.
+- [ ] Idea 1, The Fold on Home. **(add-on)** While the note becomes a phone, the page turns from paper to black.
+  **STOP:** screen recordings at 390 and 1280 px first.
 - [ ] Idea 5, "You decide" (`/decide`, six real decisions from the logs) and "Where I changed my mind".
 - [ ] The other animations (experience line, case study walkthrough, demo opening, Teardown count) and the small
   shared ones; remove competing older effects.

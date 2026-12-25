@@ -446,19 +446,19 @@ function sixtyAnswer(r: Reply) {
   const st = (slug: string) => status(proj(slug)?.status ?? "", r);
   return say(r, "sixty", L(
     `${profile.name} in 60 seconds:
-• A researcher moving into product, based in ${F.base}. He can join immediately.
+• He turns research into products you can try. Based in ${F.base}; he can join immediately.
 • 3+ years across research and product, internship included: ${lybl?.role} at LYBL, then ${INTERN_TITLE} and ${ask?.role} at ${ask?.employer}.
 • He wrote the PRD for Evamastu, a wellness platform built by a team.
 • He builds his own products and labels them honestly: CareConnect (${st("careconnect")}), SehatBench (${st("sehatbench")}), Aaroh (${st("aaroh")}).
 • He's applying for ${rolesList()} roles.`,
     `${profile.name} 60 second mein:
-• Researcher jo product mein aa rahe hain, ${F.base} se. Turant join kar sakte hain.
+• Research ko aise products mein badalte hain jinhe aap try kar sakte hain. ${F.base} se; turant join kar sakte hain.
 • Research aur product mein 3+ saal, internship ke saath: LYBL mein ${lybl?.role}, phir ${ask?.employer} mein ${INTERN_TITLE} aur ${ask?.role}.
 • Evamastu ka PRD unhone likha; platform ek team ne banaya.
 • Apne products banate hain aur imaandaari se label karte hain: CareConnect (${st("careconnect")}), SehatBench (${st("sehatbench")}), Aaroh (${st("aaroh")}).
 • In roles ke liye apply kar rahe hain: ${rolesList()}.`,
     `${profile.name} 60 सेकंड में:
-• रिसर्चर जो प्रोडक्ट की ओर बढ़ रहे हैं, ${F.hi.base} से। वे तुरंत जॉइन कर सकते हैं।
+• रिसर्च को ऐसे प्रोडक्ट में बदलते हैं जिन्हें आप आज़मा सकते हैं। ${F.hi.base} से; वे तुरंत जॉइन कर सकते हैं।
 • रिसर्च और प्रोडक्ट में 3+ साल, इंटर्नशिप सहित: LYBL में ${lybl?.role}, फिर ${ask?.employer} में ${INTERN_TITLE} और ${ask?.role}।
 • Evamastu का PRD उन्होंने लिखा; प्लेटफ़ॉर्म एक टीम ने बनाया।
 • वे अपने प्रोडक्ट बनाते हैं और ईमानदारी से लेबल करते हैं: CareConnect (${st("careconnect")}), SehatBench (${st("sehatbench")}), Aaroh (${st("aaroh")})।

@@ -12,6 +12,6 @@ export const now = [
     text: `This site and the 90 product case studies behind it, where I practise product thinking in public. Alongside it: the ${PROGRAMME} (Dec 2025 – Aug 2026).`,
     status: learningByBuilding.label.toUpperCase() },
   { id: "open-source", label: "Open source", name: "SehatBench", to: "/projects/sehatbench",
-    text: "A public safety test for wellness AI in English, Hindi and Hinglish. v0.1: the next step is checking the AI judge against human labels.",
-    status: "OPEN SOURCE · v0.1 · NOT MEDICALLY VALIDATED" },
+    text: "A public safety test for wellness AI in English, Hindi and Hinglish. v0.1.0 is out; the next step is checking the AI judge against human labels.",
+    status: "OPEN SOURCE · v0.1.0 · NOT MEDICALLY VALIDATED" },
 ] as const;

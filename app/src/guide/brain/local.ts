@@ -143,9 +143,9 @@ function intent(q: string, r: Reply): GuideReply | null {
   // about Gaurav
   if (/\b(tell me about|who is|about) (gaurav|him)\b|\bintroduce\b|gaurav (ke baare|kaun)|गौरव (के बारे|कौन)/i.test(q))
     return reply(r, "answer", L(
-      `${profile.name} is a researcher moving into product, based in ${profile.location}. ${profile.summary.split(". ").slice(0, 2).join(". ")}.`,
-      `${profile.name} ek researcher hain jo product mein aa rahe hain, ${profile.location} se. Research aur product mein 3+ saal (internship ke saath), aur Evamastu ke liye unhone PRD likha. Evamastu ek team ne banaya.`,
-      `${profile.name} एक रिसर्चर हैं जो प्रोडक्ट की ओर बढ़ रहे हैं। रिसर्च और प्रोडक्ट में 3+ साल (इंटर्नशिप सहित), और Evamastu के लिए उन्होंने PRD लिखा। Evamastu एक टीम ने बनाया।`, r),
+      `${profile.name} turns research into products you can try. Based in ${profile.location}. ${profile.summary.split(". ").slice(0, 2).join(". ")}.`,
+      `${profile.name} research ko aise products mein badalte hain jinhe aap try kar sakte hain. ${profile.location} se. Research aur product mein 3+ saal (internship ke saath), aur Evamastu ke liye unhone PRD likha. Evamastu ek team ne banaya.`,
+      `${profile.name} रिसर्च को ऐसे प्रोडक्ट में बदलते हैं जिन्हें आप आज़मा सकते हैं। रिसर्च और प्रोडक्ट में 3+ साल (इंटर्नशिप सहित), और Evamastu के लिए उन्होंने PRD लिखा। Evamastu एक टीम ने बनाया।`, r),
       [{ label: "About", to: "/about" }, { label: "Experience", to: "/experience" }]);
 
   // product management experience

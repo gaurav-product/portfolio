@@ -140,7 +140,7 @@ export function SourceLinks({ ids, className = "" }: { ids: string[]; className?
   if (!ids.length) return null;
   return (
     <p className={cx("flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-dim", className)}>
-      <span className="label">Source</span>
+      <span>Sources:</span>
       {ids.map((id) => {
         const s = SOURCES[id];
         if (!s) return null;

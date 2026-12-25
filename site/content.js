@@ -132,7 +132,7 @@ window.GOS_CONTENT = {
         detail: "The technical half — run alongside the research work, and the reason I can hold a build conversation rather than hand it over." },
       { id: "j5", when: "Nov 2024 – Apr 2025", what: "Product Management Intern", where: "Adhyatm Sadhna Kendra, New Delhi", phase: "PRODUCT",
         detail: "The transition into product. Ran parent and facilitator interviews for Evamastu and turned them into the problem statements behind the first product brief; built the initial backlog, a competitive scan, and user stories with acceptance criteria for the first assessment module." },
-      { id: "j6", when: "Apr 2025 – Feb 2026", what: "Associate Researcher", where: "Adhyatm Sadhna Kendra, New Delhi", phase: "PRODUCT",
+      { id: "j6", when: "Apr 2025 – Feb 2026", what: "Product Associate – Research & Analytics", where: "Adhyatm Sadhna Kendra, New Delhi", phase: "PRODUCT",
         detail: "Product, research and analysis for Evamastu, a digital wellness platform built by a team: I wrote the PRD, turned research into program features and assessment components, and designed learning and wellness modules." },
       { id: "j7", when: "Dec 2025 – Aug 2026", what: "Future-Ready Product Management with Applied AI Program", where: "iHUB DivyaSampark, IIT Roorkee, with Masai School", phase: "AI",
         detail: "Formal AI product education run alongside the job, completed August 2026 — where the PhonePe Smart Spend Coach case study was produced." },
@@ -377,7 +377,7 @@ window.GOS_CONTENT = {
 
   /* ------------------------------------------------------------ experience */
   experience: [
-    { id: "ex1", role: "Associate Researcher", org: "Adhyatm Sadhna Kendra", where: "New Delhi", period: "Apr 2025 – Feb 2026",
+    { id: "ex1", role: "Product Associate – Research & Analytics", org: "Adhyatm Sadhna Kendra", where: "New Delhi", period: "Apr 2025 – Feb 2026",
       bullets: [
         "Wrote the PRD for Evamastu, a digital wellness platform.",
         "Turned research insights into program features, assessment components and measurable outcomes.",

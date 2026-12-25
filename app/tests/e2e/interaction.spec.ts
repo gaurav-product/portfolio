@@ -75,8 +75,9 @@ test.describe("Phase 2 — page transitions", () => {
   test("leaves new-tab clicks, same-page anchors and downloads alone", async ({ page, context }) => {
     await page.addInitScript(countTransitions);
     await page.goto("/"); await ready(page);
-    await page.getByRole("link", { name: "See my work" }).click(); // #hash on the same page
-    await expect(page).toHaveURL(/\/#work$/);
+    await page.getByRole("link", { name: "Skip to content" }).focus();
+    await page.keyboard.press("Enter"); // #hash on the same page
+    await expect(page).toHaveURL(/\/#main$/);
     expect(await vtCount(page)).toBe(0);
     await page.goto("/projects"); await ready(page);
     // bring the project link into view and wait until it is still, so the click cannot land beside it on a busy CI runner

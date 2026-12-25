@@ -7,15 +7,15 @@ const TOUR_PROJECTS = projects.filter((p) => p.slug !== "90-day-case-studies").l
 const noErrors = (page: Page) => { const errs: string[] = []; page.on("pageerror", (e) => errs.push(e.message)); page.on("console", (m) => m.type() === "error" && errs.push(m.text())); return errs; };
 
 test.describe("home hero", () => {
-  test("one story: name, 'Researcher moving into product', one supporting line, two actions", async ({ page }) => {
+  test("one story: name, the first line, the line under it, two actions", async ({ page }) => {
     const errs = noErrors(page);
     await page.goto("/");
     const hero = page.locator('section[aria-labelledby="hero-title"]');
-    await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Gaurav Singh.Researcher moving into product.");
-    await expect(hero).toContainText("Three years of user and product research in wellness");
-    await expect(hero.getByRole("link", { name: "See my work" })).toHaveAttribute("href", /#work$/);
-    await expect(hero.getByRole("link", { name: "Download CV" })).toHaveAttribute("download", /\.pdf$/);
-    await expect(hero.getByRole("link")).toHaveCount(2); // nothing else competes for the first click
+    await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Gaurav Singh.I turn research into products you can try.");
+    await expect(hero).toContainText("Product, research and analysis · 3+ years · New Delhi · Available now");
+    await expect(hero.getByRole("link", { name: "Try my products" })).toHaveAttribute("href", /\/projects$/);
+    await expect(hero.getByRole("link", { name: "Hiring? Make this page about your job" })).toHaveAttribute("href", /\/fit$/);
+    await expect(hero.getByRole("link")).toHaveCount(2); // nothing else competes for the first click; the CV stays in the header
     expect(errs).toEqual([]);
   });
 
@@ -25,7 +25,7 @@ test.describe("home hero", () => {
     const media: string[] = [];
     page.on("request", (r) => { if (/\.(mp4|webm)$/.test(new URL(r.url()).pathname)) media.push(r.url()); });
     await page.goto("/");
-    await expect(page.locator("[data-split]")).toHaveText("Researcher moving into product.");
+    await expect(page.locator("[data-split]")).toHaveText("I turn research into products you can try.");
     expect(await page.locator("[data-split] *").count()).toBe(0); // never split into animated pieces
     await page.waitForTimeout(1500);
     expect(media).toEqual([]);
@@ -50,7 +50,7 @@ test.describe("final corrections", () => {
       await page.goto("/");
       await page.waitForTimeout(2000); // past the word-by-word reveal
       expect(await page.evaluate(() => (window as unknown as { __ls: number[] }).__ls)).toEqual([]);
-      await expect(page.locator("[data-split]")).toHaveText("Researcher moving into product.");
+      await expect(page.locator("[data-split]")).toHaveText("I turn research into products you can try.");
       await ctx.close();
     });
   }
