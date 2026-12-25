@@ -84,11 +84,15 @@ function intent(q: string, r: Reply): GuideReply | null {
   const CL: [RegExp, Cluster][] = [[/\bhealth ?(care|tech)?\b|हेल्थ/i, "Healthcare"], [/\b(ai|artificial intelligence)\b/i, "AI"], [/\b(fintech|finance|money|payments?)\b/i, "Fintech"]];
   const cl = /\b(projects?|work|builds?|products?)\b|प्रोजेक्ट/i.test(q) ? CL.find(([re]) => re.test(q)) : undefined;
   if (cl && !/\b(experience|skills?)\b/i.test(q)) {
-    const items = worlds.filter((d) => d.cluster === cl[1]);
-    const lines = items.map((d) => `• ${d.name}: ${lc(d.category)} (${status(d.status, r)})`).join("\n");
+    // the projects' own categories, so no project is left out; fintech has no category of its own, so its worlds stand in
+    const cat = cl[1] === "Fintech" ? null : (cl[1] as string);
+    const items = cat
+      ? projects.filter((p) => (p.categories as readonly string[]).includes(cat)).map((p) => ({ name: p.name, what: "", st: p.status, to: `/projects/${p.slug}` }))
+      : worlds.filter((d) => d.cluster === cl[1]).map((d) => ({ name: d.name, what: `: ${lc(d.category)}`, st: d.status, to: d.worldPath }));
+    const lines = items.map((d) => `• ${d.name}${d.what} (${status(d.st, r)})`).join("\n");
     const name = { Healthcare: ["healthcare", "healthcare", "हेल्थकेयर"], AI: ["AI", "AI", "AI"], Fintech: ["fintech", "fintech", "फ़िनटेक"] }[cl[1] as "Healthcare" | "AI" | "Fintech"];
-    return reply(r, "answer", L(`His ${name[0]} work, each with its real status:\n${lines}\nTap one to visit its 3D world.`, `Unka ${name[1]} kaam, asli status ke saath:\n${lines}\nKisi par tap karke uski 3D duniya dekhiye.`, `उनका ${name[2]} काम, असली स्टेटस के साथ:\n${lines}`, r),
-      items.map((d) => ({ label: d.name, to: d.worldPath })).slice(0, 4));
+    return reply(r, "answer", L(`His ${name[0]} work, each with its real status:\n${lines}`, `Unka ${name[1]} kaam, asli status ke saath:\n${lines}`, `उनका ${name[2]} काम, हर एक अपने असली स्टेटस के साथ:\n${lines}`, r),
+      items.map((d) => ({ label: d.name, to: d.to })).slice(0, 4));
   }
 
   // Emerging Ventures: concepts, never presented as built products

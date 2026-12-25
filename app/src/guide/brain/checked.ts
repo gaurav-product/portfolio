@@ -76,7 +76,15 @@ interface Item {
   slug: string; name: string; period: string; status: string; oneLine: string; group: string;
   role?: string; brief?: Project["brief"]; highlights: string[]; limits: string[]; workLine?: string;
   page?: string; href?: string; linkNote?: string; cover?: string; repo?: { label: string; href: string }; tryIt?: GuideLink;
+  /** the kind of work when the status doesn't say it: a challenge, a take-home, a capstone, a participant's entry */
+  kind?: string;
 }
+
+const workKind = (label: string, status: string) =>
+  label.split(" · ").filter((s) => /challenge|take-home|capstone|participant|build with/i.test(s))
+    .map((s) => (/^(AI|Build with)\b/.test(s) ? s : s[0].toLowerCase() + s.slice(1)))
+    .filter((s) => !status.toLowerCase().includes(s.split(" ").at(-1)!.toLowerCase()))
+    .join(", ") || undefined;
 
 /** Nicknames, split spellings and Devanagari names. The project's own name always counts. */
 const ALIAS: Record<string, string[]> = {
@@ -108,7 +116,7 @@ const ITEMS: Item[] = [
   ...projects.map((p): Item => ({
     slug: p.slug, name: p.name, period: p.period, status: p.status, oneLine: p.oneLine, group: p.group, role: p.role,
     brief: p.brief, highlights: p.highlights.map((h) => h.text), limits: p.limits, workLine: p.workLine,
-    page: `/projects/${p.slug}`, cover: p.cover, repo: p.repo, tryIt: TRY[p.slug],
+    page: `/projects/${p.slug}`, cover: p.cover, repo: p.repo, tryIt: TRY[p.slug], kind: workKind(p.kindLabel, p.status),
   })),
   // The Teardown is answered as the newsletter, not as a project.
   ...workNotes.filter((n) => n.slug !== "the-teardown").map((n): Item => ({
@@ -486,6 +494,20 @@ const sqlAnswer = (r: Reply) => say(r, "sql", L(
   `SQL unke CV mein research aur analytics ke neeche hai, bina kisi level ke. Kitna gehra hai, yeh unse seedha poochiye.`,
   `SQL उनके CV में रिसर्च और एनालिटिक्स के तहत है, बिना किसी स्तर के। कितनी गहराई है, यह उनसे सीधे पूछिए।`, r));
 
+/** Grades, marks or scores for his studies are never shown: say so, with his degrees. */
+const GRADE_STRONG = /\b(c?gpa|sgpa|grades?|marks|division|distinction|topper)\b|अंक|सीजीपीए|ग्रेड/i;
+const GRADE_WEAK = /\b(scored?|scores|percent(age)?)\b|प्रतिशत/i;
+const STUDY = /\b(degrees?|mca|m\.?sc|b\.?sc|college|universit(y|ies)|exams?|stud(y|ies)|education|padhai|capstone|course)\b|पढ़ाई|डिग्री/i;
+const asksGrades = (text: string) => GRADE_STRONG.test(text) || (GRADE_WEAK.test(text) && STUDY.test(text));
+
+function gradesAnswer(r: Reply) {
+  const degrees = education.filter((e) => e.kind === "Degree").map((e) => `• ${e.what}, ${e.org} (${e.period})`).join("\n");
+  return say(r, "education", L(
+    `Grades and marks for his studies aren't shown on this site. His degrees:\n${degrees}`,
+    `Padhai ke grades ya marks is site par nahi dikhaye jaate. Unki degrees:\n${degrees}`,
+    `पढ़ाई के ग्रेड या अंक इस साइट पर नहीं दिखाए जाते। उनकी डिग्रियाँ:\n${degrees}`, r));
+}
+
 function educationAnswer(r: Reply) {
   const lines = education.map((e) => `• ${e.what}, ${e.org} (${e.period})${"note" in e && e.note ? `. ${e.note}` : ""}`).join("\n");
   return say(r, "education", L(`Education:\n${lines}`, `Padhai (Education):\n${lines}`, `शिक्षा (Education):\n${lines}`, r));
@@ -613,7 +635,7 @@ function projectAnswer(it: Item, q: Q | null, r: Reply, depth: Depth = "overview
       : L(`That's what the site records for ${it.name}.`, `${it.name} ke baare mein site par itna hi record hai.`, `${it.name} के बारे में साइट पर इतना ही दर्ज है।`, r));
   }
   // overview
-  const head = `${it.name} (${it.period}): ${st}.`;
+  const head = `${it.name} (${it.period}${it.kind ? `, ${it.kind}` : ""}): ${st}.`;
   if (it.brief) {
     return done(`${head}\n${L("Problem", "Problem", "समस्या", r)}: ${it.brief.problem}\n${part}: ${it.brief.did}\n${L("Key decision, in his words", "Ahem faisla, unke shabdon mein", "अहम फ़ैसला, उनके शब्दों में", r)}: “${it.brief.decision}”\n${L("Result", "Result", "नतीजा", r)}: ${it.brief.result}${english}`);
   }
@@ -682,6 +704,8 @@ export function answerChecked(text: string, r: Reply, topic?: string): GuideRepl
   const q = prep(text);
   if (!q.t.length) return null;
   const items = named(q);
+  // grades are never shown, for his degrees or the capstone; a question about a project's numbers goes to the project
+  if (asksGrades(text) && items.every((i) => i.slug === "phonepe-smart-spend-coach")) return gradesAnswer(r);
   if (items.length >= 2) return compareAnswer(items, r);
   if (items.length === 1) return projectAnswer(items[0], q, r);
   if (TITLE_Q.test(text)) return titleAnswer(r);
