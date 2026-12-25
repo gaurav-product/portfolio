@@ -105,7 +105,7 @@ const ALIAS: Record<string, string[]> = {
   "gaurav-os": ["this site", "this portfolio", "this website"],
 };
 
-/** Demos a visitor can open today, without a login: the five on Try my products (/demos). */
+/** Demos a visitor can open today, without a login: the ones on Try my products (/demos). */
 const TRY: Record<string, GuideLink> = Object.fromEntries(DEMOS.map((d) => [d.slug, { label: `Open ${d.name}`, to: d.to, action: true }]));
 
 const ITEMS: Item[] = [
@@ -339,9 +339,9 @@ function employerDetail(es: (typeof experience)[number][], r: Reply) {
 function demoAnswer(r: Reply) {
   const names = DEMOS.map((d) => d.name).join(", ");
   return say(r, "demo", L(
-    `${DEMOS.length} things you can try today, without a login:\n${DEMOS.map((d) => `• ${d.name}: ${d.try}`).join("\n")}\nCareConnect, GharGyaan and Nexus are next; they have real screens but no live demo yet.`,
-    `Aaj aap ${DEMOS.length} cheezein login ke bina try kar sakte hain: ${names}. Sab "Try my products" page par hain. CareConnect, GharGyaan aur Nexus agle hain; unke real screens hain, par abhi live demo nahi.`,
-    `आज आप ${DEMOS.length} चीज़ें बिना लॉगिन आज़मा सकते हैं: ${names}। सब "Try my products" पेज पर हैं। CareConnect, GharGyaan और Nexus अगले हैं; उनकी असली स्क्रीन हैं, पर अभी लाइव डेमो नहीं।`, r),
+    `${DEMOS.length} things you can try today, without a login:\n${DEMOS.map((d) => `• ${d.name}: ${d.try}`).join("\n")}\nGharGyaan and Nexus are next; they have real screens but no live demo yet.`,
+    `Aaj aap ${DEMOS.length} cheezein login ke bina try kar sakte hain: ${names}. Sab "Try my products" page par hain. GharGyaan aur Nexus agle hain; unke real screens hain, par abhi live demo nahi.`,
+    `आज आप ${DEMOS.length} चीज़ें बिना लॉगिन आज़मा सकते हैं: ${names}। सब "Try my products" पेज पर हैं। GharGyaan और Nexus अगले हैं; उनकी असली स्क्रीन हैं, पर अभी लाइव डेमो नहीं।`, r),
     [{ label: "Try my products", to: "/demos", action: true }, TRY.sehatbench]);
 }
 

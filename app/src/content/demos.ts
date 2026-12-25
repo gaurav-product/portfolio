@@ -22,8 +22,11 @@ export const DEMOS: Demo[] = [
   { slug: "vetready", name: "VetReady", to: "https://vet-ready-handover.lovable.app", external: true, kind: "Take-home assignment",
     try: "Add a demo vet document for Bruno, check the extracted facts, then open the handover card.", minutes: 3,
     limit: "Fictional demo data. It gives no diagnosis." },
+  { slug: "careconnect", name: "CareConnect", to: "https://gaurav-product.github.io/portfolio/live/careconnect/", external: true, kind: "Independent build",
+    try: "Tap Family (Ananya) to sign in, read day 9 of 30 and the open alert, then sign in as the attendant and log a task.", minutes: 4,
+    limit: "No users yet, and alerts are not sent. A fictional patient; what you enter stays in your browser." },
 ];
 
-/** Next, in this order, one pull request per repository. Until each works, its real screens and this line. */
-export const NEXT_DEMOS = ["careconnect", "ghargyaan", "nexus"] as const;
+/** Next, in this order, one pull request per repository (CareConnect is live, served from this site's /live/careconnect/). Until each works, its real screens and this line. */
+export const NEXT_DEMOS = ["ghargyaan", "nexus"] as const;
 export const NOT_READY = "Live demo not ready yet";

@@ -50,7 +50,7 @@ describe("Oz conversation: checked answers", () => {
     const card = screen.getByTestId("oz-card");
     expect(within(card).getByRole("img").getAttribute("alt")).toBe(FRAMES.careconnect.alt);
     expect(within(card).getByRole("link", { name: /Open project/ }).getAttribute("href")).toBe("/projects/careconnect");
-    expect(within(card).queryByRole("link", { name: /Try it/ })).toBeNull(); // no live demo yet
+    expect(within(card).getByRole("link", { name: /Try it|Open CareConnect/ }).getAttribute("href")).toBe("https://gaurav-product.github.io/portfolio/live/careconnect/"); // the live demo
     const evidence = screen.getByTestId("oz-evidence") as HTMLDetailsElement;
     expect(evidence.open).toBe(false);
     expect(evidence.textContent).toContain("Show me the evidence");

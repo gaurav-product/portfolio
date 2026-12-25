@@ -4,7 +4,7 @@ import { projects } from "~/content/projects";
 import { ScreenFrame } from "~/components/premium";
 import { seo } from "~/lib/meta";
 
-export const meta = () => seo("Try my products", "Five things you can open now, without a login: SehatBench, ProofFlow, OAuth Setup Navigator, Composio app research and VetReady. Each says what to try, how long it takes and one honest limit.", "/demos");
+export const meta = () => seo("Try my products", `${DEMOS.length} things you can open now, without a login: ${DEMOS.map((d) => d.name).join(", ")}. Each says what to try, how long it takes and one honest limit.`, "/demos");
 
 const BUTTON = "inline-flex min-h-11 items-center rounded-lg bg-green px-5 text-sm font-semibold text-green-ink transition-opacity hover:opacity-90";
 
