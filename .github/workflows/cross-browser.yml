@@ -1,0 +1,24 @@
+# Checks the main pages in Firefox and WebKit (Safari's engine), desktop and an iPhone screen.
+# Runs on pull requests that touch the app and by hand. It never deploys. Screenshots are in the "browsers" artifact.
+name: cross-browser
+on:
+  pull_request:
+    paths: ["app/**", "site/content.js", ".github/workflows/cross-browser.yml"]
+  workflow_dispatch:
+jobs:
+  browsers:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app } }
+    env: { CROSS_BROWSER: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci
+      - run: npm run prepare-data
+      - run: npx playwright install --with-deps firefox webkit
+      - run: BASE_PATH=/ npx react-router build && node scripts/postbuild.mjs
+      - run: npx playwright test --project=firefox --project=webkit --project=webkit-phone --trace off
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: browsers, path: app/reports/browsers, retention-days: 14 }

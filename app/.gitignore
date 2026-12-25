@@ -15,3 +15,4 @@ reports/lighthouse/*.html
 reports/lighthouse/summary.json
 .cache/
 reports/a11y-*.json
+reports/browsers/
