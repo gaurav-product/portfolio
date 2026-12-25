@@ -35,7 +35,7 @@ test("at 1280 × 600 the name, the first line and both buttons show without scro
   await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Gaurav Singh.I turn research into products you can try.");
   for (const el of [
     hero.getByRole("heading", { level: 1 }),
-    hero.getByText("Product, research and analysis · 3+ years · New Delhi · Available now"),
+    hero.locator("p").filter({ hasText: "Available now" }).first(),
     hero.getByRole("link", { name: "Try my products" }),
     hero.getByRole("link", { name: "Hiring? Make this page about your job" }),
   ]) await expect(el).toBeInViewport({ ratio: 1 });

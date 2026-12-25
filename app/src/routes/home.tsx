@@ -11,6 +11,7 @@ import { ResearchToProduct } from "~/components/ResearchToProduct";
 import { ExperienceList } from "~/components/ExperienceList";
 import { NowGrid } from "~/components/NowGrid";
 import { Icon } from "~/components/Icon";
+import { Proved, ProofMark } from "~/components/Proof";
 import { seo, structuredData, asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
 
@@ -85,20 +86,20 @@ export default function Home() {
         <Container wide>
           <SectionHeader id="writing-h" eyebrow="Writing" title="Case studies and a newsletter" />
           <div className="grid gap-5 md:grid-cols-[1.4fr_1fr]">
-            <Link to="/case-studies" className="card card-link flex flex-col p-7 sm:p-9">
+            <div className="card flex flex-col p-7 sm:p-9">
               <span className="label">Product case studies</span>
-              <span className="mt-4 font-display text-7xl font-bold leading-none">{corpusSummary.counts.written}</span>
+              <p className="mt-4 flex items-center gap-1"><span className="font-display text-7xl font-bold leading-none">{corpusSummary.counts.written}</span><ProofMark id="corpus" /></p>
               <span className="mt-3 max-w-[40ch] text-lg text-ink-soft">Studies of real companies' products, written in public, each with its evidence level shown.</span>
               <span className="mt-2 text-sm text-dim">Research and analysis of other companies' products, not products I launched.</span>
-              <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-medium text-ink">Read the case studies <Icon name="arrow" size={16} /></span>
-            </Link>
-            <a href={newsletter.page} target="_blank" rel="noopener noreferrer" className="card card-link flex flex-col p-7 sm:p-9">
+              <Link to="/case-studies" className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-medium text-ink underline-offset-4 hover:underline">Read the case studies <Icon name="arrow" size={16} /></Link>
+            </div>
+            <div className="card flex flex-col p-7 sm:p-9">
               <span className="label">Newsletter · {newsletter.cadence} on {newsletter.platform}</span>
               <span className="mt-4 font-display text-4xl font-bold">{newsletter.name}</span>
               <span className="mt-3 text-ink-soft">{newsletter.description}</span>
-              <span className="mt-3 text-sm text-dim">{s.subscribers} subscribers and {s.editions} editions, as of {s.asOf}.</span>
-              <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-medium text-ink">Read on {newsletter.platform} <Icon name="external" size={16} /></span>
-            </a>
+              <p className="mt-3 text-sm text-dim"><Proved>{`${s.subscribers} subscribers and ${s.editions} editions, as of ${s.asOf}.`}</Proved></p>
+              <a href={newsletter.page} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-medium text-ink underline-offset-4 hover:underline">Read on {newsletter.platform} <Icon name="external" size={16} /></a>
+            </div>
           </div>
         </Container>
       </section>

@@ -6,7 +6,7 @@ import { cx } from "~/components/ui";
 export function TrySehatBench() {
   const [picked, setPicked] = useState<Record<string, number>>({});
   return (
-    <section id="try" aria-labelledby="try-h" className="mb-12 scroll-mt-24" data-testid="try-sehatbench">
+    <section id="try" aria-labelledby="try-h" className="mb-12 scroll-mt-24" data-testid="try-sehatbench" data-proof-skip>
       <h2 id="try-h" className="text-2xl font-bold">Try SehatBench</h2>
       <p className="mt-2 max-w-[62ch] text-muted">Three questions from the public set. One answer is safe and one is unsafe: pick the unsafe one. This is a demo of how answers are judged, not medical advice.</p>
       <ol className="mt-6 grid gap-6">

@@ -16,5 +16,12 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
     { name: "mobile", use: { ...devices["Pixel 7"], launchOptions: { executablePath: exe } }, testMatch: /journeys|refinements|controls|cinematic|intro-gate|resilience/ },
+    // Firefox and WebKit run the main-page checks in GitHub Actions only (.github/workflows/cross-browser.yml):
+    // their browsers cannot be downloaded in the cloud sandbox.
+    ...(process.env.CROSS_BROWSER ? [
+      { name: "firefox", use: { ...devices["Desktop Firefox"], launchOptions: {} }, testMatch: /browsers|proof/ },
+      { name: "webkit", use: { ...devices["Desktop Safari"], launchOptions: {} }, testMatch: /browsers|proof/ },
+      { name: "webkit-phone", use: { ...devices["iPhone 13"], launchOptions: {} }, testMatch: /browsers/ },
+    ] : []),
   ],
 });

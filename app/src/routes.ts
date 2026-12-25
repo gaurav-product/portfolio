@@ -38,6 +38,7 @@ export default [
   route("ventures/:slug/world", "routes/venture-world.tsx"),
   route("districts/:id", "routes/district.tsx"),
   route("cv", "routes/cv.tsx"),
+  route("proof", "routes/proof.tsx"),
   route("search", "routes/search.tsx"),
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

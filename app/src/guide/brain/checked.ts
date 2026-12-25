@@ -102,7 +102,6 @@ const ALIAS: Record<string, string[]> = {
   shopledger: ["shop ledger", "शॉपलेजर"],
   "90-day-case-studies": ["90 case studies", "90 product case studies", "90 day case studies", "90 day"],
   vetready: ["vet ready", "वेटरेडी"],
-  "jobhunter-os": ["jobhunter", "job hunter"],
   "gaurav-os": ["this site", "this portfolio", "this website"],
 };
 

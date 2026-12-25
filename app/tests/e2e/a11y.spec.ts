@@ -6,7 +6,7 @@ import AxeBuilder from "@axe-core/playwright";
 const PAGES = [
   "/", "/projects", "/projects/careconnect", "/projects/evamastu", "/projects/ghargyaan", "/experience",
   "/case-studies", "/skills", "/about", "/recruiter", "/product-thinking", "/ai-lab", "/writing/the-teardown",
-  "/contact", "/ventures", "/cv",
+  "/contact", "/ventures", "/cv", "/proof",
 ];
 
 async function violations(page: Page) {

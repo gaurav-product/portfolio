@@ -571,11 +571,6 @@ export const workNotes: WorkNote[] = [
     href: "https://vet-ready-handover.lovable.app",
   },
   {
-    slug: "jobhunter-os", name: "JOBHUNTER OS", group: "tools", period: "Nov 2026", status: "PRIVATE TOOL",
-    oneLine: "A private tool for running my own job search. It runs only on my computer.",
-    linkNote: "Private tool: it holds real applications and contacts, so there is no link or screenshot.",
-  },
-  {
     slug: "gaurav-os", name: "Gaurav.OS", group: "tools", period: "Sep 2026 – now", status: "THIS SITE",
     oneLine: "This portfolio: React Router, prerendered pages, a 3D explore mode and Oz, a guide that answers from the site's own content.",
     href: "https://github.com/gaurav-product/portfolio",

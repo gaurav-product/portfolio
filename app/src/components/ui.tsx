@@ -5,6 +5,7 @@ import { SOURCES } from "~/content/sources";
 import { sentenceLabel } from "~/lib/label";
 import { PaperSceneWide, PaperScenePhone, type SceneId } from "./PaperScene";
 import { Icon, type IconName } from "./Icon";
+import { Proved } from "./Proof";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -69,7 +70,7 @@ export function SectionHeader({ eyebrow, title, intro, id, as: H = "h2", action 
     <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-3xl">
         {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
-        <H id={id} className={H === "h1" ? "text-4xl sm:text-5xl font-bold" : "text-3xl sm:text-4xl font-bold"}>{title}</H>
+        <H id={id} className={H === "h1" ? "text-4xl sm:text-5xl font-bold" : "text-3xl sm:text-4xl font-bold"}><Proved>{title}</Proved></H>
         {intro && <div className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{intro}</div>}
       </div>
       {action}
@@ -105,20 +106,22 @@ export function PageHero({ eyebrow, title, intro, children, backdrop, mobileArt,
       <Container className={cx("relative py-16 sm:py-24", scene && "lg:[&>*]:max-w-[54%]")}>
         <p className="eyebrow mb-5">{eyebrow}</p>
         <h1 className="max-w-4xl text-5xl font-bold leading-[1.04] sm:text-6xl">{title}</h1>
-        {intro && <div className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{intro}</div>}
+        {intro && <div className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{typeof intro === "string" ? <Proved>{intro}</Proved> : intro}</div>}
         {children && <div className="mt-8">{children}</div>}
       </Container>
     </header>
   );
 }
 
-export function Blocks({ blocks }: { blocks: Block[] }) {
+/** proved: put a proof mark beside any words in the text that have their own proof entry */
+export function Blocks({ blocks, proved = false }: { blocks: Block[]; proved?: boolean }) {
+  const t = (x: string) => (proved ? <Proved>{x}</Proved> : x);
   return (
     <div className="prose-os space-y-4">
       {blocks.map((b, i) => {
-        if ("p" in b) return <p key={i}>{b.p}</p>;
-        if ("ul" in b) return <ul key={i}>{b.ul.map((x) => <li key={x}>{x}</li>)}</ul>;
-        if ("ol" in b) return <ol key={i}>{b.ol.map((x) => <li key={x}>{x}</li>)}</ol>;
+        if ("p" in b) return <p key={i}>{t(b.p)}</p>;
+        if ("ul" in b) return <ul key={i}>{b.ul.map((x) => <li key={x}>{t(x)}</li>)}</ul>;
+        if ("ol" in b) return <ol key={i}>{b.ol.map((x) => <li key={x}>{t(x)}</li>)}</ol>;
         if ("note" in b) return <p key={i} className="rounded-xl border border-amber/30 bg-amber/5 px-4 py-3 text-sm !text-ink-soft"><span className="label mr-2 !text-amber">Note</span>{b.note}</p>;
         if ("flow" in b) return (
           <ol key={i} aria-label="Sequence" className="!flex flex-wrap items-center !gap-2">

@@ -87,8 +87,8 @@ describe("referential integrity", () => {
     expect(new Set(corpus.studies.map((s) => s.day)).size).toBe(90);
   });
   it("prerenders one route per project, role, skill, tool, study, note, venture, world and old universe address", () => {
-    // 27 static pages (STATIC_PAGES, Playground and the Teardown 3D workshop included; /research and /now are counted as moved pages)
-    expect(paths.size).toBe(27 + ventures.length + worlds.length + ventureWorlds.length + Object.keys(UNIVERSE_REDIRECTS).length + projects.length + experience.length + Object.keys(OLD_ROLE_REDIRECTS).length + capabilities.length + TOOLS.length + corpus.studies.length + legacy.lab_notes.length + districts.length);
+    // 28 static pages (STATIC_PAGES, /proof, Playground and the Teardown 3D workshop included; /research and /now are counted as moved pages)
+    expect(paths.size).toBe(28 + ventures.length + worlds.length + ventureWorlds.length + Object.keys(UNIVERSE_REDIRECTS).length + projects.length + experience.length + Object.keys(OLD_ROLE_REDIRECTS).length + capabilities.length + TOOLS.length + corpus.studies.length + legacy.lab_notes.length + districts.length);
   });
 });
 
@@ -246,19 +246,21 @@ describe("certifications and learning", () => {
     expect(badges.length).toBeGreaterThan(0);
     for (const b of badges) expect(fs.existsSync(path.join(ROOT, "../brand/assets", b.replace(/^\/brand\//, ""))), b).toBe(true);
   });
-  it("lists 17 certificates with no duplicates, the earlier ones kept", () => {
+  it("lists 14 certificates with no duplicates; the three without proof are hidden (owner, 25 Dec 2026)", () => {
     const titles = certificationGroups.flatMap((g) => g.items.map((i) => i.title));
-    expect(certificationCount).toBe(17);
+    expect(certificationCount).toBe(14);
     expect(new Set(titles.map((t) => t.toLowerCase())).size).toBe(titles.length);
-    for (const kept of ["Claude Developer Platform", "Claude Agent Development", "Model Context Protocol (MCP)", "Claude Code Learning Path",
-      "AI in Product Management and Product Strategy (Product School)", "Product Analytics (Pendo)", "Generative AI Mastermind"]) expect(titles).toContain(kept);
+    for (const kept of ["Claude Developer Platform", "Claude Agent Development", "Model Context Protocol (MCP)", "Claude Code Learning Path"]) expect(titles).toContain(kept);
+    for (const c of certificationGroups.flatMap((g) => g.items)) expect(c.url, c.title).toBeTruthy();
     expect(titles).not.toContain("Qualcomm AI Upskilling"); // now listed as its two certificates
   });
   it("shows issue dates where stated, and no invented credential links", () => {
-    for (const g of certificationGroups.filter((x) => x.issuer !== "Product and AI")) for (const i of g.items) expect(i.date, i.title).toMatch(/^(May|Jun|Jul|Aug) 2026$/);
-    expect(certificationGroups.flatMap((g) => g.items).some((i) => i.url)).toBe(false);
+    for (const g of certificationGroups) for (const i of g.items) expect(i.date, i.title).toMatch(/^(May|Jun|Jul|Aug) 2026$/);
+    // links come only from the owner's certificate list, and each opens the issuer's own check page
+    const HOSTS = ["verify.skilljar.com", "www.credly.com", "www.geeksforgeeks.org", "www.life-global.org"];
+    for (const i of certificationGroups.flatMap((g) => g.items)) if (i.url) expect(HOSTS, i.title).toContain(new URL(i.url).host);
     for (const g of certificationGroups) if (g.logo) expect(fs.existsSync(path.join(ROOT, "public", g.logo)), g.logo).toBe(true);
-    expect(certifications.reduce((n, g) => n + g.items.length, 0)).toBe(17);
+    expect(certifications.reduce((n, g) => n + g.items.length, 0)).toBe(14);
   });
 });
 

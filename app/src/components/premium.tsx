@@ -13,6 +13,7 @@ import { track } from "~/lib/analytics";
 import { sentenceLabel } from "~/lib/label";
 import { ROLE_VIEWS, lensById, lensScore } from "~/content/lenses";
 import { careconnectTestTotal } from "~/content/test-counts";
+import { Proved, ProofMark, ProofHint } from "./Proof";
 const careconnectTotalShort = `${careconnectTestTotal} automated tests, all passing`;
 
 /** "OPEN SOURCE · v0.1.0 · NOT MEDICALLY VALIDATED" -> "Open source · v0.1.0 · Not medically validated" */
@@ -57,7 +58,7 @@ export function TextCover({ slug, className, paper }: { slug: string; className?
   const muted = paper ? "text-paper-muted" : "text-muted";
   if (c) return (
     <div className={cx("relative flex min-h-[220px] flex-col overflow-hidden rounded-[14px] p-5 sm:aspect-[16/10] sm:min-h-0 sm:p-7",
-      paper ? "paper" : "border border-line bg-surface grid-faint", className)} data-testid={`cover-${slug}`}>
+      paper ? "paper" : "border border-line bg-surface grid-faint", className)} data-testid={`cover-${slug}`} data-proof-skip>
       <p className={cx("mono-label", muted)}>{why}</p>
       <p className={cx("mono-label mt-auto", muted)}>{c.label}</p>
       <ul className="mt-2 grid gap-1">
@@ -71,7 +72,7 @@ export function TextCover({ slug, className, paper }: { slug: string; className?
   );
   return (
     <div className={cx("relative flex min-h-[220px] flex-col overflow-hidden rounded-[14px] p-5 sm:aspect-[16/10] sm:min-h-0 sm:p-7",
-      paper ? "paper" : "border border-line bg-surface grid-faint", className)}>
+      paper ? "paper" : "border border-line bg-surface grid-faint", className)} data-proof-skip>
       <p className={cx("mono-label", paper ? "text-paper-muted" : "text-muted")}>{why}</p>
       <p className="mt-auto font-display text-3xl font-bold leading-[.95] tracking-tight">{w.name}</p>
       <p className={cx("mt-3 max-w-[46ch] text-sm leading-snug", paper ? "text-paper-muted" : "text-muted")}>{"subtitle" in w ? w.subtitle : w.oneLine.split(". ")[0] + "."}</p>
@@ -123,14 +124,15 @@ export function PremiumHero() {
               <span className="mb-4 block text-lg font-normal tracking-normal text-muted">{profile.name}.</span>
               <span className="block" data-split>{profile.tagline}</span>
             </h1>
-            <p className="mt-6 max-w-[64ch] text-lg text-muted">{profile.heroSupport}</p>
+            <p className="mt-6 max-w-[64ch] text-lg text-muted"><Proved>{profile.heroSupport}</Proved></p>
+            <ProofHint className="mt-2" />
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link to="/projects" data-press onClick={() => track("cta_click", { cta: "try_products" })} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 text-sm font-semibold text-green-ink transition-[opacity,translate] duration-[120ms] hover:opacity-90 active:translate-y-px">Try my products</Link>
               <Link to="/fit" onClick={() => track("cta_click", { cta: "job_page" })} className="inline-flex min-h-11 items-center text-sm text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">Hiring? Make this page about your job</Link>
             </div>
           </div>
           <div className="lg:col-span-5" data-hero-note>
-            <PaperNote marker label={NOTE_LABEL} foot={NOTE_FOOT}>{NOTE}</PaperNote>
+            <PaperNote marker label={NOTE_LABEL} foot={<Proved>{NOTE_FOOT}</Proved>}>{NOTE}</PaperNote>
           </div>
         </div>
       </section>
@@ -138,7 +140,7 @@ export function PremiumHero() {
         <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-16 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-10 lg:py-24">
           <div className="lg:col-span-5">
             <h2 id="hero-product" className="text-section">Then it became a product.</h2>
-            <p className="mt-4 max-w-[46ch] text-lg text-muted">CareConnect: a working MVP with demo data. {careconnectTotalShort}. No users yet.</p>
+            <p className="mt-4 max-w-[46ch] text-lg text-muted"><Proved>{`CareConnect: a working MVP with demo data. ${careconnectTotalShort}. No users yet.`}</Proved></p>
             <Link to="/projects/careconnect" className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 text-sm font-semibold text-green-ink transition-[opacity,translate] duration-[120ms] hover:opacity-90 active:translate-y-px">See CareConnect</Link>
           </div>
           <div className="lg:col-span-7" data-hero-screen>
@@ -164,18 +166,18 @@ export function CaseFile({ p, flip, i = 0 }: { p: Project; flip?: boolean; i?: n
         {fr ? <ScreenFrame slug={p.slug} label={`${p.slug} · ${fr.from.includes("demo") ? "demo data" : "repository"}`} /> : <TextCover slug={p.slug} />}
       </Link>
       <div className="lg:col-span-5">
-        <p className="mono-label text-muted">{statusText(p.status)} · {p.period}</p>
+        <p className="mono-label text-muted">{statusText(p.status)} · {p.period}<ProofMark id={`project:${p.slug}`} /></p>
         <h3 id={`cf-${p.slug}-t`} className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
           <Link to={to} viewTransition className="hover:underline decoration-1 underline-offset-[6px]">{p.name}</Link>
         </h3>
-        <p className="mt-2 text-lg text-muted">{p.subtitle}</p>
+        <p className="mt-2 text-lg text-muted"><Proved>{p.subtitle}</Proved></p>
         {!fr && <NoShotLine slug={p.slug} />}
         {/* phones: Result first, Problem and What I did one tap away (nothing removed); wider screens: all three rows */}
         <dl className="mt-6 divide-y divide-line-soft border-y border-line-soft">
           {ROWS.map(([label, k]) => (
             <div key={k} className={cx("grid gap-1 py-3 sm:grid-cols-[7.5rem_1fr] sm:gap-6 sm:py-4", k !== "result" && "max-sm:hidden")}>
               <dt className="mono-label pt-1 text-muted">{label}</dt>
-              <dd className="text-sm leading-relaxed text-ink-soft">{p.brief![k]}</dd>
+              <dd className="text-sm leading-relaxed text-ink-soft"><Proved>{p.brief![k]}</Proved></dd>
             </div>
           ))}
         </dl>
@@ -185,7 +187,7 @@ export function CaseFile({ p, flip, i = 0 }: { p: Project; flip?: boolean; i?: n
           </summary>
           <dl className="mt-1 grid gap-3">
             {ROWS.filter(([, k]) => k !== "result").map(([label, k]) => (
-              <div key={k}><dt className="mono-label text-muted">{label}</dt><dd className="mt-1 text-sm leading-relaxed text-ink-soft">{p.brief![k]}</dd></div>
+              <div key={k}><dt className="mono-label text-muted">{label}</dt><dd className="mt-1 text-sm leading-relaxed text-ink-soft"><Proved>{p.brief![k]}</Proved></dd></div>
             ))}
           </dl>
         </details>
@@ -245,7 +247,7 @@ export function WorkIndex() {
     <button key={label} type="button" aria-pressed={group === id} onClick={() => set("group", id)}
       className={cx("min-h-10 shrink-0 rounded-lg border px-3.5 text-sm transition-colors active:scale-[.97]",
         group === id ? "border-ink bg-ink font-semibold text-bg" : "border-line text-muted hover:border-ink/40 hover:text-ink")}>
-      {label} <span className="mono-label opacity-70">{n}</span>
+      {label} <span data-proof-skip className="mono-label opacity-70">{n}</span>
     </button>
   );
 
@@ -255,7 +257,7 @@ export function WorkIndex() {
         <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-12 sm:px-6 lg:px-10 lg:pt-16">
           <h1 id="p-work-t" className={cx("font-display font-bold tracking-[-.03em]", "text-5xl sm:text-6xl")}>Work</h1>
           <p className={cx("mt-4 max-w-[60ch] text-lg leading-relaxed", "text-muted")}>
-            {ALL.length} pieces in seven groups. Each says what it is: paid work, a product I'm building, a challenge entry, a take-home assignment or a private tool. <span className="hl">Screenshots are real</span>; where there is none, the cover says why.
+            <span data-proof-skip>{ALL.length} pieces in seven groups.</span> Each says what it is: paid work, a product I'm building, a challenge entry or a take-home assignment. <span className="hl">Screenshots are real</span>; where there is none, the cover says why.
           </p>
         </div>
       </div>
@@ -282,12 +284,12 @@ export function WorkIndex() {
       </div>
 
       <div ref={listRef} className="mx-auto max-w-[1280px] px-5 sm:px-6 lg:px-10">
-        <p role="status" className="sr-only">{shown.length} of {ALL.length} shown</p>
+        <p role="status" data-proof-skip className="sr-only">{shown.length} of {ALL.length} shown</p>
         {lens && (
           <section aria-labelledby="role-h" className="border-b border-line-soft py-10" data-testid="role-strip">
             <h2 id="role-h" className="font-display text-2xl font-bold">Most relevant for {lens.label.replace(" (applying for)", "")}</h2>
             <p className="mt-1 max-w-[62ch] text-sm text-muted">{lens.why} Only the order changes; nothing is added. <Link to={`/recruiter?role=${lens.id}`} className="text-ink underline underline-offset-4">Skills for this role</Link></p>
-            <ol className="mt-5 grid gap-px overflow-hidden rounded-[14px] border border-line-soft bg-line-soft sm:grid-cols-2 lg:grid-cols-4">
+            <ol data-proof-skip className="mt-5 grid gap-px overflow-hidden rounded-[14px] border border-line-soft bg-line-soft sm:grid-cols-2 lg:grid-cols-4">
               {forRole.map((p) => (
                 <li key={p.slug} className="bg-bg"><Link to={`/projects/${p.slug}`} className="block h-full p-5 hover:bg-raise">
                   <span className="mono-label text-muted">{statusText(p.status)}</span>
@@ -307,7 +309,7 @@ export function WorkIndex() {
             <section key={g.id} data-flip-work data-flip-id={`g-${g.id}`} aria-labelledby={`g-${g.id}`} className="border-b border-line-soft py-12 last:border-b-0 lg:py-16">
               <div className="flex items-baseline justify-between gap-4">
                 <h2 id={`g-${g.id}`} className={cx("font-display font-bold tracking-tight", "text-3xl")}>{g.label}</h2>
-                <p className="mono-label shrink-0 text-muted">{items.length}</p>
+                <p data-proof-skip className="mono-label shrink-0 text-muted">{items.length}</p>
               </div>
               {leads.length > 0 && (
                 <ul className={cx("mt-8 grid gap-8", leads.length > 1 && "md:grid-cols-2", leads.length === 1 && "lg:grid-cols-12")}>
@@ -329,7 +331,7 @@ export function WorkIndex() {
           </div>
         )}
         <p className="border-t border-line-soft py-10 text-muted">
-          Ideas, not built: {IDEAS_NOT_BUILT.map((i, n) => <span key={i.name}>{n > 0 && " and "}<Link to={i.href} className="text-ink underline underline-offset-4">{i.name}</Link></span>)}. Written up as concepts; no product exists.
+          Ideas, not built: {IDEAS_NOT_BUILT.map((i, n) => <span key={i.name}>{n > 0 && " and "}<Link to={i.href} className="text-ink underline underline-offset-4">{i.name}</Link><ProofMark id={`idea:${i.name}`} /></span>)}. Written up as concepts; no product exists.
           {" "}The same work is also laid out as a 3D map: <Link to="/universe" className="text-ink underline underline-offset-4">Explore in 3D</Link>.
         </p>
       </div>
@@ -353,10 +355,10 @@ function LeadCard({ w, wide }: { w: Item; wide: boolean }) {
           the images far down the page no longer compete with the first paint on a phone */}
       <div className={cx(wide && "lg:col-span-6", !FRAMES[w.slug] && !hasCover(w) && "max-sm:hidden", "[content-visibility:auto] [contain-intrinsic-size:auto_300px]")}>{visual}</div>
       <div className={cx(FRAMES[w.slug] || hasCover(w) ? "mt-5" : "sm:mt-5", wide && "lg:col-span-5 lg:col-start-8 lg:mt-0")}>
-        <p className="mono-label text-muted">{metaLine(w)}</p>
-        <h3 className={cx("mt-2 font-display font-bold tracking-tight", "text-2xl sm:text-3xl")}>{title}</h3>
+        <p className="mono-label text-muted">{metaLine(w)}<ProofMark id={`project:${w.slug}`} /></p>
+        <h3 className={cx("mt-2 font-display font-bold tracking-tight", "text-2xl sm:text-3xl")}>{title}{/\d/.test(w.name) && <ProofMark id={`project:${w.slug}`} />}</h3>
         {!FRAMES[w.slug] && !hasCover(w) && <NoShotLine slug={w.slug} />}
-        <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-soft">{w.oneLine}</p>
+        <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-soft"><Proved>{w.oneLine}</Proved></p>
         {!isProject(w) && w.linkNote && <p className="mt-2 text-sm text-muted">{w.linkNote}</p>}
       </div>
     </li>
@@ -371,9 +373,9 @@ function Row({ w }: { w: Item }) {
     : <span className="font-semibold text-ink">{w.name}</span>;
   return (
     <li className="grid gap-1 py-4 sm:grid-cols-[minmax(9rem,12rem)_1fr] sm:items-baseline sm:gap-x-6 lg:grid-cols-[minmax(10rem,14rem)_1fr_minmax(0,20rem)]">
-      <p className="text-base">{name}</p>
-      <p className="text-sm leading-relaxed text-muted">{sub(w)}{!isProject(w) && w.linkNote && <span className="block text-sm">{w.linkNote}</span>}</p>
-      <p className="mono-label text-muted sm:col-start-2 lg:col-start-auto lg:text-right">{metaLine(w)}</p>
+      <p className="text-base">{name}{/\d/.test(w.name) && <ProofMark id={`project:${w.slug}`} />}</p>
+      <p className="text-sm leading-relaxed text-muted"><Proved>{sub(w)}</Proved>{!isProject(w) && w.linkNote && <span className="block text-sm">{w.linkNote}</span>}</p>
+      <p className="mono-label text-muted sm:col-start-2 lg:col-start-auto lg:text-right">{metaLine(w)}<ProofMark id={`project:${w.slug}`} /></p>
     </li>
   );
 }
@@ -389,7 +391,7 @@ export function GroupStrip() {
             <li key={g.id} className="border-b border-line-soft sm:border-r sm:[&:nth-child(2n)]:border-r-0 lg:[&:nth-child(2n)]:border-r lg:[&:nth-child(4n)]:border-r-0 xl:[&:nth-child(4n)]:border-r xl:last:border-r-0">
               <Link to={`/projects?group=${g.id}`} className="group flex h-full items-baseline justify-between gap-4 px-1 py-5 transition-colors hover:bg-raise sm:flex-col sm:items-start sm:px-5">
                 <span className="text-sm text-ink">{g.label}</span>
-                <span className="font-display text-3xl font-bold text-muted transition-colors group-hover:text-ink">{n}</span>
+                <span data-proof-skip className="font-display text-3xl font-bold text-muted transition-colors group-hover:text-ink">{n}</span>
               </Link>
             </li>
           );

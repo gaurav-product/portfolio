@@ -1,4 +1,5 @@
 import { asset } from "~/lib/meta";
+import { Proved, ProofMark } from "./Proof";
 
 /** "From research to product", told with one real example: CareConnect. Every line comes from the CareConnect
  *  repo (docs/01-problem, 02-research/evidence-index, 03-strategy/opportunity-analysis, 04-product/prd,
@@ -72,8 +73,8 @@ function Visual({ id }: { id: StepId }) {
     </div>
   );
   if (id === "requirement") return (
-    <div className="paper rounded-none p-4">
-      <p className="tabular-nums text-sm text-paper-muted">One-page PRD · CareConnect</p>
+    <div className="paper rounded-none p-4" data-proof-scope>
+      <p className="tabular-nums text-sm text-paper-muted">One-page PRD · CareConnect<ProofMark id="project:careconnect" /></p>
       <dl className="mt-2.5 grid gap-2">
         {R2P.prd.map((r) => (
           <div key={r.h} data-prd-row className="border-t border-paper-rule pt-2 first:border-0 first:pt-0">
@@ -101,10 +102,10 @@ export function ResearchToProduct() {
         className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] focus-visible:outline-offset-4 sm:mx-0 sm:grid sm:snap-none sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 md:grid-cols-2 xl:grid-cols-4">
       {STEPS.map((s, i) => (
         <li key={s.id} data-step={s.id} className="flex w-[84%] shrink-0 snap-start flex-col rounded-2xl border border-line-soft bg-surface/60 p-5 sm:w-auto">
-          <p className="flex items-center gap-3 tabular-nums text-sm text-dim"><span className="text-ink">0{i + 1}</span>{s.label}</p>
+          <p className="flex items-center gap-3 tabular-nums text-sm text-dim"><span data-proof-skip className="text-ink">0{i + 1}</span>{s.label}</p>
           <div className="mt-4"><Visual id={s.id} /></div>
           <h3 className="mt-5 font-display text-xl font-bold">{s.title}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-muted">{s.text}</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted"><Proved>{s.text}</Proved></p>
         </li>
       ))}
       </ol>

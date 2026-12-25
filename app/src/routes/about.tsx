@@ -41,7 +41,7 @@ function CertSummary() {
       <li className="rounded-lg border border-line px-3 py-1"><b className="font-semibold text-ink">{all.length}</b> <span className="text-muted">certificates</span></li>
       <li className="rounded-lg border border-line px-3 py-1"><b className="font-semibold text-ink">{certificationGroups.length}</b> <span className="text-muted">issuers</span></li>
       {dated.length > 0 && <li className="rounded-lg border border-line px-3 py-1 text-muted">{dated[0].date} – {dated[dated.length - 1].date}</li>}
-      <li className="rounded-lg border border-dashed border-line px-3 py-1 text-dim">{all.length - dated.length} without a stated date</li>
+      {all.length > dated.length && <li className="rounded-lg border border-dashed border-line px-3 py-1 text-dim">{all.length - dated.length} without a stated date</li>}
     </ul>
   );
 }

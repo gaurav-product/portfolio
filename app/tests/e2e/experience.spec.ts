@@ -12,7 +12,8 @@ test.describe("home hero", () => {
     await page.goto("/");
     const hero = page.locator('section[aria-labelledby="hero-title"]');
     await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Gaurav Singh.I turn research into products you can try.");
-    await expect(hero).toContainText("Product, research and analysis · 3+ years · New Delhi · Available now");
+    // innerText leaves out the closed proof slips beside the words
+    expect((await hero.locator("p").filter({ hasText: "Available now" }).first().innerText()).replace(/\s*\n\s*/g, " ").replace(/ +·/g, " ·")).toBe("Product, research and analysis · 3+ years · New Delhi · Available now");
     await expect(hero.getByRole("link", { name: "Try my products" })).toHaveAttribute("href", /\/projects$/);
     await expect(hero.getByRole("link", { name: "Hiring? Make this page about your job" })).toHaveAttribute("href", /\/fit$/);
     await expect(hero.getByRole("link")).toHaveCount(2); // nothing else competes for the first click; the CV stays in the header
@@ -106,7 +107,7 @@ test.describe("final corrections", () => {
     await expect(page.locator("#oz-panel")).toBeVisible();
   });
 
-  test("wording stays factual: featured heading, CareConnect summary, undated certificates", async ({ page }) => {
+  test("wording stays factual: featured heading, CareConnect summary, no certificate without proof", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Four pieces of work, with honest status" })).toBeVisible();
     await expect(page.getByText("Products built, shipped and researched")).toHaveCount(0);
@@ -114,9 +115,9 @@ test.describe("final corrections", () => {
     await expect(page.getByText("What was built", { exact: true })).toBeVisible();
     await expect(page.getByText("What shipped", { exact: true })).toHaveCount(0);
     await page.goto("/about");
-    const undated = page.getByTestId("all-certs").locator("li").filter({ hasText: "Date not stated" });
-    await expect(undated).toHaveCount(3);
-    for (const t of ["AI in Product Management and Product Strategy (Product School)", "Product Analytics (Pendo)", "Generative AI Mastermind"]) await expect(undated.filter({ hasText: t })).toHaveCount(1);
+    // the three certificates without proof are hidden (owner, 25 Dec 2026), so every one shown has a date
+    await expect(page.getByTestId("all-certs").locator("li").filter({ hasText: "Date not stated" })).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText(/Product School|Pendo|Generative AI Mastermind/);
   });
 });
 

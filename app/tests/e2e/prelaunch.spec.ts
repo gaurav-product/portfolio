@@ -219,12 +219,11 @@ test.describe("pages", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 
-  test("certifications: summary from the supplied data; undated ones say so", async ({ page }) => {
+  test("certifications: summary from the supplied data; every certificate shown has a date", async ({ page }) => {
     await page.goto("/about");
-    await expect(page.getByTestId("cert-summary")).toContainText("17 certificates");
-    await expect(page.getByTestId("cert-summary")).toContainText("3 without a stated date");
-    // the full list (folded) has 3 undated certificates; two of them are also among the top four shown first
-    await expect(page.getByTestId("all-certs").getByText("Date not stated")).toHaveCount(3);
+    await expect(page.getByTestId("cert-summary")).toContainText("14 certificates");
+    await expect(page.getByTestId("cert-summary")).not.toContainText("without a stated date");
+    await expect(page.getByTestId("all-certs").getByText("Date not stated")).toHaveCount(0);
   });
 });
 
