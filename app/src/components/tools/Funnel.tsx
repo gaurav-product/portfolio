@@ -52,9 +52,9 @@ export function FunnelTool() {
                 <tr key={r.id} className="border-t border-line-soft">
                   <td className="px-3 py-2"><input aria-label={`Step ${i + 1} name`} value={r.label} onChange={(e) => edit(state.steps.map((s) => (s.id === r.id ? { ...s, label: e.target.value } : s)))} className="field" /></td>
                   <td className="px-3 py-2"><input aria-label={`Users at ${r.label}`} type="number" min={0} value={r.users} onChange={(e) => edit(state.steps.map((s) => (s.id === r.id ? { ...s, users: Math.max(0, Number(e.target.value) || 0) } : s)))} className="field w-28" /></td>
-                  <td className="px-3 py-2 font-mono" data-testid="step-conv">{pct(r.stepConv)}</td>
-                  <td className="px-3 py-2 font-mono text-red">{pct(r.dropOff)}</td>
-                  <td className="px-3 py-2 font-mono text-green" data-testid="overall">{pct(r.overall, 2)}</td>
+                  <td className="px-3 py-2 tabular-nums" data-testid="step-conv">{pct(r.stepConv)}</td>
+                  <td className="px-3 py-2 tabular-nums text-red">{pct(r.dropOff)}</td>
+                  <td className="px-3 py-2 tabular-nums text-green" data-testid="overall">{pct(r.overall, 2)}</td>
                   <td className="px-3 py-2"><button type="button" aria-label={`Remove ${r.label}`} disabled={state.steps.length <= 2} onClick={() => edit(state.steps.filter((s) => s.id !== r.id))} className="inline-flex size-10 items-center justify-center rounded-lg border border-line text-muted hover:text-red disabled:opacity-30"><Icon name="trash" size={16} /></button></td>
                 </tr>
               ))}
@@ -66,12 +66,12 @@ export function FunnelTool() {
           <ol className="grid gap-2.5" aria-hidden>
             {rows.map((r) => (
               <li key={r.id}>
-                <div className="mb-1 flex justify-between gap-2 text-xs text-muted"><span className="truncate">{r.label}</span><span className="font-mono">{r.users.toLocaleString("en-IN")}</span></div>
+                <div className="mb-1 flex justify-between gap-2 text-xs text-muted"><span className="truncate">{r.label}</span><span className="tabular-nums">{r.users.toLocaleString("en-IN")}</span></div>
                 <div className="h-7 rounded-md bg-raise"><div className="h-7 rounded-md bg-green/80" style={{ width: `${Math.max(0.6, (r.users / max) * 100)}%` }} /></div>
               </li>
             ))}
           </ol>
-          <p className="mt-5 text-sm text-ink-soft">Overall conversion: <b className="font-mono text-green">{pct(rows.at(-1)?.overall ?? 0, 2)}</b>{worst && <> · Largest step loss: <b>{worst.label}</b> ({pct(worst.dropOff)} drop-off)</>}</p>
+          <p className="mt-5 text-sm text-ink-soft">Overall conversion: <b className="tabular-nums text-green">{pct(rows.at(-1)?.overall ?? 0, 2)}</b>{worst && <> · Largest step loss: <b>{worst.label}</b> ({pct(worst.dropOff)} drop-off)</>}</p>
         </figure>
       </div>
     </ToolShell>

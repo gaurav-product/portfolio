@@ -23,7 +23,7 @@ export function AskOz({ compact = false }: { compact?: boolean }) {
       <div className="oz-stage-meta">
         <p className="font-display text-lg font-bold leading-tight text-ink">Oz</p>
         <p className="flex items-center gap-1.5 text-xs text-dim" role="status" aria-live="polite" data-testid="oz-status">
-          <span aria-hidden className={cx("size-1.5 rounded-full", state === "listening" ? "bg-red" : state === "speaking" ? "bg-cyan" : state === "error" || state === "sorry" ? "bg-amber" : "bg-green")} />
+          <span aria-hidden className={cx("size-1.5 rounded-full", state === "listening" ? "bg-red" : state === "speaking" ? "bg-muted" : state === "error" || state === "sorry" ? "bg-amber" : "bg-green")} />
           {STATE_LABEL[state]}
         </p>
         <div className="mt-2 flex items-center gap-2">

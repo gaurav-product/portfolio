@@ -57,7 +57,7 @@ const STAGES: Stage[] = [
       <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {legacy.loop.map((l, i) => (
           <li key={l.id} className="tour-card block !p-3">
-            <span className="font-mono text-sm text-green">{String(i + 1).padStart(2, "0")}</span>
+            <span className="tabular-nums text-sm text-green">{String(i + 1).padStart(2, "0")}</span>
             <span className="mt-1 block font-display text-sm font-bold">{l.k}</span>
             {l.e[0] && <span className="mt-1 block text-xs leading-snug text-muted"><b className="text-ink">{l.e[0][0]}</b> {l.e[0][1]}</span>}
           </li>
@@ -215,7 +215,7 @@ export default function Tour() {
       {/* top bar */}
       <header className="relative z-10 flex items-center justify-between gap-3 p-3 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:p-4">
         <button type="button" onClick={exit} className="tour-pill max-[379px]:px-3" data-testid="tour-exit"><Icon name="close" size={16} /><span className="max-[379px]:sr-only">Exit<span className="max-sm:hidden"> tour</span></span></button>
-        <p className="font-display text-lg font-bold max-md:hidden">Gaurav<span className="text-green">.OS</span> <span className="ml-2 font-mono text-sm font-normal text-white/50">Guided tour</span></p>
+        <p className="font-display text-lg font-bold max-md:hidden">Gaurav<span className="text-green">.OS</span> <span className="ml-2 tabular-nums text-sm font-normal text-white/50">Guided tour</span></p>
         <div className="flex items-center gap-2">
           <div role="radiogroup" aria-label="Tour mode" className="flex rounded-lg border border-white/15 bg-black/40 p-1 text-sm backdrop-blur-md">
             {(["auto", "manual"] as const).map((m) => (

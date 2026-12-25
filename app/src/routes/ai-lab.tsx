@@ -35,7 +35,7 @@ export default function AiLab() {
 
         <section aria-labelledby="pr">
           <SectionHeader id="pr" eyebrow="Principles" title="Six rules the builds follow" />
-          <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{PRINCIPLES.map(([t, d], i) => <li key={t} className="card p-5"><span className="font-mono text-sm text-green">{String(i + 1).padStart(2, "0")}</span><h3 className="mt-1 text-lg font-bold">{t}</h3><p className="mt-1 text-ink-soft">{d}</p></li>)}</ol>
+          <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{PRINCIPLES.map(([t, d], i) => <li key={t} className="card p-5"><span className="tabular-nums text-sm text-green">{String(i + 1).padStart(2, "0")}</span><h3 className="mt-1 text-lg font-bold">{t}</h3><p className="mt-1 text-ink-soft">{d}</p></li>)}</ol>
         </section>
 
         <section aria-labelledby="other">
@@ -52,7 +52,7 @@ export default function AiLab() {
           <ul className="grid gap-3 md:grid-cols-2">
             {legacy.experiments.map((e) => (
               <li key={e.id} className="card p-5">
-                <div className="flex items-center justify-between gap-2"><span className="font-mono text-sm text-dim">EXP {e.num}</span><Pill tone={e.status === "RUNNING" ? "green" : e.status === "IN PROGRESS" ? "amber" : "dim"}>{e.status}</Pill></div>
+                <div className="flex items-center justify-between gap-2"><span className="tabular-nums text-sm text-dim">EXP {e.num}</span><Pill tone={e.status === "RUNNING" ? "green" : e.status === "IN PROGRESS" ? "amber" : "dim"}>{e.status}</Pill></div>
                 <h3 className="mt-2 text-lg font-bold">{e.name}</h3>
                 <p className="mt-1 text-ink-soft">{e.question}</p>
                 <dl className="mt-3 grid gap-2 text-sm"><div><dt className="label">Evidence</dt><dd className="text-muted">{e.evidence}</dd></div><div><dt className="label">Next</dt><dd className="text-muted">{e.next}</dd></div></dl>

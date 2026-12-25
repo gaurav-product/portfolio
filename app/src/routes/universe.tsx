@@ -230,7 +230,7 @@ export default function Universe() {
         <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center px-6 text-center" data-testid="title-card">
           <div>
             <p className="font-display text-4xl font-bold sm:text-6xl">Gaurav<span className="text-green">.OS</span></p>
-            <p role="status" className="mt-3 font-mono text-xs text-white/60">{earth ? "90 case studies" : "Solar system"} · loading</p>
+            <p role="status" className="mt-3 tabular-nums text-xs text-white/60">{earth ? "90 case studies" : "Solar system"} · loading</p>
           </div>
         </div>
       )}
@@ -239,7 +239,7 @@ export default function Universe() {
         <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center px-6 text-center" data-testid="intro-titles">
           <div>
             <p className={cx("font-display text-5xl font-bold tracking-tight text-white transition-all duration-1000 sm:text-7xl", introP > 0.02 && introP < 0.62 ? "opacity-100" : "opacity-0 -translate-y-2")}>Gaurav<span className="text-green">.OS</span></p>
-            <p className={cx("mt-4 font-mono text-sm text-[#35D6D0] transition-opacity delay-300 duration-1000", introP > 0.14 && introP < 0.62 ? "opacity-100" : "opacity-0")}>Product × AI × Building</p>
+            <p className={cx("mt-4 tabular-nums text-sm text-[#35D6D0] transition-opacity delay-300 duration-1000", introP > 0.14 && introP < 0.62 ? "opacity-100" : "opacity-0")}>Product × AI × Building</p>
             <div className={cx("transition-opacity duration-1000", introP >= 0.74 ? "opacity-100" : "opacity-0")}>
               <p className="font-display text-3xl font-bold text-white sm:text-5xl">{studies.length} product case studies</p>
               <p className="mt-3 text-white/70">One light for each study, grouped by category. Drag to turn the Earth; choose a light to open its study.</p>
@@ -309,7 +309,7 @@ const LEVEL_LABEL = (l: string) => l.charAt(0) + l.slice(1).toLowerCase();
 function PreviewCard({ s }: { s: Study }) {
   return (
     <div className="rounded-2xl border border-white/15 bg-[#080B09]/90 p-3.5 shadow-2xl backdrop-blur-xl">
-      <p className="flex items-center gap-2 font-mono text-sm text-white/60"><span className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />Day {s.day} · {s.category}</p>
+      <p className="flex items-center gap-2 tabular-nums text-sm text-white/60"><span className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />Day {s.day} · {s.category}</p>
       <p className="mt-1.5 font-display text-lg font-bold leading-tight">{s.company}</p>
       <p className="mt-1 line-clamp-2 text-sm text-white/80">{s.title}</p>
       <div className="mt-2"><Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill></div>
@@ -328,14 +328,14 @@ function StudyPanel({ s, index, total, filtered, onPrev, onNext, onClose }: { s:
       className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 flex max-h-[56svh] flex-col rounded-t-3xl border-t border-white/10 bg-[#080B09]/92 text-ink shadow-2xl backdrop-blur-xl side:inset-x-auto side:bottom-4 side:right-[max(1rem,env(safe-area-inset-right))] side:top-[76px] side:max-h-none side:w-[min(440px,40vw)] side:rounded-3xl side:border">
       <header className="flex items-start justify-between gap-3 border-b border-white/10 px-5 pb-4 pt-4">
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2 font-mono text-sm text-white/60"><span className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />Day {s.day} · {s.category} (derived)</p>
+          <p className="flex flex-wrap items-center gap-2 tabular-nums text-sm text-white/60"><span className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />Day {s.day} · {s.category} (derived)</p>
           <h2 ref={head} tabIndex={-1} className="mt-2 font-display text-2xl font-bold outline-none sm:text-3xl">{s.company}</h2>
           <p className="mt-1 text-sm text-white/80">{s.title}</p>
         </div>
         <button type="button" onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-lg border border-white/15 hover:bg-white/10" data-testid="close-study"><Icon name="close" size={16} /><span className="sr-only">Close the study and return to the Earth</span></button>
       </header>
       <div className="oz-clear flex-1 overflow-y-auto px-5 py-4">
-        <p className="font-mono text-sm text-amber">Case study (research) — not a launched product</p>
+        <p className="tabular-nums text-sm text-amber">Case study (research) — not a launched product</p>
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill>
           {flags.map((k) => <Pill key={k}>{HAS[k]}</Pill>)}
@@ -382,17 +382,17 @@ function StudyBrowser({ flat, why, filter, shown, selected, onFilter, onPick, on
           <input ref={search} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search company, title, summary or day" data-testid="study-search"
             className="min-h-11 w-full rounded-lg border border-white/15 bg-black/40 px-4 text-sm text-white placeholder:text-white/45 focus:border-green focus:outline-none" />
         </label>
-        <fieldset className="mt-3"><legend className="mb-1.5 font-mono text-sm text-white/55">Category</legend>
+        <fieldset className="mt-3"><legend className="mb-1.5 tabular-nums text-sm text-white/55">Category</legend>
           <div className="flex flex-wrap gap-1.5">
             {CATS.map((c) => <button key={c.name} type="button" aria-pressed={filter.cats.includes(c.name)} onClick={() => onFilter({ ...filter, cats: toggle(filter.cats, c.name) })} className={chip(filter.cats.includes(c.name))}><span aria-hidden className="size-2 rounded-full" style={{ background: CAT_COLOR[c.name] }} />{c.name} <span className="text-white/50">{c.count}</span></button>)}
           </div>
         </fieldset>
-        <fieldset className="mt-3"><legend className="mb-1.5 font-mono text-sm text-white/55">Evidence level</legend>
+        <fieldset className="mt-3"><legend className="mb-1.5 tabular-nums text-sm text-white/55">Evidence level</legend>
           <div className="flex flex-wrap gap-1.5">
             {LEVELS.map((l) => <button key={l} type="button" aria-pressed={filter.levels.includes(l)} title={LEVEL_NOTE[l]} onClick={() => onFilter({ ...filter, levels: toggle(filter.levels, l as string) })} className={chip(filter.levels.includes(l))}>{LEVEL_LABEL(l)} <span className="text-white/50">{levelCount(l)}</span></button>)}
           </div>
         </fieldset>
-        <fieldset className="mt-3"><legend className="mb-1.5 font-mono text-sm text-white/55">Contains</legend>
+        <fieldset className="mt-3"><legend className="mb-1.5 tabular-nums text-sm text-white/55">Contains</legend>
           <div className="flex flex-wrap gap-1.5">
             {(Object.keys(HAS) as HasKey[]).map((k) => <button key={k} type="button" aria-pressed={filter.has.includes(k)} onClick={() => onFilter({ ...filter, has: toggle(filter.has, k) })} className={chip(filter.has.includes(k))}>{HAS[k]}</button>)}
           </div>
@@ -407,7 +407,7 @@ function StudyBrowser({ flat, why, filter, shown, selected, onFilter, onPick, on
           <li key={s.day}>
             <button type="button" onClick={() => onPick(s.day)} onFocus={() => onFocus(s.day)} onMouseEnter={() => onFocus(s.day)} aria-current={selected === s.day ? "true" : undefined}
               className={cx("flex w-full items-start gap-3 rounded-xl border p-2.5 text-left hover:border-green/50 focus-visible:border-green", selected === s.day ? "border-green/70 bg-green/10" : "border-white/10")}>
-              <span className="mt-0.5 w-12 shrink-0 font-mono text-sm text-white/55">Day {s.day}</span>
+              <span className="mt-0.5 w-12 shrink-0 tabular-nums text-sm text-white/55">Day {s.day}</span>
               <span className="min-w-0">
                 <span className="block font-semibold leading-snug">{s.company}</span>
                 <span className="block truncate text-xs text-white/65">{s.title}</span>
@@ -456,7 +456,7 @@ function PlanetRail({ current, onPick, onFocus, onBlur }: { current: string | nu
                 <span className="block whitespace-nowrap font-medium leading-tight side:whitespace-normal">{p.name}</span>
                 <span className="hidden truncate text-sm text-white/55 side:block">{p.kind === "earth" ? "90 product case studies" : p.statusLabel}</span>
               </span>
-              <span className="ml-auto hidden shrink-0 pl-1 font-mono text-sm text-white/40 side:inline">{String(i + 1).padStart(2, "0")}</span>
+              <span className="ml-auto hidden shrink-0 pl-1 tabular-nums text-sm text-white/40 side:inline">{String(i + 1).padStart(2, "0")}</span>
             </button>
           </li>
         ))}
@@ -481,7 +481,7 @@ function PlanetPanel({ p, onClose, onEarth, onPrev, onNext }: { p: Planet; onClo
       className="pointer-events-auto absolute inset-x-0 bottom-0 z-30 flex max-h-[58svh] flex-col rounded-t-3xl border-t border-white/10 bg-[#080B09]/94 text-ink shadow-2xl backdrop-blur-xl side:inset-x-auto side:bottom-4 side:right-[max(1rem,env(safe-area-inset-right))] side:top-[76px] side:max-h-none side:w-[min(420px,38vw)] side:rounded-3xl side:border">
       <header className="flex items-start justify-between gap-3 border-b border-white/10 px-5 pb-4 pt-4">
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2 font-mono text-sm text-white/60">
+          <p className="flex flex-wrap items-center gap-2 tabular-nums text-sm text-white/60">
             <span aria-hidden className="size-2.5 rounded-full" style={{ background: p.look.glow }} />Planet {String(i + 1).padStart(2, "0")} · {p.kind === "earth" ? "Case studies" : "Project"}
           </p>
           <h2 ref={head} tabIndex={-1} className="mt-2 font-display text-3xl font-bold outline-none">{p.name}</h2>
@@ -490,7 +490,7 @@ function PlanetPanel({ p, onClose, onEarth, onPrev, onNext }: { p: Planet; onClo
         <button type="button" onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-lg border border-white/15 hover:bg-white/10" data-testid="close-planet"><Icon name="close" size={16} /><span className="sr-only">Close and return to the whole system</span></button>
       </header>
       <div className="oz-clear flex-1 overflow-y-auto px-5 py-4">
-        <p className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-3 py-1 font-mono text-sm text-white/85">
+        <p className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-3 py-1 tabular-nums text-sm text-white/85">
           <span aria-hidden className="size-2 rounded-full" style={{ background: TONE_DOT[p.tone] }} />{p.statusLabel}
         </p>
         {p.meta && <p className="mt-3 text-sm text-white/60">{p.meta}</p>}
@@ -529,7 +529,7 @@ function SystemList({ why, onEarth, onStart3d }: { why: string; onEarth: () => v
       <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {planets.map((p, i) => (
           <li key={p.slug} className="flex flex-col rounded-2xl border border-white/10 bg-white/[.03] p-5" data-testid="system-2d-planet">
-            <p className="flex items-center gap-2 font-mono text-sm text-white/55"><span aria-hidden className="size-2.5 rounded-full" style={{ background: p.look.glow }} />Planet {String(i + 1).padStart(2, "0")}</p>
+            <p className="flex items-center gap-2 tabular-nums text-sm text-white/55"><span aria-hidden className="size-2.5 rounded-full" style={{ background: p.look.glow }} />Planet {String(i + 1).padStart(2, "0")}</p>
             <h2 className="mt-2 font-display text-2xl font-bold">{p.name}</h2>
             <p className="text-sm text-white/65">{p.subtitle} · {p.statusLabel}</p>
             <p className="mt-3 text-sm leading-relaxed text-white/80">{p.oneLine}</p>

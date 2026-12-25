@@ -49,7 +49,7 @@ export function DecisionsTool() {
           {shown.map((d) => (
             <li key={d.id} className="card p-5" data-testid="decision">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div><h2 className="text-lg font-bold">{d.decision}</h2><p className="text-sm text-dim">{d.owner || "No owner"} · {d.date}{d.source && <> · <span className="text-cyan">{d.source}</span></>}</p></div>
+                <div><h2 className="text-lg font-bold">{d.decision}</h2><p className="text-sm text-dim">{d.owner || "No owner"} · {d.date}{d.source && <> · <span className="text-muted">{d.source}</span></>}</p></div>
                 <Pill tone={d.status === "Decided" ? "green" : d.status === "Revisited" ? "amber" : "dim"}>{d.status}</Pill>
               </div>
               <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">

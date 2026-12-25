@@ -174,7 +174,9 @@ test("the panel is solid, so page text never shows through the answers", async (
   await page.goto("/?nointro");
   await openOz(page);
   const look = await page.getByTestId("oz-panel").evaluate((el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, blur: s.backdropFilter }; });
-  expect(look).toEqual({ bg: "rgb(15, 20, 17)", blur: "none" });
+  // the surface follows the page tone (white on paper, near-black on black); either way it is opaque
+  expect(look.bg).toMatch(/^rgb\(\d+, \d+, \d+\)$/);
+  expect(look.blur).toBe("none");
 });
 
 test("quick paths, then a project card with a real screenshot, the evidence and three next questions", async ({ page }) => {

@@ -32,7 +32,7 @@ export default function GuidePanel({ anchorLeft }: { anchorLeft: boolean }) {
           <p className="font-display text-lg font-bold leading-tight">Oz</p>
           <p className="truncate text-sm text-muted">Gaurav.OS AI Guide</p>
           <p className="flex items-center gap-1.5 text-xs text-dim" role="status" aria-live="polite" data-testid="oz-status">
-            <span aria-hidden className={cx("size-1.5 rounded-full", state === "listening" ? "bg-red" : state === "speaking" ? "bg-cyan" : state === "error" ? "bg-amber" : "bg-green")} />
+            <span aria-hidden className={cx("size-1.5 rounded-full", state === "listening" ? "bg-red" : state === "speaking" ? "bg-muted" : state === "error" ? "bg-amber" : "bg-green")} />
             {STATE_LABEL[state]}
           </p>
         </div>

@@ -51,9 +51,9 @@ export function OperatingLoop({ figure, idPrefix = "loop" }: { figure?: ReactNod
           {/* centre: the selected stage */}
           <div className="pointer-events-none absolute inset-[24%] grid place-items-center rounded-lg text-center" aria-hidden>
             <div>
-              <p className="font-mono text-sm text-dim">{String(stage + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</p>
+              <p className="tabular-nums text-sm text-dim">{String(stage + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</p>
               <p className="mt-1 font-display text-2xl font-bold sm:text-3xl">{LABEL(s.k)}</p>
-              <p className="mt-1 font-mono text-sm text-green">Operating loop</p>
+              <p className="mt-1 tabular-nums text-sm text-green">Operating loop</p>
             </div>
           </div>
           <div role="tablist" aria-label="Loop stages" onKeyDown={onKey}>
@@ -67,7 +67,7 @@ export function OperatingLoop({ figure, idPrefix = "loop" }: { figure?: ReactNod
                     on ? "border-green bg-green text-green-ink shadow-[0_0_24px_rgba(77,255,77,.45)]" : done ? "border-green/60 bg-raise text-green" : "border-line bg-surface text-muted group-hover:border-green/60 group-hover:text-ink")}>
                     <StageGlyph id={l.id} />
                   </span>
-                  <span className={cx("whitespace-nowrap rounded-lg px-1.5 font-mono text-sm", on ? "text-green" : "text-dim group-hover:text-ink")}>{LABEL(l.k)}</span>
+                  <span className={cx("whitespace-nowrap rounded-lg px-1.5 tabular-nums text-sm", on ? "text-green" : "text-dim group-hover:text-ink")}>{LABEL(l.k)}</span>
                 </button>
               );
             })}
@@ -89,7 +89,7 @@ export function OperatingLoop({ figure, idPrefix = "loop" }: { figure?: ReactNod
           <h4 className="label mb-3 mt-6">Evidence</h4>
           <ul className="grid gap-2.5">{s.e.map(([num, l]) => (
             <li key={l} className="grid grid-cols-[minmax(5.5rem,auto)_1fr] gap-3 border-t border-line-soft pt-2.5 first:border-0 first:pt-0">
-              <span className="font-mono text-green">{num}</span><span className="text-ink-soft">{l}</span>
+              <span className="tabular-nums text-green">{num}</span><span className="text-ink-soft">{l}</span>
             </li>
           ))}</ul>
           <div className="mt-6 flex flex-wrap items-center gap-2">

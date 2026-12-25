@@ -53,7 +53,7 @@ export default function Study() {
         <Container wide className="py-10">
           <Link to="/research" className="inline-flex min-h-8 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="back" size={16} />Research library</Link>
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-ink">DAY {String(s.day).padStart(2, "0")}</span>
+            <span className="tabular-nums text-ink">DAY {String(s.day).padStart(2, "0")}</span>
             <Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill>
             {s.flags.map((f) => <Pill key={f}>{f}</Pill>)}
           </div>
@@ -62,7 +62,7 @@ export default function Study() {
           {s.internal_day && s.internal_day !== s.day && <p className="mt-3 text-sm text-amber">This study numbers itself Day {s.internal_day}. Directory order is canonical, so it is listed as Day {s.day}.</p>}
           <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{facts.map(([k, v]) => <div key={k} className="card px-4 py-3"><dt className="label">{k}</dt><dd className="mt-1 text-sm">{v}</dd></div>)}</dl>
           <p className="mt-4 text-sm text-dim">
-            Full original text, rendered from <a href={text.source.readme_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{text.source.path}</a> at commit <code className="font-mono text-xs">{text.source.commit.slice(0, 7)}</code>. Text and citations are unedited.
+            Full original text, rendered from <a href={text.source.readme_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{text.source.path}</a> at commit <code className="tabular-nums text-xs">{text.source.commit.slice(0, 7)}</code>. Text and citations are unedited.
           </p>
         </Container>
       </header>

@@ -35,7 +35,7 @@ export function Shell({ children, exit, back, title, actions }: {
           <button type="button" onClick={exit} className={btn} data-testid="exit-universe"><Icon name="close" size={16} /><span>Exit<span className="max-sm:hidden"> cinematic mode</span></span></button>
           {back && <Link to={back.to} onClick={back.onClick} data-cursor="back" className={btn} data-testid="world-back" aria-label={back.label}><Icon name="back" size={16} /><span className="max-sm:sr-only">{back.label}</span></Link>}
         </div>
-        <p className="pointer-events-none font-display text-lg font-bold max-md:hidden">Gaurav<span className="text-green">.OS</span> <span className="ml-2 font-mono text-sm font-normal text-white/50">{title}</span></p>
+        <p className="pointer-events-none font-display text-lg font-bold max-md:hidden">Gaurav<span className="text-green">.OS</span> <span className="ml-2 tabular-nums text-sm font-normal text-white/50">{title}</span></p>
         <div className="pointer-events-auto flex items-center gap-2">
           {actions}
           <Link to="/recruiter" className={btn}><Icon name="recruiter" size={16} /><span className="max-sm:sr-only">Recruiter view</span></Link>

@@ -80,7 +80,7 @@ export default function Recruiter() {
         <ol className="grid gap-3">
           {ordered.map((p, i) => (
             <li key={p.slug}><Link to={`/projects/${p.slug}`} className="card card-link grid gap-2 p-5 sm:grid-cols-[32px_1fr_auto] sm:items-center">
-              <span className="font-mono text-sm text-dim">{String(i + 1).padStart(2, "0")}</span>
+              <span className="tabular-nums text-sm text-dim">{String(i + 1).padStart(2, "0")}</span>
               <span><span className="font-medium">{p.name}</span> <span className="text-muted">— {p.subtitle}</span><span className="block text-sm text-dim">{p.kindLabel} · {p.role} · {p.period}</span>{detail && <span className="mt-1 block text-sm text-ink-soft">{p.oneLine}</span>}</span>
               <Pill tone={statusTone(p.status)}>{p.status}</Pill>
             </Link></li>

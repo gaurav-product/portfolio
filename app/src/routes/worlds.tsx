@@ -23,7 +23,7 @@ export default function Worlds() {
         <div className="pb-20 pt-12">
           {WORLD_CLUSTERS.map((c) => (
             <section key={c} aria-labelledby={`wc-${c}`} className="mt-10 first:mt-0">
-              <h2 id={`wc-${c}`} className="mb-4 flex items-center gap-2 font-mono text-xs text-dim"><span aria-hidden className="size-2 rounded-full" style={{ background: CLUSTER_COLOR_DOM[c] }} />{c}</h2>
+              <h2 id={`wc-${c}`} className="mb-4 flex items-center gap-2 tabular-nums text-xs text-dim"><span aria-hidden className="size-2 rounded-full" style={{ background: CLUSTER_COLOR_DOM[c] }} />{c}</h2>
               <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-testid="world-cards">
                 {worlds.filter((w) => w.cluster === c).map((w) => (
                   <li key={w.slug} className="card flex flex-col overflow-hidden">

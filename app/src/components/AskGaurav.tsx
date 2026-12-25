@@ -55,7 +55,7 @@ export function AskGaurav({ compact = false }: { compact?: boolean }) {
             <li key={t.id} className="grid gap-3">
               <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-raise px-4 py-2.5"><span className="sr-only">You asked: </span>{t.q}</p>
               <div className="max-w-[95%]">
-                <ol aria-label="Retrieval path" className="mb-2 flex flex-wrap gap-1 font-mono text-sm">
+                <ol aria-label="Retrieval path" className="mb-2 flex flex-wrap gap-1 tabular-nums text-sm">
                   {TRACE.map((s, i) => {
                     const reached = t.r.kind === "refused" ? i <= 1 : t.r.kind === "answer" ? true : i <= 2;
                     return <li key={s} className={cx("rounded border px-1.5 py-0.5", reached ? "border-green/40 text-green" : "border-line-soft text-dim")}>{s}</li>;

@@ -54,12 +54,12 @@ export function VentureBody({ v, headingLevel = 2, bare = false }: { v: Venture;
         <ul className="mt-3 grid gap-2 text-muted">{v.model.map((m) => <li key={m} className="flex gap-2"><Icon name="check" size={18} className="mt-0.5 shrink-0 text-dim" />{m}</li>)}</ul></section>
       {v.example && (
         <section className="mt-8"><S className="text-2xl font-bold">{v.example.label}</S>
-          <table className="mt-3 w-full max-w-md text-left text-sm"><tbody>{v.example.rows.map(([k, val]) => <tr key={k} className="border-b border-line-soft"><th scope="row" className="py-2 font-normal text-muted">{k}</th><td className="py-2 font-mono">{val}</td></tr>)}</tbody></table>
+          <table className="mt-3 w-full max-w-md text-left text-sm"><tbody>{v.example.rows.map(([k, val]) => <tr key={k} className="border-b border-line-soft"><th scope="row" className="py-2 font-normal text-muted">{k}</th><td className="py-2 tabular-nums">{val}</td></tr>)}</tbody></table>
           <p className="mt-2 text-sm text-dim">{v.example.note}</p></section>
       )}
       {v.trust && (
         <section className="mt-8"><S className="text-2xl font-bold">Legal and trust requirements</S>
-          <ul className="mt-3 grid gap-2 text-muted">{v.trust.map((t) => <li key={t} className="flex gap-2"><Icon name="shield" size={18} className="mt-0.5 shrink-0 text-cyan" />{t}</li>)}</ul></section>
+          <ul className="mt-3 grid gap-2 text-muted">{v.trust.map((t) => <li key={t} className="flex gap-2"><Icon name="shield" size={18} className="mt-0.5 shrink-0 text-muted" />{t}</li>)}</ul></section>
       )}
       <section className="mt-8"><S className="text-2xl font-bold">Open questions</S><ul className="mt-3 grid gap-2 text-muted">{v.openQuestions.map((q) => <li key={q}>{q}</li>)}</ul></section>
     </article>

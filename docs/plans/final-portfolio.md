@@ -83,7 +83,7 @@ Status key: `[x]` done · `[ ]` open · `[~]` in progress · `[!]` blocked or wa
   images with Playwright. The script stays in the repo as a build tool and never ships. AVIF and WebP, up to
   150 KB on desktop and 60 KB on phones; only the current page's image loads; contrast measured at the
   brightest point under text.
-- [ ] 2.0 **(add-on)** Fonts: self-host Hanken Grotesk (preload everywhere), Newsreader (paper text only;
+- [x] 2.0 **(add-on)** Fonts: self-host Hanken Grotesk (preload everywhere), Newsreader (paper text only;
   preload only where paper is in the first view), Mukta (Hindi only, `unicode-range`), with size-matched
   fallbacks and licence files. Remove Inter and Space Grotesk everywhere (also `Oz.tsx`, `explore/Scene.tsx`,
   `universe/textures.ts`, `research-detail.tsx`, `scripts/postbuild.mjs`, the CV and share cards), then their
@@ -100,13 +100,24 @@ Status key: `[x]` done · `[ ]` open · `[~]` in progress · `[!]` blocked or wa
   Section header, status dot with plain words and plain footer (email the largest thing) as before.
 - [ ] 2.3 Menu: Work · Try my products · Case studies · Experience · About · Contact; search and CV on the right.
   Everything else goes in a second menu and the footer.
-- [ ] 2.4 Home, Experience and Try my products finished in two versions **(add-on replaces A Quiet / B Bold)**:
+- [x] 2.4 Home, Experience and Try my products finished in two versions **(add-on replaces A Quiet / B Bold)**:
   **Paper first** (as the add-on's system picture; Gaurav's favourite) and **Dark first** (the older plan with the
   new fonts). Screenshots at 390 and 1280 px, an honest view of which is stronger and why.
   **STOP: wait for Gaurav's choice**, then use it on every page.
+  **Chosen: Paper first** (Gaurav, 25 Dec 2026). The look is now fixed in `content/flags.ts`; page tones live in
+  `lib/tone.ts` (Try my products, demos, 3D worlds and the presenter view are black).
 - [ ] 2.5 **(add-on)** Build checks: fail on more than ten text styles on a page, Inter, Space Grotesk, #4DFF4D,
   text under 15 px, spaced capitals, a corner size, space or colour off the lists, green text or icons on paper,
   or two main buttons in one section. Cover, blur, grey and AI tests on the screenshots; Home read aloud.
+  Done so far: `scripts/check-design.mjs` runs in the build (fonts, #4DFF4D, sizes under 15 px, capitals, cyan or
+  violet, corners); `tests/e2e/design.spec.ts` checks seven pages for ten styles, no small text, no green on
+  paper and one main button per section. Not yet: space and colour lists, the picture tests, Home read aloud.
+
+**Stage 2 result so far (25 Dec 2026).** Fonts on Home 87 → 62 KB (Hanken 23 KB + Newsreader 39 KB; Plex Mono
+no longer loads on reading pages). Text styles on Home 32 → 9, Experience 18 → 8, Work 18 → 8. No text under 15 px.
+Still to do in Stage 2: 2.1 paper pictures (the 3D picture heroes sit on black until then), 2.3 menu (waits for
+the `/demos` page so "Try my products" has its own address), the rest of 2.2 (12-column grid, states, motion),
+₹ and Hindi checks, font layout shift.
 
 ### Stage 3 (section 4): every page
 - [ ] 3.1 Page by page, with the 390 px length goals: Home 7,500 · Work 7,000 · Project 6,000 · Experience 4,000 ·

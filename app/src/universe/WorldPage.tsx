@@ -81,7 +81,7 @@ export function WorldPage({ d, title }: { d: Destination; title: string }) {
   const tour = prevW && nextW ? (
     <nav aria-label="Project worlds" className="flex items-center gap-1 max-sm:hidden" data-testid="world-tour">
       <Link to={prevW.worldPath} onClick={() => audio.cue("back")} className={shellButton} aria-label={`Previous world: ${prevW.name}`} title={`Previous: ${prevW.name}`} data-testid="prev-world"><Icon name="back" size={16} /><span className="max-xl:sr-only">Previous</span></Link>
-      <span className="px-1 font-mono text-sm text-white/55 max-sm:hidden" aria-hidden>{wi + 1}/{worlds.length}</span>
+      <span className="px-1 tabular-nums text-sm text-white/55 max-sm:hidden" aria-hidden>{wi + 1}/{worlds.length}</span>
       <Link to={nextW.worldPath} onClick={() => audio.cue("select")} className={shellButton} aria-label={`Next world: ${nextW.name}`} title={`Next: ${nextW.name}`} data-testid="next-world"><span className="max-xl:sr-only">Next</span><Icon name="arrow" size={16} /></Link>
     </nav>
   ) : null;
@@ -110,14 +110,14 @@ export function WorldPage({ d, title }: { d: Destination; title: string }) {
         <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center px-6 text-center" data-testid="title-card">
           <div>
             <p className="font-display text-4xl font-bold sm:text-6xl">Gaurav<span className="text-green">.OS</span></p>
-            <p role="status" className="mt-3 font-mono text-xs text-white/60">Entering {d.name}…</p>
+            <p role="status" className="mt-3 tabular-nums text-xs text-white/60">Entering {d.name}…</p>
           </div>
         </div>
       )}
       {/* WorldKit v2: status first. The plaque repeats the panel's facts, so it is hidden from assistive tech. */}
       {mode === "3d" && plaque && (
         <div aria-hidden data-testid="arrival-plaque" className="pointer-events-none absolute left-1/2 top-[84px] z-10 w-[min(560px,calc(100%-2rem))] -translate-x-1/2 rounded-2xl border border-white/15 bg-black/55 px-5 py-4 text-center backdrop-blur-md motion-safe:animate-[plaque_5.2s_ease_forwards] side:top-[84px]">
-          <p className="font-mono text-sm text-green">{d.statusLabel}</p>
+          <p className="tabular-nums text-sm text-green">{d.statusLabel}</p>
           <p className="mt-1 font-display text-2xl font-bold">{d.name}</p>
           {d.plaqueNote && <p className="mt-1 text-sm text-white/75">{d.plaqueNote}</p>}
         </div>

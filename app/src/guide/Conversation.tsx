@@ -338,7 +338,7 @@ export function Conversation({ variant, stage, autoFocus = false }: {
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void askOz(draft, "text"); } }}
           placeholder={listening ? "Listening…" : "Ask in English or Hindi…"} className="field max-h-28 min-h-11 flex-1 resize-none py-2.5" />
         {state === "speaking"
-          ? <button type="button" onClick={stopSpeech} aria-label="Stop speaking" className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-ink text-bg"><span aria-hidden className="size-3.5 rounded-[3px] bg-bg" /></button>
+          ? <button type="button" onClick={stopSpeech} aria-label="Stop speaking" className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-ink text-bg"><span aria-hidden className="size-3.5 rounded-none bg-bg" /></button>
           : <button type="submit" aria-label="Send" className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-green text-green-ink hover:bg-[#8cebb2]"><Icon name="arrow" /></button>}
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-dim">

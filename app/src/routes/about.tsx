@@ -76,7 +76,7 @@ export default function About() {
             {education.filter((e) => e.kind === "Degree").map((e) => (
               <li key={e.id} className="relative" data-testid="degree">
                 <span aria-hidden className="absolute -left-[31px] top-1.5 size-3 rounded-full border-2 border-green bg-bg" />
-                <p className="font-mono text-xs text-dim">{e.period}</p>
+                <p className="tabular-nums text-xs text-dim">{e.period}</p>
                 <p className="mt-1 font-display text-xl font-bold">{e.what}</p>
                 <p className="text-muted">{e.org}</p>
               </li>
@@ -92,7 +92,7 @@ export default function About() {
               <li key={c.title} className="card flex flex-col p-5">
                 <p className="label">{c.issuer}</p>
                 <p className="mt-3 font-display text-lg font-bold leading-snug">{c.title}</p>
-                <p className="mt-auto pt-4 font-mono text-sm text-dim">{c.date ?? "Date not stated"}</p>
+                <p className="mt-auto pt-4 tabular-nums text-sm text-dim">{c.date ?? "Date not stated"}</p>
               </li>
             ))}
           </ul>
@@ -114,14 +114,14 @@ export default function About() {
                       : <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl border border-line font-display text-sm font-bold text-ink">{c.issuer.split(/\s+/).map((w) => w[0]).join("").slice(0, 3)}</span>}
                     <div className="min-w-0">
                       <h3 className="font-display text-lg font-bold leading-tight">{c.issuer}</h3>
-                      <p className="font-mono text-sm text-dim">{c.items.length} {c.items.length === 1 ? "certificate" : "certificates"} · {span}</p>
+                      <p className="tabular-nums text-sm text-dim">{c.items.length} {c.items.length === 1 ? "certificate" : "certificates"} · {span}</p>
                     </div>
                   </header>
                   <ul className="grid flex-1 content-start gap-0 px-5 py-2">
                     {items.map((i) => (
                       <li key={i.title} className="grid grid-cols-[1fr_auto] items-start gap-3 border-t border-line-soft py-3 first:border-0">
                         <span className="text-sm leading-snug text-ink-soft">{i.url ? <a href={i.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{i.title}</a> : i.title}</span>
-                        <span className={cx("mt-0.5 whitespace-nowrap rounded-lg border px-2 py-0.5 font-mono text-sm", i.date ? "border-line text-muted" : "border-dashed border-line text-dim")}>{i.date ?? "Date not stated"}</span>
+                        <span className={cx("mt-0.5 whitespace-nowrap rounded-lg border px-2 py-0.5 tabular-nums text-sm", i.date ? "border-line text-muted" : "border-dashed border-line text-dim")}>{i.date ?? "Date not stated"}</span>
                       </li>
                     ))}
                   </ul>
@@ -138,7 +138,7 @@ export default function About() {
           <ul className="grid gap-3 md:grid-cols-2">
             {education.filter((e) => e.kind !== "Degree").map((e) => (
               <li key={e.id} className="card p-5" data-testid="programme">
-                <p className="font-mono text-xs text-dim">{e.period} · {e.kind}</p>
+                <p className="tabular-nums text-xs text-dim">{e.period} · {e.kind}</p>
                 <p className="mt-1 font-display text-lg font-bold">{e.what}</p>
                 <p className="text-muted">{e.org}</p>
                 {"note" in e && e.note && <p className="mt-2 text-sm text-dim">{e.note}</p>}
