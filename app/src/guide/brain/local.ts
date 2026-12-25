@@ -18,6 +18,8 @@ import { worlds, type Cluster } from "~/content/universe";
 import type { Block } from "~/content/types";
 import type { Reply } from "../lang";
 import type { Brain, GuideLink, GuideReply } from "./types";
+import { status, lc, toSpeech } from "./words";
+import { answerChecked, guard, defaultNext, recruiterNext } from "./checked";
 
 export const REFUSAL: Record<Reply, string> = {
   en: "I don't have verified information about that yet. You can explore Gaurav's portfolio or contact him directly.",
@@ -31,24 +33,6 @@ export const GREETING: Record<Reply, string> = {
   hi: "नमस्ते! Gaurav.OS में आपका स्वागत है। मैं Oz हूँ, आपका AI गाइड। आप मुझसे गौरव के प्रोजेक्ट्स, प्रोडक्ट मैनेजमेंट अनुभव और AI प्रयोगों के बारे में पूछ सकते हैं।",
 };
 
-/** Status words in Hindi / Hinglish, keyed by the portfolio's own status labels. */
-const STATUS: Record<string, Record<Reply, string>> = {
-  "SHIPPED": { en: "shipped", hi: "शिप हो चुका", hinglish: "shipped" },
-  "PRE-LAUNCH · PROTOTYPE": { en: "pre-launch prototype", hi: "लॉन्च से पहले का प्रोटोटाइप", hinglish: "pre-launch prototype" },
-  "MVP · NO USERS": { en: "MVP, no users yet", hi: "MVP, अभी कोई यूज़र नहीं", hinglish: "MVP, abhi koi users nahi" },
-  "PROTOTYPE · DEMO MODE": { en: "prototype in demo mode", hi: "डेमो मोड में प्रोटोटाइप", hinglish: "demo mode mein prototype" },
-  "PROTOTYPE · NOT DEPLOYED": { en: "prototype, not deployed", hi: "प्रोटोटाइप, अभी डिप्लॉय नहीं", hinglish: "prototype, abhi deploy nahi" },
-  "ACADEMIC CASE": { en: "academic case study", hi: "अकादमिक केस स्टडी", hinglish: "academic case study" },
-  "PUBLISHED": { en: "published", hi: "प्रकाशित", hinglish: "published" },
-  "PROFESSIONAL · TEAM PRODUCT": { en: "team product, his PRD and modules", hi: "टीम का प्रोडक्ट, उनका PRD और मॉड्यूल", hinglish: "team product, unka PRD aur modules" },
-  "OPEN SOURCE · v0.1 · NOT MEDICALLY VALIDATED": { en: "open source v0.1, not medically validated", hi: "ओपन सोर्स v0.1, चिकित्सकीय रूप से प्रमाणित नहीं", hinglish: "open source v0.1, medically validated nahi" },
-  "TAKE-HOME ASSIGNMENT": { en: "take-home assignment", hi: "टेक-होम असाइनमेंट", hinglish: "take-home assignment" },
-  "RESEARCH STAGE · NOT VALIDATED": { en: "research-stage prototype, not validated", hi: "रिसर्च चरण का प्रोटोटाइप, प्रमाणित नहीं", hinglish: "research-stage prototype, validated nahi" },
-};
-const status = (s: string, r: Reply) => STATUS[s]?.[r] ?? s.toLowerCase();
-/** "Digital mindfulness platform" → "digital mindfulness platform", but keep acronyms ("AI", "MVP"). */
-const lc = (s: string) => s.replace(/^([A-Z])([a-z])/, (_, a, b) => a.toLowerCase() + b);
-
 /** Plain text for display and speech from the portfolio's content blocks. */
 export function blocksToText(blocks: Block[]): string {
   return blocks.map((b) =>
@@ -56,13 +40,7 @@ export function blocksToText(blocks: Block[]): string {
     "note" in b ? `Note: ${b.note}` : "flow" in b ? b.flow.join(" → ") : "kv" in b ? b.kv.map(([k, v]) => `${k}: ${v}`).join("\n") :
     "quote" in b ? `“${b.quote}”` : "table" in b ? b.table.rows.map((r) => r.join(" — ")).join("\n") : "").filter(Boolean).join("\n");
 }
-/** Speech: no bullets, arrows or URLs; capped so the guide never reads a whole page aloud. */
-export function toSpeech(text: string, max = 420): string {
-  let s = text.replace(/https?:\/\/\S+/g, "").replace(/•\s*/g, "").replace(/→/g, ", then ").replace(/[“”]/g, "").replace(/\n+/g, ". ")
-    .replace(/×/g, " by ").replace(/\s+/g, " ").replace(/\.\s*\./g, ".").trim();
-  if (s.length > max) s = s.slice(0, max).replace(/[^.!?।]*$/, "").trim() || s.slice(0, max);
-  return s;
-}
+export { toSpeech };
 
 const PAGES: { keys: RegExp; to: string; label: string; also?: GuideLink }[] = [
   ...projects.map((p) => ({ keys: new RegExp(`\\b${p.name.toLowerCase().replace(/[^a-z0-9 ]/g, "").split(" ").slice(0, 2).join(" ")}\\b|${p.slug.replace(/-/g, "[ -]?")}`, "i"), to: `/projects/${p.slug}`, label: p.name })),
@@ -76,7 +54,7 @@ const PAGES: { keys: RegExp; to: string; label: string; also?: GuideLink }[] = [
   { keys: /\brecruiter\b/i, to: "/recruiter", label: "Recruiter Mode" },
   { keys: /\bresearch\b/i, to: "/research", label: "Research library" },
   { keys: /\b(ai lab|lab)\b/i, to: "/ai-lab", label: "AI Lab" },
-  ...ventures.map((v) => ({ keys: new RegExp(v.name.replace(/ /g, "[ -]?"), "i"), to: `/ventures/${v.slug}`, label: `${v.name} (concept)`, also: { label: `Visit ${v.name} in 3D`, to: `/ventures/${v.slug}/world` } })),
+  ...ventures.map((v) => ({ keys: new RegExp(v.name.replace(/ /g, "[ -]?"), "i"), to: `/ventures/${v.slug}`, label: `${v.name} (concept)`, also: { label: `Visit ${v.name} in 3D`, to: `/ventures/${v.slug}/world`, action: true } })),
   { keys: /\b(emerging ventures?|ventures?|concepts? in development)\b/i, to: "/ventures", label: "Emerging Ventures" },
   { keys: /\b(earth|globe)\b|पृथ्वी|अर्थ/i, to: "/universe?at=earth", label: "the 90 case studies on the 3D Earth" },
   { keys: /\b(universe|solar system|planets?)\b|सौर/i, to: "/universe", label: "the Gaurav.OS solar system" },
@@ -84,7 +62,7 @@ const PAGES: { keys: RegExp; to: string; label: string; also?: GuideLink }[] = [
   { keys: /\bskills?\b/i, to: "/skills", label: "Skills library" },
   { keys: /\bproduct thinking\b|\btools?\b/i, to: "/product-thinking", label: "Product Thinking" },
   { keys: /\b(newsletter|teardown)\b.*\b3d\b|\b3d\b.*\b(newsletter|teardown)\b/i, to: "/writing/the-teardown", label: `${newsletter.name} in 3D` },
-  { keys: /\bnewsletter\b|\bteardown\b/i, to: "/about#writing-h", label: newsletter.name, also: { label: "See it in 3D", to: "/writing/the-teardown" } },
+  { keys: /\bnewsletter\b|\bteardown\b/i, to: "/about#writing-h", label: newsletter.name, also: { label: "See it in 3D", to: "/writing/the-teardown", action: true } },
 ];
 const NAV_VERB = /\b(open|go to|goto|take me|show me|navigate|le chalo|le chaliye|kholo|khol do|dikhao|dikhaiye)\b|खोलो|दिखाओ|ले चलो/i;
 
@@ -106,11 +84,15 @@ function intent(q: string, r: Reply): GuideReply | null {
   const CL: [RegExp, Cluster][] = [[/\bhealth ?(care|tech)?\b|हेल्थ/i, "Healthcare"], [/\b(ai|artificial intelligence)\b/i, "AI"], [/\b(fintech|finance|money|payments?)\b/i, "Fintech"]];
   const cl = /\b(projects?|work|builds?|products?)\b|प्रोजेक्ट/i.test(q) ? CL.find(([re]) => re.test(q)) : undefined;
   if (cl && !/\b(experience|skills?)\b/i.test(q)) {
-    const items = worlds.filter((d) => d.cluster === cl[1]);
-    const lines = items.map((d) => `• ${d.name}: ${lc(d.category)} (${status(d.status, r)})`).join("\n");
+    // the projects' own categories, so no project is left out; fintech has no category of its own, so its worlds stand in
+    const cat = cl[1] === "Fintech" ? null : (cl[1] as string);
+    const items = cat
+      ? projects.filter((p) => (p.categories as readonly string[]).includes(cat)).map((p) => ({ name: p.name, what: "", st: p.status, to: `/projects/${p.slug}` }))
+      : worlds.filter((d) => d.cluster === cl[1]).map((d) => ({ name: d.name, what: `: ${lc(d.category)}`, st: d.status, to: d.worldPath }));
+    const lines = items.map((d) => `• ${d.name}${d.what} (${status(d.st, r)})`).join("\n");
     const name = { Healthcare: ["healthcare", "healthcare", "हेल्थकेयर"], AI: ["AI", "AI", "AI"], Fintech: ["fintech", "fintech", "फ़िनटेक"] }[cl[1] as "Healthcare" | "AI" | "Fintech"];
-    return reply(r, "answer", L(`His ${name[0]} work, each with its real status:\n${lines}\nTap one to visit its 3D world.`, `Unka ${name[1]} kaam, asli status ke saath:\n${lines}\nKisi par tap karke uski 3D duniya dekhiye.`, `उनका ${name[2]} काम, असली स्टेटस के साथ:\n${lines}`, r),
-      items.map((d) => ({ label: d.name, to: d.worldPath })).slice(0, 4));
+    return reply(r, "answer", L(`His ${name[0]} work, each with its real status:\n${lines}`, `Unka ${name[1]} kaam, asli status ke saath:\n${lines}`, `उनका ${name[2]} काम, हर एक अपने असली स्टेटस के साथ:\n${lines}`, r),
+      items.map((d) => ({ label: d.name, to: d.to })).slice(0, 4));
   }
 
   // Emerging Ventures: concepts, never presented as built products
@@ -120,7 +102,7 @@ function intent(q: string, r: Reply): GuideReply | null {
       `${vt.name} is a ${vt.status.toLowerCase()} (${vt.category}): “${vt.vision}” ${vt.solution} ${VENTURES_NOTE} Business-model ideas are ${MODEL_NOTE.toLowerCase()}`,
       `${vt.name} ek early-stage concept hai (${vt.category}): “${vt.vision}” Yeh abhi bana nahi hai, launch nahi hua aur validate nahi hua — koi users ya revenue nahi.`,
       `${vt.name} एक शुरुआती कॉन्सेप्ट है (${vt.category}): “${vt.vision}” यह अभी बना नहीं है, लॉन्च नहीं हुआ और वैलिडेट नहीं हुआ है।`, r),
-      [{ label: "Read the concept", to: `/ventures/${vt.slug}` }, { label: `Visit ${vt.name} in 3D`, to: `/ventures/${vt.slug}/world` }]);
+      [{ label: "Read the concept", to: `/ventures/${vt.slug}` }, { label: `Visit ${vt.name} in 3D`, to: `/ventures/${vt.slug}/world`, action: true }]);
   }
   if (/\b(emerging ventures?|ventures?|startup (ideas?|concepts?)|concepts?|what('?s| is) next|next chapter)\b/i.test(q) && !NAV_VERB.test(q)) {
     const lines = ventures.map((v) => `• ${v.name}: ${v.category} — “${v.vision}”`).join("\n");
@@ -149,7 +131,7 @@ function intent(q: string, r: Reply): GuideReply | null {
       `Welcome! Fastest route: Recruiter Mode has the 30-second overview, role-by-role ordering and the CV on one page. ${profile.name} is ${profile.availability.toLowerCase()}, based in ${profile.location}.`,
       `Welcome! Sabse tez raasta: Recruiter Mode mein 30-second overview aur CV ek hi page par hai. ${profile.name} abhi interview ke liye available hain, ${profile.location} mein.`,
       `स्वागत है! सबसे तेज़ रास्ता: Recruiter Mode में 30 सेकंड का ओवरव्यू और CV एक ही पेज पर है। ${profile.name} अभी इंटरव्यू के लिए उपलब्ध हैं।`, r),
-      [{ label: "Recruiter Mode", to: "/recruiter" }, { label: "CV", to: "/cv" }]);
+      [{ label: "Recruiter Mode", to: "/recruiter" }, { label: "CV", to: "/cv" }], { next: recruiterNext(r) });
 
   // projects list (generated from the project data, so it never goes stale)
   if (/\b(projects?|what (has|did) he (build|built|make|made)|built|portfolio work)\b|projects? (kya|kaun)|प्रोजेक्ट/i.test(q) && !/\b(strongest|best)\b/i.test(q)) {
@@ -223,16 +205,32 @@ const NOTE_EN: Record<Exclude<Reply, "en">, string> = {
   hi: "(यह सत्यापित जवाब अभी अंग्रेज़ी में है।)",
 };
 
-export function answerLocally(text: string, r: Reply): GuideReply {
-  const q = text.trim().slice(0, 500);
+/** Private details the guard answers with its own, more precise check ("PhonePe" is not "phone"). */
+const GUARDED = new Set(["phone number", "phone", "address", "age", "married", "religion", "package"]);
+
+/** `topic` is what the last answer was about, so "tell me more" or "why?" can follow it. */
+/** Every reply ends with three useful next questions; one without its own gets the quick paths. */
+export function answerLocally(text: string, r: Reply, topic?: string): GuideReply {
+  const a = answer(text, r, topic);
+  return a.next?.length ? a : { ...a, next: defaultNext(a.kind, r) };
+}
+
+function answer(text: string, r: Reply, topic?: string): GuideReply {
+  const q = text.trim().slice(0, 500).replace(/\bphone\s+pe\b/gi, "PhonePe");
   if (!q) return reply(r, "none", L("Ask me anything about Gaurav's work!", "Gaurav ke kaam ke baare mein kuch bhi poochiye!", "गौरव के काम के बारे में कुछ भी पूछिए!", r));
-  // 1. refuse unsupported asks before anything else
-  if (NO_EVIDENCE_TERMS.some((t) => hasTerm(q, t)) || /revenue|users? count|salary|कमाई|सैलरी|kitna kamate/i.test(q))
+  // 1. refusals: hidden instructions, health advice, salary and phone, private details, figures for a project
+  const g = guard(q, r);
+  if (g) return g;
+  // 2. refuse other unsupported asks before anything is matched
+  if (NO_EVIDENCE_TERMS.some((t) => !GUARDED.has(t) && hasTerm(q, t)) || /revenue|users? count|salary|कमाई|सैलरी|kitna kamate/i.test(q))
     return reply(r, "refused", REFUSAL[r], [{ label: "Contact", to: "/contact" }]);
-  // 2. intents built from content data
+  // 3. checked answers for the questions recruiters ask most
+  const c = answerChecked(q, r, topic);
+  if (c) return c;
+  // 4. intents built from content data
   const i = intent(q, r);
   if (i) return i;
-  // 3. the verified Ask Gaurav answers (English source text)
+  // 5. the verified Ask Gaurav answers (English source text)
   const a = ask(q);
   if (a.kind === "refused") return reply(r, "refused", REFUSAL[r], [{ label: "Contact", to: "/contact" }]);
   if (a.kind === "answer") {
@@ -249,5 +247,5 @@ export function answerLocally(text: string, r: Reply): GuideReply {
 
 export const localBrain: Brain = {
   name: "local",
-  async answer({ text, reply: r }) { return answerLocally(text, r); },
+  async answer({ text, reply: r, topic }) { return answerLocally(text, r, topic); },
 };

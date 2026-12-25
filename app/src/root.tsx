@@ -7,7 +7,7 @@ import { Footer } from "./components/Footer";
 import { SearchProvider } from "./components/Search";
 import { Container } from "./components/ui";
 import { asset } from "./lib/meta";
-import { GuideRoot } from "./guide/GuideRoot";
+import { GuideRoot, OZ_EARLY_SCRIPT } from "./guide/GuideRoot";
 import { Transitions } from "./interaction/Transitions";
 import { IntroGate, INTRO_HEAD_SCRIPT } from "./components/IntroGate";
 import { INTRO_FILM_ENABLED } from "./content/flags";
@@ -32,6 +32,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {INTRO_FILM_ENABLED && <script dangerouslySetInnerHTML={{ __html: INTRO_HEAD_SCRIPT }} />}
         {/* "Open menu" taps made before hydration are kept, not lost (Header) */}
         <script dangerouslySetInnerHTML={{ __html: MENU_EARLY_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: OZ_EARLY_SCRIPT }} />
         <Links />
       </head>
       <body>
@@ -52,12 +53,14 @@ export default function App() {
   return (
     <SearchProvider>
       <a href="#main" className="skip-link">Skip to content</a>
-      {!immersive && <Header />}
-      <main id="main" tabIndex={-1} className="outline-none">
-        <Outlet />
-      </main>
-      {!immersive && <Footer />}
-      <GuideRoot />
+      {/* Oz wraps every page: a page can show him docked (the Ask page) and share the one conversation */}
+      <GuideRoot>
+        {!immersive && <Header />}
+        <main id="main" tabIndex={-1} className="outline-none">
+          <Outlet />
+        </main>
+        {!immersive && <Footer />}
+      </GuideRoot>
       {/* custom cursor off (2027 brief): the native cursor is calmer and needs no justification */}
       <Transitions />
     </SearchProvider>

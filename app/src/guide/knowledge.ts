@@ -5,13 +5,15 @@
  * what the portfolio says and nothing more. Regenerate with:
  *   node scripts/build-guide-knowledge.mjs
  */
-import { profile } from "~/content/profile";
+import { profile, recruiterFacts } from "~/content/profile";
 import { projects } from "~/content/projects";
 import { experience, education, certifications, tools, learningByBuilding } from "~/content/experience";
 import { newsletter } from "~/content/newsletter";
 import { ventures, VENTURES_NOTE, MODEL_NOTE } from "~/content/ventures";
 import { kb, NO_EVIDENCE_TERMS } from "~/content/kb";
 import { blocksToText } from "./brain/local";
+import * as patterns from "./brain/patterns";
+import { HINGLISH } from "./lang";
 
 export function buildKnowledgePack(): string {
   const out: string[] = [];
@@ -45,6 +47,17 @@ export function buildKnowledgePack(): string {
   Object.entries(tools).forEach(([k, v]) => out.push(`- ${k}: ${v.join(", ")}`));
   out.push("", "## Newsletter", `${newsletter.name}: ${newsletter.cadence} on ${newsletter.platform} — ${newsletter.tagline}. ${newsletter.subscribers} subscribers, ${newsletter.snapshot.editions} editions, +${newsletter.snapshot.newLast7Days} subscribers in the 7 days before ${newsletter.snapshot.asOf} (${newsletter.snapshot.verification.toLowerCase()} snapshot from his LinkedIn newsletter page; not live data).`);
 
+  out.push(`Latest edition: ${newsletter.snapshot.latestPublished}, on ${newsletter.snapshot.latestTopic} (its exact title was not given).`);
+  out.push("", `## Recruiter answers (confirmed by ${profile.name}, 25 Dec 2026)`,
+    `- Joining: ${recruiterFacts.join}.`,
+    `- Based in ${recruiterFacts.base}. ${recruiterFacts.relocation}. ${recruiterFacts.remote}. No other city has been named: for any other city, ask him by email.`,
+    `- Languages: ${recruiterFacts.languages.join(" and ")}.`,
+    `- Salary, expected pay and phone number are not shared here. Email ${profile.contact.email}.`,
+    "- LYBL is short for Live Your Best Life (USA), his employer from Sep 2022 to Jul 2024.");
+  const challenges = projects.filter((p) => p.group === "challenges");
+  out.push("", "## Competitions and challenges (he took part; no win is recorded for any of them)",
+    ...challenges.map((p) => `- ${p.name}: ${p.workLine ?? p.status}. Page: /projects/${p.slug}.`));
+
   out.push("", "## Emerging Ventures (concepts in development — never describe them as built, launched or validated)", VENTURES_NOTE);
   for (const v of ventures) {
     out.push(`- ${v.name} (${v.category}) — ${v.status}. Vision: “${v.vision}”. Page: /ventures/${v.slug}; 3D world: /ventures/${v.slug}/world.`, `  Problem: ${v.problem.join(" ")}`, `  Proposed solution: ${v.solution}`,
@@ -59,4 +72,10 @@ export function buildKnowledgePack(): string {
   out.push("## Not in the portfolio (always refuse)", NO_EVIDENCE_TERMS.join(", "));
   out.push("", "## Site pages", "/, /about, /experience, /projects, /case-studies, /product-thinking, /research, /ai-lab, /skills, /explore, /universe (the Gaurav.OS solar system: one planet per project, and the Earth holding the 90 case studies — /universe?at=earth), /worlds (3D worlds of the 7 projects), /writing/the-teardown (newsletter in 3D), /ventures, /recruiter, /contact, /cv");
   return out.join("\n");
+}
+
+/** What the server checks besides the pack: the site's refusal patterns and its Hinglish words. */
+export function serverChecks() {
+  const guards = Object.fromEntries(Object.entries(patterns).map(([k, re]) => [k, { source: re.source, flags: re.flags }]));
+  return { guards, hinglish: [...HINGLISH] };
 }

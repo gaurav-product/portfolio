@@ -9,11 +9,13 @@ export type LangPref = "auto" | "en" | "hi";
 
 const DEVANAGARI = /[ऀ-ॿ]/;
 /** Common Hindi function words written in Latin script. Two or more → Hinglish. */
-const HINGLISH = [
+export const HINGLISH = [
   "kya", "hai", "hain", "kaun", "kaise", "kaisa", "kaisi", "batao", "bataiye", "bataye", "btao", "mujhe", "hume", "humein",
   "unke", "unka", "unki", "uske", "uska", "aap", "aapka", "aapke", "kahan", "kahaan", "kyun", "kyon", "kitna", "kitne",
   "baare", "bare", "mein", "nahi", "nahin", "hoon", "hu", "karo", "kariye", "dikhao", "dikhaiye", "chahiye", "kuch",
   "namaste", "bhai", "acha", "accha", "theek", "samjhao", "karta", "karte", "kiya", "kiye", "koi", "sabse", "wala", "wale",
+  "woh", "wo", "unhone", "usne", "usko", "unko", "unse", "kab", "sakta", "sakte", "sakti", "rehte", "rehta", "karein", "karen",
+  "jeeta", "jeete", "aur", "liye", "ke", "ki", "ko", "tha", "thi", "raha", "rahe", "kaam", "dhoondh",
 ];
 
 export function asksFor(text: string): "en" | "hi" | null {

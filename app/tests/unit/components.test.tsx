@@ -41,3 +41,17 @@ describe("<RiceTool />", () => {
     expect(screen.getAllByTestId("rice-score")).toHaveLength(3);
   });
 });
+
+describe("<Oz />", () => {
+  it("two Oz on one page keep their SVG ids unique, and the blink lid is shut without CSS", async () => {
+    const { Oz } = await import("~/guide/Oz");
+    const { container } = render(<><Oz state="idle" size={56} /><Oz state="thinking" size={200} /></>);
+    const ids = Array.from(container.querySelectorAll("[id]")).map((e) => e.id);
+    expect(ids.length).toBeGreaterThan(4);
+    expect(new Set(ids).size).toBe(ids.length);
+    const svgs = container.querySelectorAll("svg.oz");
+    expect(svgs[0].getAttribute("aria-hidden")).toBe("true");
+    expect(svgs[1].getAttribute("data-prop")).toBe("notebook");
+    container.querySelectorAll<SVGRectElement>(".oz-lid").forEach((lid) => expect(lid.style.transform).toBe("scaleY(0)"));
+  });
+});

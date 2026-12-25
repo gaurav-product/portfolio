@@ -118,18 +118,6 @@
   #cv { padding: 9mm 11mm !important; min-height: 297mm; }
 }
 
-/* Gaurav.OS guide (RoboGuide) — transforms driven by custom properties from a rAF loop. */
-.robo { --iris-x: 0; --iris-y: 0; --lean: 0deg; --shift: 0; --rise: 0; }
-.robo-head, .robo-iris { transform-box: view-box; }
-.robo-head { transform-origin: 60px 88px; transform: translate(calc(var(--shift) * 1px), calc(var(--rise) * 1px)) rotate(var(--lean)); transition: transform 140ms linear; }
-.robo-iris { transform: translate(calc(var(--iris-x) * 1px), calc(var(--iris-y) * 1px)); transition: transform 140ms linear; }
-.robo-glow { filter: drop-shadow(0 0 3px currentColor); }
-.robo[data-attending="true"] .robo-glow { filter: drop-shadow(0 0 8px currentColor); }
-.robo-scan { transform-box: view-box; animation: robo-scan 4.6s ease-in-out infinite; }
-@keyframes robo-scan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(19px); } }
-.robo[data-mode="static"] .robo-scan { animation: none; opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .robo-scan { animation: none; opacity: 0; } .robo-head, .robo-iris { transition: none; } }
-
 /* Rendered study text (research reading pages) — long-form reading typography */
 .md { color: #D3DBD7; font-size: 17px; line-height: 1.75; overflow-wrap: anywhere; }
 .md > * + * { margin-top: 1em; }

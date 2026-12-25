@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { next, type GuideState } from "~/guide/machine";
+import { EXPR_FOR, exprFor, poseFor } from "~/guide/Oz";
 import { detect, asksFor, replyLang, SPEECH_TAG } from "~/guide/lang";
 import { answerLocally, REFUSAL, toSpeech } from "~/guide/brain/local";
 import { parseRemote } from "~/guide/brain/remote";
@@ -17,16 +18,55 @@ describe("guide state machine", () => {
     s = next(s, { type: "SPEECH_END" }); expect(s).toBe("happy");
     s = next(s, { type: "SETTLE" }); expect(s).toBe("idle");
   });
-  it("a refusal makes Oz confused, a failure makes it an error, close always sleeps", () => {
-    expect(next("thinking", { type: "ANSWER", kind: "refused" })).toBe("confused");
+  it("a refusal makes Oz sorry, no answer makes him confused, a failure is an error", () => {
+    expect(next("thinking", { type: "ANSWER", kind: "refused" })).toBe("sorry");
+    expect(next("thinking", { type: "ANSWER", kind: "none" })).toBe("confused");
     expect(next("listening", { type: "FAIL" })).toBe("error");
-    for (const s of ["idle", "speaking", "listening", "thinking"] as GuideState[]) expect(next(s, { type: "CLOSE" })).toBe("sleeping");
+    for (const s of ["sorry", "confused", "error"] as GuideState[]) expect(next(s, { type: "SETTLE" })).toBe("idle");
+  });
+  it("closing waves goodbye first, then sleeps; reopening greets again", () => {
+    for (const s of ["idle", "speaking", "listening", "thinking", "curious"] as GuideState[]) expect(next(s, { type: "CLOSE" })).toBe("leaving");
+    expect(next("leaving", { type: "LEFT" })).toBe("sleeping");
+    expect(next("leaving", { type: "OPEN" })).toBe("greeting");
+    expect(next("sleeping", { type: "CLOSE" })).toBe("sleeping");
+  });
+  it("is curious while the visitor types, proud when he opens a page", () => {
+    expect(next("idle", { type: "TYPING" })).toBe("curious");
+    expect(next("curious", { type: "TYPING_END" })).toBe("idle");
+    expect(next("curious", { type: "ASK" })).toBe("thinking");
+    expect(next("thinking", { type: "TYPING" })).toBe("thinking"); // never interrupts an answer
+    expect(next("happy", { type: "OPENED" })).toBe("proud");
+    expect(next("proud", { type: "SETTLE" })).toBe("idle");
+    expect(next("sleeping", { type: "TYPING" })).toBe("sleeping");
   });
   it("ignores events that do not apply (no races)", () => {
     expect(next("sleeping", { type: "SPEECH_END" })).toBe("sleeping");
     expect(next("sleeping", { type: "LISTEN" })).toBe("sleeping");
   });
   it("lets the visitor interrupt speech by listening", () => expect(next("speaking", { type: "LISTEN" })).toBe("listening"));
+});
+
+describe("Oz: one expression per state", () => {
+  it("maps every machine state to an expression", () => {
+    const states: GuideState[] = ["sleeping", "greeting", "idle", "listening", "thinking", "speaking", "happy", "confused", "error", "curious", "proud", "sorry", "leaving"];
+    for (const st of states) expect(EXPR_FOR[st], st).toBeTruthy();
+    expect(Object.keys(EXPR_FOR).sort()).toEqual([...states].sort());
+  });
+  it("presents (points) only after an answer that offers something to open", () => {
+    expect(exprFor("happy", "link")).toBe("presenting");
+    expect(exprFor("happy", "product")).toBe("presenting");
+    expect(exprFor("happy", null)).toBe("happy");
+    expect(exprFor("greeting", "link")).toBe("happy"); // a wave hello is never a presentation
+    expect(exprFor("sorry", "link")).toBe("sorry");
+  });
+  it("holds the right prop for each moment", () => {
+    expect(poseFor("thinking").prop).toBe("notebook");
+    expect(poseFor("curious").prop).toBe("magnifier");
+    expect(poseFor("listening").prop).toBe("headphones");
+    expect(poseFor("proud").prop).toBe("flag");
+    expect(poseFor("talking", "product").prop).toBe("screen");
+    expect(poseFor("presenting", "link").armR.hand).toBe("point");
+  });
 });
 
 describe("language", () => {
@@ -45,8 +85,15 @@ describe("language", () => {
 
 describe("local brain is grounded", () => {
   it("refuses figures the portfolio does not hold, in every language", () => {
-    expect(answerLocally("What is Aaroh's revenue?", "en")).toMatchObject({ kind: "refused", text: REFUSAL.en });
-    expect(answerLocally("Gaurav ki salary kitni hai", "hinglish").text).toBe(REFUSAL.hinglish);
+    // a named project: the refusal says what is recorded instead (its status), never a figure
+    const aaroh = answerLocally("What is Aaroh's revenue?", "en");
+    expect(aaroh.kind).toBe("refused");
+    expect(aaroh.text).toMatch(/^I don't have verified information about that\. No user, revenue or funding figures are recorded for Aaroh/);
+    // salary and phone: "Not shared here. Email me" (owner-confirmed, 25 Dec 2026)
+    const pay = answerLocally("Gaurav ki salary kitni hai", "hinglish");
+    expect(pay.kind).toBe("refused");
+    expect(pay.text).toMatch(/^Salary aur phone number yahan share nahi kiye jaate/);
+    expect(answerLocally("What is the net worth of Gaurav?", "en")).toMatchObject({ kind: "refused", text: REFUSAL.en });
     expect(answerLocally("how many active users does CareConnect have", "en").kind).toBe("refused");
   });
   it("refuses unrelated questions instead of improvising", () => {

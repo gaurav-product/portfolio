@@ -22,15 +22,18 @@ test("Open menu tapped before hydration still opens the drawer once the app is l
   await expect(drawer).toHaveCount(0);
 });
 
-/* Same class as N1: focusing the question box on /ask before hydration must still make the RoboGuide attend. */
-test("RoboGuide attends to a question box that was focused before hydration", async ({ page }) => {
+/* Same class as N1: a question typed into Oz's box on /ask before hydration is kept and answered once the app is live. */
+test("a question typed on /ask before hydration is kept and answered", async ({ page }) => {
   let release!: () => void;
   const hold = new Promise<void>((r) => { release = r; });
   await page.route(/\/assets\/.*\.js$/, async (route) => { await hold; await route.continue(); });
   await page.goto("/ask", { waitUntil: "domcontentloaded" });
-  await page.getByLabel("Your question").focus();
+  await page.locator("#oz-input").fill("Tell me about Evamastu.");
   release();
-  await expect(page.getByTestId("robo-guide")).toHaveAttribute("data-attending", "true", { timeout: 15_000 });
+  await expect(page.getByTestId("oz-status")).toHaveText(/Ready|Reading along|Saying hello/, { timeout: 15_000 }); // hydrated: Oz is awake
+  await expect(page.locator("#oz-input")).toHaveValue("Tell me about Evamastu.");
+  await page.locator("#oz-input").press("Enter");
+  await expect(page.getByTestId("oz-log")).toContainText("Wrote the PRD");
 });
 
 /* N2: with storage blocked (some private modes, blocked site data), no uncaught errors, and the site works. */

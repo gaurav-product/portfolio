@@ -1,35 +1,47 @@
 import { isImmersive } from "~/lib/immersive";
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useReducer, useRef, useState } from "react";
 import { useLocation } from "react-router";
-import { Oz } from "./Oz";
+import { Oz, type OzContext } from "./Oz";
 import { next, type GuideEvent, type GuideState } from "./machine";
 import type { Turn } from "./brain/types";
-import type { GuideReply } from "./brain/types";
+import type { AiChoice, GuideReply } from "./brain/types";
 import type { LangPref } from "./lang";
 import { track } from "~/lib/analytics";
 import { audio } from "~/universe/audio";
 import "./guide.css";
 
 /* ---------------------------------------------------------------------------
-   Site-wide host for Oz, the Gaurav.OS AI guide. Mounted once in root.tsx, so
-   Oz (and the conversation) survive navigation between pages. This file stays
-   small: the conversation panel, brain and voice engine are a separate chunk
-   that loads the first time a visitor opens Oz.
+   Site-wide host for Oz, the Gaurav.OS AI guide. Mounted once in root.tsx
+   around every page, so Oz (and the conversation) survive navigation, and a
+   page can show Oz itself: the Ask page "docks" him (a large Oz beside the same
+   conversation) and the floating launcher steps away while it does. This file
+   stays small: the conversation panel, brain and voice engine are a separate
+   chunk that loads the first time a visitor opens Oz.
 --------------------------------------------------------------------------- */
 const GuidePanel = lazy(() => import("./GuidePanel"));
 
-export interface ChatTurn extends Turn { id: number; reply?: GuideReply }
+export interface ChatTurn extends Turn { id: number; reply?: GuideReply; /** a step of the 60-second tour */ tour?: { step: number; of: number } }
 interface Ctx {
   state: GuideState; send: (e: GuideEvent) => void;
   open: boolean; setOpen: (v: boolean) => void;
   turns: ChatTurn[]; setTurns: React.Dispatch<React.SetStateAction<ChatTurn[]>>;
   lang: LangPref; setLang: (l: LangPref) => void;
-  mouth: React.MutableRefObject<HTMLDivElement | null>;
+  /** replies are spoken aloud only when the visitor turns sound on (off by default, remembered) */
+  sound: boolean; setSound: (v: boolean) => void;
+  /** whether questions without a checked answer may go to Google's AI (asked once, remembered; only used when the AI is configured) */
+  ai: AiChoice; setAi: (v: AiChoice) => void;
+  /** a page is showing Oz and the conversation itself (the Ask page) */
+  docked: boolean; setDocked: (v: boolean) => void;
+  /** what Oz is showing: a product (small screen) or a page he opened (flag) */
+  ozContext: OzContext; setOzContext: (c: OzContext) => void;
 }
 const GuideCtx = createContext<Ctx | null>(null);
 export const useGuide = () => useContext(GuideCtx)!;
 
-const KEY = { pos: "oz-pos", seen: "oz-seen", lang: "oz-lang", nudged: "oz-nudged" };
+/** Inline in the page head: remembers a question typed into Oz's box before the app has loaded, so hydration can't lose it. */
+export const OZ_EARLY_SCRIPT = `document.addEventListener("input",function(e){var t=e.target;if(t&&t.id==="oz-input"&&!window.__ozReady)window.__ozEarlyDraft=t.value},true)`;
+
+const KEY = { pos: "oz-pos", seen: "oz-seen", lang: "oz-lang", nudged: "oz-nudged", sound: "oz-sound", ai: "oz-ai" };
 const store = {
   get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
@@ -61,7 +73,7 @@ function readableUnder(box: DOMRect, self: HTMLElement | null) {
   return false;
 }
 
-export function GuideRoot() {
+export function GuideRoot({ children }: { children?: React.ReactNode }) {
   const [state, dispatch] = useReducer(next, "sleeping" as GuideState);
   const [open, setOpenRaw] = useState(false);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
@@ -69,22 +81,41 @@ export function GuideRoot() {
   const [bubble, setBubble] = useState<string | null>(null);
   const [mood, setMood] = useState<"dance" | "poke" | null>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null); // offset from bottom-right, px
+  const [sound, setSoundRaw] = useState(false);
+  const [ai, setAiRaw] = useState<AiChoice>("ask");
+  const [docked, setDockedRaw] = useState(false);
+  const [ozContext, setOzContext] = useState<OzContext>(null);
   const host = useRef<HTMLDivElement | null>(null);
-  const mouth = useRef<HTMLDivElement | null>(null);
   const loc = useLocation();
   const send = useCallback((e: GuideEvent) => dispatch(e), []);
 
   useEffect(() => {
     const l = store.get(KEY.lang); if (l === "en" || l === "hi" || l === "auto") setLangRaw(l);
+    setSoundRaw(store.get(KEY.sound) === "on");
+    const a = store.get(KEY.ai); if (a === "on" || a === "off") setAiRaw(a);
     try { const p = JSON.parse(store.get(KEY.pos) ?? "null"); if (p && typeof p.x === "number" && typeof p.y === "number") setPos(clamp(p)); } catch { /* ignore */ }
   }, []);
   const setLang = (l: LangPref) => { setLangRaw(l); store.set(KEY.lang, l); };
+  const setSound = useCallback((v: boolean) => { setSoundRaw(v); store.set(KEY.sound, v ? "on" : "off"); }, []);
+  const setAi = useCallback((v: AiChoice) => { setAiRaw(v); store.set(KEY.ai, v); }, []);
 
   const setOpen = useCallback((v: boolean) => {
     setOpenRaw(v); setBubble(null);
     if (v) { dispatch({ type: "OPEN" }); track("guide_opened"); store.set(KEY.seen, "1"); audio.cue("oz"); }
     else dispatch({ type: "CLOSE" });
   }, []);
+  /* docked on a page: the floating panel closes and Oz wakes up there; leaving the page waves goodbye */
+  const setDocked = useCallback((v: boolean) => {
+    setDockedRaw(v);
+    if (v) { setOpenRaw(false); setBubble(null); dispatch({ type: "OPEN" }); store.set(KEY.seen, "1"); }
+    else dispatch({ type: "CLOSE" });
+  }, []);
+  /* the goodbye wave lasts a moment, then Oz sleeps */
+  useEffect(() => {
+    if (state !== "leaving") return;
+    const t = setTimeout(() => dispatch({ type: "LEFT" }), 1400);
+    return () => clearTimeout(t);
+  }, [state]);
 
   // Oz never follows you into the intro film or print; hide on the CV page where the paper sheet is the content
   const hidden = loc.pathname === "/cv";
@@ -136,7 +167,7 @@ export function GuideRoot() {
     return () => { mo.disconnect(); cancelAnimationFrame(raf); clearTimeout(late); removeEventListener("scroll", schedule); removeEventListener("resize", schedule); narrow.removeEventListener("change", schedule); };
   }, [hidden, open, loc.pathname, pos]);
   useEffect(() => {
-    if (open || hidden || cinematic || avoid) return; // never talk over the cinematic universe, or while stepped aside
+    if (open || docked || hidden || cinematic || avoid) return; // never talk over the cinematic universe, or while stepped aside
     const firstVisit = !store.get(KEY.seen);
     const nudged = store.sget(KEY.nudged);
     if (nudged) return;
@@ -149,7 +180,7 @@ export function GuideRoot() {
     };
     let t = setTimeout(fire, firstVisit ? 5000 : 45000);
     return () => clearTimeout(t);
-  }, [open, hidden, cinematic, avoid]);
+  }, [open, docked, hidden, cinematic, avoid]);
   useEffect(() => { if (!bubble) return; const t = setTimeout(() => setBubble(null), 9000); return () => clearTimeout(t); }, [bubble]);
 
   /* sleepy after a minute without any activity on the page; any movement wakes Oz */
@@ -235,16 +266,20 @@ export function GuideRoot() {
     e.preventDefault(); const p = clamp({ x: cur.x + m[e.key][0], y: cur.y + m[e.key][1] }); setPos(p); store.set(KEY.pos, JSON.stringify(p));
   };
   // the phone header has its own "Oz" button; it asks for the panel with this event
-  useEffect(() => { const on = () => setOpen(true); addEventListener("gos:open-oz", on); return () => removeEventListener("gos:open-oz", on); }, [setOpen]);
+  // (on a page that docks Oz, the button goes to that page's question box instead)
+  useEffect(() => {
+    const on = () => (docked ? document.getElementById("oz-input")?.focus() : setOpen(true));
+    addEventListener("gos:open-oz", on); return () => removeEventListener("gos:open-oz", on);
+  }, [setOpen, docked]);
   useEffect(() => { const onResize = () => setPos((p) => (p ? clamp(p) : p)); addEventListener("resize", onResize); return () => removeEventListener("resize", onResize); }, []);
 
   const off = pos ?? { x: 0, y: 0 };
   const onLeft = typeof window !== "undefined" && off.x > window.innerWidth / 2 - 60;
-  if (hidden) return null;
   return (
-    <GuideCtx.Provider value={{ state, send, open, setOpen, turns, setTurns, lang, setLang, mouth }}>
+    <GuideCtx.Provider value={{ state, send, open, setOpen, turns, setTurns, lang, setLang, sound, setSound, ai, setAi, docked, setDocked, ozContext, setOzContext }}>
+      {children}
       {/* on a phone, Oz opens from the header button (Header.tsx), so nothing floats over the text */}
-      <div ref={host} className="oz-root fixed z-[45] print:hidden" style={{ right: `calc(16px + ${off.x}px)`, bottom: `calc(16px + ${off.y}px + env(safe-area-inset-bottom, 0px))` }} data-testid="oz"
+      {!hidden && !docked && <div ref={host} className="oz-root fixed z-[45] print:hidden" style={{ right: `calc(16px + ${off.x}px)`, bottom: `calc(16px + ${off.y}px + env(safe-area-inset-bottom, 0px))` }} data-testid="oz"
         data-stepped-aside={avoid ? "" : undefined} inert={avoid || undefined}>
         {bubble && !open && !avoid && !bubbleBlocked && (
           <div role="status" className={`oz-bubble absolute bottom-[86px] w-max max-w-[240px] rounded-2xl rounded-br-sm border border-green/40 bg-surface px-3.5 py-2.5 text-sm text-ink shadow-[0_12px_40px_-10px_rgb(0_0_0/.8)] ${onLeft ? "left-0 rounded-bl-sm rounded-br-2xl" : "right-0"}`}>
@@ -256,14 +291,14 @@ export function GuideRoot() {
           title="Drag me anywhere · click to chat" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onClick={onClick} onKeyDown={onKeyDown}
           className={`oz-launch relative block touch-none select-none rounded-full p-1 outline-offset-4 transition-[translate,opacity] duration-300 motion-reduce:transition-none [-webkit-tap-highlight-color:transparent] ${open ? "max-sm:hidden" : ""} ${avoid ? "pointer-events-none translate-x-[calc(100%+24px)] opacity-0" : ""}`}>
-          <Oz state={open ? state : drowsy && !bubble ? "sleeping" : "idle"} mood={mood} size={68} />
+          <Oz state={state === "leaving" ? "leaving" : open ? state : drowsy && !bubble ? "sleeping" : "idle"} context={open ? ozContext : null} mood={mood} size={68} />
         </button>
         {open && (
           <Suspense fallback={<div role="status" className="absolute bottom-[90px] right-0 w-max rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-muted">Waking Oz up…</div>}>
             <GuidePanel anchorLeft={onLeft} />
           </Suspense>
         )}
-      </div>
+      </div>}
     </GuideCtx.Provider>
   );
 }

@@ -78,10 +78,10 @@ test("typed question gets a grounded answer; unsupported question gets the refus
   await page.locator("#oz-input").fill("Tell me about his product experience");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(log).toContainText("Adhyatm Sadhna Kendra");
-  await expect(log).toContainText("Verified local answer");
+  await expect(log.getByTestId("oz-tag").first()).toHaveText("Checked answer");
   await page.locator("#oz-input").fill("What is Aaroh's revenue?");
   await page.keyboard.press("Enter");
-  await expect(log).toContainText("I don't have verified information about that yet. You can explore Gaurav's portfolio or contact him directly.");
+  await expect(log).toContainText("I don't have verified information about that. No user, revenue or funding figures are recorded for Aaroh");
 });
 
 test("Hindi and Hinglish replies", async ({ page }) => {
@@ -93,7 +93,7 @@ test("Hindi and Hinglish replies", async ({ page }) => {
   await expect(log.locator("text=/प्रोजेक्ट/").last()).toBeVisible();
   await page.locator("#oz-input").fill("Gaurav ki salary kya hai");
   await page.keyboard.press("Enter");
-  await expect(log).toContainText("verified jaankari nahi hai");
+  await expect(log).toContainText("Salary aur phone number yahan share nahi kiye jaate");
 });
 
 test("voice on: speaks the answer with an Indian voice, and Stop interrupts", async ({ page }) => {
@@ -157,8 +157,8 @@ test("drag repositions Oz and the position persists", async ({ page }) => {
   const moved = (await btn.boundingBox())!;
   expect(moved.x).toBeLessThan(b.x - 100);
   await page.reload();
-  const reloaded = (await page.locator(".oz-launch").boundingBox())!;
-  expect(Math.abs(reloaded.x - moved.x)).toBeLessThan(4);
+  // the saved position is applied once the app has loaded, so wait for it rather than reading once
+  await expect.poll(async () => Math.abs((await page.locator(".oz-launch").boundingBox())!.x - moved.x)).toBeLessThan(4);
 });
 
 test("reduced motion: Oz does not animate", async ({ browser }) => {
@@ -169,6 +169,88 @@ test("reduced motion: Oz does not animate", async ({ browser }) => {
   expect(anim).toBe("none");
   await ctx.close();
 });
+
+test("the panel is solid, so page text never shows through the answers", async ({ page }) => {
+  await page.goto("/?nointro");
+  await openOz(page);
+  const look = await page.getByTestId("oz-panel").evaluate((el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, blur: s.backdropFilter }; });
+  expect(look).toEqual({ bg: "rgb(15, 20, 17)", blur: "none" });
+});
+
+test("quick paths, then a project card with a real screenshot, the evidence and three next questions", async ({ page }) => {
+  await page.goto("/?nointro");
+  await openOz(page);
+  await expect(page.getByTestId("oz-quick").getByRole("button")).toHaveText(["I'm a recruiter", "Give me 60 seconds", "Show me a demo", "Check my fit", "Take the 60-second tour"]);
+  await page.locator("#oz-input").fill("Tell me about CareConnect");
+  await page.keyboard.press("Enter");
+  const shot = page.getByTestId("oz-card").getByRole("img");
+  await expect(shot).toBeVisible();
+  await expect.poll(() => shot.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
+  const evidence = page.getByTestId("oz-evidence");
+  const repo = evidence.getByRole("link", { name: /Repository/ });
+  await expect(repo).toBeHidden();
+  await evidence.getByText("Show me the evidence").click();
+  await expect(repo).toBeVisible();
+  await expect(evidence.getByText("Hide the evidence")).toBeVisible();
+  await expect(page.getByTestId("oz-next").getByRole("button")).toHaveCount(3);
+  await expect(page.getByTestId("oz-tag")).toHaveText("Checked answer");
+});
+
+test("'Check my fit' opens the tool, and 'Show me a demo' offers the demos that are live", async ({ page }) => {
+  await page.goto("/?nointro");
+  await openOz(page);
+  await page.getByTestId("oz-quick").getByRole("button", { name: "Show me a demo" }).click();
+  // a way to try something is a button straight away, not folded into the evidence
+  await expect(page.getByTestId("oz-log").getByRole("link", { name: /Try SehatBench/ })).toHaveAttribute("href", /\/projects\/sehatbench#try$/);
+  await expect(page.getByTestId("oz-log").getByRole("link", { name: /VetReady/ })).toBeVisible();
+  await page.locator("#oz-input").fill("Check my fit");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/fit\/?$/);
+});
+
+test("the 60-second tour walks through three projects with Next and Stop", async ({ page }) => {
+  await page.goto("/?nointro");
+  await openOz(page);
+  await page.getByRole("button", { name: "Take the 60-second tour" }).click();
+  const log = page.getByTestId("oz-log"), tour = page.getByTestId("oz-tour");
+  await expect(log).toContainText("project 1 of 3");
+  await expect(page.getByTestId("oz-card").last()).toContainText("CareConnect");
+  await tour.getByRole("button", { name: "Next: SehatBench" }).click();
+  await expect(page.getByTestId("oz-card").last()).toContainText("SehatBench");
+  await expect(page.getByTestId("oz-card").last().getByRole("link", { name: /Try it/ })).toBeVisible();
+  await tour.getByRole("button", { name: "Stop the tour" }).click();
+  await expect(log).toContainText("Tour stopped");
+  await expect(tour).toHaveCount(0);
+  await expect(page.getByTestId("oz-next").getByRole("button")).toHaveCount(3);
+});
+
+test("the Ask page says no language model is connected, because this build has no AI endpoint", async ({ page }) => {
+  await page.goto("/ask");
+  await expect(page.getByText("No language model is connected.", { exact: false })).toBeVisible();
+  expect(await page.locator('meta[name="description"]').getAttribute("content")).toContain("No live AI model");
+  await expect(page.getByText("Checked answers only")).toHaveCount(0); // the AI switch exists only with the endpoint
+});
+
+for (const width of [390, 768, 1280]) {
+  test(`Ask page at ${width}px: card, open evidence and next questions fit with no sideways scroll`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 500, isMobile: width < 500 });
+    const page = await ctx.newPage();
+    await page.addInitScript(FAKE_SPEECH);
+    await page.goto("/ask");
+    await page.locator("#oz-input").fill("What is SehatBench?");
+    await page.keyboard.press("Enter");
+    const evidence = page.getByTestId("oz-evidence");
+    await evidence.getByText("Show me the evidence").click();
+    await expect(page.getByTestId("oz-next")).toBeVisible();
+    for (const id of ["oz-card", "oz-evidence", "oz-next"]) {
+      const box = (await page.getByTestId(id).boundingBox())!;
+      expect(box.x, id).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, id).toBeLessThanOrEqual(width);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await ctx.close();
+  });
+}
 
 test.describe("mobile", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });

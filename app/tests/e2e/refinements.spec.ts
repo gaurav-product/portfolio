@@ -89,19 +89,29 @@ test("J15 research reading page — full text, contents, assumptions, next study
   expect(await text.textContent()).not.toMatch(/8127|\+91 ?8/); // owner's phone is redacted
 });
 
-test("J16 portrait and RoboGuide", async ({ page }) => {
+test("J16 portrait, and Oz docked on the Ask page", async ({ page }) => {
   // the calm hero (chosen at STOP 1) keeps a small portrait beside the availability line at every width
   await page.goto("/");
   const portrait = page.getByTestId("portrait").filter({ visible: true });
   await expect(portrait.getByRole("img", { name: "Gaurav Singh" })).toBeVisible();
   expect((await portrait.boundingBox())!.width).toBeLessThanOrEqual(64);
+  // one character everywhere: the Ask page shows a large Oz beside the conversation and the floating launcher steps away
   await page.goto("/ask");
-  const robo = page.getByTestId("robo-guide");
-  await expect(robo).toHaveAttribute("aria-hidden", "true");
-  await page.getByLabel("Your question").focus();
-  await expect(robo).toHaveAttribute("data-attending", "true");
-  await page.getByRole("button", { name: "Send" }).focus();
-  await expect(robo).not.toHaveAttribute("data-attending", "true");
+  const ask = page.getByTestId("oz-ask");
+  const oz = ask.locator("svg.oz");
+  await expect(oz).toHaveAttribute("aria-hidden", "true");
+  expect((await oz.boundingBox())!.width).toBeGreaterThan(100);
+  await expect(page.locator(".oz-launch")).toHaveCount(0);
+  await expect(page.getByTestId("robo-guide")).toHaveCount(0);
+  // every expression comes from a state: typing makes him curious, an empty box lets him relax
+  await expect(oz).toHaveAttribute("data-state", /greeting|idle/);
+  await page.locator("#oz-input").fill("Can he join");
+  await expect(oz).toHaveAttribute("data-expr", "curious");
+  await page.locator("#oz-input").fill("");
+  await expect(oz).toHaveAttribute("data-state", "idle");
+  // leaving the page brings the launcher back
+  await page.goto("/about");
+  await expect(page.locator(".oz-launch")).toHaveCount(1);
 });
 
 test("J17 mobile menu — every drawer destination works", async ({ page }) => {

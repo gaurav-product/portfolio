@@ -2,11 +2,13 @@
   "name": "gaurav-os-guide-api",
   "private": true,
   "type": "module",
-  "description": "Optional server-side AI endpoint for the Gaurav.OS guide (Oz). Not deployed.",
+  "description": "Optional server-side AI endpoint for the Gaurav.OS guide (Oz): Gemini, switched off until GEMINI_READY. Not deployed.",
   "scripts": {
     "knowledge": "cd ../app && node scripts/build-guide-knowledge.mjs",
     "typecheck": "tsc --noEmit",
+    "predev": "npm run knowledge",
     "dev": "wrangler dev src/worker.ts",
+    "predeploy": "npm run knowledge && npm run typecheck",
     "deploy": "wrangler deploy src/worker.ts"
   },
   "dependencies": {

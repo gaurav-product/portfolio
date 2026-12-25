@@ -1,7 +1,8 @@
 import type { AnswerKind } from "../machine";
 import type { Reply } from "../lang";
 
-export interface GuideLink { label: string; to: string }
+/** `action`: a way to try or open something (a live demo, a 3D world). It is shown as a button, never folded into the evidence. */
+export interface GuideLink { label: string; to: string; action?: boolean }
 export interface Turn { role: "visitor" | "guide"; text: string }
 
 export interface GuideReply {
@@ -18,10 +19,23 @@ export interface GuideReply {
   source: "local" | "remote";
   /** Set when the remote brain failed and the local one answered instead. */
   fellBack?: boolean;
+  /** What the answer was about ("project:careconnect", "join", ...): follow-ups such as "tell me more" use it. */
+  topic?: string;
+  /** Three useful next questions, chosen from the topic. */
+  next?: string[];
+  /** A project answer is shown as a small card. */
+  card?: ProjectCard;
+  /** No checked answer: Google's AI could try, once the visitor has seen the notice and agreed. */
+  aiOffer?: boolean;
 }
+
+/** Whether Oz may send a question without a checked answer to Google's AI: not asked yet, yes, or checked answers only. */
+export type AiChoice = "ask" | "on" | "off";
+
+export interface ProjectCard { slug: string; name: string; status: string; cover?: string; to: string; tryIt?: GuideLink }
 
 /** The replaceable "brain". Implementations must only state verified portfolio facts. */
 export interface Brain {
   readonly name: "local" | "remote";
-  answer(input: { text: string; reply: Reply; history: Turn[] }, signal?: AbortSignal): Promise<GuideReply>;
+  answer(input: { text: string; reply: Reply; history: Turn[]; topic?: string; ai?: AiChoice }, signal?: AbortSignal): Promise<GuideReply>;
 }

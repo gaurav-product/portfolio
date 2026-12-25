@@ -140,11 +140,13 @@ describe("ventures copy guards", () => {
 });
 
 describe("Oz and the 3D pages", () => {
-  it("lists healthcare work by cluster with links to its project worlds", () => {
+  it("lists healthcare and AI work from the projects' own categories, with links to the project pages", () => {
     const r = answerLocally("Oz, show me Gaurav's healthcare projects", "en");
     expect(r.text).toMatch(/CareConnect/); expect(r.text).toMatch(/GharGyaan/);
     expect(r.links.length).toBeGreaterThan(0);
-    expect(r.links.every((l) => l.to.startsWith("/worlds/"))).toBe(true);
+    expect(r.links.every((l) => l.to.startsWith("/projects/"))).toBe(true);
+    const ai = answerLocally("Show me his AI work", "en").text;
+    for (const p of projects.filter((p) => (p.categories as readonly string[]).includes("AI"))) expect(ai).toContain(p.name);
   });
   it("opens a concept's page and offers its 3D world", () => {
     const ir = answerLocally("Take me to Interview Radar", "en");

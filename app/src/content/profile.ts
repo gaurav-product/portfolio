@@ -62,6 +62,18 @@ export const profile = {
   },
 } as const;
 
+/** Answers recruiters ask for, confirmed by Gaurav on 25 Dec 2026. Salary and phone are never shown: "Email me". */
+export const recruiterFacts = {
+  join: "Immediately",
+  base: "New Delhi",
+  relocation: "Open to relocating, including Bengaluru",
+  relocationCity: "Bengaluru",
+  remote: "Open to remote work",
+  languages: ["Hindi", "English"],
+  /** The same facts in Hindi, for Oz's Hindi replies. */
+  hi: { base: "नई दिल्ली", relocationCity: "बेंगलुरु", languages: ["हिंदी", "अंग्रेज़ी"] },
+} as const;
+
 /** Homepage highlights. Each figure is defined precisely and sourced.
  *  Evamastu team figures are self-reported and never used here. */
 export const highlights = [
