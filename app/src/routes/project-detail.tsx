@@ -14,6 +14,8 @@ import { Icon } from "~/components/Icon";
 import { Screenshots } from "~/components/Screenshots";
 import { TrySehatBench } from "~/components/TrySehatBench";
 import { seo } from "~/lib/meta";
+import { ProofMark, Proved } from "~/components/Proof";
+import { caseProof } from "~/content/proof";
 import type { Route } from "./+types/project-detail";
 
 export const meta = ({ params }: Route.MetaArgs) => {
@@ -27,6 +29,7 @@ export default function ProjectDetail() {
   const i = projects.findIndex((x) => x.slug === slug);
   const p = projects[i];
   if (!p) throw new Response("Not found", { status: 404 });
+  const proofId = caseProof(p.slug);
   const prev = projects[(i - 1 + projects.length) % projects.length], next = projects[(i + 1) % projects.length];
   const [active, setActive] = useState<string | undefined>(p.sections[0]?.key);
   const moreRef = useOpenOnHash();
@@ -57,13 +60,15 @@ export default function ProjectDetail() {
               {FRAMES[p.slug] && <p className="mt-2 text-sm text-muted">{FRAMES[p.slug].from}</p>}
             </div>
           </div>
-          <h2 className="mt-12 mono-label text-muted">The 60-second version</h2>
+          <div {...(proofId ? { "data-proof-scope": "" } : {})}>
+          <h2 className="mt-12 mono-label text-muted">The 60-second version{proofId && <ProofMark id={proofId} />}</h2>
           <dl className="mt-4 grid gap-x-10 border-t border-line-soft md:grid-cols-2" data-testid="project-brief">
             {([["Problem", p.brief?.problem ?? p.oneLine], ["My role", p.role], ["Key decision", p.brief?.decision], ["Result or status", p.brief?.result ?? statusText(p.status)]] as const)
               .filter(([, v]) => v).map(([k, v]) => (
-              <div key={k} className="border-b border-line-soft py-5"><dt className="mono-label text-muted">{k}</dt><dd className="mt-2 text-base leading-relaxed text-ink-soft">{v}</dd></div>
+              <div key={k} className="border-b border-line-soft py-5"><dt className="mono-label text-muted">{k}</dt><dd className="mt-2 text-base leading-relaxed text-ink-soft">{proofId ? <Proved>{String(v)}</Proved> : v}</dd></div>
             ))}
           </dl>
+          </div>
           <div className="mt-8 flex flex-wrap gap-3">
             {p.repo && <ButtonLink to={p.repo.href} external icon="github" aria-label={`View repository: ${p.repo.label}`}>View repository</ButtonLink>}
             {has3d && <ButtonLink to={project3dPath(p.slug)} variant="ghost" icon="explore">{p.slug === CORPUS_SLUG ? "See all 90 on the 3D Earth" : "View in 3D"}</ButtonLink>}
@@ -74,7 +79,7 @@ export default function ProjectDetail() {
       <Container wide className="grid gap-10 py-12 lg:grid-cols-[240px_1fr]">
         <nav aria-label="Case study sections" className="lg:sticky lg:top-24 lg:self-start">
           <details className="card lg:hidden" open={false}>
-            <summary className="cursor-pointer list-none px-4 py-3 font-medium">Sections ({p.sections.length})</summary>
+            <summary className="cursor-pointer list-none px-4 py-3 font-medium" data-proof-skip>Sections ({p.sections.length})</summary>
             <ol className="grid gap-1 px-2 pb-3">{[...(p.slug === "sehatbench" ? [{ key: "try", title: "Try SehatBench" }] : []), ...p.sections, { key: "claims", title: "Evidence" }].map((s) => <li key={s.key}><a href={`#${s.key}`} className="block rounded-lg px-2 py-2 text-sm text-muted hover:bg-raise hover:text-ink">{s.title}</a></li>)}</ol>
           </details>
           <ol className="hidden gap-0.5 border-l border-line lg:grid">
@@ -91,26 +96,26 @@ export default function ProjectDetail() {
           <Screenshots project={p.slug} />
 
           {/* the first section stays open; the rest of the case study is one tap away (a section link opens it) */}
-          {p.sections.slice(0, 1).map((s) => <CaseSection key={s.key} s={s} />)}
+          {p.sections.slice(0, 1).map((s) => <CaseSection key={s.key} s={s} proofId={proofId} />)}
           {p.sections.length > 1 && (
             <details ref={moreRef} className="group mb-12" data-testid="case-more">
               <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line px-5 text-sm font-medium hover:border-ink [&::-webkit-details-marker]:hidden">
-                Read the full case study ({p.sections.length - 1} more sections) <Icon name="down" size={16} className="transition-transform group-open:rotate-180" />
+                <span data-proof-skip>Read the full case study ({p.sections.length - 1} more sections)</span> <Icon name="down" size={16} className="transition-transform group-open:rotate-180" />
               </summary>
               <div className="mt-8">
-                {p.sections.slice(1).map((s) => <CaseSection key={s.key} s={s} />)}
+                {p.sections.slice(1).map((s) => <CaseSection key={s.key} s={s} proofId={proofId} />)}
               </div>
             </details>
           )}
 
-          <section id="claims" aria-labelledby="evidence-h" className="mb-12 scroll-mt-24 rounded-[14px] border border-line p-6 sm:p-8" data-testid="evidence-panel">
-            <h2 id="evidence-h" className="text-2xl font-bold">Evidence</h2>
+          <section id="claims" aria-labelledby="evidence-h" className="mb-12 scroll-mt-24 rounded-[14px] border border-line p-6 sm:p-8" data-testid="evidence-panel" {...(proofId ? { "data-proof-scope": "" } : {})}>
+            <h2 id="evidence-h" className="text-2xl font-bold">Evidence{proofId && <ProofMark id={proofId} />}</h2>
             <p className="mt-2 text-sm text-muted">Each claim on this page, how it is backed, and what this work does not show.</p>
             <ul className="mt-6 grid gap-4">
               {p.highlights.map((h) => (
                 <li key={h.text} className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-4">
                   <span><Pill tone={evidenceTone(h.status)}>{h.status}</Pill></span>
-                  <span className="text-sm leading-relaxed text-ink-soft">{h.text}{" "}
+                  <span className="text-sm leading-relaxed text-ink-soft">{proofId ? <Proved>{h.text}</Proved> : h.text}{" "}
                     {h.sources.map((id) => {
                       const src = source(id), cls = "mono-label text-muted underline underline-offset-4 [overflow-wrap:anywhere] hover:text-ink";
                       if (!src.href) return <span key={id} className="mono-label text-muted">{src.label}</span>;
@@ -146,14 +151,14 @@ export default function ProjectDetail() {
 }
 
 /** One part of a project's case study, with its sources line. */
-function CaseSection({ s }: { s: (typeof projects)[number]["sections"][number] }) {
+function CaseSection({ s, proofId }: { s: (typeof projects)[number]["sections"][number]; proofId?: string }) {
   return (
-    <section id={s.key} aria-labelledby={`${s.key}-h`} className="mb-12 scroll-mt-24">
+    <section id={s.key} aria-labelledby={`${s.key}-h`} className="mb-12 scroll-mt-24" {...(proofId ? { "data-proof-scope": "" } : {})}>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <h2 id={`${s.key}-h`} className="text-2xl font-bold">{s.title}</h2>
+        <h2 id={`${s.key}-h`} className="text-2xl font-bold">{s.title}{proofId && <ProofMark id={proofId} />}</h2>
         {s.tag && <Pill tone="amber">{s.tag}</Pill>}
       </div>
-      <Blocks blocks={s.blocks} />
+      <Blocks blocks={s.blocks} proved={Boolean(proofId)} />
       {s.sources && <p className="mt-4 text-sm"><a href="#claims" className="mono-label text-muted underline decoration-line underline-offset-4 hover:text-ink">Sources: {s.sources.map((id) => source(id).label.split(" — ")[0]).filter((v, n, a) => a.indexOf(v) === n).join(", ")}</a></p>}
     </section>
   );

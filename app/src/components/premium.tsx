@@ -13,7 +13,7 @@ import { track } from "~/lib/analytics";
 import { sentenceLabel } from "~/lib/label";
 import { ROLE_VIEWS, lensById, lensScore } from "~/content/lenses";
 import { careconnectTestTotal } from "~/content/test-counts";
-import { Proved, ProofMark } from "./Proof";
+import { Proved, ProofMark, ProofHint } from "./Proof";
 const careconnectTotalShort = `${careconnectTestTotal} automated tests, all passing`;
 
 /** "OPEN SOURCE · v0.1.0 · NOT MEDICALLY VALIDATED" -> "Open source · v0.1.0 · Not medically validated" */
@@ -125,6 +125,7 @@ export function PremiumHero() {
               <span className="block" data-split>{profile.tagline}</span>
             </h1>
             <p className="mt-6 max-w-[64ch] text-lg text-muted"><Proved>{profile.heroSupport}</Proved></p>
+            <ProofHint className="mt-2" />
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link to="/projects" data-press onClick={() => track("cta_click", { cta: "try_products" })} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 text-sm font-semibold text-green-ink transition-[opacity,translate] duration-[120ms] hover:opacity-90 active:translate-y-px">Try my products</Link>
               <Link to="/fit" onClick={() => track("cta_click", { cta: "job_page" })} className="inline-flex min-h-11 items-center text-sm text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">Hiring? Make this page about your job</Link>
@@ -256,7 +257,7 @@ export function WorkIndex() {
         <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-12 sm:px-6 lg:px-10 lg:pt-16">
           <h1 id="p-work-t" className={cx("font-display font-bold tracking-[-.03em]", "text-5xl sm:text-6xl")}>Work</h1>
           <p className={cx("mt-4 max-w-[60ch] text-lg leading-relaxed", "text-muted")}>
-            <span data-proof-skip>{ALL.length} pieces in seven groups.</span> Each says what it is: paid work, a product I'm building, a challenge entry, a take-home assignment or a private tool. <span className="hl">Screenshots are real</span>; where there is none, the cover says why.
+            <span data-proof-skip>{ALL.length} pieces in seven groups.</span> Each says what it is: paid work, a product I'm building, a challenge entry or a take-home assignment. <span className="hl">Screenshots are real</span>; where there is none, the cover says why.
           </p>
         </div>
       </div>

@@ -42,10 +42,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await vite.close();
   const pages = new Set(staticPaths());
 
-  const links = [...new Map(PROOF.filter((p) => p.href).map((p) => [p.href, p])).values()];
+  /** a page on this site must be a built page; a file must be in public/ */
+  const local = (href) => {
+    const at = sitePath(href);
+    const ok = /\.[a-z0-9]+$/i.test(at) ? fs.existsSync(path.join(APP, "public", at)) : pages.has(at);
+    return { status: 200, kind: ok ? "ok" : "broken", note: "on this site" };
+  };
+  const all = PROOF.flatMap((p) => [p.href && { href: p.href, id: p.id }, p.also && { href: p.also.href, id: p.id }]).filter(Boolean);
+  const links = [...new Map(all.map((p) => [p.href, p])).values()];
   const rows = [];
   for (const p of links) {
-    const r = p.href.startsWith("/") ? { status: 200, kind: pages.has(sitePath(p.href)) ? "ok" : "broken", note: "page on this site" } : await open(p.href);
+    const r = p.href.startsWith("/") ? local(p.href) : await open(p.href);
     rows.push({ ...r, href: p.href, id: p.id });
   }
   const n = (k) => rows.filter((r) => r.kind === k).length;

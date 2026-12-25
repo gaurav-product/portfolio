@@ -11,7 +11,7 @@ describe("sentenceLabel: status words in sentence case, same words (design add-o
     ["RED-FLAG RULES (21)", "Red-flag rules (21)"],
     ["CV", "CV"],
     ["PRIVATE TOOL", "Private tool"],
-    ["JOBHUNTER OS", "Jobhunter OS"],
+    ["THIS SITE", "This site"],
   ])("%s → %s", (raw, want) => expect(sentenceLabel(raw)).toBe(want));
 
   it("leaves text that already has lower case alone", () => {

@@ -81,3 +81,39 @@ test.describe("on a phone", () => {
     await expect(page.locator("[data-proof-slip]:popover-open")).toHaveCount(0);
   });
 });
+
+test("Home: the first mark sits right after 3+ years, with one quiet line saying what the dots are", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const line = page.locator("#p-hero p").filter({ hasText: "3+ years" }).first();
+  const before = await line.evaluate((p) => {
+    const m = p.querySelector('[data-proof="years"]')!;
+    let t = ""; for (let n = p.firstChild; n && n !== m && !n.contains(m); n = n.nextSibling) t += n.textContent;
+    return t.trim();
+  });
+  expect(before).toMatch(/3\+ years$/);
+  await expect(page.locator("[data-proof-hint]")).toHaveText("Tap a dot to see the proof.");
+  await expect(page.locator("[data-proof-hint]")).toHaveCount(1);
+});
+
+test("the IIT Roorkee programme slip opens the certificate picture and says iHUB can confirm the ID", async ({ page }) => {
+  await page.goto("/about", { waitUntil: "networkidle" });
+  const mark = page.locator('[data-proof="cert:programme"]').first();
+  await mark.scrollIntoViewIfNeeded();
+  await mark.click();
+  const slip = page.locator("[data-proof-slip]:popover-open");
+  await expect(slip.getByRole("link", { name: /See the certificate/ })).toHaveAttribute("href", /\/certificates\/future-ready-product-management-applied-ai\.webp$/);
+  await expect(slip.getByRole("link", { name: "iHUB DivyaSampark can confirm this ID" })).toHaveAttribute("href", "https://tih.iitr.ac.in/contact");
+  const res = await page.request.get("/certificates/future-ready-product-management-applied-ai.webp");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toContain("image/webp");
+});
+
+for (const slug of ["careconnect", "sehatbench", "aaroh"]) {
+  test(`/projects/${slug}: each case-study section carries a mark that opens the repository`, async ({ page }) => {
+    await page.goto(`/projects/${slug}`, { waitUntil: "networkidle" });
+    const marks = page.locator(`[data-proof="case:${slug}"]`);
+    expect(await marks.count()).toBeGreaterThan(2);
+    await marks.first().click();
+    await expect(page.locator("[data-proof-slip]:popover-open").locator(`a[href*="github.com/gaurav-product/${slug}"]`)).toHaveCount(1);
+  });
+}

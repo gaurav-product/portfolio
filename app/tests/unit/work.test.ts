@@ -19,7 +19,7 @@ describe("the Work page: seven groups", () => {
     for (const s of ["rupee-radar", "shopledger"]) expect(g(s), s).toBe("challenges");
     for (const s of ["oauth-setup-navigator", "composio-app-research", "vetready"]) expect(g(s), s).toBe("take-home");
     expect(g("phonepe-smart-spend-coach")).toBe("academic");
-    for (const s of ["jobhunter-os", "gaurav-os"]) expect(g(s), s).toBe("tools");
+    expect(g("gaurav-os")).toBe("tools");
     for (const s of ["90-day-case-studies", "the-teardown"]) expect(g(s), s).toBe("writing");
   });
   it("work without a page has a link or says why not", () => workNotes.forEach((w) => expect(Boolean(w.href) !== Boolean(w.linkNote), w.slug).toBe(true)));

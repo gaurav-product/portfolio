@@ -82,8 +82,8 @@ export const aaroh: CaseSection[] = [
     ], caption: "From ROADMAP.md (v1.0, July 2026)." } },
   ]},
   { key: "prd", title: "PRD and requirements", sources: ["cv"], blocks: [
-    { p: "PRDs for AI intake, root-cause mapping and recommendations, written under the non-diagnostic rule: a user story that requires diagnosis fails review regardless of its user value." },
-    { ul: ["Conversational intake — structures what a person already knows about themselves", "Root-cause mapping — contributing factors shown as something explainable, not a verdict", "Recommendations — scoped to support and preparation, pointing back to a practitioner"] },
+    { p: "PRDs for AI intake, contributing-factor map and recommendations, written under the non-diagnostic rule: a user story that requires diagnosis fails review regardless of its user value." },
+    { ul: ["Conversational intake — structures what a person already knows about themselves", "Contributing-factor map — contributing factors shown as something explainable, not a verdict", "Recommendations — scoped to support and preparation, pointing back to a practitioner"] },
   ]},
   { key: "prototype", title: "Prototype", sources: ["cv", "aaroh-roadmap"], blocks: [
     { p: "A 37-screen interactive prototype with 304 interactive elements, verified with Playwright, then frozen (milestone M1)." },

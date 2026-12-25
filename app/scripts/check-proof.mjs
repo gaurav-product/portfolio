@@ -13,7 +13,9 @@ import { fileURLToPath } from "node:url";
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(APP, "build/client");
-export const MAIN_PAGES = { "/": "index.html", "/projects": "projects/index.html", "/experience": "experience/index.html", "/ai-lab": "ai-lab/index.html", "/cv": "cv/index.html" };
+export const MAIN_PAGES = { "/": "index.html", "/projects": "projects/index.html", "/experience": "experience/index.html", "/ai-lab": "ai-lab/index.html", "/cv": "cv/index.html",
+  // project pages, first three (owner, 25 Dec 2026)
+  "/projects/careconnect": "projects/careconnect/index.html", "/projects/sehatbench": "projects/sehatbench/index.html", "/projects/aaroh": "projects/aaroh/index.html" };
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const vite = await createServer({ root: APP, configFile: false, logLevel: "error", resolve: { alias: { "~": path.join(APP, "src") } }, server: { middlewareMode: true, hmr: false }, appType: "custom", optimizeDeps: { noDiscovery: true } });
@@ -29,5 +31,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     bad += misses.length + unknown.length;
   }
   if (bad) { console.error(`check-proof: ${bad} problem(s). Add an entry to src/content/proof.ts and a mark beside the claim, or remove the claim.`); process.exit(1); }
-  console.log(`check-proof: every number on ${Object.keys(MAIN_PAGES).length} main pages has a proof mark, and every mark has an entry (${PROOF.length} entries)`);
+  console.log(`check-proof: every number on ${Object.keys(MAIN_PAGES).length} checked pages has a proof mark, and every mark has an entry (${PROOF.length} entries)`);
 }

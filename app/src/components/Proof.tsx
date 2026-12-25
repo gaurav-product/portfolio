@@ -1,6 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router";
-import { proof, proofsIn, anchorOf, LABELS, type ProofLabel } from "~/content/proof";
+import { proof, markPlaces, anchorOf, proofHref, LABELS, type ProofLabel } from "~/content/proof";
 import { Icon } from "./Icon";
 
 /** The label's glyph: filled for Public proof, half for On request, a ring for My word, dashed for Not proven. */
@@ -31,12 +31,8 @@ export function ProofMark({ id }: { id: string }) {
           </button>
         </span>
         <span className="mt-2 block">{p.claim}</span>
-        {p.href && (
-          <a href={p.href} {...(p.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="mt-3 inline-flex items-center gap-1.5 font-medium underline underline-offset-4">
-            {p.source ?? "Open the proof"}{p.href.startsWith("http") && <Icon name="external" size={16} />}
-          </a>
-        )}
+        {p.href && <ProofLink href={p.href} className="mt-3 font-medium">{p.source ?? "Open the proof"}</ProofLink>}
+        {p.also && <ProofLink href={p.also.href} className="mt-2">{p.also.text}</ProofLink>}
         {!p.href && p.source && <span className="mt-3 block">{p.source}</span>}
         <span className="proof-muted mt-3 block">What it does not show: {p.limit}</span>
         <span className="proof-muted mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -48,8 +44,33 @@ export function ProofMark({ id }: { id: string }) {
   );
 }
 
-/** Text followed by a mark for each proof entry whose words it contains, plus any ids given. */
+/** A proof link: public pages open in a new tab, files and pages on this site open here. */
+export function ProofLink({ href, className = "", children }: { href: string; className?: string; children: ReactNode }) {
+  const out = /^https?:/.test(href);
+  return (
+    <a href={proofHref(href)} {...(out ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className={`inline-flex items-center gap-1.5 underline underline-offset-4 ${className}`}>
+      {children}{out && <Icon name="external" size={16} />}
+    </a>
+  );
+}
+
+/** One quiet line near the first mark on a page, so a visitor knows what the dots are. */
+export function ProofHint({ className = "" }: { className?: string }) {
+  return <p className={`flex items-center gap-2 text-sm text-muted ${className}`} data-proof-hint><ProofGlyph label="public" />{PROOF_HINT}</p>;
+}
+export const PROOF_HINT = "Tap a dot to see the proof.";
+
+/** Text with a mark right after the words each proof entry matches, plus any ids given at the end. */
 export function Proved({ children, ids = [] }: { children: string; ids?: string[] }): ReactNode {
-  const all = [...new Set([...proofsIn(children).map((p) => p.id), ...ids])];
-  return <>{children}{all.map((id) => <ProofMark key={id} id={id} />)}</>;
+  const places = markPlaces(children, ids);
+  const parts: ReactNode[] = [];
+  let from = 0;
+  for (const { at, id } of places) {
+    if (at > from) parts.push(children.slice(from, at));
+    parts.push(<ProofMark key={id} id={id} />);
+    from = at;
+  }
+  parts.push(children.slice(from));
+  return <>{parts}</>;
 }

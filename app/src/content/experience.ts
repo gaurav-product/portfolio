@@ -105,7 +105,7 @@ export const education = [
 
 /** Certifications and learning (owner-supplied, Nov 2026). Issuer, title and issue date.
  *  url: the public certificate page, opened from the owner's LinkedIn on 25 Dec 2026 (certificates.json).
- *  Items without a url have no proof yet; proof.ts labels them.
+ *  Certificates without a proof link stay off the site until the owner sends proof (owner, 25 Dec 2026).
  *  The generic "Qualcomm AI Upskilling" entry is now listed as its two certificates. */
 /** badge: the issuer's own badge image for that certificate, supplied by Gaurav (shown beside it) */
 export interface Certification { title: string; date?: string; url?: string; badge?: string }
@@ -133,16 +133,11 @@ export const certificationGroups: CertificationGroup[] = [
   { issuer: "GeeksforGeeks", logo: "/brand/issuers/geeksforgeeks.svg", items: [
     { title: "Breaking into Product Management", date: "Jun 2026", url: "https://www.geeksforgeeks.org/certificate/a81fa70514ee37963453297211f7b20a" },
   ] },
-  { issuer: "Product and AI", items: [
-    { title: "AI in Product Management and Product Strategy (Product School)" },
-    { title: "Product Analytics (Pendo)" },
-    { title: "Generative AI Mastermind" },
-  ] },
 ];
 /** Flat view used by the CV, Recruiter Mode, search and Oz (titles only). */
 export const certifications = certificationGroups.map((g) => ({ issuer: g.issuer, items: g.items.map((i) => i.title) }));
 /** The four shown first on About and on the CV; the rest fold under "All certificates". */
-export const TOP_CERTS: string[] = ["Claude Developer Platform", "AI in Product Management and Product Strategy (Product School)", "Product Analytics (Pendo)", "Breaking into Product Management"];
+export const TOP_CERTS: string[] = ["Claude Developer Platform", "AI Fluency", "AI Upskilling Certificate: Hands-On Development from Model to App", "Breaking into Product Management"];
 export const topCertificates = TOP_CERTS.map((title) => { const g = certificationGroups.find((x) => x.items.some((i) => i.title === title))!; return { ...g.items.find((i) => i.title === title)!, issuer: g.issuer }; });
 export const certificationCount = certificationGroups.reduce((n, g) => n + g.items.length, 0);
 

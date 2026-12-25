@@ -113,13 +113,15 @@ export function PageHero({ eyebrow, title, intro, children, backdrop, mobileArt,
   );
 }
 
-export function Blocks({ blocks }: { blocks: Block[] }) {
+/** proved: put a proof mark beside any words in the text that have their own proof entry */
+export function Blocks({ blocks, proved = false }: { blocks: Block[]; proved?: boolean }) {
+  const t = (x: string) => (proved ? <Proved>{x}</Proved> : x);
   return (
     <div className="prose-os space-y-4">
       {blocks.map((b, i) => {
-        if ("p" in b) return <p key={i}>{b.p}</p>;
-        if ("ul" in b) return <ul key={i}>{b.ul.map((x) => <li key={x}>{x}</li>)}</ul>;
-        if ("ol" in b) return <ol key={i}>{b.ol.map((x) => <li key={x}>{x}</li>)}</ol>;
+        if ("p" in b) return <p key={i}>{t(b.p)}</p>;
+        if ("ul" in b) return <ul key={i}>{b.ul.map((x) => <li key={x}>{t(x)}</li>)}</ul>;
+        if ("ol" in b) return <ol key={i}>{b.ol.map((x) => <li key={x}>{t(x)}</li>)}</ol>;
         if ("note" in b) return <p key={i} className="rounded-xl border border-amber/30 bg-amber/5 px-4 py-3 text-sm !text-ink-soft"><span className="label mr-2 !text-amber">Note</span>{b.note}</p>;
         if ("flow" in b) return (
           <ol key={i} aria-label="Sequence" className="!flex flex-wrap items-center !gap-2">

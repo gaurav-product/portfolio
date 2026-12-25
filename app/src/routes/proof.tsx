@@ -1,8 +1,7 @@
 import { useSearchParams } from "react-router";
 import { PROOF, LABELS, counts, anchorOf, type ProofLabel, type ProofTopic } from "~/content/proof";
 import { PageHero, Container, cx } from "~/components/ui";
-import { ProofGlyph } from "~/components/Proof";
-import { Icon } from "~/components/Icon";
+import { ProofGlyph, ProofLink } from "~/components/Proof";
 import { seo } from "~/lib/meta";
 
 const ORDER: ProofLabel[] = ["public", "request", "word", "unproven"];
@@ -84,9 +83,9 @@ export default function ProofPage() {
                     <td className="p-3"><span className="inline-flex items-center gap-2"><ProofGlyph label={p.label} />{LABELS[p.label].name}</span></td>
                     <td className="p-3">
                       {p.href
-                        ? <a href={p.href} {...(p.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                            className="inline-flex items-center gap-1 underline underline-offset-4">{p.source ?? "Open"}{p.href.startsWith("http") && <Icon name="external" size={14} />}</a>
+                        ? <ProofLink href={p.href}>{p.source ?? "Open"}</ProofLink>
                         : <span className="text-muted">{p.source ?? "Nothing to open yet"}</span>}
+                      {p.also && <span className="mt-1 block"><ProofLink href={p.also.href}>{p.also.text}</ProofLink></span>}
                     </td>
                     <td className="p-3 text-muted">{p.limit}</td>
                   </tr>

@@ -19,6 +19,7 @@ import { certificationGroups } from "./experience";
 import { ASK_TITLE, INTERN_TITLE, PROGRAMME } from "./roles";
 import { careconnectTestTotal, CARECONNECT_TESTS } from "./test-counts";
 import { newsletter } from "./newsletter";
+import { asset } from "../lib/meta";
 
 export interface Proof {
   id: string;
@@ -33,6 +34,8 @@ export interface Proof {
   checked: string;
   /** one line on what the proof does not show */
   limit: string;
+  /** a second place to check it, such as who can confirm an ID */
+  also?: { href: string; text: string };
   /** words that identify the claim where it is written; a mark is placed beside any text that contains one */
   match?: string[];
 }
@@ -119,7 +122,7 @@ const CLAIMS: Omit<Proof, "checked">[] = [
     limit: "They study other companies' products. They are not products I launched, and their evidence levels vary.",
     match: ["90 product case studies", "90 daily product case studies", "90-Day Product Case Studies"] },
   { id: "newsletter", kind: "number", topic: "research", label: "word", claim: `The Teardown: ${newsletter.subscribers} subscribers and ${newsletter.snapshot.editions} editions`,
-    href: newsletter.page, source: "The Teardown on LinkedIn",
+    href: newsletter.page, source: "The Teardown on LinkedIn (sign-in needed)",
     limit: `LinkedIn shows the subscriber count only to signed-in members, and it changes. Copied on ${newsletter.snapshot.asOf}.`, match: ["subscribers"] },
 
   /* take-home and course work */
@@ -157,10 +160,35 @@ const PROJECT_PROOF: Proof[] = [...projects, ...workNotes].map((p): Proof => {
   };
 });
 
+/** One entry per project case study: each section of the page carries a mark that opens the repository it came
+ *  from. Numbers with their own entry above get their own mark as well. First three pages (owner, 25 Dec 2026). */
+const CASE_PROOF: Proof[] = [
+  { id: "case:careconnect", kind: "project", topic: "product", label: "public",
+    claim: "CareConnect case study: research, decisions, planned experiments and test counts, from the CareConnect repository",
+    href: `${GH}/careconnect/tree/main/docs`, source: "CareConnect documents on GitHub",
+    limit: "The experiments and their fail conditions are plans; none has been run. No user interviews yet.", checked: CHECKED },
+  { id: "case:sehatbench", kind: "project", topic: "ai", label: "public",
+    claim: "SehatBench case study: the scenarios, the rules and the 21 Dec 2026 check of real answers, from the SehatBench repository",
+    href: `${GH}/sehatbench#readme`, source: "SehatBench on GitHub",
+    limit: "No pack is medically validated. The check used 20 Hinglish questions and rule checks only.", checked: CHECKED },
+  { id: "case:aaroh", kind: "project", topic: "product", label: "public",
+    claim: "Aaroh case study: milestones, scope decisions and counts, from the Aaroh repository",
+    href: `${GH}/aaroh#readme`, source: "Aaroh README on GitHub",
+    limit: "Pre-launch, 0 live users. Milestones marked pending or gated have not happened. Interview notes and consent forms are private.", checked: CHECKED },
+];
+/** The case-study entry for a project page, if it has one. */
+export const caseProof = (slug: string) => (CASE_PROOF.some((c) => c.id === `case:${slug}`) ? `case:${slug}` : undefined);
+
+/** The IIT Roorkee programme certificate, as a picture (never the PDF, which holds a private email). */
+export const CERT_PICTURE = "/certificates/future-ready-product-management-applied-ai.webp";
+/** A proof link as the browser needs it: public links as they are, files and pages on this site under the base path. */
+export const proofHref = (href: string) => (/^https?:/.test(href) ? href : asset(href));
+
 /** One entry per certificate. The IIT Roorkee programme has a picture and an ID instead of a public page. */
 const CERT_PROOF: Proof[] = [
   { id: "cert:programme", kind: "certificate", topic: "learning", label: "public", claim: `${PROGRAMME}, iHUB DivyaSampark, IIT Roorkee, taught with Masai School (23 Dec 2025 – 23 Aug 2026)`,
-    href: "https://tih.iitr.ac.in/contact", source: "iHUB DivyaSampark can confirm ID MSTIH-FRPM2611050",
+    href: CERT_PICTURE, source: "See the certificate (ID MSTIH-FRPM2611050)",
+    also: { href: "https://tih.iitr.ac.in/contact", text: "iHUB DivyaSampark can confirm this ID" },
     limit: "There is no public check page; the institute confirms the ID when asked. One certificate course, not an IIT degree.", checked: CHECKED,
     match: [PROGRAMME] },
   ...certificationGroups.flatMap((g) => g.items.map((c): Proof => ({
@@ -189,7 +217,7 @@ const IDEA_PROOF: Proof[] = IDEAS_NOT_BUILT.map((i) => ({
   href: i.href, source: "The idea page", limit: "An idea on paper. No product, no users and no result.",
 }));
 
-export const PROOF: Proof[] = [...CLAIMS.map((c) => ({ ...c, checked: CHECKED })), ...PROJECT_PROOF, ...CERT_PROOF, ...EXPERIMENT_PROOF, ...IDEA_PROOF];
+export const PROOF: Proof[] = [...CLAIMS.map((c) => ({ ...c, checked: CHECKED })), ...PROJECT_PROOF, ...CASE_PROOF, ...CERT_PROOF, ...EXPERIMENT_PROOF, ...IDEA_PROOF];
 
 const BY_ID = new Map(PROOF.map((p) => [p.id, p]));
 /** A row's address on /proof: letters, digits and dashes only, so it is a valid HTML id and needs no escaping. */
@@ -204,6 +232,17 @@ export function proof(id: string): Proof {
 /** Entries whose words appear in this text. */
 export function proofsIn(text: string): Proof[] {
   return PROOF.filter((p) => p.match?.some((m) => text.includes(m)));
+}
+
+/** Where each mark goes in a text: right after the first words it proves, so a mark never seems to cover a
+ *  later part of the sentence. Ids given without words go at the end. */
+export function markPlaces(text: string, ids: string[] = []): { at: number; id: string }[] {
+  const out = proofsIn(text).map((p) => {
+    const ends = p.match!.filter((m) => text.includes(m)).map((m) => text.indexOf(m) + m.length);
+    return { at: Math.min(...ends), id: p.id };
+  });
+  for (const id of ids) if (!out.some((o) => o.id === id)) out.push({ at: text.length, id });
+  return out.sort((a, b) => a.at - b.at);
 }
 
 export function counts(list: Proof[] = PROOF): Record<ProofLabel, number> {

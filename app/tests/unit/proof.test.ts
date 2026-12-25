@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { PROOF, proof, proofsIn, counts, anchorOf, LABELS } from "~/content/proof";
+import { PROOF, proof, proofsIn, counts, anchorOf, LABELS, markPlaces, caseProof, CERT_PICTURE } from "~/content/proof";
+import { profile } from "~/content/profile";
+import fs from "node:fs";
+import path from "node:path";
 import { staticPaths } from "~/content/routes-manifest";
 import { projects, workNotes } from "~/content/projects";
 import { certificationGroups } from "~/content/experience";
@@ -85,9 +88,13 @@ describe("proof links and the /proof page", () => {
     for (const s of [0, 404, 410, 500, 503]) expect(classify(s)).toBe("broken");
   });
 
-  it("every link to this site points to a built page", () => {
+  it("every link to this site points to a built page or a file in public/", () => {
     const pages = new Set(staticPaths());
-    for (const p of PROOF.filter((x) => x.href?.startsWith("/"))) expect(pages.has(sitePath(p.href!)), `${p.id} → ${p.href}`).toBe(true);
+    const local = PROOF.flatMap((x) => [x.href, x.also?.href]).filter((h): h is string => Boolean(h?.startsWith("/")));
+    for (const h of local) {
+      const at = sitePath(h);
+      expect(/\.[a-z0-9]+$/i.test(at) ? fs.existsSync(path.resolve(__dirname, "../../public", at.slice(1))) : pages.has(at), h).toBe(true);
+    }
     expect(pages.has("/proof")).toBe(true);
   });
 
@@ -100,5 +107,43 @@ describe("proof links and the /proof page", () => {
     const a = PROOF.map((p) => anchorOf(p.id));
     expect(new Set(a).size).toBe(a.length);
     for (const x of a) expect(x).toMatch(/^p-[a-z0-9-]+$/);
+  });
+});
+
+describe("owner fixes on the proof system (25 Dec 2026)", () => {
+  it("a mark sits right after the words it proves: on Home, after 3+ years, not after Available now", () => {
+    const places = markPlaces(profile.heroSupport);
+    const years = places.find((p) => p.id === "years")!;
+    expect(profile.heroSupport.slice(0, years.at)).toMatch(/3\+ years$/);
+    expect(years.at).toBeLessThan(profile.heroSupport.indexOf("Available now"));
+  });
+  it("ids given without words go at the end, once", () => {
+    expect(markPlaces("Nothing here", ["years"])).toEqual([{ at: 12, id: "years" }]);
+    expect(markPlaces("3+ years", ["years"])).toEqual([{ at: 8, id: "years" }]);
+  });
+  it("the IIT Roorkee programme opens its certificate picture, and still says iHUB can confirm the ID", () => {
+    const p = proof("cert:programme");
+    expect(p.href).toBe(CERT_PICTURE);
+    expect(fs.existsSync(path.resolve(__dirname, "../../public", CERT_PICTURE.slice(1)))).toBe(true);
+    expect(p.also).toEqual({ href: "https://tih.iitr.ac.in/contact", text: "iHUB DivyaSampark can confirm this ID" });
+    expect(p.source).toContain("MSTIH-FRPM2611050");
+  });
+  it("hidden certificates have no entry at all, not even as My word", () => {
+    for (const p of PROOF) expect(p.claim, p.id).not.toMatch(/Product School|Pendo|Generative AI Mastermind|Build with Codex/);
+    expect(PROOF.filter((p) => p.kind === "certificate" && p.label === "word")).toEqual([]);
+  });
+  it("the newsletter stays My word, with its LinkedIn link marked sign-in needed", () => {
+    const p = proof("newsletter");
+    expect(p.label).toBe("word");
+    expect(p.href).toMatch(/^https:\/\/www\.linkedin\.com\/newsletters\//);
+    expect(p.source).toMatch(/sign-in needed/);
+  });
+  it("CareConnect, SehatBench and Aaroh have a case-study entry that opens their repository", () => {
+    for (const slug of ["careconnect", "sehatbench", "aaroh"]) {
+      const p = proof(caseProof(slug)!);
+      expect(p.label).toBe("public");
+      expect(p.href).toContain(`github.com/gaurav-product/${slug}`);
+    }
+    expect(caseProof("ghargyaan")).toBeUndefined();
   });
 });

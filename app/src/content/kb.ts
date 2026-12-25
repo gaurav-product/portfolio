@@ -82,7 +82,7 @@ export const kb: KbEntry[] = [
     keys: ["ai", "llm", "model", "claude", "artificial intelligence", "machine learning", "rag", "safety", "guardrail", "mcp"],
     answer: [
       { ul: [
-        "Aaroh: PRDs for AI intake, root-cause mapping and recommendations under a strict non-diagnostic rule; a 37-screen interactive prototype. Pre-launch.",
+        "Aaroh: PRDs for AI intake, contributing-factor map and recommendations under a strict non-diagnostic rule; a 37-screen interactive prototype. Pre-launch.",
         "GharGyaan: a deterministic safety engine that runs before any AI — 21 emergency categories, crisis routing, hard blocks on dosing — and a 214-case evaluation suite. Held-out rounds found 4 safety misses before fixes; all are now regression tests.",
         "Nexus: optional AI that is schema-validated and grounding-checked; it never acts on the user's behalf.",
         "SehatBench: an open safety test for wellness AI. The first check (ChatGPT and Gemini, 20 questions, rules only) found all 10 flags were false alarms from his own rules. He fixed five of the six causes; 2 answers are still flagged and need human judgement.",

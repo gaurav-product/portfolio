@@ -272,7 +272,7 @@ const SCENES = {
     s.scene.add(dust(160, 22, 9, C.cyan, 0.04));
     return s;
   },
-  /** Aaroh (root-cause health platform) — what shows above ground grows from roots below it */
+  /** Aaroh (a wellness guide that explains) — what shows above ground grows from roots below it */
   "project-aaroh"() {
     const s = stage({ cam: [0, 3.8, 13], look: [0, 2.6, 0], fog: [20, 55] });
     const G = 3.4; // the surface: what shows above it grows from the roots below
