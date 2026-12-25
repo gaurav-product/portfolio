@@ -126,3 +126,43 @@ test("J17 mobile menu — every drawer destination works", async ({ page }) => {
   const [dl] = await Promise.all([page.waitForEvent("download"), (async () => { await page.getByRole("button", { name: "Open menu" }).click(); await page.getByRole("dialog", { name: "Site menu" }).getByRole("link", { name: "Download CV" }).click(); })()]);
   expect(fs.readFileSync((await dl.path())!).subarray(0, 4).toString()).toBe("%PDF");
 });
+
+// Stage 3.3: Oz never covers text or a button; on phones he hides while the visitor scrolls down.
+const ozCovers = () => {
+  const oz = document.querySelector<HTMLElement>("[data-testid=oz]");
+  if (!oz || oz.hasAttribute("data-stepped-aside")) return false;
+  const b = oz.getBoundingClientRect();
+  for (const fx of [0.2, 0.5, 0.8]) for (const fy of [0.2, 0.5, 0.8]) {
+    for (const el of document.elementsFromPoint(b.left + b.width * fx, b.top + b.height * fy)) {
+      if (oz.contains(el)) continue;
+      const r = el.closest("p, h1, h2, h3, h4, li, a, button, label, img, input, td, th, dd, dt, figcaption, blockquote");
+      if (r && (r.tagName === "IMG" || (r.textContent ?? "").trim())) return `${r.tagName}: ${(r.textContent ?? "").trim().slice(0, 40)}`;
+    }
+  }
+  return false;
+};
+
+test("Oz never covers text or a button while you scroll a long page", async ({ page }, info) => {
+  if (info.project.name !== "mobile") await page.setViewportSize({ width: 1280, height: 800 });
+  for (const url of ["/projects/careconnect", "/experience", "/case-studies"]) {
+    await page.goto(url);
+    await page.waitForTimeout(500);
+    const h = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    for (let y = 0; y <= h; y += Math.max(300, Math.round(h / 12))) {
+      await page.evaluate((top) => scrollTo(0, top), y);
+      await page.waitForTimeout(260);
+      expect(await page.evaluate(ozCovers), `${url} at ${y}px`).toBe(false);
+    }
+  }
+});
+
+test("on phones Oz hides while you scroll down and comes back when you scroll up", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "phone behaviour");
+  await page.goto("/about");
+  await page.waitForTimeout(500);
+  const oz = page.getByTestId("oz");
+  await page.mouse.wheel(0, 600); await page.waitForTimeout(150); await page.mouse.wheel(0, 600);
+  await expect(oz).toHaveAttribute("data-aside-reason", "scroll");
+  await page.mouse.wheel(0, -300);
+  await expect(oz).not.toHaveAttribute("data-aside-reason", "scroll");
+});
