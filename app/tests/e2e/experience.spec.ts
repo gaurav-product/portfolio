@@ -287,6 +287,12 @@ test.describe("library pages", () => {
   test("skills: search, category chips and evidence links", async ({ page }) => {
     const errs = noErrors(page);
     await page.goto("/skills");
+    // four groups of up to six skills come first, each line linked to its proof; the full library is one click away
+    const groups = page.getByTestId("core-group");
+    await expect(groups).toHaveCount(4);
+    for (const g of await groups.all()) { const n = await g.getByTestId("core-skill").count(); expect(n).toBeGreaterThan(0); expect(n).toBeLessThanOrEqual(6); }
+    for (const row of await page.getByTestId("core-skill").all()) await expect(row.locator('a[href^="/projects/"], a[href^="/experience/"], a[href="/case-studies"]')).toHaveCount(1);
+    await page.getByTestId("all-skills").locator("summary").click();
     const cards = page.getByTestId("skill-card");
     const all = await cards.count();
     expect(all).toBeGreaterThan(50);

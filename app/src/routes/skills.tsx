@@ -32,6 +32,20 @@ const SOURCES = (() => {
     .sort((a, b) => b.n - a.n);
 })();
 
+/** Stage 3.1: the four groups a reader sees first (the CV's own skill groups), up to six skills each, every one
+ *  with its proof. Only "Demonstrated in work" skills qualify, most evidenced first. The full library follows, closed. */
+const CORE_DOMAINS = ["strategy-delivery", "research-analytics", "health-safety", "ai-technology"];
+const CORE = CORE_DOMAINS.map((id) => {
+  const d = DOMAINS.find((x) => x.id === id)!;
+  const items = capabilities
+    .filter((c) => d.categories.includes(c.category) && c.status === "Demonstrated in work")
+    .map((c) => ({ c, refs: new Set(c.evidence.map((e) => e.ref)).size }))
+    .sort((a, b) => b.refs - a.refs || a.c.name.localeCompare(b.c.name))
+    .slice(0, 6)
+    .map((x) => x.c);
+  return { d, items };
+}).filter((g) => g.items.length);
+
 export default function Skills() {
   const [p, setP] = useHydratedSearchParams();
   const dom = p.get("domain") ?? "All", cat = p.get("category") ?? "All", st = p.get("status") ?? "All", q = p.get("q") ?? "", src = p.get("source") ?? "";
@@ -45,6 +59,9 @@ export default function Skills() {
   const groups = cats.map((c) => ({ c, items: shown.filter((x) => x.category === c) })).filter((g) => g.items.length);
   const chip = (on: boolean) => cx("inline-flex min-h-10 items-center gap-2 rounded-lg border px-4 text-sm transition-colors", on ? "border-green bg-green/10 text-ink" : "border-line text-muted hover:border-green/50 hover:text-ink");
   const anyFilter = dom !== "All" || cat !== "All" || st !== "All" || q || src;
+  // the full library opens by itself when the address carries a filter (a shared link), and stays as the reader leaves it
+  const [allOpen, setAllOpen] = useState(false);
+  useEffect(() => { if (anyFilter) setAllOpen(true); }, [anyFilter]);
   return (
     <>
       <PageHero {...heroArt("render-skills")} eyebrow="Skills library" title="Capabilities, mapped to evidence"
@@ -52,6 +69,35 @@ export default function Skills() {
         <ul className="flex flex-wrap gap-2">{counts.map(([s, n]) => <li key={s}><Pill tone={statusPillTone(s)}>{n} · {s}</Pill></li>)}</ul>
       </PageHero>
       <Container wide className="py-10">
+        <section aria-labelledby="core-h" data-testid="core-skills">
+          <h2 id="core-h" className="text-2xl font-semibold">Four groups, with proof</h2>
+          <p className="mt-3 max-w-2xl text-muted">Up to six skills in each group, chosen because a project or role shows them. Each line links to where.</p>
+          <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-x-12">
+            {CORE.map(({ d, items }) => (
+              <section key={d.id} aria-labelledby={`core-${d.id}`} data-testid="core-group">
+                <h3 id={`core-${d.id}`} className="text-xl font-semibold">{d.name}</h3>
+                <ul className="mt-3 divide-y divide-line border-y border-line">
+                  {items.map((c) => {
+                    const first = c.evidence.find((e) => !e.ref.startsWith("corpus:")) ?? c.evidence[0];
+                    const proof = evidenceLink(first.ref);
+                    return (
+                      <li key={c.id} className="grid gap-1 py-3 sm:grid-cols-[minmax(0,13rem)_1fr] sm:gap-4" data-testid="core-skill">
+                        <Link to={`/skills/${c.id}`} className="font-medium text-ink underline-offset-4 hover:underline">{c.name}</Link>
+                        <span className="text-sm text-muted"><Link to={proof.to} className="text-ink underline underline-offset-4">{proof.label}</Link>: {first.note}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </section>
+
+        <details className="group mt-14 border-t border-line pt-6" open={allOpen} onToggle={(e) => setAllOpen(e.currentTarget.open)} data-testid="all-skills">
+          <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-lg font-semibold">
+            <Icon name="down" size={20} className="transition-transform group-open:rotate-180" />All {capabilities.length} capabilities, with search and filters
+          </summary>
+          <div className="mt-8">
         {/* the seven domains: what each holds and how much of it is evidenced */}
         <section aria-labelledby="domains-h" className="mb-10">
           <h2 id="domains-h" className="label mb-4">Seven domains · select one to focus</h2>
@@ -116,6 +162,8 @@ export default function Skills() {
             ))}
           </div>
         )}
+          </div>
+        </details>
       </Container>
     </>
   );

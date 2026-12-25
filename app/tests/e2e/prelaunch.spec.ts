@@ -151,6 +151,7 @@ test.describe("pages", () => {
   test("skills: domains filter, and every card says how the skill was used", async ({ page }) => {
     const errs = noErrors(page);
     await page.goto("/skills");
+    await page.getByTestId("all-skills").locator("summary").click();
     await page.getByTestId("skill-domains").getByRole("button", { name: /Healthcare product safety/ }).click();
     await expect(page).toHaveURL(/domain=health-safety/);
     const cards = page.getByTestId("skill-card");
