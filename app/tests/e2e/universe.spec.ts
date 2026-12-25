@@ -60,7 +60,7 @@ test("select a study: panel, URL, Previous/Next, Back/Forward, close; the full s
   await expect(panel).toContainText("Day 12");
   await expect(panel).toContainText("Netflix");
   await expect(panel).toContainText("Case study (research) — not a launched product");
-  await expect(panel).toContainText(/SOURCED|DOCUMENTED|VERIFIED|NARRATIVE/);
+  await expect(panel).toContainText(/SOURCED|DOCUMENTED|VERIFIED|NARRATIVE/i);
   await expect(panel.getByRole("link", { name: "Read the full study" })).toHaveAttribute("href", "/research/12");
   await panel.getByTestId("next-study").click();
   await expect(page).toHaveURL(/study=13\b/);

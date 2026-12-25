@@ -58,3 +58,21 @@ for (const url of ["/experience", "/research", "/case-studies", "/ai-lab", "/con
     await expect(page.locator("header.tone-dark")).toHaveCount(0);
   });
 }
+
+// No words in capitals on paper pages (design add-on): status labels keep their words, in sentence case.
+for (const url of ["/", "/projects/careconnect", "/case-studies", "/about", "/recruiter", "/ai-lab"]) {
+  test(`${url} has no label written in capitals`, async ({ page }) => {
+    await page.goto(url);
+    const caps = await page.locator("main").evaluate((m) => {
+      const out: string[] = [];
+      const walk = document.createTreeWalker(m, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if ((n.parentElement?.closest("code, pre, [aria-hidden=true]"))) continue;
+        // two or more capital words in a row that are not a known short form
+        for (const hit of n.textContent!.match(/\b[A-Z]{3,}(?:[ ·,/-]+[A-Z]{2,})+\b/g) ?? []) if (hit.split(/[ ·,/-]+/).some((w) => w.length > 3)) out.push(hit);
+      }
+      return out;
+    });
+    expect(caps).toEqual([]);
+  });
+}

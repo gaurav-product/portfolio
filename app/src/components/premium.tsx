@@ -10,11 +10,11 @@ import { useHydratedSearchParams } from "~/lib/useHydratedSearchParams";
 import { Icon } from "~/components/Icon";
 import { cx } from "~/components/ui";
 import { track } from "~/lib/analytics";
+import { sentenceLabel } from "~/lib/label";
 import { ROLE_VIEWS, lensById, lensScore } from "~/content/lenses";
 
-/** "OPEN SOURCE · v0.1.0 · NOT MEDICALLY VALIDATED" -> "Open source · v0.1.0 · not medically validated" */
-export const statusText = (s: string) =>
-  s.toLowerCase().replace(/\bmvp\b/g, "MVP").replace(/\bai\b/g, "AI").replace(/^./, (c) => c.toUpperCase());
+/** "OPEN SOURCE · v0.1.0 · NOT MEDICALLY VALIDATED" -> "Open source · v0.1.0 · Not medically validated" */
+export const statusText = sentenceLabel;
 
 /* ------------------------------------------------------------------ pieces */
 
@@ -50,7 +50,7 @@ function NoShotLine({ slug }: { slug: string }) {
 export function TextCover({ slug, className, paper }: { slug: string; className?: string; paper?: boolean }) {
   const w = [...projects, ...workNotes].find((x) => x.slug === slug)!;
   const why = coverReason(slug);
-  const role = "role" in w ? w.role : w.status.toLowerCase().replace(/^./, (c) => c.toUpperCase());
+  const role = "role" in w ? w.role : sentenceLabel(w.status);
   const c = "coverStory" in w ? w.coverStory : undefined;
   const muted = paper ? "text-paper-muted" : "text-muted";
   if (c) return (

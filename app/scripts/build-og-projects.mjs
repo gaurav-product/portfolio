@@ -12,14 +12,13 @@ const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const vite = await createServer({ root: APP, configFile: false, logLevel: "error", resolve: { alias: { "~": path.join(APP, "src") } }, server: { middlewareMode: true, hmr: false }, appType: "custom", optimizeDeps: { noDiscovery: true } });
 const { projects } = await vite.ssrLoadModule("/src/content/projects.ts");
 const { profile } = await vite.ssrLoadModule("/src/content/profile.ts");
+const { sentenceLabel } = await vite.ssrLoadModule("/src/lib/label.ts");
 await vite.close();
 
 const MIME = { ".woff2": "font/woff2", ".webp": "image/webp" };
 const url = (p) => `data:${MIME[path.extname(p)]};base64,${fs.readFileSync(path.join(APP, p)).toString("base64")}`;
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const fonts = `@font-face{font-family:Hanken;font-weight:400 700;src:url(${url("src/fonts/hanken-grotesk-latin.woff2")})}
-
-@font-face{font-family:Mono;src:url(${url("node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2")})}`;
+const fonts = `@font-face{font-family:Hanken;font-weight:400 700;src:url(${url("src/fonts/hanken-grotesk-latin.woff2")})}`;
 
 fs.mkdirSync(path.join(APP, "public/og"), { recursive: true });
 const browser = await chromium.launch();
@@ -30,12 +29,12 @@ for (const w of projects.filter((p) => p.slug !== "90-day-case-studies")) {
   await page.setContent(`<!doctype html><meta charset="utf-8"><style>${fonts}
 *{margin:0;box-sizing:border-box}body{width:1200px;height:630px;background:#080B09;position:relative;overflow:hidden;font-family:Hanken;color:#F4F7F4;padding:68px 72px}
 .bar{width:56px;height:6px;background:#B7FF35;border-radius:3px}
-.s{margin-top:34px;display:inline-block;font:500 15px Mono;letter-spacing:.14em;color:#F4F7F4;border:1px solid #3A433D;border-radius:999px;padding:7px 14px;text-transform:uppercase}
+.s{margin-top:34px;display:inline-flex;align-items:center;gap:10px;font:600 22px Hanken;color:#F4F7F4}.s:before{content:"";width:10px;height:10px;border-radius:50%;background:#A3ABA5}
 h1{margin-top:24px;font:600 84px/1 Hanken;letter-spacing:-2px}
 .sub{margin-top:14px;font-size:30px;color:#A3ABA5}
-p{margin-top:26px;font-size:25px;line-height:1.4;color:#C9D2CD;width:1000px}
-.f{position:absolute;left:72px;bottom:56px;font:500 15px Mono;letter-spacing:.22em;color:#8A928C;text-transform:uppercase}
-</style><div class="bar"></div><div class="s">${esc(w.status)}</div><h1>${esc(w.name)}</h1><div class="sub">${esc(w.subtitle)}</div><p>${esc(line)}</p>
+p{margin-top:26px;font-size:25px;line-height:1.4;color:#D7DEDA;width:1000px}
+.f{position:absolute;left:72px;bottom:56px;font:400 20px Hanken;color:#A3ABA5}
+</style><div class="bar"></div><div class="s">${esc(sentenceLabel(w.status))}</div><h1>${esc(w.name)}</h1><div class="sub">${esc(w.subtitle)}</div><p>${esc(line)}</p>
 <div class="f">${esc(profile.name)} · ${esc(w.kindLabel)}</div>`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   const out = path.join(APP, `public/og/${w.slug}.png`);

@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import type { ReactNode, ButtonHTMLAttributes } from "react";
 import type { Block, Claim, EvidenceStatus, ProjectStatus } from "~/content/types";
 import { SOURCES } from "~/content/sources";
+import { sentenceLabel } from "~/lib/label";
 import { PaperSceneWide, PaperScenePhone, type SceneId } from "./PaperScene";
 import { Icon, type IconName } from "./Icon";
 
@@ -55,7 +56,7 @@ const TONES = {
 } as const;
 export type Tone = keyof typeof TONES;
 export function Pill({ children, tone = "dim", className = "" }: { children: ReactNode; tone?: Tone; className?: string }) {
-  return <span className={cx("inline-flex items-center gap-2 text-sm text-ink", className)}><span aria-hidden className={cx("size-2 shrink-0 rounded-full", TONES[tone])} />{children}</span>;
+  return <span className={cx("inline-flex items-center gap-2 text-sm text-ink", className)}><span aria-hidden className={cx("size-2 shrink-0 rounded-full", TONES[tone])} />{typeof children === "string" ? sentenceLabel(children) : children}</span>;
 }
 
 export const statusTone = (s: ProjectStatus): Tone =>
@@ -121,7 +122,7 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
         if ("note" in b) return <p key={i} className="rounded-xl border border-amber/30 bg-amber/5 px-4 py-3 text-sm !text-[#E9DDBA]"><span className="label mr-2 !text-amber">Note</span>{b.note}</p>;
         if ("flow" in b) return (
           <ol key={i} aria-label="Sequence" className="!flex flex-wrap items-center !gap-2">
-            {b.flow.map((x, j) => <li key={x} className="!pl-0 before:!hidden flex items-center gap-2"><span className="rounded-lg border border-green/30 bg-green/5 px-3 py-1.5 text-xs font-medium text-green">{x}</span>{j < b.flow.length - 1 && <Icon name="arrow" size={14} className="text-dim" />}</li>)}
+            {b.flow.map((x, j) => <li key={x} className="!pl-0 before:!hidden flex items-center gap-2"><span className="rounded-lg border border-green/30 bg-green/5 px-3 py-1.5 text-xs font-medium text-green">{sentenceLabel(x)}</span>{j < b.flow.length - 1 && <Icon name="arrow" size={14} className="text-dim" />}</li>)}
           </ol>);
         if ("kv" in b) return (
           <dl key={i} className="grid gap-x-6 gap-y-3 sm:grid-cols-[minmax(140px,220px)_1fr]">

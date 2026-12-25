@@ -123,10 +123,13 @@ Status key: `[x]` done · `[ ]` open · `[~]` in progress · `[!]` blocked or wa
 no longer loads on reading pages). Text styles on Home 32 → 9, Experience 18 → 8, Work 18 → 8. No text under 15 px.
 Also done in 2.2: content width 1280 px at most (1200 px of content, 40 px sides; 20 px sides on phones);
 transitions default to 120 ms with the one curve, openings 240 ms, pictures 600 ms.
+Also done: share cards remade in Hanken with no code font or capitals; status labels shown in sentence case
+through one helper (`src/lib/label.ts`; the stored keys and every label word stay); design.spec checks paper
+pages for capitals. Font layout shift measured with fonts slowed by 800 ms: highest 0.019 (Research, phone),
+under 0.1 everywhere. 768 px: no sideways scroll on 11 pages.
 Still to do in Stage 2: 2.3 menu (waits for
-the `/demos` page so "Try my products" has its own address), the rest of 2.2 (12-column grid, states, motion),
-font layout shift. ₹ and the Hindi test words checked: fine. For Stage 3: some content strings are typed in capitals
-(status lines such as "PROFESSIONAL · TEAM PRODUCT", AI Lab pipeline steps); rewrite them in sentence case.
+the `/demos` page so "Try my products" has its own address), and the 12-column grid with the full list of
+interaction states (Stage 3 layout work, 3.4). ₹ and the Hindi test words checked: fine.
 
 ### Stage 3 (section 4): every page
 - [ ] 3.1 Page by page, with the 390 px length goals: Home 7,500 · Work 7,000 · Project 6,000 · Experience 4,000 ·

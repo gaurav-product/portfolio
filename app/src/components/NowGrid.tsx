@@ -1,3 +1,4 @@
+import { sentenceLabel } from "~/lib/label";
 import { Link } from "react-router";
 import { now } from "~/content/now";
 import { Icon } from "./Icon";
@@ -12,7 +13,7 @@ export function NowGrid({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
           <p className="label">{n.label}</p>
           <H className="mt-3 font-display text-2xl font-bold">{n.name}</H>
           <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">{n.text}</p>
-          <p className="mt-5 tabular-nums text-sm text-dim">{n.status}</p>
+          <p className="mt-5 tabular-nums text-sm text-dim">{sentenceLabel(n.status)}</p>
           <Link to={n.to} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-green">
             Open {n.name}<Icon name="arrow" size={14} />
           </Link>
