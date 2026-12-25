@@ -26,7 +26,7 @@ export function parseRemote(data: unknown, r: Reply): GuideReply | null {
 export function remoteBrain(url = GUIDE_API_URL): Brain {
   return {
     name: "remote",
-    async answer({ text, reply: r, history }: { text: string; reply: Reply; history: Turn[] }, signal?: AbortSignal) {
+    async answer({ text, reply: r, history, topic }: { text: string; reply: Reply; history: Turn[]; topic?: string }, signal?: AbortSignal) {
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
       signal?.addEventListener("abort", () => ctl.abort(), { once: true });
@@ -41,7 +41,7 @@ export function remoteBrain(url = GUIDE_API_URL): Brain {
         return parsed;
       } catch (e) {
         if (signal?.aborted) throw e;
-        return { ...answerLocally(text, r), fellBack: true };
+        return { ...answerLocally(text, r, topic), fellBack: true };
       } finally { clearTimeout(timer); }
     },
   };

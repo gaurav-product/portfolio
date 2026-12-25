@@ -81,7 +81,7 @@ test("typed question gets a grounded answer; unsupported question gets the refus
   await expect(log).toContainText("Verified local answer");
   await page.locator("#oz-input").fill("What is Aaroh's revenue?");
   await page.keyboard.press("Enter");
-  await expect(log).toContainText("I don't have verified information about that yet. You can explore Gaurav's portfolio or contact him directly.");
+  await expect(log).toContainText("I don't have verified information about that. No user, revenue or funding figures are recorded for Aaroh");
 });
 
 test("Hindi and Hinglish replies", async ({ page }) => {
@@ -93,7 +93,7 @@ test("Hindi and Hinglish replies", async ({ page }) => {
   await expect(log.locator("text=/प्रोजेक्ट/").last()).toBeVisible();
   await page.locator("#oz-input").fill("Gaurav ki salary kya hai");
   await page.keyboard.press("Enter");
-  await expect(log).toContainText("verified jaankari nahi hai");
+  await expect(log).toContainText("Salary aur phone number yahan share nahi kiye jaate");
 });
 
 test("voice on: speaks the answer with an Indian voice, and Stop interrupts", async ({ page }) => {

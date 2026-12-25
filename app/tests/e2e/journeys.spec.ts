@@ -150,6 +150,22 @@ test("J8 Ask Gaurav → Oz gives a checked answer, refuses an unsupported ask, a
   await expect(page.getByRole("alert")).toHaveText("Type or say a question first.");
 });
 
+test("J8b Oz follows up on the last topic and answers in Hinglish", async ({ page }) => {
+  await page.goto("/ask");
+  const log = page.getByTestId("oz-log");
+  const input = page.locator("#oz-input");
+  const send = page.getByRole("button", { name: "Send" });
+  await input.fill("Tell me about CareConnect");
+  await send.click();
+  await expect(log).toContainText("D-01");
+  await input.fill("tell me more");
+  await send.click();
+  await expect(log).toContainText("More on CareConnect");
+  await input.fill("Gaurav kab join kar sakta hai?");
+  await send.click();
+  await expect(log).toContainText("turant join");
+});
+
 test("J9 explore → select district → open content → reset camera", async ({ page }) => {
   const errs = noErrors(page);
   await page.goto("/explore");

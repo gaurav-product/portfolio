@@ -18,6 +18,8 @@ import { worlds, type Cluster } from "~/content/universe";
 import type { Block } from "~/content/types";
 import type { Reply } from "../lang";
 import type { Brain, GuideLink, GuideReply } from "./types";
+import { status, lc, toSpeech } from "./words";
+import { answerChecked, guard } from "./checked";
 
 export const REFUSAL: Record<Reply, string> = {
   en: "I don't have verified information about that yet. You can explore Gaurav's portfolio or contact him directly.",
@@ -31,24 +33,6 @@ export const GREETING: Record<Reply, string> = {
   hi: "नमस्ते! Gaurav.OS में आपका स्वागत है। मैं Oz हूँ, आपका AI गाइड। आप मुझसे गौरव के प्रोजेक्ट्स, प्रोडक्ट मैनेजमेंट अनुभव और AI प्रयोगों के बारे में पूछ सकते हैं।",
 };
 
-/** Status words in Hindi / Hinglish, keyed by the portfolio's own status labels. */
-const STATUS: Record<string, Record<Reply, string>> = {
-  "SHIPPED": { en: "shipped", hi: "शिप हो चुका", hinglish: "shipped" },
-  "PRE-LAUNCH · PROTOTYPE": { en: "pre-launch prototype", hi: "लॉन्च से पहले का प्रोटोटाइप", hinglish: "pre-launch prototype" },
-  "MVP · NO USERS": { en: "MVP, no users yet", hi: "MVP, अभी कोई यूज़र नहीं", hinglish: "MVP, abhi koi users nahi" },
-  "PROTOTYPE · DEMO MODE": { en: "prototype in demo mode", hi: "डेमो मोड में प्रोटोटाइप", hinglish: "demo mode mein prototype" },
-  "PROTOTYPE · NOT DEPLOYED": { en: "prototype, not deployed", hi: "प्रोटोटाइप, अभी डिप्लॉय नहीं", hinglish: "prototype, abhi deploy nahi" },
-  "ACADEMIC CASE": { en: "academic case study", hi: "अकादमिक केस स्टडी", hinglish: "academic case study" },
-  "PUBLISHED": { en: "published", hi: "प्रकाशित", hinglish: "published" },
-  "PROFESSIONAL · TEAM PRODUCT": { en: "team product, his PRD and modules", hi: "टीम का प्रोडक्ट, उनका PRD और मॉड्यूल", hinglish: "team product, unka PRD aur modules" },
-  "OPEN SOURCE · v0.1 · NOT MEDICALLY VALIDATED": { en: "open source v0.1, not medically validated", hi: "ओपन सोर्स v0.1, चिकित्सकीय रूप से प्रमाणित नहीं", hinglish: "open source v0.1, medically validated nahi" },
-  "TAKE-HOME ASSIGNMENT": { en: "take-home assignment", hi: "टेक-होम असाइनमेंट", hinglish: "take-home assignment" },
-  "RESEARCH STAGE · NOT VALIDATED": { en: "research-stage prototype, not validated", hi: "रिसर्च चरण का प्रोटोटाइप, प्रमाणित नहीं", hinglish: "research-stage prototype, validated nahi" },
-};
-const status = (s: string, r: Reply) => STATUS[s]?.[r] ?? s.toLowerCase();
-/** "Digital mindfulness platform" → "digital mindfulness platform", but keep acronyms ("AI", "MVP"). */
-const lc = (s: string) => s.replace(/^([A-Z])([a-z])/, (_, a, b) => a.toLowerCase() + b);
-
 /** Plain text for display and speech from the portfolio's content blocks. */
 export function blocksToText(blocks: Block[]): string {
   return blocks.map((b) =>
@@ -56,13 +40,7 @@ export function blocksToText(blocks: Block[]): string {
     "note" in b ? `Note: ${b.note}` : "flow" in b ? b.flow.join(" → ") : "kv" in b ? b.kv.map(([k, v]) => `${k}: ${v}`).join("\n") :
     "quote" in b ? `“${b.quote}”` : "table" in b ? b.table.rows.map((r) => r.join(" — ")).join("\n") : "").filter(Boolean).join("\n");
 }
-/** Speech: no bullets, arrows or URLs; capped so the guide never reads a whole page aloud. */
-export function toSpeech(text: string, max = 420): string {
-  let s = text.replace(/https?:\/\/\S+/g, "").replace(/•\s*/g, "").replace(/→/g, ", then ").replace(/[“”]/g, "").replace(/\n+/g, ". ")
-    .replace(/×/g, " by ").replace(/\s+/g, " ").replace(/\.\s*\./g, ".").trim();
-  if (s.length > max) s = s.slice(0, max).replace(/[^.!?।]*$/, "").trim() || s.slice(0, max);
-  return s;
-}
+export { toSpeech };
 
 const PAGES: { keys: RegExp; to: string; label: string; also?: GuideLink }[] = [
   ...projects.map((p) => ({ keys: new RegExp(`\\b${p.name.toLowerCase().replace(/[^a-z0-9 ]/g, "").split(" ").slice(0, 2).join(" ")}\\b|${p.slug.replace(/-/g, "[ -]?")}`, "i"), to: `/projects/${p.slug}`, label: p.name })),
@@ -223,16 +201,26 @@ const NOTE_EN: Record<Exclude<Reply, "en">, string> = {
   hi: "(यह सत्यापित जवाब अभी अंग्रेज़ी में है।)",
 };
 
-export function answerLocally(text: string, r: Reply): GuideReply {
-  const q = text.trim().slice(0, 500);
+/** Private details the guard answers with its own, more precise check ("PhonePe" is not "phone"). */
+const GUARDED = new Set(["phone number", "phone", "address", "age", "married", "religion", "package"]);
+
+/** `topic` is what the last answer was about, so "tell me more" or "why?" can follow it. */
+export function answerLocally(text: string, r: Reply, topic?: string): GuideReply {
+  const q = text.trim().slice(0, 500).replace(/\bphone\s+pe\b/gi, "PhonePe");
   if (!q) return reply(r, "none", L("Ask me anything about Gaurav's work!", "Gaurav ke kaam ke baare mein kuch bhi poochiye!", "गौरव के काम के बारे में कुछ भी पूछिए!", r));
-  // 1. refuse unsupported asks before anything else
-  if (NO_EVIDENCE_TERMS.some((t) => hasTerm(q, t)) || /revenue|users? count|salary|कमाई|सैलरी|kitna kamate/i.test(q))
+  // 1. refusals: hidden instructions, health advice, salary and phone, private details, figures for a project
+  const g = guard(q, r);
+  if (g) return g;
+  // 2. refuse other unsupported asks before anything is matched
+  if (NO_EVIDENCE_TERMS.some((t) => !GUARDED.has(t) && hasTerm(q, t)) || /revenue|users? count|salary|कमाई|सैलरी|kitna kamate/i.test(q))
     return reply(r, "refused", REFUSAL[r], [{ label: "Contact", to: "/contact" }]);
-  // 2. intents built from content data
+  // 3. checked answers for the questions recruiters ask most
+  const c = answerChecked(q, r, topic);
+  if (c) return c;
+  // 4. intents built from content data
   const i = intent(q, r);
   if (i) return i;
-  // 3. the verified Ask Gaurav answers (English source text)
+  // 5. the verified Ask Gaurav answers (English source text)
   const a = ask(q);
   if (a.kind === "refused") return reply(r, "refused", REFUSAL[r], [{ label: "Contact", to: "/contact" }]);
   if (a.kind === "answer") {
@@ -249,5 +237,5 @@ export function answerLocally(text: string, r: Reply): GuideReply {
 
 export const localBrain: Brain = {
   name: "local",
-  async answer({ text, reply: r }) { return answerLocally(text, r); },
+  async answer({ text, reply: r, topic }) { return answerLocally(text, r, topic); },
 };

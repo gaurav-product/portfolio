@@ -125,11 +125,13 @@ export function Conversation({ variant, stage, autoFocus = false }: {
     track(via === "voice" ? "guide_voice" : via === "prompt" ? "guide_prompt" : "guide_text");
     const r = replyLang(text, lang);
     const history = turns.map((t) => ({ role: t.role, text: t.text }));
+    // what the last answer was about, so "tell me more", "why?" and "show me" follow it
+    const topic = [...turns].reverse().map((t) => t.reply?.topic).find((x) => x && x !== "refused");
     const visitor: ChatTurn = { id: Date.now(), role: "visitor", text };
     setTurns((t) => [...t, visitor]);
     const ctl = new AbortController(); inflight.current = ctl;
     try {
-      const [reply] = await Promise.all([brain.answer({ text, reply: r, history }, ctl.signal), new Promise((res) => setTimeout(res, 450))]);
+      const [reply] = await Promise.all([brain.answer({ text, reply: r, history, topic }, ctl.signal), new Promise((res) => setTimeout(res, 450))]);
       if (ctl.signal.aborted) return;
       const turn: ChatTurn = { id: visitor.id + 1, role: "guide", text: reply.text, reply };
       setTurns((t) => [...t, turn]);

@@ -85,8 +85,15 @@ describe("language", () => {
 
 describe("local brain is grounded", () => {
   it("refuses figures the portfolio does not hold, in every language", () => {
-    expect(answerLocally("What is Aaroh's revenue?", "en")).toMatchObject({ kind: "refused", text: REFUSAL.en });
-    expect(answerLocally("Gaurav ki salary kitni hai", "hinglish").text).toBe(REFUSAL.hinglish);
+    // a named project: the refusal says what is recorded instead (its status), never a figure
+    const aaroh = answerLocally("What is Aaroh's revenue?", "en");
+    expect(aaroh.kind).toBe("refused");
+    expect(aaroh.text).toMatch(/^I don't have verified information about that\. No user, revenue or funding figures are recorded for Aaroh/);
+    // salary and phone: "Not shared here. Email me" (owner-confirmed, 25 Dec 2026)
+    const pay = answerLocally("Gaurav ki salary kitni hai", "hinglish");
+    expect(pay.kind).toBe("refused");
+    expect(pay.text).toMatch(/^Salary aur phone number yahan share nahi kiye jaate/);
+    expect(answerLocally("What is the net worth of Gaurav?", "en")).toMatchObject({ kind: "refused", text: REFUSAL.en });
     expect(answerLocally("how many active users does CareConnect have", "en").kind).toBe("refused");
   });
   it("refuses unrelated questions instead of improvising", () => {
