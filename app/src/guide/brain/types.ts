@@ -1,7 +1,8 @@
 import type { AnswerKind } from "../machine";
 import type { Reply } from "../lang";
 
-export interface GuideLink { label: string; to: string }
+/** `action`: a way to try or open something (a live demo, a 3D world). It is shown as a button, never folded into the evidence. */
+export interface GuideLink { label: string; to: string; action?: boolean }
 export interface Turn { role: "visitor" | "guide"; text: string }
 
 export interface GuideReply {

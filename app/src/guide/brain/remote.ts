@@ -24,7 +24,7 @@ export function parseRemote(data: unknown, r: Reply): GuideReply | null {
   if (typeof d.text !== "string" || !d.text.trim() || d.text.length > 4000) return null;
   const kind = d.kind === "refused" || d.kind === "none" ? d.kind : "answer";
   const links = Array.isArray(d.links)
-    ? d.links.filter((l): l is { label: string; to: string } => !!l && typeof (l as { label?: unknown }).label === "string" && typeof (l as { to?: unknown }).to === "string" && /^\/[a-z0-9/#?=&-]*$/i.test((l as { to: string }).to)).slice(0, 4)
+    ? d.links.filter((l): l is { label: string; to: string } => !!l && typeof (l as { label?: unknown }).label === "string" && typeof (l as { to?: unknown }).to === "string" && /^\/[a-z0-9/#?=&-]*$/i.test((l as { to: string }).to)).slice(0, 4).map(({ label, to }) => ({ label, to })) // an AI answer can't make its links into buttons
     : [];
   return { text: d.text, speech: toSpeech(d.text), lang: r, kind, links, source: "remote" };
 }

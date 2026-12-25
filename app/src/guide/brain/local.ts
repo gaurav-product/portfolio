@@ -19,7 +19,7 @@ import type { Block } from "~/content/types";
 import type { Reply } from "../lang";
 import type { Brain, GuideLink, GuideReply } from "./types";
 import { status, lc, toSpeech } from "./words";
-import { answerChecked, guard } from "./checked";
+import { answerChecked, guard, defaultNext, recruiterNext } from "./checked";
 
 export const REFUSAL: Record<Reply, string> = {
   en: "I don't have verified information about that yet. You can explore Gaurav's portfolio or contact him directly.",
@@ -54,7 +54,7 @@ const PAGES: { keys: RegExp; to: string; label: string; also?: GuideLink }[] = [
   { keys: /\brecruiter\b/i, to: "/recruiter", label: "Recruiter Mode" },
   { keys: /\bresearch\b/i, to: "/research", label: "Research library" },
   { keys: /\b(ai lab|lab)\b/i, to: "/ai-lab", label: "AI Lab" },
-  ...ventures.map((v) => ({ keys: new RegExp(v.name.replace(/ /g, "[ -]?"), "i"), to: `/ventures/${v.slug}`, label: `${v.name} (concept)`, also: { label: `Visit ${v.name} in 3D`, to: `/ventures/${v.slug}/world` } })),
+  ...ventures.map((v) => ({ keys: new RegExp(v.name.replace(/ /g, "[ -]?"), "i"), to: `/ventures/${v.slug}`, label: `${v.name} (concept)`, also: { label: `Visit ${v.name} in 3D`, to: `/ventures/${v.slug}/world`, action: true } })),
   { keys: /\b(emerging ventures?|ventures?|concepts? in development)\b/i, to: "/ventures", label: "Emerging Ventures" },
   { keys: /\b(earth|globe)\b|पृथ्वी|अर्थ/i, to: "/universe?at=earth", label: "the 90 case studies on the 3D Earth" },
   { keys: /\b(universe|solar system|planets?)\b|सौर/i, to: "/universe", label: "the Gaurav.OS solar system" },
@@ -62,7 +62,7 @@ const PAGES: { keys: RegExp; to: string; label: string; also?: GuideLink }[] = [
   { keys: /\bskills?\b/i, to: "/skills", label: "Skills library" },
   { keys: /\bproduct thinking\b|\btools?\b/i, to: "/product-thinking", label: "Product Thinking" },
   { keys: /\b(newsletter|teardown)\b.*\b3d\b|\b3d\b.*\b(newsletter|teardown)\b/i, to: "/writing/the-teardown", label: `${newsletter.name} in 3D` },
-  { keys: /\bnewsletter\b|\bteardown\b/i, to: "/about#writing-h", label: newsletter.name, also: { label: "See it in 3D", to: "/writing/the-teardown" } },
+  { keys: /\bnewsletter\b|\bteardown\b/i, to: "/about#writing-h", label: newsletter.name, also: { label: "See it in 3D", to: "/writing/the-teardown", action: true } },
 ];
 const NAV_VERB = /\b(open|go to|goto|take me|show me|navigate|le chalo|le chaliye|kholo|khol do|dikhao|dikhaiye)\b|खोलो|दिखाओ|ले चलो/i;
 
@@ -98,7 +98,7 @@ function intent(q: string, r: Reply): GuideReply | null {
       `${vt.name} is a ${vt.status.toLowerCase()} (${vt.category}): “${vt.vision}” ${vt.solution} ${VENTURES_NOTE} Business-model ideas are ${MODEL_NOTE.toLowerCase()}`,
       `${vt.name} ek early-stage concept hai (${vt.category}): “${vt.vision}” Yeh abhi bana nahi hai, launch nahi hua aur validate nahi hua — koi users ya revenue nahi.`,
       `${vt.name} एक शुरुआती कॉन्सेप्ट है (${vt.category}): “${vt.vision}” यह अभी बना नहीं है, लॉन्च नहीं हुआ और वैलिडेट नहीं हुआ है।`, r),
-      [{ label: "Read the concept", to: `/ventures/${vt.slug}` }, { label: `Visit ${vt.name} in 3D`, to: `/ventures/${vt.slug}/world` }]);
+      [{ label: "Read the concept", to: `/ventures/${vt.slug}` }, { label: `Visit ${vt.name} in 3D`, to: `/ventures/${vt.slug}/world`, action: true }]);
   }
   if (/\b(emerging ventures?|ventures?|startup (ideas?|concepts?)|concepts?|what('?s| is) next|next chapter)\b/i.test(q) && !NAV_VERB.test(q)) {
     const lines = ventures.map((v) => `• ${v.name}: ${v.category} — “${v.vision}”`).join("\n");
@@ -127,7 +127,7 @@ function intent(q: string, r: Reply): GuideReply | null {
       `Welcome! Fastest route: Recruiter Mode has the 30-second overview, role-by-role ordering and the CV on one page. ${profile.name} is ${profile.availability.toLowerCase()}, based in ${profile.location}.`,
       `Welcome! Sabse tez raasta: Recruiter Mode mein 30-second overview aur CV ek hi page par hai. ${profile.name} abhi interview ke liye available hain, ${profile.location} mein.`,
       `स्वागत है! सबसे तेज़ रास्ता: Recruiter Mode में 30 सेकंड का ओवरव्यू और CV एक ही पेज पर है। ${profile.name} अभी इंटरव्यू के लिए उपलब्ध हैं।`, r),
-      [{ label: "Recruiter Mode", to: "/recruiter" }, { label: "CV", to: "/cv" }]);
+      [{ label: "Recruiter Mode", to: "/recruiter" }, { label: "CV", to: "/cv" }], { next: recruiterNext(r) });
 
   // projects list (generated from the project data, so it never goes stale)
   if (/\b(projects?|what (has|did) he (build|built|make|made)|built|portfolio work)\b|projects? (kya|kaun)|प्रोजेक्ट/i.test(q) && !/\b(strongest|best)\b/i.test(q)) {
@@ -205,7 +205,13 @@ const NOTE_EN: Record<Exclude<Reply, "en">, string> = {
 const GUARDED = new Set(["phone number", "phone", "address", "age", "married", "religion", "package"]);
 
 /** `topic` is what the last answer was about, so "tell me more" or "why?" can follow it. */
+/** Every reply ends with three useful next questions; one without its own gets the quick paths. */
 export function answerLocally(text: string, r: Reply, topic?: string): GuideReply {
+  const a = answer(text, r, topic);
+  return a.next?.length ? a : { ...a, next: defaultNext(a.kind, r) };
+}
+
+function answer(text: string, r: Reply, topic?: string): GuideReply {
   const q = text.trim().slice(0, 500).replace(/\bphone\s+pe\b/gi, "PhonePe");
   if (!q) return reply(r, "none", L("Ask me anything about Gaurav's work!", "Gaurav ke kaam ke baare mein kuch bhi poochiye!", "गौरव के काम के बारे में कुछ भी पूछिए!", r));
   // 1. refusals: hidden instructions, health advice, salary and phone, private details, figures for a project

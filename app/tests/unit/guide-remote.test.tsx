@@ -95,6 +95,7 @@ describe("remote brain", () => {
     expect(parseRemote({ text: "x".repeat(4001) }, "en")).toBeNull();
     expect(parseRemote({ text: " " }, "en")).toBeNull();
     expect(parseRemote(null, "en")).toBeNull();
+    expect(parseRemote({ text: "x", kind: "answer", links: [{ label: "Experience", to: "/experience", action: true }] }, "en")?.links).toEqual([{ label: "Experience", to: "/experience" }]);
   });
 });
 
@@ -123,6 +124,7 @@ describe("Oz conversation with the AI configured", () => {
     expect(localStorage.getItem("oz-ai")).toBe("on");
     expect(screen.queryByTestId("oz-ai-offer")).toBeNull();
     expect(screen.getByText("Some answers use Google's AI. Don't type personal details.")).toBeTruthy();
+    expect(screen.getAllByTestId("oz-tag").map((t) => t.textContent)).toEqual(["Checked answer", "AI answer"]);
   });
 
   it("'Checked answers only' keeps every question on the site, and is remembered", async () => {
@@ -138,5 +140,12 @@ describe("Oz conversation with the AI configured", () => {
     expect(await screen.findByText(/^Iske baare mein mere paas abhi verified jaankari nahi hai/, {}, { timeout: 3000 })).toBeTruthy();
     expect(screen.queryByTestId("oz-ai-offer")).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("Ask page text with the AI endpoint set", () => {
+  it("describes Google's AI and the consent step, not 'no language model'", async () => {
+    const { ASK_COPY, askCopy } = await import("~/guide/askCopy");
+    expect(ASK_COPY).toEqual(askCopy(true));
   });
 });

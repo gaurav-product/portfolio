@@ -197,3 +197,18 @@ describe("checked answers: refusals stay", () => {
       expect(ask(q).next, q).toHaveLength(3);
   });
 });
+
+describe("next questions", () => {
+  const SEEDS = ["I'm a recruiter", "Explore Gaurav's projects", "Show me his AI work", "How does he decide what to build next?", "Tell me about CareConnect",
+    "What is his salary?", "Give me 60 seconds", "Tell me about his product experience", "Tell me about Evamastu.", "open RupeeRadar", "Kya unhe cricket pasand hai?"];
+  it.each(["en", "hinglish", "hi"] as const)("every reply offers three next questions Oz can answer, in the reply's language (%s)", (r) => {
+    for (const q of SEEDS) {
+      const a = answerLocally(q, r);
+      expect(a.next, q).toHaveLength(3);
+      for (const n of a.next!) {
+        expect(replyLang(n, "auto"), `${q} → ${n}`).toBe(r);
+        expect(answerLocally(n, r, a.topic).kind, `${q} → ${n}`).toBe("answer");
+      }
+    }
+  });
+});

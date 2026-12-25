@@ -20,7 +20,7 @@ import "./guide.css";
 --------------------------------------------------------------------------- */
 const GuidePanel = lazy(() => import("./GuidePanel"));
 
-export interface ChatTurn extends Turn { id: number; reply?: GuideReply }
+export interface ChatTurn extends Turn { id: number; reply?: GuideReply; /** a step of the 60-second tour */ tour?: { step: number; of: number } }
 interface Ctx {
   state: GuideState; send: (e: GuideEvent) => void;
   open: boolean; setOpen: (v: boolean) => void;

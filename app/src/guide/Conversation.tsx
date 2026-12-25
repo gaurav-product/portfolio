@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { useGuide, type ChatTurn } from "./GuideRoot";
 import { replyLang, SPEECH_TAG, LISTEN_TAG } from "./lang";
-import { localBrain, GREETING } from "./brain/local";
+import { localBrain, GREETING, answerLocally } from "./brain/local";
+import { defaultNext } from "./brain/checked";
+import { L } from "./brain/words";
 import { remoteBrain, GUIDE_API_URL } from "./brain/remote";
 import type { AiChoice, GuideReply, Turn } from "./brain/types";
 import type { OzContext } from "./Oz";
 import { browserTTS } from "./voice/tts";
 import { browserSTT } from "./voice/stt";
+import { splitReply, ProjectCardView, Evidence, LinkChip } from "./ReplyParts";
+import { projects } from "~/content/projects";
 import { Icon } from "~/components/Icon";
 import { cx } from "~/components/ui";
 import { track } from "~/lib/analytics";
@@ -19,7 +23,13 @@ import { track } from "~/lib/analytics";
    the guide state machine here (TYPING, ASK, ANSWER, SPEECH_*, OPENED, ...).
 --------------------------------------------------------------------------- */
 
-const PROMPTS = ["Explore Gaurav's projects", "Tell me about his product experience", "Show me his AI work", "I'm a recruiter"];
+/** Quick paths: what most visitors come for. "Check my fit" opens the tool. */
+const QUICK = ["I'm a recruiter", "Give me 60 seconds", "Show me a demo", "Check my fit"];
+/** The 60-second tour: three products he built himself, the working MVP first, then the one you can try, then his main product. */
+const TOUR = ["careconnect", "sehatbench", "aaroh"].map((slug) => projects.find((p) => p.slug === slug)!);
+const CHIP = "min-h-8 rounded-full border px-3 text-left text-xs";
+const QUIET = `${CHIP} border-line text-muted hover:border-green/60 hover:text-ink`;
+const PRIMARY = `${CHIP} border-green/50 text-green hover:bg-green/10`;
 const RATES = [{ v: 0.85, label: "Slow" }, { v: 1, label: "Normal" }, { v: 1.15, label: "Fast" }];
 const MAX = 500;
 const voiceCount = () => (typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis.getVoices().length : 0);
@@ -61,6 +71,11 @@ export function Conversation({ variant, stage, autoFocus = false }: {
   const [speakingId, setSpeakingId] = useState<number | null>(null);
   const [listening, setListening] = useState(false);
   const [keyboard, setKeyboard] = useState(false);
+  /** the tour step on screen, or null */
+  const [tour, setTour] = useState<number | null>(null);
+  /** turn ids keep increasing even when two turns are made in the same millisecond (a reply takes id + 1) */
+  const lastId = useRef(0);
+  const newId = () => (lastId.current = Math.max(Date.now(), lastId.current + 2));
   // voice support is only known in the browser: read it after mount so the prerendered page and the first render match
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
@@ -115,12 +130,26 @@ export function Conversation({ variant, stage, autoFocus = false }: {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tts, rate, send, settleSoon, setSound]);
 
+  /** Show a reply: add it, set Oz's expression, point at its first button, open a page if asked, speak it if voice is on. */
+  const deliver = useCallback((reply: GuideReply, id: number, opts: { voice?: boolean; tour?: ChatTurn["tour"] } = {}) => {
+    setTurns((t) => [...t, { id, role: "guide", text: reply.text, reply, tour: opts.tour }]);
+    setOzContext(contextFor(reply));
+    send({ type: "ANSWER", kind: reply.kind });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const target = Array.from(list.current?.querySelectorAll(`[data-turn="${id}"] [data-turn-link]`) ?? []).find((el) => el.getBoundingClientRect().width > 0);
+      if (target) aimAt(target);
+    }));
+    if (reply.navigate) { track("guide_navigate"); setTimeout(() => { navigate(reply.navigate!); send({ type: "OPENED" }); }, 600); }
+    if (sound || opts.voice) speak(id, reply); else settleSoon();
+  }, [setTurns, setOzContext, send, navigate, sound, speak, settleSoon]);
+
   /** `again`: ask the last question once more, now with the visitor's AI choice (no second visitor bubble). */
   const askOz = useCallback(async (raw: string, via: "text" | "voice" | "prompt", again?: { ai: AiChoice }) => {
     const text = raw.trim();
     if (!text) { setError("Type or say a question first."); input.current?.focus(); return; }
     if (text.length > MAX) { setError(`Please keep questions under ${MAX} characters.`); return; }
     setError(""); if (!again) setDraft("");
+    setTour(null); // a question of the visitor's own ends the tour
     tts.stop(); stt.abort(); inflight.current?.abort(); aimAt(null);
     send({ type: "ASK" });
     track(via === "voice" ? "guide_voice" : via === "prompt" ? "guide_prompt" : "guide_text");
@@ -130,24 +159,36 @@ export function Conversation({ variant, stage, autoFocus = false }: {
       ? [{ role: "visitor" as const, text: turns[i - 1].text }, { role: "guide" as const, text: t.text }] : []);
     // what the last answer was about, so "tell me more", "why?" and "show me" follow it
     const topic = [...turns].reverse().map((t) => t.reply?.topic).find((x) => x && x !== "refused");
-    const id = Date.now();
+    const id = newId();
     if (!again) setTurns((t) => [...t, { id, role: "visitor", text }]);
     const ctl = new AbortController(); inflight.current = ctl;
     try {
       const [reply] = await Promise.all([brain.answer({ text, reply: r, history, topic, ai: again?.ai ?? ai }, ctl.signal), new Promise((res) => setTimeout(res, 450))]);
       if (ctl.signal.aborted) return;
-      const turn: ChatTurn = { id: id + 1, role: "guide", text: reply.text, reply };
-      setTurns((t) => [...t, turn]);
-      setOzContext(contextFor(reply));
-      send({ type: "ANSWER", kind: reply.kind });
-      if (reply.links.length) requestAnimationFrame(() => requestAnimationFrame(() => aimAt(list.current?.querySelector(`[data-turn="${turn.id}"] [data-turn-link]`) ?? null)));
-      if (reply.navigate) { track("guide_navigate"); setTimeout(() => { navigate(reply.navigate!); send({ type: "OPENED" }); }, 600); }
-      if (sound || via === "voice") speak(turn.id, reply); else settleSoon(); // a spoken question gets a spoken answer
+      deliver(reply, id + 1, { voice: via === "voice" }); // a spoken question gets a spoken answer
     } catch {
       if (ctl.signal.aborted) return;
       send({ type: "FAIL" }); setError("I couldn't get an answer just now. Please try again."); settleSoon(3000);
     }
-  }, [lang, turns, setTurns, brain, send, sound, speak, settleSoon, navigate, tts, stt, setOzContext, ai]);
+  }, [lang, turns, setTurns, brain, send, settleSoon, tts, stt, ai, deliver]);
+
+  /* the 60-second tour: Oz shows three projects, one at a time, with Next and Stop. Only checked answers, never the AI. */
+  const tourStep = (i: number) => {
+    setError(""); tts.stop(); stt.abort(); inflight.current?.abort(); aimAt(null);
+    send({ type: "ASK" });
+    if (i === 0) track("guide_tour");
+    setTour(i);
+    deliver(answerLocally(`Tell me about ${TOUR[i].name}`, replyLang("", lang)), newId(), { tour: { step: i + 1, of: TOUR.length } });
+  };
+  const endTour = (finished: boolean) => {
+    tts.stop(); aimAt(null); setTour(null);
+    send({ type: "ASK" });
+    const r = replyLang("", lang);
+    const text = finished
+      ? L("That's the tour: three projects, each with its real status. Ask me anything, or pick a question below.", "Tour khatam: teen projects, har ek apne asli status ke saath. Kuch bhi poochiye, ya neeche se ek sawaal chuniye.", "टूर पूरा हुआ: तीन प्रोजेक्ट, हर एक अपने असली स्टेटस के साथ। कुछ भी पूछिए, या नीचे से एक सवाल चुनिए।", r)
+      : L("Tour stopped. Ask me anything, or pick a question below.", "Tour band. Kuch bhi poochiye, ya neeche se ek sawaal chuniye.", "टूर रोक दिया। कुछ भी पूछिए, या नीचे से एक सवाल चुनिए।", r);
+    deliver({ text, speech: text, lang: r, kind: "answer", links: [], source: "local", next: defaultNext("answer", r) }, newId());
+  };
 
   /* the visitor agreed: the question that had no checked answer goes to Google's AI */
   const askAi = (turnId: number) => {
@@ -157,6 +198,7 @@ export function Conversation({ variant, stage, autoFocus = false }: {
     if (q) void askOz(q, "text", { ai: "on" });
   };
   const lastGuideId = [...turns].reverse().find((t) => t.role === "guide")?.id;
+  const latest = turns.length && turns[turns.length - 1].role === "guide" ? turns[turns.length - 1] : undefined;
 
   /* microphone: one utterance per press, only after the visitor asks for it */
   const mic = () => {
@@ -202,7 +244,15 @@ export function Conversation({ variant, stage, autoFocus = false }: {
   }, [tts, stt, send]);
   const soundWas = useRef(sound);
   useEffect(() => { if (soundWas.current && !sound) { tts.stop(); setSpeakingId(null); } soundWas.current = sound; }, [sound, tts]); // turned off mid-answer: stop
-  useEffect(() => { list.current?.scrollTo?.({ top: list.current.scrollHeight, behavior: "smooth" }); }, [turns, error]);
+  // follow the conversation, but a new reply is read from its first line: a tall one (a card, a list) opens at its top, never past the end
+  useEffect(() => {
+    const box = list.current;
+    if (!box?.scrollTo) return;
+    const newest = turns.at(-1);
+    const reply = newest?.role === "guide" ? box.querySelector(`[data-turn="${newest.id}"]`) : null;
+    const top = reply ? box.scrollTop + reply.getBoundingClientRect().top - box.getBoundingClientRect().top - 12 : box.scrollHeight;
+    box.scrollTo({ top: Math.min(top, box.scrollHeight), behavior: "smooth" });
+  }, [turns, error]);
 
   /* phones: when the on-screen keyboard opens, the large Oz shrinks so the conversation stays visible */
   useEffect(() => {
@@ -221,14 +271,7 @@ export function Conversation({ variant, stage, autoFocus = false }: {
       {turns.map((t) => t.role === "visitor"
         ? <Bubble key={t.id} who="visitor">{t.text}</Bubble>
         : <Bubble key={t.id} who="guide" turn={t.id}>
-            <Text text={t.text} />
-            {!!t.reply?.links.length && (
-              <span className="mt-2 flex flex-wrap gap-1.5">
-                {t.reply.links.map((l) => /^https?:/.test(l.to)
-                  ? <a key={l.to} data-turn-link href={l.to} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1 rounded-full border border-green/40 px-3 text-xs text-green hover:bg-green/10">{l.label}<Icon name="external" size={12} /></a>
-                  : <Link key={l.to} data-turn-link to={l.to} onClick={() => track("guide_navigate")} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-green/40 px-3 text-xs text-green hover:bg-green/10">{l.label}<Icon name="arrow" size={12} /></Link>)}
-              </span>
-            )}
+            <ReplyBody t={t} />
             {t.reply?.aiOffer && ai === "ask" && t.id === lastGuideId && (
               <span className="mt-3 block rounded-xl border border-line p-3 text-xs" role="group" aria-label="Ask Google's AI" data-testid="oz-ai-offer">
                 <span className="block text-ink">Google's AI can try this, using only what this site says.</span>
@@ -243,15 +286,25 @@ export function Conversation({ variant, stage, autoFocus = false }: {
               {tts.supported && (speakingId === t.id
                 ? <button type="button" onClick={stopSpeech} className="inline-flex min-h-7 items-center gap-1 rounded-full border border-line px-2.5 text-ink hover:bg-raise"><Icon name="mute" size={12} />Stop</button>
                 : <button type="button" onClick={() => t.reply && speak(t.id, t.reply)} aria-label="Replay this answer aloud" className="inline-flex min-h-7 items-center gap-1 rounded-full border border-line px-2.5 text-ink hover:bg-raise"><Icon name="sound" size={12} />Replay</button>)}
-              <span>{t.reply?.source === "remote" ? "Live AI · grounded" : t.reply?.fellBack ? "Verified local answer (AI service unavailable)" : "Verified local answer"}</span>
+              <span data-testid="oz-tag">{t.reply?.source === "remote" ? "AI answer" : t.reply?.fellBack ? "Checked answer (the AI didn't answer)" : "Checked answer"}</span>
             </span>
           </Bubble>)}
       {state === "thinking" && <p className="text-sm text-dim" role="status">Oz is thinking…</p>}
-      {turns.length < 2 && (
-        <div>
-          <p className="label mb-2">Try asking</p>
+      {turns.length === 0 && (
+        <div data-testid="oz-quick">
+          <p className="label mb-2">Quick paths</p>
           <ul className="flex flex-wrap gap-1.5">
-            {PROMPTS.map((p) => <li key={p}><button type="button" onClick={() => void askOz(p, "prompt")} className="min-h-8 rounded-full border border-line px-3 text-left text-xs text-muted hover:border-green/60 hover:text-ink">{p}</button></li>)}
+            {QUICK.map((q) => <li key={q}><button type="button" onClick={() => void askOz(q, "prompt")} className={QUIET}>{q}</button></li>)}
+          </ul>
+          <button type="button" onClick={() => tourStep(0)} className={cx(PRIMARY, "mt-2")}>Take the 60-second tour</button>
+        </div>
+      )}
+      {latest && tour === null && state !== "thinking" && !!latest.reply?.next?.length && (
+        <div data-testid="oz-next">
+          <p className="label mb-2">Ask next</p>
+          <ul className="flex flex-wrap gap-1.5">
+            {latest.reply.next.map((q) => <li key={q}><button type="button" onClick={() => void askOz(q, "prompt")} className={QUIET}>{q}</button></li>)}
+            {latest.reply.topic === "sixty" && <li><button type="button" onClick={() => tourStep(0)} className={PRIMARY}>Take the 60-second tour</button></li>}
           </ul>
         </div>
       )}
@@ -259,8 +312,19 @@ export function Conversation({ variant, stage, autoFocus = false }: {
     </div>
   );
 
+  /* the tour's Next and Stop sit just above the question box, so they stay in reach however long the step is */
+  const tourBar = latest?.tour && tour !== null && (
+    <div className="mb-2.5 flex flex-wrap gap-1.5" role="group" aria-label="60-second tour" data-testid="oz-tour">
+      {tour + 1 < TOUR.length
+        ? <button type="button" onClick={() => tourStep(tour + 1)} className={PRIMARY}>Next: {TOUR[tour + 1].name}</button>
+        : <button type="button" onClick={() => endTour(true)} className={PRIMARY}>Finish the tour</button>}
+      <button type="button" onClick={() => endTour(false)} className={QUIET}>Stop the tour</button>
+    </div>
+  );
+
   const composer = (
     <form className={cx("border-t border-line-soft p-3", variant === "page" && "oz-convo-composer")} onSubmit={(e) => { e.preventDefault(); void askOz(draft, "text"); }}>
+      {tourBar}
       <div className="flex items-end gap-2">
         <button type="button" onClick={mic} aria-pressed={listening} aria-label={listening ? "Stop listening" : "Ask with your voice"}
           title={canListen ? (listening ? "Stop listening" : "Ask with your voice") : "Voice input isn't supported in this browser"}
@@ -315,6 +379,36 @@ function Bubble({ who, turn, children }: { who: "guide" | "visitor"; turn?: numb
     </div>
   );
 }
+/**
+ * One reply, short answer first. A project answer shows its card; the details and links sit under
+ * "Show me the evidence". A refusal, an "I don't know" or a list of related pages shows its links
+ * straight away, because the links are the answer.
+ */
+function ReplyBody({ t }: { t: ChatTurn }) {
+  const r = t.reply;
+  if (!r) return <Text text={t.text} />;
+  const tourLine = t.tour && <span className="mb-1 block text-[11px] text-dim">60-second tour · project {t.tour.step} of {t.tour.of}</span>;
+  if (r.kind !== "answer") return (
+    <>
+      {tourLine}<Text text={r.text} />
+      {!!r.links.length && <span className="mt-2 flex flex-wrap gap-1.5">{r.links.map((l) => <LinkChip key={l.to} link={l} primary />)}</span>}
+    </>
+  );
+  const { short, more } = splitReply(r);
+  const onCard = new Set([r.card?.to, r.card?.tryIt?.to]);
+  const links = r.links.filter((l) => !onCard.has(l.to));
+  // a way to try something stays a button; after Oz opens a page, its links are next steps, not evidence
+  const direct = links.filter((l) => l.action || r.navigate);
+  return (
+    <>
+      {tourLine}<Text text={short} />
+      {r.card && <ProjectCardView card={r.card} />}
+      {!!direct.length && <span className="mt-2 flex flex-wrap gap-1.5">{direct.map((l) => <LinkChip key={l.to} link={l} primary />)}</span>}
+      <Evidence more={more} links={links.filter((l) => !direct.includes(l))}>{(text) => <Text text={text} />}</Evidence>
+    </>
+  );
+}
+
 function Text({ text }: { text: string }) {
   const lines = text.split("\n");
   return <>{lines.map((l, i) => l.startsWith("• ")

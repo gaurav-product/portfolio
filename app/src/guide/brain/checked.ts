@@ -100,8 +100,8 @@ const ALIAS: Record<string, string[]> = {
 
 /** Demos a visitor can open today. Only these two are live: the rest are built in Phase 3. */
 const TRY: Record<string, GuideLink> = {
-  sehatbench: { label: "Try SehatBench", to: "/projects/sehatbench#try" },
-  vetready: { label: "Open the VetReady prototype", to: "https://vet-ready-handover.lovable.app" },
+  sehatbench: { label: "Try SehatBench", to: "/projects/sehatbench#try", action: true },
+  vetready: { label: "Open the VetReady prototype", to: "https://vet-ready-handover.lovable.app", action: true },
 };
 
 const ITEMS: Item[] = [
@@ -176,6 +176,12 @@ const ASK: Record<Topic | "careconnect" | "sehatbench", (r: Reply) => string> = 
   careconnect: (r) => L("Tell me about CareConnect", "CareConnect ke baare mein batao", "CareConnect के बारे में बताओ", r),
   sehatbench: (r) => L("What is SehatBench?", "SehatBench kya hai?", "SehatBench क्या है?", r),
 };
+
+/** Next questions for replies that are not checked answers (the older intents, "related" and "I don't know"): the quick paths, in the reply's language. */
+export const defaultNext = (kind: GuideReply["kind"], r: Reply) =>
+  (kind === "answer" ? (["sixty", "demo", "whyHire"] as const) : (["sixty", "demo", "contact"] as const)).map((k) => ASK[k](r));
+/** What a recruiter usually asks next. */
+export const recruiterNext = (r: Reply) => (["join", "roles", "whyHire"] as const).map((k) => ASK[k](r));
 
 const NEXT: Record<Topic, (keyof typeof ASK)[]> = {
   join: ["roles", "whyHire", "contact"], location: ["join", "roles", "contact"], relocation: ["join", "roles", "contact"],

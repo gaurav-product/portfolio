@@ -1,12 +1,13 @@
 import { heroArt } from "~/components/CinematicImage";
 import { PageHero, Container } from "~/components/ui";
 import { AskOz } from "~/guide/AskOz";
+import { ASK_COPY } from "~/guide/askCopy";
 import { seo, asset } from "~/lib/meta";
-export const meta = () => seo("Ask Gaurav", "Ask Oz about Gaurav's work: checked answers from his CV and project repositories. No live AI model; unsupported questions are refused.", "/ask");
+export const meta = () => seo("Ask Gaurav", ASK_COPY.meta, "/ask");
 export default function Ask() {
   return (
     <>
-      <PageHero {...heroArt("render-ask")} eyebrow="Ask Gaurav" title="Questions, answered only from evidence" intro="Oz answers from checked answers built from the CV and project repositories. No language model is connected. Your question is checked for unsupported asks first; if nothing matches, Oz says so and suggests where to look." />
+      <PageHero {...heroArt("render-ask")} eyebrow="Ask Gaurav" title="Questions, answered only from evidence" intro={ASK_COPY.intro} />
       <Container className="grid gap-10 py-12">
         <AskOz />
         <figure className="card mx-auto w-full max-w-3xl p-4">
