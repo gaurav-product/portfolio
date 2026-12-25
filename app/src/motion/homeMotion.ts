@@ -59,7 +59,7 @@ export function initHomeMotion(root: HTMLElement): () => void {
     /* hero: the headline's second line rises in word by word */
     const line = root.querySelector<HTMLElement>("[data-split]");
     if (line) {
-      const split = SplitText.create(line, { type: "words", mask: "words" });
+      const split = SplitText.create(line, { type: "words", mask: "words", aria: "none" }) // whole words read fine; aria-label is not allowed on a plain span;
       gsap.from(split.words, { yPercent: 100, opacity: 0, duration: 0.7, ease: "power3.out", stagger: 0.06, delay: 0.05,
         onComplete: () => split.revert() });
     }
@@ -93,7 +93,10 @@ export function initHomeMotion(root: HTMLElement): () => void {
         return over > 0 ? `top ${Math.round(72 - over)}px` : "top 72px";
       };
       const tl = gsap.timeline({ scrollTrigger: { trigger: section, start, end: "+=1100", pin: section, scrub: 0.6, invalidateOnRefresh: true } });
-      tl.set(steps.slice(1), { opacity: 0.3 }).set(slots, { opacity: 0.35 });
+      // all text stays readable from the start (owner, 25 Dec 2026): only borders and the screen picture animate
+      const ink = getComputedStyle(list).getPropertyValue("--color-ink").trim() || "#080B09";
+      const shot = screen?.querySelector<HTMLElement>("img, picture") ?? null;
+      tl.set(steps[0], { borderColor: ink }).set(slots, { borderStyle: "dashed" });
       // 1 -> 2: each note's copy lifts off and lands on its theme slot (Flip.fit: transforms only), then fades
       ghosts.forEach((g, i) => {
         const slot = slots.find((s) => s.dataset.slot === notes[i].dataset.note);
@@ -101,23 +104,23 @@ export function initHomeMotion(root: HTMLElement): () => void {
         tl.set(g, { opacity: 1 }, i * 0.18)
           .add(Flip.fit(g, slot, { duration: 1, ease: "power2.inOut", scale: true }) as gsap.core.Tween, i * 0.18)
           .to(g, { opacity: 0, duration: 0.25 }, ">-0.15")
-          .to(slot, { opacity: 1, duration: 0.25 }, "<");
+          .set(slot, { borderStyle: "solid", borderColor: ink }, "<");
       });
-      tl.to(steps[1], { opacity: 1, duration: 0.4 }, 0.3);
+      tl.to(steps[1], { borderColor: ink, duration: 0.4 }, 0.3);
       // 2 -> 3: the PRD fills in, line by line
-      tl.to(steps[2], { opacity: 1, duration: 0.4 }, "+=0.2").from(rows, { opacity: 0.2, x: -10, stagger: 0.12, duration: 0.4 }, "<");
+      tl.to(steps[2], { borderColor: ink, duration: 0.4 }, "+=0.2").from(rows, { x: -10, stagger: 0.12, duration: 0.4 }, "<");
       // 3 -> 4: the screen is revealed from the PRD's side
-      tl.to(steps[3], { opacity: 1, duration: 0.4 }, "+=0.2");
-      if (screen) tl.fromTo(screen, { clipPath: "inset(0% 60% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "power2.out" }, "<");
+      tl.to(steps[3], { borderColor: ink, duration: 0.4 }, "+=0.2");
+      if (shot) tl.fromTo(shot, { clipPath: "inset(0% 60% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "power2.out" }, "<");
       return () => {
         tl.scrollTrigger?.kill(); tl.kill(); ghosts.forEach((g) => g.remove());
-        gsap.set([...steps, ...slots, ...rows, ...(screen ? [screen] : [])], { clearProps: "opacity,transform,clipPath" });
+        gsap.set([...steps, ...slots, ...rows, ...(shot ? [shot] : [])], { clearProps: "opacity,transform,clipPath,borderColor,borderStyle" });
       };
     });
 
     // phones and tablets: shorter and unpinned, each step simply rises in once
     mm.add("not all and (min-width: 1280px) and (min-height: 760px)", () => {
-      steps.forEach((s) => gsap.from(s, { y: 24, opacity: 0, duration: 0.5, ease: "power2.out", scrollTrigger: { trigger: s, start: "top 88%", once: true } }));
+      steps.forEach((s) => gsap.from(s, { y: 24, duration: 0.5, ease: "power2.out", scrollTrigger: { trigger: s, start: "top 88%", once: true } }));
     });
   }, root);
   return () => { offLight(); ctx.revert(); };

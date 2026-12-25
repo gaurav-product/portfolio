@@ -186,6 +186,31 @@ interaction states (Stage 3 layout work, 3.4). ₹ and the Hindi test words chec
   Experience 18, 87 KB; Work 18, 102 KB. After: see `docs/stage3/README.md` (pictures, Lighthouse, styles). Firefox
   and WebKit not checked: the browser download host is blocked here.
 
+### AI and proof (owner's prompt "AI and product, with proof for everything", 25 Dec 2026; wins over this plan where they differ)
+Rule: no proof, no claim. One step at a time, one draft PR each; ask before every merge, publish or deletion.
+- [ ] **Step 1, fix first (on PR #14)**
+  - [ ] 1.1 "Note" boxes on project pages readable (text #E9DDBA on cream, about 1.2:1; needs 4.5:1)
+  - [ ] 1.2 Oz's first message on AI Lab readable (#DDE5E1 on #E9EEE9)
+  - [ ] 1.3 CV page: find and fix React error #418 (hydration)
+  - [ ] 1.4 CareConnect test count: run its tests, one true number with its date, kept in one place
+  - [ ] 1.5 Home "From research to product": all text readable from the start at 1280 px
+  - [ ] 1.6 SehatBench picture: the "pick the unsafe answer" demo instead of "Rule precision: 0.0%"; true result explained on the project page
+  - [ ] 1.7 Aaroh: "A wellness guide that explains, and never diagnoses" everywhere (site, CV, Oz)
+  - [ ] 1.8 Automatic accessibility check (axe) on every main page in the browser tests
+- [ ] **Step 2, proof system** (`feat/proof-system`): `content/proof.ts` with four labels (Public proof, On request, My word,
+  Not proven); a quiet proof mark on every claim; `/proof` page with real label counts; build fails on an unproven number;
+  weekly link check; footer line changes (the CV is not proof). Replaces 7.6. Adhyatm Sadhna Kendra title and dates:
+  waiting for the exact words on the experience certificate.
+- [ ] **Step 3, AI page and skills** (`feat/ai-page`): positioning line, one list of target roles, `/ai-lab` becomes "AI"
+  ("How I work with AI": six abilities with proof, five Claude skills, what failed, how I use AI, learning); "What AI did /
+  What I did" on each project and Case studies; claim-checker demo (fixed rules, not AI).
+- [ ] **Step 4, certificates and ProofFlow** (`feat/certificates-proof`): only the owner's `certificates.json`; real names;
+  three groups; seven first; hidden ones hidden (Product School, Pendo, Generative AI Mastermind, Build with Codex); IIT
+  Roorkee programme with picture and ID, no Verify button. ProofFlow replaces ShopLedger ("Participant", never winner).
+- [ ] **Step 5, Try my products** (`feat/demos`): five open demos now, then CareConnect, GharGyaan, Nexus. Same as Stage 5.
+- [ ] **Step 6, Home, CV, Oz, final check** (`feat/ai-release`): new Home order (7,500 px), case studies wording, CV,
+  Oz answers from the proof file; done when every check is green, no axe error, Lighthouse 95+ on Home, AI, Proof, Demos.
+
 ### Stage 5 (section 6): Try my products
 - [ ] 5.1 One demo list (link, cover, steps, status, limits). One change switches a product from screenshots to
   its live demo.

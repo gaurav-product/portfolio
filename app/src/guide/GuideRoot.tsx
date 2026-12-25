@@ -120,7 +120,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   }, [state]);
 
   // Oz never follows you into the intro film or print; hide on the CV page where the paper sheet is the content
-  const hidden = loc.pathname === "/cv";
+  const hidden = ozHiddenOn(loc.pathname);
 
   /* first-visit hello and one rare nudge — text only, never sound */
   const cinematic = isImmersive(loc.pathname);
@@ -317,4 +317,10 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
 function clamp(p: { x: number; y: number }) {
   if (typeof window === "undefined") return p;
   return { x: Math.max(0, Math.min(window.innerWidth - 100, p.x)), y: Math.max(0, Math.min(window.innerHeight - 110, p.y)) };
+}
+
+/** Oz hides on the CV, where the paper sheet is the content. GitHub Pages serves it at /cv/, so a trailing slash
+ *  must count too, or the browser disagrees with the prerendered page (React error #418). */
+export function ozHiddenOn(pathname: string) {
+  return pathname.replace(/\/+$/, "") === "/cv";
 }
