@@ -139,20 +139,35 @@ interaction states (Stage 3 layout work, 3.4). ₹ and the Hindi test words chec
   redirect) · Lab Notes (published notes only, or out of the menus) · Ventures 3,000 ("Concept, not built") ·
   Explore, Universe, Worlds, Districts and Tour behind one footer "Playground" link · Search, 404 and single
   pages in the same parts. No fact is deleted without telling Gaurav.
+  **Progress (25 Dec):** done: Case studies merged (own studies first, then "Company teardowns" with search; the
+  28-part template grid removed; `/research` and `/now` redirect, every study keeps `/research/<day>`); Now in
+  About (`/about#now`); Skills four groups of up to six with proof, "See all skills", no "Not yet" in the main view;
+  Recruiter three certificates; Product Thinking three tools first with the question each answers; Contact location;
+  Lab Notes out of menus and search (all five are unpublished drafts), noindex; Ventures "Concept, not built";
+  `/playground` behind one footer link. Lengths at 390 px (goal): Skills 3,611 (5,000), Case studies ~8,300
+  (7,000), Projects 6,790 (7,000), Project 4,935 (6,000), Experience 2,894 (4,000), Contact ~2,350 (2,500),
+  Ventures 1,639 (3,000). **Open:** Home (needs `/demos` for "three products to try"), About ("my story in five
+  short parts, photo, what I look for next": needs Gaurav's story and photo), AI Lab ("what I built, what I
+  checked, what failed": needs the failures in Gaurav's words), The Teardown page (count with date, latest edition,
+  three to start with: needs edition data), Recruiter "joining" line, header 3D icon (menu work in 2.3).
 - [ ] 3.2 The maker's hand on every main page: one crafted detail, a true maker's note (or none), and a closed
   "See how it was made" with two or three real, dated pictures.
-- [ ] 3.3 Oz never covers text or a button; on phones he hides while the visitor scrolls down.
+- [x] 3.3 Oz never covers text or a button; on phones he hides while the visitor scrolls down. (At every width he
+  steps aside over text or a button; on phones he hides on scroll-down. Browser tests at 1280 px and phone.)
 - [ ] 3.4 **(add-on)** Layout chosen from the content (one strong thing full width; 7/5 for comparisons; thin-line
   lists for facts; numbers only for real steps; at most one row of equal cards per page; no card in a card).
   Real screens in one frame (thin line, 14 px, name bar) cropped to be readable at 390 px, each with a caption
   that says what to notice. Icons at 16/20/24 only where they help. Charts: one green bar with a black edge, the
   rest grey, the finding as title, same facts as text. Tables: numbers right; lists on phones.
-- [ ] 3.5 **(add-on)** Small things: new browser icon (paper sheet, folded corner, one #B7FF35 line; Apple touch
+- [x] 3.5 **(add-on)** Small things: new browser icon (paper sheet, folded corner, one #B7FF35 line; Apple touch
   and maskable icons); one share-card template on paper with a marked line and the real screen; CV in the new
   fonts, one column, black on white, one thin green line, text order checked; A4 print for case studies and the
   job page; 404 "This sheet isn't in the drawer." with search and three links; no white flash between paper and
   black; green text selection; `theme-color` per page; writing rules (sentence case, "Apr 2025 – Feb 2026",
   British-Indian spelling, buttons say what happens, no AI-sounding words).
+  Done: icons + manifest, paper share cards (`scripts/og-template.mjs`), CV one A4 page in Hanken (the printer
+  refuses a second page), A4 print rules, 404 sheet with search, no white flash, British-Indian spelling in visible
+  text. Green selection and per-page `theme-color` were already in place from Stage 2.
 - [ ] 3.6 **(add-on)** Report: before/after pictures of five pages, text styles before and after (Home had 28),
   font KB before and after.
   Before (Stage 1 build, 1280 px, every visible font/size/weight combination): Home 32 styles, 87 KB of fonts;
