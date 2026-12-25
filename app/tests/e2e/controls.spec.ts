@@ -29,6 +29,8 @@ for (let shard = 0; shard < SHARDS; shard++) {
       page.on("pageerror", (e) => errs.push(e.message));
       await page.goto(route === "/" ? "/?nointro" : route, { waitUntil: "domcontentloaded" });
       await page.waitForLoadState("networkidle").catch(() => {});
+      // open every folded panel ("See all skills", "All certificates" …) so the controls inside are checked too
+      await page.evaluate(() => document.querySelectorAll("details:not([open])").forEach((d) => { (d as HTMLDetailsElement).open = true; }));
       const items = await page.evaluate(() => {
         const vis = (e: Element) => { const r = (e as HTMLElement).getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none"; };
         const name = (e: Element) => ((e.getAttribute("aria-label") || (e as HTMLElement).innerText || e.getAttribute("title") || (e.querySelector("img[alt]")?.getAttribute("alt")) || "").trim().replace(/\s+/g, " ").slice(0, 80));

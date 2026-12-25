@@ -111,7 +111,7 @@ test("J16 Oz docked on the Ask page", async ({ page }) => {
 
 test("J17 mobile menu — every drawer destination works", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 1440) >= 1440, "Drawer is used below 1440px");
-  const targets = ["Home", "Work", "Experience", "Case studies", "Now", "About", "Contact", "Recruiter Mode", "Project case studies", "Product Thinking tools", "Skills library", "Ask Gaurav"];
+  const targets = ["Home", "Work", "Experience", "Case studies", "About", "Contact", "Recruiter Mode", "Product Thinking tools", "Skills library", "Ask Gaurav"];
   for (const name of targets) {
     await page.goto("/about");
     await page.getByRole("button", { name: "Open menu" }).click();

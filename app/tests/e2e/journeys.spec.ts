@@ -259,3 +259,13 @@ test("Product Thinking: the three best tools first, each with the question it an
   await page.goto("/contact");
   await expect(page.getByTestId("contact-location")).toContainText("New Delhi");
 });
+
+test("Home work pieces on phones: Result shows, Problem and What I did are one tap away", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 1280) >= 640, "phone layout only");
+  await page.goto("/?nointro");
+  const card = page.getByTestId("featured-card").first();
+  await expect(card.getByText("Result", { exact: true }).first()).toBeVisible();
+  const more = card.getByTestId("case-file-more");
+  await more.locator("summary").click();
+  await expect(more.getByText("Problem", { exact: true })).toBeVisible();
+});

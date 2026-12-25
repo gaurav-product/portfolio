@@ -168,14 +168,25 @@ export function CaseFile({ p, flip, i = 0 }: { p: Project; flip?: boolean; i?: n
         </h3>
         <p className="mt-2 text-lg text-muted">{p.subtitle}</p>
         {!fr && <NoShotLine slug={p.slug} />}
+        {/* phones: Result first, Problem and What I did one tap away (nothing removed); wider screens: all three rows */}
         <dl className="mt-6 divide-y divide-line-soft border-y border-line-soft">
           {ROWS.map(([label, k]) => (
-            <div key={k} className="grid gap-1 py-4 sm:grid-cols-[7.5rem_1fr] sm:gap-6">
+            <div key={k} className={cx("grid gap-1 py-3 sm:grid-cols-[7.5rem_1fr] sm:gap-6 sm:py-4", k !== "result" && "max-sm:hidden")}>
               <dt className="mono-label pt-1 text-muted">{label}</dt>
               <dd className="text-sm leading-relaxed text-ink-soft">{p.brief![k]}</dd>
             </div>
           ))}
         </dl>
+        <details className="group mt-3 sm:hidden" data-testid="case-file-more">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
+            Problem and what I did <Icon name="down" size={16} className="transition-transform group-open:rotate-180" />
+          </summary>
+          <dl className="mt-1 grid gap-3">
+            {ROWS.filter(([, k]) => k !== "result").map(([label, k]) => (
+              <div key={k}><dt className="mono-label text-muted">{label}</dt><dd className="mt-1 text-sm leading-relaxed text-ink-soft">{p.brief![k]}</dd></div>
+            ))}
+          </dl>
+        </details>
         <Link to={to} className="link-draw mt-6 inline-flex items-center gap-2 text-sm font-semibold text-ink">Read the case study<span className="sr-only">: {p.name}</span> <Icon name="arrow" size={16} /></Link>
       </div>
     </article>
