@@ -471,10 +471,17 @@ export const projects: Project[] = [
       { text: "Records stay in the browser; no messages, payments or personal data", status: "VERIFIED", sources: ["repo-proofflow"] },
       { text: "Live: gaurav-product.github.io/proofflow", status: "VERIFIED", sources: ["repo-proofflow"] },
     ],
+    brief: {
+      problem: "Small service teams keep scope, changes and proof of delivery across calls, chat, email and files, so client and provider can disagree on what was agreed. This is a hypothesis, not yet tested.",
+      did: "Wrote the charter and desk research, set a build rule before any interviews, and built the prototype alone with Codex: one project timeline with an invoice-readiness check.",
+      decision: "Keep AI out of the approval record, and keep every record in the browser: no messages, payments or personal data.",
+      result: "Live prototype; 8 of 8 tests pass. No interviews and no users yet.",
+    },
     limits: ["No interviews and no users yet.", "The idea is not proven; the repository's own test plan asks for three participants first.", "Not accounting, payments or legal advice."],
     sections: [
       { key: "summary", title: "Executive summary", sources: ["repo-proofflow"], blocks: [
-        { p: "I took part in Build with Codex, run by OpenAI and GeeksforGeeks in December 2026, and built ProofFlow alone with Codex. It is one shared record of what was agreed, what changed and what was delivered, for small service teams, so a client and a provider can point to the same timeline before a payment follow-up." },
+        { p: "One shared record of what was agreed, what changed and what was delivered, for small service teams. A client and a provider can point to the same timeline before a payment follow-up." },
+        { p: "I built it alone with Codex for Build with Codex, run by OpenAI and GeeksforGeeks in December 2026. I took part; it is a research-stage prototype." },
         { p: "The prototype handles one project: create a scope record, log and settle a change, record delivery, then run an invoice-readiness check that explains what is missing. The charter keeps AI out of the approval record itself." },
         { kv: [["Live", "https://gaurav-product.github.io/proofflow/"], ["Tests", "8 of 8 pass"], ["Status", "Research stage, not validated"]] },
       ]},

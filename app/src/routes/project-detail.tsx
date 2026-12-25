@@ -52,7 +52,7 @@ export default function ProjectDetail() {
           <Link to="/projects" viewTransition className="inline-flex min-h-8 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="back" size={16} />All work</Link>
           <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-6">
-              <p className="mono-label text-muted">{statusText(p.status)} · {p.kindLabel} · {p.period}</p>
+              <p className="mono-label text-muted">{statusText(p.status)} · {p.kindLabel}{p.kindLabel.includes(p.period) ? "" : ` · ${p.period}`}</p>
               <h1 className="mt-4 font-display text-5xl font-bold tracking-tight sm:text-7xl">{p.name}</h1>
               <p className="mt-3 max-w-3xl text-xl text-muted">{p.subtitle}</p>
             </div>
