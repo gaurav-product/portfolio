@@ -4,6 +4,7 @@ import { profile } from "~/content/profile";
 import { newsletter } from "~/content/newsletter";
 import { Container } from "./ui";
 import { Icon } from "./Icon";
+import { SocialLinks } from "./SocialLinks";
 import { asset } from "~/lib/meta";
 
 // the 3D city and project worlds keep their pages but are reached from inside Explore in 3D, not from menus
@@ -47,6 +48,7 @@ export function Footer() {
             {newsletter.url && <li><a href={newsletter.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-7 items-center gap-2 text-muted hover:text-ink"><Icon name="mail" />{newsletter.name} newsletter</a></li>}
             <li><a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" className="inline-flex min-h-7 items-center gap-2 text-muted hover:text-ink"><Icon name="download" />Download CV (PDF)</a></li>
           </ul>
+          <SocialLinks show="rest" label="Follow the build" className="mt-5" />
         </div>
       </Container>
       <Container wide className="flex flex-wrap justify-between gap-2 border-t border-line-soft py-5 text-xs text-dim">

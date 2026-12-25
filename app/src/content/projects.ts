@@ -22,6 +22,11 @@ export const projects: Project[] = [
     status: "PROFESSIONAL · TEAM PRODUCT",
     statusTone: "green",
     oneLine: "A team-built wellness platform. My part: the PRD, turning research into features and assessments, and designing learning and wellness modules.",
+    coverStory: {
+      label: "My part",
+      steps: ["The PRD", "Research → features and assessments", "Learning and wellness modules"],
+      note: "A team-built platform with a Parent Dashboard, a Child Wellness Assessment and 4 adaptive cognitive games.",
+    },
     categories: ["Healthcare", "Product Management", "Research", "Professional Projects"],
     skills: ["prd", "user-research"],
     district: "product-leadership",
@@ -59,6 +64,11 @@ export const projects: Project[] = [
     status: "PRE-LAUNCH · PROTOTYPE",
     statusTone: "amber",
     oneLine: "A non-diagnostic health platform: 20+ discovery interviews, 8 consented practitioners, a 37-screen interactive prototype — and a strategy reset in progress.",
+    coverStory: {
+      label: "Key decision",
+      steps: ["Never diagnose."],
+      note: "It gives up the most demo-friendly feature in AI health, so the professional stays in charge.",
+    },
     categories: ["Healthcare", "AI", "Product Management", "Independent Builds"],
     skills: ["discovery-interviews", "prd", "ai-product-strategy", "guardrails", "non-diagnostic-design", "consent-onboarding", "north-star", "rice", "moscow", "product-vision"],
     district: "healthtech-innovation",
@@ -555,7 +565,8 @@ export const workNotes: WorkNote[] = [
   {
     slug: "vetready", name: "VetReady", group: "take-home", period: "Sep 2026", status: "TAKE-HOME ASSIGNMENT",
     oneLine: "Take-home assignment for a product and technology internship. Pet owners gather scattered vet records into a handover card they check and confirm themselves. Fictional demo data; it gives no diagnosis.",
-    linkNote: "Prototype link not shown yet: it could not be checked from where this site is built.",
+    // supplied by Gaurav (master prompt, 25 Dec 2026): the take-home prototype, which opens without login
+    href: "https://vet-ready-handover.lovable.app",
   },
   {
     slug: "jobhunter-os", name: "JOBHUNTER OS", group: "tools", period: "Nov 2026", status: "PRIVATE TOOL",

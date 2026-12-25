@@ -2,6 +2,7 @@ import { newsletter } from "~/content/newsletter";
 import { CinematicImage } from "./CinematicImage";
 import { ButtonLink, Pill } from "./ui";
 import { track } from "~/lib/analytics";
+import { SocialLinks } from "./SocialLinks";
 
 /**
  * Feature block for the owner's newsletter. States only owner-supplied facts: the figures are a dated,
@@ -27,7 +28,7 @@ export function NewsletterFeature({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
         <H className="mt-3 text-4xl font-bold sm:text-5xl">{newsletter.name}</H>
         <p className="mt-4 max-w-md text-lg leading-relaxed text-muted">{newsletter.description}</p>
         <p className="mt-4 inline-flex w-fit items-center gap-2 rounded-full border border-green/40 bg-green/10 px-3 py-1 text-sm text-ink" data-testid="newsletter-latest">
-          <span aria-hidden className="size-1.5 rounded-full bg-green" />Latest edition published {s.latestPublished}
+          <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-green" /><span>Latest edition, {s.latestPublished}: {s.latestTopic}</span>
         </p>
         <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="newsletter-stats">
           {stats.map(([v, l]) => (
@@ -48,6 +49,7 @@ export function NewsletterFeature({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
           <ButtonLink to={newsletter.page} external icon="arrow" onClick={() => track("cta_click", { cta: "newsletter_editions" })}
             aria-label={`Read the ${s.editions} editions of ${newsletter.name} on ${newsletter.platform}`}>{`Read the ${s.editions} editions`}</ButtonLink>
         </div>
+        <SocialLinks label="Follow the build" className="mt-7 border-t border-line-soft pt-5" />
       </div>
     </div>
   );

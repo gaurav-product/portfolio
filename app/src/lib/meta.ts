@@ -56,7 +56,7 @@ export function structuredData() {
         { "@type": "Person", "@id": home ? home + "#person" : "#person", name: profile.name,
           description: profile.seoDescription, url: home,
           email: `mailto:${profile.contact.email}`, address: { "@type": "PostalAddress", addressLocality: "New Delhi", addressCountry: "IN" },
-          sameAs: [profile.contact.linkedin, profile.contact.github], knowsAbout: ["Product Management", "AI Product Development", "Healthcare Technology", "User Research", "Product Analytics"] },
+          sameAs: profile.social.map((s) => s.href), knowsAbout: ["Product Management", "AI Product Development", "Healthcare Technology", "User Research", "Product Analytics"] },
         { "@type": "WebSite", name: profile.brand, alternateName: `${profile.brand} — ${profile.brandLine}`, url: home, description: profile.tagline,
           author: { "@id": home ? home + "#person" : "#person" } },
       ],

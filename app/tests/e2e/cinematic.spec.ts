@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { profile } from "../../src/content/profile";
 import { districts } from "../../src/content/districts";
 import { projects } from "../../src/content/projects";
 
@@ -13,7 +14,9 @@ test("J18 home hero: name, one-line story, See my work + Download CV, honest met
   await expect(hero.getByRole("link", { name: "Download CV" })).toBeVisible();
   await expect(page).toHaveTitle("Gaurav Singh — Researcher moving into product · Gaurav.OS");
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
-  expect(ld["@graph"][0]).toMatchObject({ "@type": "Person", name: "Gaurav Singh", sameAs: ["https://www.linkedin.com/in/gaurav-singh-product", "https://github.com/gaurav-product"] });
+  // sameAs: every public account, from the one list in content/profile.ts (LinkedIn and GitHub first)
+  expect(ld["@graph"][0]).toMatchObject({ "@type": "Person", name: "Gaurav Singh", sameAs: profile.social.map((s) => s.href) });
+  expect(ld["@graph"][0].sameAs.slice(0, 2)).toEqual(["https://www.linkedin.com/in/gaurav-singh-product", "https://github.com/gaurav-product"]);
   expect(JSON.stringify(ld)).not.toMatch(/8127|\+91/); // no phone number
   expect(await page.locator("body").innerText()).not.toContain("Gaurav Kumar Singh"); // legal name is for the formal CV only
   expect(await page.locator('meta[property="og:title"]').getAttribute("content")).toMatch(/^Gaurav Singh/);
