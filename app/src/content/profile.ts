@@ -30,7 +30,7 @@ export const profile = {
   brandLine: "Product, research and analysis",
   tagline: "I turn research into products you can try.",
   /** One supporting sentence under the hero line. */
-  heroSupport: "Product, research and analysis · 3+ years · New Delhi · Available now",
+  heroSupport: "AI and product · 3+ years in research and product · New Delhi · Available now",
   seoDescription: "Gaurav Singh — product, research and analysis. I turn research into products you can try: PRDs, prototypes and studies in wellness and AI. New Delhi.",
   headline: "Product research · Product analysis · Prototyping · Wellness and AI",
   cvHeadline: "Product research and analysis",
@@ -42,7 +42,8 @@ export const profile = {
   availability: "Available to interview immediately",
   /** Roles Gaurav is applying for (not roles held). */
   roles: [
-    "Associate Product Manager", "Product Associate", "Product Analyst", "Product Research", "Product internship", // roles applying for
+    // one list, used everywhere (proof pack, section 3)
+    "AI Product Associate", "Associate Product Manager", "Product Analyst", "Product Research", "AI or product internships", // roles applying for
   ],
 
   capabilityTags: [

@@ -1,4 +1,5 @@
 import { useOpenOnHash } from "~/lib/useOpenOnHash";
+import { AiUseLine } from "~/components/AiUseLine";
 import { project3dPath, CORPUS_SLUG } from "~/lib/immersive";
 import { worlds } from "~/content/universe";
 import { useEffect, useState } from "react";
@@ -92,6 +93,7 @@ export default function ProjectDetail() {
         </nav>
 
         <div className="min-w-0 max-w-3xl">
+          <AiUseLine slug={p.slug} />
           {p.slug === "sehatbench" && <TrySehatBench />}
           <Screenshots project={p.slug} />
 

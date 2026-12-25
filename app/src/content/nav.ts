@@ -1,8 +1,9 @@
 /** Navigation and tool registry — deliberately free of content data so the
  *  header does not pull the corpus into every page. */
-/** Primary navigation: five items, every one a real, prerendered route. */
+/** Primary navigation: six items, every one a real, prerendered route. The AI page keeps its /ai-lab address. */
 export const NAV = [
   { to: "/projects", label: "Work" },
+  { to: "/ai-lab", label: "AI" },
   { to: "/experience", label: "Experience" },
   { to: "/case-studies", label: "Case studies" },
   { to: "/about", label: "About" },

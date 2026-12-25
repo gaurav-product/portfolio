@@ -7,8 +7,11 @@ import { Icon } from "~/components/Icon";
 import { Proved, ProofMark } from "~/components/Proof";
 import { FAILURES, NOT_PROVEN, LEARNED } from "~/content/ai-failures";
 import { seo } from "~/lib/meta";
+import { SkillCards } from "~/components/SkillCards";
+import { ClaimTaste } from "~/components/ClaimTaste";
+import { ABILITIES, HOW_I_BUILD, LEARNED_USED, LEARNING_NOTE } from "~/content/ai-page";
 
-export const meta = () => seo("AI Lab", "Responsible AI product work: GharGyaan's safety-first architecture and evaluation, Aaroh's non-diagnostic boundary, Nexus's grounding, and live experiments.", "/ai-lab");
+export const meta = () => seo("How I work with AI", "Six things I do with AI, each with proof: testing AI answers, rules before the model, checking agent research, keeping AI out of decisions, working in the open, and five Claude skills.", "/ai-lab");
 
 const PRINCIPLES: [string, string][] = [
   ["Guardrails before models", "GharGyaan's deterministic safety screen runs before retrieval and before any AI."],
@@ -24,21 +27,31 @@ export default function AiLab() {
   const evals = g.sections.find((s) => s.key === "experimentation")!;
   return (
     <>
-      <PageHero scene="ai-lab" eyebrow="AI Lab" title="Responsible AI, demonstrated in builds" intro="Only what the repositories support. None of these systems is in production with users." />
+      <PageHero scene="ai-lab" eyebrow="AI" title="How I work with AI" intro="Six things I do with AI, each with its proof. None of these systems is in production with users." />
       <Container wide className="grid gap-20 py-12">
-        <section aria-labelledby="gg">
-          <SectionHeader id="gg" eyebrow="GharGyaan · prototype in demo mode" title="What I built: a safety-first architecture" action={<ButtonLink to="/projects/ghargyaan" icon="arrow">Full case study</ButtonLink>} />
-          <div className="grid gap-6">
-            <div className="card p-6" data-proof-scope><p className="mb-4 text-sm text-muted">From the GharGyaan code and README<ProofMark id="gg-rules" /></p><Blocks blocks={flows.blocks} /></div>
-          </div>
+        <section aria-labelledby="abilities-h" data-testid="ai-abilities">
+          <h2 id="abilities-h" className="text-3xl font-semibold tracking-tight">Six things I do with AI</h2>
+          <ul className="paper mt-6 divide-y divide-line">
+            {ABILITIES.map((a) => (
+              <li key={a.id} className="grid gap-2 p-5 sm:p-6 md:grid-cols-[16rem_1fr] md:gap-8" data-testid="ai-ability">
+                <h3 className="text-lg font-semibold leading-snug">{a.title}</h3>
+                <div>
+                  <p className="paper-text text-lg leading-relaxed"><Proved ids={a.proof}>{a.text}</Proved></p>
+                  {a.href.startsWith("http")
+                    ? <a href={a.href} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm underline underline-offset-4">{a.link}</a>
+                    : a.href.startsWith("#") ? <a href={a.href} className="mt-2 inline-block text-sm underline underline-offset-4">{a.link}</a>
+                    : <Link to={a.href} className="mt-2 inline-block text-sm underline underline-offset-4">{a.link}</Link>}
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
 
-        <section aria-labelledby="other">
-          <SectionHeader id="other" eyebrow="Other AI work" title="Boundaries and grounding" />
-          <div className="grid gap-4 md:grid-cols-2">
-            {(["aaroh", "nexus"] as const).map((s) => { const p = projectBySlug(s)!; return (
-              <div key={s} className="card p-6"><Pill tone={s === "aaroh" ? "amber" : "cyan"}>{p.status}</Pill><h3 className="mt-3 text-xl font-bold"><Link to={`/projects/${s}`} className="hover:underline underline-offset-4">{p.name}</Link></h3><p className="mt-2 text-ink-soft"><Proved ids={[`project:${s}`]}>{p.oneLine}</Proved></p></div>
-            ); })}
+        <section aria-labelledby="skills-h" id="skills">
+          <SectionHeader id="skills-h" eyebrow="Claude skills" title="The methods I hand to Claude" />
+          <div className="grid gap-6">
+            <SkillCards />
+            <ClaimTaste />
           </div>
         </section>
 
@@ -62,11 +75,43 @@ export default function AiLab() {
           <p className="mt-6 text-xl font-semibold">What I learned: <span className="hl">{LEARNED.replace(/\.$/, "")}</span>.</p>
         </section>
 
+        <section aria-labelledby="build-h" data-testid="ai-how">
+          <h2 id="build-h" className="text-3xl font-semibold tracking-tight">How I build with AI</h2>
+          <blockquote className="paper paper-text mt-6 p-6 text-xl leading-relaxed sm:p-8"><Proved ids={["corpus"]}>{HOW_I_BUILD}</Proved></blockquote>
+          <p className="mt-3 text-sm text-muted">Each project page has a line on what AI did and what I did, taken from that project's own files.</p>
+        </section>
+
+        <section aria-labelledby="learn-h" data-testid="ai-learning">
+          <h2 id="learn-h" className="text-3xl font-semibold tracking-tight">What I learned, and where I used it</h2>
+          <ul className="mt-6 grid gap-3">
+            {LEARNED_USED.map((l) => (
+              <li key={l.course} className="paper p-5"><b className="font-semibold">{l.course}</b> <span className="text-muted">({l.issuer}, {l.date})</span> <span aria-hidden="true">→</span><span className="sr-only">used in</span> <a href={l.href} className="underline underline-offset-4">{l.usedIn}</a></li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-muted">{LEARNING_NOTE} <Link to="/about#certifications" className="underline underline-offset-4">All certificates</Link></p>
+        </section>
+
         <details className="group border-t border-line pt-6" data-testid="ai-more">
           <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden">
-            See more: the evaluation, the rules the builds follow and the experiments <Icon name="down" size={18} className="transition-transform group-open:rotate-180" />
+            See more: GharGyaan's design and tests, Aaroh and Nexus, the rules the builds follow, and the experiments <Icon name="down" size={18} className="transition-transform group-open:rotate-180" />
           </summary>
           <div className="mt-10 grid gap-20">
+        <section aria-labelledby="gg">
+          <SectionHeader id="gg" eyebrow="GharGyaan · prototype in demo mode" title="A safety-first architecture" action={<ButtonLink to="/projects/ghargyaan" icon="arrow">Full case study</ButtonLink>} />
+          <div className="grid gap-6">
+            <div className="card p-6" data-proof-scope><p className="mb-4 text-sm text-muted">From the GharGyaan code and README<ProofMark id="gg-rules" /></p><Blocks blocks={flows.blocks} /></div>
+          </div>
+        </section>
+
+        <section aria-labelledby="other">
+          <SectionHeader id="other" eyebrow="Other AI work" title="Boundaries and grounding" />
+          <div className="grid gap-4 md:grid-cols-2">
+            {(["aaroh", "nexus"] as const).map((s) => { const p = projectBySlug(s)!; return (
+              <div key={s} className="card p-6"><Pill tone={s === "aaroh" ? "amber" : "cyan"}>{p.status}</Pill><h3 className="mt-3 text-xl font-bold"><Link to={`/projects/${s}`} className="hover:underline underline-offset-4">{p.name}</Link></h3><p className="mt-2 text-ink-soft"><Proved ids={[`project:${s}`]}>{p.oneLine}</Proved></p></div>
+            ); })}
+          </div>
+        </section>
+
             <section aria-labelledby="eval-h">
               <h2 id="eval-h" className="text-2xl font-semibold">GharGyaan evaluation</h2>
               <div className="mt-6 max-w-3xl" data-proof-scope><p className="mb-4 text-sm text-muted">Results as the GharGyaan README reports them<ProofMark id="gg-tests" /></p><Blocks blocks={evals.blocks} /></div>

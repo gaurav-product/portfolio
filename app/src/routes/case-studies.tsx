@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { AiUseLine } from "~/components/AiUseLine";
 import { projects } from "~/content/projects";
 import { PageHero, Container, Pill, statusTone } from "~/components/ui";
 import { StudyLibrary } from "~/components/StudyLibrary";
@@ -16,6 +17,7 @@ export default function CaseStudies() {
       <PageHero scene="research" eyebrow="Case studies" title="Case studies"
         intro={<>My own product case studies first, then {corpus.counts.written} company teardowns: short studies of other companies' products, written one a day. Every study keeps its own address.</>} />
       <Container wide>
+        <div className="pt-8"><AiUseLine slug="90-day-case-studies" /></div>
         <section aria-labelledby="own-h" className="py-10" data-testid="own-case-studies">
           <h2 id="own-h" className="text-2xl font-semibold">From my own work</h2>
           <p className="mt-3 max-w-2xl text-muted">Each shows only the parts it has evidence for. Gaps are left as gaps.</p>
