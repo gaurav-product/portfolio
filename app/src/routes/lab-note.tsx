@@ -4,7 +4,7 @@ import { Container, Pill, ButtonLink } from "~/components/ui";
 import { Icon } from "~/components/Icon";
 import { seo } from "~/lib/meta";
 import type { Route } from "./+types/lab-note";
-export const meta = ({ params }: Route.MetaArgs) => { const n = noteBySlug(params.slug); return n ? seo(n.title, n.excerpt, `/lab-notes/${n.slug}`) : seo("Not found", "Note not found", "/lab-notes"); };
+export const meta = ({ params }: Route.MetaArgs) => { const n = noteBySlug(params.slug); return [...(n ? seo(n.title, n.excerpt, `/lab-notes/${n.slug}`) : seo("Not found", "Note not found", "/lab-notes")), { name: "robots", content: "noindex" }]; }; // unpublished drafts: noindex
 export default function LabNote() {
   const { slug } = useParams();
   const n = noteBySlug(slug ?? "");

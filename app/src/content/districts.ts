@@ -24,8 +24,8 @@ export interface District {
 
 export const districts: District[] = [
   { id: "product-leadership", index: "01", name: "Product Leadership", icon: "product", tone: "green",
-    summary: "Product requirements, prioritization and the tools I use to think: the Evamastu PRD and my own builds.",
-    represents: ["Product strategy and discovery", "Roadmaps and PRDs", "Prioritization with RICE and MoSCoW"],
+    summary: "Product requirements, prioritisation and the tools I use to think: the Evamastu PRD and my own builds.",
+    represents: ["Product strategy and discovery", "Roadmaps and PRDs", "Prioritisation with RICE and MoSCoW"],
     image: "product-leadership", background: "/brand/districts/district-01-product-leadership.svg", pos: [-6, -8], world: [26.3, 31.5],
     destinations: [
       { label: "Evamastu", to: "/projects/evamastu", note: "Team product · my PRD and modules" },
@@ -35,7 +35,7 @@ export const districts: District[] = [
     ] },
   { id: "healthtech-innovation", index: "02", name: "HealthTech Innovation", icon: "health", tone: "green",
     summary: "Health products designed with safety in mind — prototypes and an MVP, none presented as more than it is.",
-    represents: ["Aaroh — non-diagnostic AI health platform", "CareConnect — post-discharge care record", "Healthcare product design"],
+    represents: ["Aaroh — a wellness guide that explains, and never diagnoses", "CareConnect — post-discharge care record", "Healthcare product design"],
     image: "gaurav-world-hero", background: "/brand/districts/district-02-healthtech-innovation.svg", pos: [6, -8], world: [78.1, 31.3],
     destinations: [
       { label: "Aaroh", to: "/projects/aaroh", note: "Pre-launch · interactive prototype" },
@@ -64,7 +64,7 @@ export const districts: District[] = [
       { label: "Research Expert, LYBL", to: "/experience/research-expert-lybl", note: "30+ interviews · 500+ users tracked" },
       { label: "PhonePe Smart Spend Coach", to: "/projects/phonepe-smart-spend-coach", note: "Academic case · case data" },
       { label: "RupeeRadar", to: "/projects/rupee-radar", note: "Prototype · not deployed" },
-      { label: "Research library", to: "/research", note: "90 full case studies" },
+      { label: "Case studies", to: "/case-studies", note: "90 full case studies" },
       { label: "Funnel explorer", to: "/product-thinking/funnel", note: "Working tool" },
     ] },
   { id: "professional-experience", index: "05", name: "Professional Experience", icon: "experience", tone: "green",

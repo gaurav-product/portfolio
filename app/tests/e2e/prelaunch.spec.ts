@@ -151,13 +151,14 @@ test.describe("pages", () => {
   test("skills: domains filter, and every card says how the skill was used", async ({ page }) => {
     const errs = noErrors(page);
     await page.goto("/skills");
+    await page.getByTestId("all-skills").locator("summary").click();
     await page.getByTestId("skill-domains").getByRole("button", { name: /Healthcare product safety/ }).click();
     await expect(page).toHaveURL(/domain=health-safety/);
     const cards = page.getByTestId("skill-card");
     expect(await cards.count()).toBeGreaterThan(0);
     await cards.first().getByTestId("skill-how").click();
     await expect(cards.first().getByTestId("skill-how")).toHaveAttribute("aria-expanded", "true");
-    await expect(cards.first().locator('a[href^="/projects/"], a[href^="/experience/"], a[href="/research"]').first()).toBeVisible();
+    await expect(cards.first().locator('a[href^="/projects/"], a[href^="/experience/"], a[href="/case-studies"]').first()).toBeVisible();
     // "Shown in": pick the first real project or role offered (options come from the evidence itself)
     const first = await page.getByTestId("skill-source").locator("option").nth(1).getAttribute("value");
     await page.getByTestId("skill-source").selectOption(first!);
@@ -172,13 +173,14 @@ test.describe("pages", () => {
 
   test("newsletter: a dated, self-reported snapshot with its source — never presented as live", async ({ page }) => {
     await page.goto("/about");
+    await page.getByTestId("about-more").locator(":scope > summary").click(); // the lower sections are folded under "Show more"
     const n = page.getByTestId("newsletter").first();
     const s = newsletter.snapshot; // the one source: content/newsletter.ts
     await expect(n.getByTestId("newsletter-stats")).toContainText(String(s.subscribers));
     await expect(n.getByTestId("newsletter-stats")).toContainText(`+${s.newLast7Days}`);
     await expect(n.getByTestId("newsletter-stats")).toContainText(String(s.editions));
-    await expect(n.getByTestId("newsletter-latest")).toContainText(s.latestTopic);
-    await expect(n.getByTestId("newsletter-latest")).toContainText(s.latestPublished);
+    await expect(n.getByTestId("newsletter-latest")).toContainText(s.latest.title);
+    await expect(n.getByTestId("newsletter-latest")).toContainText(s.latest.date);
     await expect(n.getByTestId("newsletter-source")).toContainText(`as of ${s.asOf}`);
     await expect(n.getByTestId("newsletter-source")).toContainText("Self-reported");
     await expect(n.getByTestId("newsletter-source")).toContainText("not a live feed");
@@ -189,6 +191,7 @@ test.describe("pages", () => {
   test("social accounts: every one is a named link in the footer, on Contact and on About (from the one list)", async ({ page }) => {
     for (const path of ["/contact", "/about"]) {
       await page.goto(path);
+      if (path === "/about") await page.getByTestId("about-more").locator(":scope > summary").click(); // the lower sections are folded under "Show more"
       const footer = page.getByRole("contentinfo");
       const main = page.getByRole("main");
       for (const s of profile.social) {

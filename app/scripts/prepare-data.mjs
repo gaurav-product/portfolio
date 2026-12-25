@@ -4,7 +4,6 @@
  *
  *  - site/content.js  -> src/data/generated/legacy.json   (lab notes, loop, challenges, experiments…)
  *  - site/corpus.js   -> src/data/generated/corpus.json   (the generated 90-day corpus, slimmed)
- *  - docs/media       -> public/media                     (intro film + poster, not committed twice)
  *  - brand/assets     -> public/brand                     (the approved SVG library)
  *
  * Every correction applied to legacy wording is listed in CORRECTIONS with the
@@ -112,7 +111,7 @@ const { studies: _omit, ...summary } = corpus;
 fs.writeFileSync(path.join(OUT, "corpus-summary.json"), JSON.stringify(summary));
 
 // media: the app ships ONE film and its poster, both committed in public/media (gaurav-os-intro-45s.mp4 and
-// gaurav-os-intro-45s-poster.jpg). Nothing is copied from docs/media: that folder belongs to the legacy static site.
+// gaurav-os-intro-45s-poster.jpg). Nothing is copied from docs/media (the legacy static site, deleted 25 Dec 2026).
 fs.mkdirSync(path.join(APP, "public/media"), { recursive: true });
 // cinematic illustrations: the manifest is read by the app; images live in public/cinematic
 fs.copyFileSync(path.join(REPO, "brand/cinematic/manifest.json"), path.join(OUT, "cinematic.json"));
@@ -121,6 +120,6 @@ const brandSrc = path.join(REPO, "brand/assets");
 const brandOut = path.join(APP, "public/brand");
 fs.cpSync(brandSrc, brandOut, { recursive: true });
 fs.copyFileSync(path.join(REPO, "brand/preview/og-default-1200x630.png"), path.join(APP, "public/og-default.png"));
-fs.copyFileSync(path.join(REPO, "brand/assets/brand/gauravos-favicon.svg"), path.join(APP, "public/favicon.svg"));
+// the browser icon is built by scripts/build-icons.mjs from scripts/icons/sheet.svg (paper sheet, design add-on)
 
 console.log(`prepare-data: ${corpus.studies.length} studies, ${legacy.lab_notes.length} lab notes, ${CORRECTIONS.length} corrections applied`);

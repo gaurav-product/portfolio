@@ -516,9 +516,9 @@ function educationAnswer(r: Reply) {
 function newsletterAnswer(r: Reply) {
   const s = newsletter.snapshot;
   return say(r, "newsletter", L(
-    `He writes ${newsletter.name}, a ${newsletter.cadence.toLowerCase()} ${newsletter.platform} newsletter: one product taken apart every week, what broke, why, and what he would ship next. As of ${s.asOf}: ${s.subscribers} subscribers (self-reported) and ${s.editions} editions. The latest, ${s.latestPublished}, is on ${s.latestTopic}.`,
-    `Woh ${newsletter.name} likhte hain, ${newsletter.platform} par ek weekly newsletter: har hafte ek product ka analysis, kya toota, kyun, aur aage kya ship karte. ${s.asOf} tak: ${s.subscribers} subscribers (self-reported) aur ${s.editions} editions. Latest edition (${s.latestPublished}) ${s.latestTopic} par hai.`,
-    `वे ${newsletter.name} लिखते हैं, ${newsletter.platform} पर एक साप्ताहिक न्यूज़लेटर: हर हफ़्ते एक प्रोडक्ट का विश्लेषण, क्या टूटा, क्यों, और आगे क्या शिप करते। ${s.asOf} तक: ${s.subscribers} सब्सक्राइबर (स्व-घोषित) और ${s.editions} एडिशन। सबसे नया एडिशन (${s.latestPublished}) ${s.latestTopic} पर है।`, r),
+    `He writes ${newsletter.name}, a ${newsletter.cadence.toLowerCase()} ${newsletter.platform} newsletter: one product taken apart every week, what broke, why, and what he would ship next. As of ${s.asOf}: ${s.subscribers} subscribers (self-reported) and ${s.editions} editions. The latest, published ${s.latest.date}, is "${s.latest.title}".`,
+    `Woh ${newsletter.name} likhte hain, ${newsletter.platform} par ek weekly newsletter: har hafte ek product ka analysis, kya toota, kyun, aur aage kya ship karte. ${s.asOf} tak: ${s.subscribers} subscribers (self-reported) aur ${s.editions} editions. Latest edition (${s.latest.date}): "${s.latest.title}".`,
+    `वे ${newsletter.name} लिखते हैं, ${newsletter.platform} पर एक साप्ताहिक न्यूज़लेटर: हर हफ़्ते एक प्रोडक्ट का विश्लेषण, क्या टूटा, क्यों, और आगे क्या शिप करते। ${s.asOf} तक: ${s.subscribers} सब्सक्राइबर (स्व-घोषित) और ${s.editions} एडिशन। सबसे नया एडिशन (${s.latest.date}): "${s.latest.title}"।`, r),
     [{ label: "The Teardown", to: "/writing/the-teardown" }, ...(newsletter.url ? [{ label: `Subscribe to ${newsletter.name}`, to: newsletter.url }] : [])]);
 }
 

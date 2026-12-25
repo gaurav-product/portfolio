@@ -1,3 +1,4 @@
+import { useOpenOnHash } from "~/lib/useOpenOnHash";
 import { project3dPath, CORPUS_SLUG } from "~/lib/immersive";
 import { worlds } from "~/content/universe";
 import { useEffect, useState } from "react";
@@ -28,6 +29,7 @@ export default function ProjectDetail() {
   if (!p) throw new Response("Not found", { status: 404 });
   const prev = projects[(i - 1 + projects.length) % projects.length], next = projects[(i + 1) % projects.length];
   const [active, setActive] = useState<string | undefined>(p.sections[0]?.key);
+  const moreRef = useOpenOnHash();
 
   useEffect(() => {
     const els = p.sections.map((s) => document.getElementById(s.key)).filter(Boolean) as HTMLElement[];
@@ -88,16 +90,18 @@ export default function ProjectDetail() {
           {p.slug === "sehatbench" && <TrySehatBench />}
           <Screenshots project={p.slug} />
 
-          {p.sections.map((s) => (
-            <section key={s.key} id={s.key} aria-labelledby={`${s.key}-h`} className="mb-12 scroll-mt-24">
-              <div className="mb-4 flex flex-wrap items-center gap-2">
-                <h2 id={`${s.key}-h`} className="text-2xl font-bold">{s.title}</h2>
-                {s.tag && <Pill tone="amber">{s.tag}</Pill>}
+          {/* the first section stays open; the rest of the case study is one tap away (a section link opens it) */}
+          {p.sections.slice(0, 1).map((s) => <CaseSection key={s.key} s={s} />)}
+          {p.sections.length > 1 && (
+            <details ref={moreRef} className="group mb-12" data-testid="case-more">
+              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line px-5 text-sm font-medium hover:border-ink [&::-webkit-details-marker]:hidden">
+                Read the full case study ({p.sections.length - 1} more sections) <Icon name="down" size={16} className="transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="mt-8">
+                {p.sections.slice(1).map((s) => <CaseSection key={s.key} s={s} />)}
               </div>
-              <Blocks blocks={s.blocks} />
-              {s.sources && <p className="mt-4 text-sm"><a href="#claims" className="mono-label text-muted underline decoration-line underline-offset-4 hover:text-ink">Sources: {s.sources.map((id) => source(id).label.split(" — ")[0]).filter((v, n, a) => a.indexOf(v) === n).join(", ")}</a></p>}
-            </section>
-          ))}
+            </details>
+          )}
 
           <section id="claims" aria-labelledby="evidence-h" className="mb-12 scroll-mt-24 rounded-[14px] border border-line p-6 sm:p-8" data-testid="evidence-panel">
             <h2 id="evidence-h" className="text-2xl font-bold">Evidence</h2>
@@ -138,5 +142,19 @@ export default function ProjectDetail() {
         </div>
       </Container>
     </article>
+  );
+}
+
+/** One part of a project's case study, with its sources line. */
+function CaseSection({ s }: { s: (typeof projects)[number]["sections"][number] }) {
+  return (
+    <section id={s.key} aria-labelledby={`${s.key}-h`} className="mb-12 scroll-mt-24">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <h2 id={`${s.key}-h`} className="text-2xl font-bold">{s.title}</h2>
+        {s.tag && <Pill tone="amber">{s.tag}</Pill>}
+      </div>
+      <Blocks blocks={s.blocks} />
+      {s.sources && <p className="mt-4 text-sm"><a href="#claims" className="mono-label text-muted underline decoration-line underline-offset-4 hover:text-ink">Sources: {s.sources.map((id) => source(id).label.split(" — ")[0]).filter((v, n, a) => a.indexOf(v) === n).join(", ")}</a></p>}
+    </section>
   );
 }

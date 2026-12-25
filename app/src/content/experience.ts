@@ -74,8 +74,8 @@ export const experience: Role[] = [
     scope: "Product research for a US wellness company.",
     work: [
       "Led multiple product research projects end to end and developed research-backed wellness modules.",
-      "Conducted 30+ structured user interviews; synthesized behavioral patterns and onboarding drop-offs into recommendations adopted across 3 major feature iterations.",
-      "Ran competitive analysis and A/B tests on feature and content variants; tracked engagement for 500+ users and delivered weekly insight reports that shaped sprint prioritization.",
+      "Conducted 30+ structured user interviews; synthesised behavioural patterns and onboarding drop-offs into recommendations adopted across 3 major feature iterations.",
+      "Ran competitive analysis and A/B tests on feature and content variants; tracked engagement for 500+ users and delivered weekly insight reports that shaped sprint prioritisation.",
     ],
     outcomes: [
       { value: "30+", label: "structured user interviews" },
@@ -107,11 +107,12 @@ export const education = [
  *  date only. A credential link appears only where the owner has supplied its URL —
  *  none has been supplied yet, so none is shown; no credential IDs are invented.
  *  The generic "Qualcomm AI Upskilling" entry is now listed as its two certificates. */
-export interface Certification { title: string; date?: string; url?: string }
+/** badge: the issuer's own badge image for that certificate, supplied by Gaurav (shown beside it) */
+export interface Certification { title: string; date?: string; url?: string; badge?: string }
 export interface CertificationGroup { issuer: string; logo?: string; items: Certification[] }
 export const certificationGroups: CertificationGroup[] = [
   { issuer: "Qualcomm", logo: "/brand/issuers/qualcomm.svg", items: [
-    { title: "AI Upskilling Certificate: Technical Foundations", date: "Aug 2026" },
+    { title: "AI Upskilling Certificate: Technical Foundations", date: "Aug 2026", badge: "/brand/issuers/qualcomm-ai-upskilling-technical-foundations.webp" },
     { title: "AI Upskilling Certificate: Hands-On Development from Model to App", date: "Aug 2026" },
   ] },
   { issuer: "Anthropic", logo: "/brand/issuers/anthropic.svg", items: [
@@ -149,7 +150,7 @@ import { newsletter } from "./newsletter";
 export { newsletter };
 
 export const writing = [
-  { title: "90 daily product case studies", detail: "Jul – Sep 2026 · public repository", href: "/research", status: "VERIFIED" },
+  { title: "90 daily product case studies", detail: "Jul – Sep 2026 · public repository", href: "/case-studies", status: "VERIFIED" },
   // derived from the dated snapshot, so updating `newsletter` updates this line too
   { title: newsletter.name, detail: `${newsletter.cadence} ${newsletter.platform} newsletter · ${newsletter.snapshot.subscribers} subscribers, ${newsletter.snapshot.editions} editions (self-reported, ${newsletter.snapshot.asOf})`, href: newsletter.url ?? newsletter.page, status: "SELF-REPORTED" },
 ] as const;

@@ -24,7 +24,7 @@ export async function loader({ params }: Route.LoaderArgs): Promise<StudyText> {
 
 export const meta = ({ params }: Route.MetaArgs) => {
   const s = studyByDay(Number(params.day));
-  return s ? seo(`Day ${s.day} — ${s.company}`, s.summary.slice(0, 155), `/research/${s.day}`) : seo("Not found", "Study not found", "/research");
+  return s ? seo(`Day ${s.day} — ${s.company}`, s.summary.slice(0, 155), `/research/${s.day}`) : seo("Not found", "Study not found", "/case-studies");
 };
 
 export default function Study() {
@@ -51,7 +51,7 @@ export default function Study() {
     <article>
       <header className="border-b border-line-soft">
         <Container wide className="py-10">
-          <Link to="/research" className="inline-flex min-h-8 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="back" size={16} />Research library</Link>
+          <Link to="/case-studies" className="inline-flex min-h-8 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="back" size={16} />All case studies</Link>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <span className="tabular-nums text-ink">DAY {String(s.day).padStart(2, "0")}</span>
             <Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill>

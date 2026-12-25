@@ -17,7 +17,7 @@ describe("knowledge pack", () => {
     expect(HINGLISH_WORDS).toEqual(hinglish);
   });
   it("holds the recruiter answers, the competitions note and the newsletter snapshot", () => {
-    for (const re of [/Joining: Immediately/, /Open to relocating, including Bengaluru/, /Languages: Hindi and English/, /no win is recorded/, /852 subscribers/, /Swiggy's food delivery marketplace/, /are not shared here/])
+    for (const re of [/Joining: Immediately/, /Open to relocating, including Bengaluru/, /Languages: Hindi and English/, /no win is recorded/, /852 subscribers/, /1% of What\? The Problem With ChatGPT's New Shared Limit/, /published 21 Dec 2026/, /are not shared here/])
       expect(KNOWLEDGE).toMatch(re);
   });
 });
@@ -33,7 +33,7 @@ describe("answer filter", () => {
     "Woh New Delhi mein rehte hain aur turant join kar sakte hain.",
     "He took part in two challenges, RupeeRadar and ShopLedger. No win is recorded.",
     "The Teardown has 852 subscribers.",
-    "Oz here! Gaurav's latest edition is about Swiggy's food delivery marketplace.",
+    "Oz here! Gaurav's latest edition is \"1% of What? The Problem With ChatGPT's New Shared Limit\".",
     "Gaurav has 3+ years across research and product, internship included.",
     "At LYBL he ran 30+ structured user interviews and tracked engagement for 500+ users.",
     "His M.Sc. is from S-VYASA University, Bengaluru (2020 – 2022).",

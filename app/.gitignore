@@ -8,7 +8,6 @@ playwright-report/
 reports/lighthouse/*.html
 public/brand/
 public/og-default.png
-public/favicon.svg
 reports/inventory-*-shard-*.json
 reports/interaction-inventory.json
 reports/e2e-results.json

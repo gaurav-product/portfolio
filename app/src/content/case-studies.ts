@@ -1,5 +1,6 @@
 import type { CaseSection } from "./types";
 import { ASK_TITLE, INTERN_TITLE, PROGRAMME } from "./roles";
+import { careconnectTestsLine } from "./test-counts";
 
 /**
  * Detailed narratives for the five featured case studies. Every section cites
@@ -25,7 +26,7 @@ export const evamastu: CaseSection[] = [
     { p: "I wrote the PRD for the platform. Research insights became program features, assessment components and measurable outcomes in that document." },
   ]},
   { key: "execution", title: "Modules and UI", sources: ["owner"], blocks: [
-    { ul: ["Designed structured learning and wellness modules", "Gave input on the UI", "Contributed to program architecture, documentation and standardization", "Collaborated on research methodology, evidence development and program improvement"] },
+    { ul: ["Designed structured learning and wellness modules", "Gave input on the UI", "Contributed to program architecture, documentation and standardisation", "Collaborated on research methodology, evidence development and program improvement"] },
   ]},
   { key: "results", title: "Team results (self-reported)", sources: ["owner"], blocks: [
     { table: { head: ["Measure", "Self-reported result"], rows: [["Participant cohorts", "50+"], ["Drop-off points found", "2"], ["Consistency in the 6 weeks after an onboarding redesign", "Up 20–25%"]], caption: "Self-reported team results. Not independently verified, and the definition of consistency is not published." } },
@@ -38,7 +39,7 @@ export const evamastu: CaseSection[] = [
 /* ================================================================== AAROH */
 export const aaroh: CaseSection[] = [
   { key: "summary", title: "Executive summary", sources: ["cv", "repo-aaroh"], blocks: [
-    { p: "Aaroh is an AI root-cause health platform I have been building as founder and product lead since May 2026. Its hard constraint: understand, explain, recommend, support — never diagnose." },
+    { p: "Aaroh is a wellness guide that explains, and never diagnoses. I have been building it as founder and product lead since May 2026. Its hard constraint: understand, explain, recommend, support — never diagnose." },
     { p: "It is pre-launch. There is a 37-screen interactive prototype, 8 consented practitioners, zero live users, and a strategy reset on positioning and scope. This page shows a product mid-correction, not a tidy story." },
   ]},
   { key: "metadata", title: "Project metadata", sources: ["cv", "aaroh-roadmap"], blocks: [
@@ -49,7 +50,7 @@ export const aaroh: CaseSection[] = [
     { p: "The product question: can an AI product help someone understand what is contributing to what they experience, without ever pretending to be a clinician?" },
   ]},
   { key: "methodology", title: "Discovery", sources: ["cv"], blocks: [
-    { p: "20+ customer discovery interviews before committing to a roadmap, translated into a RICE/MoSCoW-prioritized roadmap and an end-to-end product vision. 8 practitioners were onboarded with consent across four disciplines." },
+    { p: "20+ customer discovery interviews before committing to a roadmap, translated into a RICE/MoSCoW-prioritised roadmap and an end-to-end product vision. 8 practitioners were onboarded with consent across four disciplines." },
     { note: "The interview synthesis is not published, so no finding is quoted as a statistic." },
   ]},
   { key: "insights", title: "Insight", tag: "HYPOTHESIS", sources: ["aaroh-docs"], blocks: [
@@ -72,7 +73,7 @@ export const aaroh: CaseSection[] = [
       ["Reset positioning and scope", "The scope outgrew the evidence behind it", "Harder to describe in one line, for now"],
     ] } },
   ]},
-  { key: "prioritization", title: "Prioritization and roadmap", sources: ["aaroh-roadmap", "cv"], blocks: [
+  { key: "prioritization", title: "Prioritisation and roadmap", sources: ["aaroh-roadmap", "cv"], blocks: [
     { p: "The roadmap makes gating visible rather than hiding it behind “TBD” dates:" },
     { table: { head: ["Milestone", "Status"], rows: [
       ["M0 — Constitutional foundation", "Complete"], ["M1 — Prototype freeze (37 screens, 304 interactive elements)", "Complete"], ["M2 — Engineering handbook (21 documents)", "Complete"],
@@ -166,7 +167,7 @@ export const careconnect: CaseSection[] = [
   ]},
   { key: "execution", title: "Build and QA", sources: ["cv", "cc-case"], blocks: [
     { p: "React + Vite + TypeScript on the front; Express + SQLite behind; one process in production. Cookie auth with role-scoped authorisation, 17 tables where nothing is deleted or silently rewritten, a deterministic alert engine, and first-party analytics that never touch free text. WhatsApp/SMS delivery is stubbed and labelled inside the product." },
-    { p: "At the time of the CV: 65 unit and integration tests and 30 end-to-end journeys. The repository's case study now reports 142 automated checks (70 unit/integration, 72 end-to-end, plus an accessibility sweep)." },
+    { p: `${careconnectTestsLine}, plus an accessibility sweep. Counted by running them.` },
     { p: "QA changed the product seven times. The one that mattered most: care entries could be silently rewritten — an attendant could record “missed — strip finished” and change it to “given” before closing the shift. In a product whose only asset is the record, that made it unfalsifiable. Entries are now append-only and the family sees previous → new with time and author." },
   ]},
   { key: "analytics", title: "Metrics", sources: ["cc-metrics", "cc-case"], blocks: [
@@ -280,7 +281,7 @@ export const phonepe: CaseSection[] = [
     { kv: [["Primary persona", "Mid-career household financial managers, 33–45, tier-1/2 cities"], ["Secondary persona", "Young urban salaried professionals, 24–32"], ["Primary segmentation factor", "Expected retention (a hypothesis rating)"]] },
     { note: "No user research, interviews or surveys informed the personas; they are PM-derived and labelled so. Segment sizes are order-of-magnitude only, because PhonePe publishes no MAU or category mix." },
   ]},
-  { key: "prioritization", title: "Prioritization", sources: ["repo-phonepe"], blocks: [
+  { key: "prioritization", title: "Prioritisation", sources: ["repo-phonepe"], blocks: [
     { p: "Five opportunities were scored with RICE in an Airtable backlog. The selected feature was C2 — Flagged Commitment + One-Tap Action (RICE 2.800)." },
   ]},
   { key: "prd", title: "PRD: detection and the one-tap action", sources: ["pp-prd"], blocks: [

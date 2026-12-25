@@ -199,15 +199,15 @@ test("project worlds: the hub holds exactly 7 projects; a world keeps its buildi
 });
 
 test("The Teardown and the concepts keep their 3D worlds at their own routes, labelled honestly", async ({ page }) => {
-  await page.goto("/writing/the-teardown");
+  await page.goto("/writing/the-teardown/3d");
   const tp = page.getByTestId("case-panel");
   await expect(tp).toContainText("The Teardown");
   await expect(tp.getByRole("link", { name: /Subscribe on LinkedIn/ })).toBeVisible();
-  await expect(page.getByTestId("world-back")).toHaveAttribute("href", "/about#writing-h");
+  await expect(page.getByTestId("world-back")).toHaveAttribute("href", "/writing/the-teardown");
   for (const [slug, name] of [["interview-radar", "Interview Radar"], ["repass", "Repass"]]) {
     await page.goto(`/ventures/${slug}/world`);
     const panel = page.getByTestId("case-panel");
-    await expect(panel).toContainText("Concept in development");
+    await expect(panel).toContainText("Concept, not built");
     await expect(panel).toContainText(/Not built, not launched and not validated/);
     await expect(panel.getByRole("heading", { level: 1 })).toHaveText(name);
     await expect(page.getByTestId("world-back")).toHaveAttribute("href", `/ventures/${slug}`);
@@ -216,13 +216,13 @@ test("The Teardown and the concepts keep their 3D worlds at their own routes, la
   await expect(page.getByText("Illustrative example — not transaction data")).toBeVisible();
   await page.getByRole("link", { name: "Visit in 3D" }).click();
   await expect(page).toHaveURL(/\/ventures\/repass\/world$/);
-  await page.goto("/about");
-  await page.getByRole("link", { name: "See it in 3D" }).click();
-  await expect(page).toHaveURL(/\/writing\/the-teardown$/);
+  await page.goto("/writing/the-teardown");
+  await page.getByRole("link", { name: "See the workshop in 3D" }).click();
+  await expect(page).toHaveURL(/\/writing\/the-teardown\/3d$/);
 });
 
 test("old /universe/<slug> addresses redirect to their new homes", async ({ page }) => {
-  for (const [from, to] of [["careconnect", /\/worlds\/careconnect$/], ["the-teardown", /\/writing\/the-teardown$/], ["repass", /\/ventures\/repass\/world$/], ["interview-radar", /\/ventures\/interview-radar\/world$/], ["90-day-case-studies", /\/universe\?at=earth$/]] as const) { // the 90 studies live on the Earth stage
+  for (const [from, to] of [["careconnect", /\/worlds\/careconnect$/], ["the-teardown", /\/writing\/the-teardown\/3d$/], ["repass", /\/ventures\/repass\/world$/], ["interview-radar", /\/ventures\/interview-radar\/world$/], ["90-day-case-studies", /\/universe\?at=earth$/]] as const) { // the 90 studies live on the Earth stage
     await page.goto(`/universe/${from}`);
     await expect(page).toHaveURL(to, { timeout: 10_000 });
   }

@@ -16,6 +16,9 @@ import { SafeScrollRestoration } from "./lib/SafeScrollRestoration";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: asset("/favicon.svg"), type: "image/svg+xml" },
+  { rel: "icon", href: asset("/icon-192.png"), type: "image/png", sizes: "192x192" },
+  { rel: "apple-touch-icon", href: asset("/apple-touch-icon.png") },
+  { rel: "manifest", href: asset("/manifest.webmanifest") },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -26,6 +29,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content={TONE_COLOR[tone]} />
+        {/* paint the page colour before the stylesheet arrives: no white flash on paper or black */}
+        <style>{`html.tone-paper{background:${TONE_COLOR.paper}}html.tone-dark{background:${TONE_COLOR.dark}}`}</style>
         <meta name="author" content="Gaurav Singh" />
         <Meta />
         {/* old addresses (prerendered redirect pages): carry the query string and hash to the new address before the meta refresh fires */}

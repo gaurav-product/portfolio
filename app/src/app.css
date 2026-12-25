@@ -189,10 +189,19 @@
 }
 
 @media print {
-  html, body { background: #fff !important; color: #111 !important; }
-  @page { size: A4; margin: 0; }
-  /* the CV carries its own white page margin, so no dark frame can print around it */
-  #cv { padding: 9mm 11mm !important; min-height: 297mm; }
+  /* A4 with real margins for case studies, the job page and every other page (design add-on 3.5) */
+  @page { size: A4; margin: 16mm 14mm; }
+  /* the CV carries its own white page margin, so it prints on a page with none */
+  @page cv { margin: 0; }
+  #cv { page: cv; padding: 8mm 11mm !important; min-height: 297mm; }
+  /* print only: the 15 px floor is for screens; a printed CV is set at 9.5 pt so it stays one A4 page in Hanken */
+  #cv, #cv .text-sm, #cv h2 { font-size: 9.5pt !important; line-height: 1.27 !important; } #cv h1 { font-size: 16pt !important; }
+  html, body, .tone-dark, .tone-paper, section, header, .paper, .card { background: #fff !important; color: #111 !important; box-shadow: none !important; }
+  .tone-dark *, .tone-paper * { color: #111 !important; border-color: #c8ccc9 !important; }
+  .hl { background: none !important; text-decoration: underline 2px #111; }
+  main button, [data-testid="hero-scene"], [data-testid="hero-scene-phone"], video, canvas { display: none !important; }
+  main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; word-break: break-all; }
+  h1, h2, h3 { break-after: avoid; } img, figure, table, pre, li { break-inside: avoid; }
 }
 
 /* Rendered study text (research reading pages) — long-form reading typography */
@@ -203,7 +212,7 @@
 .md [data-l="3"] { font-size: var(--text-card); line-height: 1.25; letter-spacing: -0.01em; font-weight: 600; color: var(--color-ink); margin-top: 1.8em; scroll-margin-top: 90px; }
 .md [data-l="4"], .md [data-l="5"], .md [data-l="6"] { font-size: var(--text-body); font-weight: 600; color: var(--color-ink); margin-top: 1.6em; }
 .md a { color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: currentColor; }
-.md strong { color: var(--color-ink); }
+.md strong { color: var(--color-ink); font-weight: 600; }
 .md ul { list-style: disc; padding-left: 1.4em; } .md ol { list-style: decimal; padding-left: 1.6em; }
 .md li + li { margin-top: .35em; } .md li > ul, .md li > ol { margin-top: .35em; }
 .md blockquote { border-left: 2px solid var(--color-ink); padding: .2em 0 .2em 1em; color: var(--color-ink); }

@@ -308,7 +308,7 @@ export function Conversation({ variant, stage, autoFocus = false }: {
           </ul>
         </div>
       )}
-      {error && <p role="alert" className="rounded-xl border border-amber/40 bg-amber/10 px-3 py-2 text-sm text-[#F5DCA0]">{error}</p>}
+      {error && <p role="alert" className="rounded-xl border border-amber/40 bg-amber/10 px-3 py-2 text-sm text-ink-soft">{error}</p>}
     </div>
   );
 
@@ -373,7 +373,7 @@ function Bubble({ who, turn, children }: { who: "guide" | "visitor"; turn?: numb
   return (
     <div className={cx("flex", who === "visitor" && "justify-end")} data-turn={turn}>
       <div className={cx("max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
-        who === "guide" ? "rounded-tl-sm bg-raise text-[#DDE5E1]" : "rounded-tr-sm bg-green/15 text-ink")}>
+        who === "guide" ? "rounded-tl-sm bg-raise text-ink-soft" : "rounded-tr-sm bg-green/15 text-ink")}>
         <span className="sr-only">{who === "guide" ? "Oz said: " : "You said: "}</span>{children}
       </div>
     </div>

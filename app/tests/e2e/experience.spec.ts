@@ -36,8 +36,8 @@ test.describe("home hero", () => {
     await page.goto("/");
     await expect(page.getByTestId("featured-card")).toHaveCount(4);
     for (const card of await page.getByTestId("featured-card").all()) await expect(card).toContainText(/Problem/);
-    await page.locator('section[aria-labelledby="writing-h"] a[href$="/research"]').click();
-    await expect(page).toHaveURL(/\/research$/);
+    await page.locator('section[aria-labelledby="writing-h"] a[href$="/case-studies"]').click();
+    await expect(page).toHaveURL(/\/case-studies$/);
   });
 });
 
@@ -287,7 +287,16 @@ test.describe("library pages", () => {
   test("skills: search, category chips and evidence links", async ({ page }) => {
     const errs = noErrors(page);
     await page.goto("/skills");
+    // four groups of up to six skills come first, each line linked to its proof; the full library is one click away
+    const groups = page.getByTestId("core-group");
+    await expect(groups).toHaveCount(4);
+    for (const g of await groups.all()) { const n = await g.getByTestId("core-skill").count(); expect(n).toBeGreaterThan(0); expect(n).toBeLessThanOrEqual(6); }
+    for (const row of await page.getByTestId("core-skill").all()) await expect(row.locator('a[href^="/projects/"], a[href^="/experience/"], a[href="/case-studies"]')).toHaveCount(1);
+    // no "Not yet" items in the main view
+    await expect(page.getByText(/Not yet/).filter({ visible: true })).toHaveCount(0);
+    await page.getByTestId("all-skills").locator("summary").click();
     const cards = page.getByTestId("skill-card");
+    await expect(cards.first()).toBeVisible(); // the list is built when the fold opens, a moment after the click
     const all = await cards.count();
     expect(all).toBeGreaterThan(50);
     await page.getByRole("group", { name: "Category" }).getByRole("button", { name: /^Healthcare/ }).click();
@@ -297,13 +306,14 @@ test.describe("library pages", () => {
     await page.getByRole("group", { name: "Evidence" }).getByRole("button", { name: "Demonstrated in work" }).click();
     expect(await cards.count()).toBeLessThanOrEqual(hc);
     // every "Shown in" chip is a real link to a project, role or the research corpus
-    const hrefs = await page.getByTestId("skill-card").locator('a[href^="/projects/"], a[href^="/experience/"], a[href="/research"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    const hrefs = await page.getByTestId("skill-card").locator('a[href^="/projects/"], a[href^="/experience/"], a[href="/case-studies"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     expect(hrefs.length).toBeGreaterThan(0);
     expect(errs).toEqual([]);
   });
 
   test("about: education, certifications and professional learning are separate sections", async ({ page }) => {
     await page.goto("/about");
+    await page.getByTestId("about-more").locator(":scope > summary").click(); // the lower sections are folded under "Show more"
     await expect(page.locator("#education")).toBeVisible();
     await expect(page.locator("#certifications")).toBeVisible();
     await expect(page.locator("#learning")).toBeAttached();
@@ -330,7 +340,7 @@ test.describe("library pages", () => {
   });
 
   test("research: colour-coded category chips filter the 90 studies and can be cleared", async ({ page }) => {
-    await page.goto("/research");
+    await page.goto("/case-studies");
     const g = page.getByTestId("research-categories");
     await expect(g.getByRole("button", { name: /^All categories/ })).toHaveAttribute("aria-pressed", "true");
     await g.getByRole("button", { name: /^Fintech/ }).click();

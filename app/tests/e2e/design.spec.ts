@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 // icons on paper (green is only the highlighter there), at most one main button per section,
 // and the paper-first look (paper pages and black product pages).
 const PAGES: [string, "paper" | "dark"][] = [
-  ["/", "paper"], ["/experience", "paper"], ["/about", "paper"], ["/contact", "paper"], ["/research", "paper"],
+  ["/", "paper"], ["/experience", "paper"], ["/about", "paper"], ["/contact", "paper"], ["/case-studies", "paper"], ["/research/12", "paper"],
   ["/projects/careconnect", "paper"], ["/projects", "dark"],
 ];
 
@@ -47,7 +47,7 @@ for (const [url, tone] of PAGES) {
 }
 
 // Paper pictures (2.1): pages with their own paper object show it; no dark 3D render sits on a paper header.
-for (const url of ["/experience", "/research", "/case-studies", "/ai-lab", "/contact"]) {
+for (const url of ["/experience", "/case-studies", "/ai-lab", "/contact"]) {
   test(`${url} shows its paper scene and no dark render`, async ({ page }) => {
     await page.goto(url);
     const img = page.getByTestId("hero-scene").locator("img");

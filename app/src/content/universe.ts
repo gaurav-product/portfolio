@@ -165,7 +165,7 @@ const teardown: Destination = {
   status: "PUBLISHED", statusLabel: "Product teardowns · newsletter", tone: "green",
   oneLine: `A ${newsletter.cadence.toLowerCase()} newsletter on ${newsletter.platform} that takes products apart. ${newsletter.subscribers} subscribers (${newsletter.subscribersNote}).`,
   art: art("the-teardown"), href: newsletter.url ?? newsletter.profileUrl, external: true, concept: false,
-  worldPath: "/writing/the-teardown", back: { to: "/about#writing-h", label: "Writing" }, building: PLACE["the-teardown"].building,
+  worldPath: "/writing/the-teardown/3d", back: { to: "/writing/the-teardown", label: "The Teardown" }, building: PLACE["the-teardown"].building,
   gallery: galleryFor("the-teardown", newsletter.name), sectionOrder: [],
 };
 

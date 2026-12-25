@@ -73,9 +73,9 @@ export interface Match { requirement: string; level: "work" | "case-studies" | "
 
 function linkFor(ref: string, note: string): Link | null {
   const [kind, id] = ref.split(":");
-  if (kind === "project") { const p = projects.find((x) => x.slug === id); return p ? { label: p.name, to: id === "90-day-case-studies" ? "/research" : `/projects/${id}`, note } : null; }
+  if (kind === "project") { const p = projects.find((x) => x.slug === id); return p ? { label: p.name, to: id === "90-day-case-studies" ? "/case-studies" : `/projects/${id}`, note } : null; }
   if (kind === "role") { const r = experience.find((x) => x.id === id); return r ? { label: `${r.role}, ${r.employer}`, to: `/experience/${id}`, note } : null; }
-  if (kind === "corpus") return { label: "90 product case studies", to: "/research", note };
+  if (kind === "corpus") return { label: "90 product case studies", to: "/case-studies", note };
   return null;
 }
 

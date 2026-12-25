@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { NAV, EXPLORE_3D } from "~/content/nav";
+import { NAV } from "~/content/nav";
 import { profile } from "~/content/profile";
 import { newsletter } from "~/content/newsletter";
 import { Container } from "./ui";
@@ -7,14 +7,14 @@ import { Icon } from "./Icon";
 import { SocialLinks } from "./SocialLinks";
 import { asset } from "~/lib/meta";
 
-// the 3D city and project worlds keep their pages but are reached from inside Explore in 3D, not from menus
+// the 3D pages (solar system, worlds, city, districts, tour) sit behind one "Playground" link.
+// Lab Notes are left out of the menus while every note is an unpublished draft.
 const FOOTER_EXTRA = [
   { to: "/recruiter", label: "Recruiter Mode" },
-  { to: "/lab-notes", label: "Lab Notes" },
   { to: "/product-thinking", label: "Product Thinking" },
   { to: "/skills", label: "Skills" },
   { to: "/ventures", label: "Emerging Ventures" },
-  { to: EXPLORE_3D.to, label: EXPLORE_3D.label },
+  { to: "/playground", label: "Playground" },
 ] as const;
 
 export function Footer() {

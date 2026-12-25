@@ -87,7 +87,8 @@ describe("referential integrity", () => {
     expect(new Set(corpus.studies.map((s) => s.day)).size).toBe(90);
   });
   it("prerenders one route per project, role, skill, tool, study, note, venture, world and old universe address", () => {
-    expect(paths.size).toBe(25 + ventures.length + worlds.length + ventureWorlds.length + Object.keys(UNIVERSE_REDIRECTS).length + projects.length + experience.length + Object.keys(OLD_ROLE_REDIRECTS).length + capabilities.length + TOOLS.length + corpus.studies.length + legacy.lab_notes.length + districts.length);
+    // 27 static pages (STATIC_PAGES, Playground and the Teardown 3D workshop included; /research and /now are counted as moved pages)
+    expect(paths.size).toBe(27 + ventures.length + worlds.length + ventureWorlds.length + Object.keys(UNIVERSE_REDIRECTS).length + projects.length + experience.length + Object.keys(OLD_ROLE_REDIRECTS).length + capabilities.length + TOOLS.length + corpus.studies.length + legacy.lab_notes.length + districts.length);
   });
 });
 
@@ -101,7 +102,7 @@ describe("media and screenshots", () => {
     const media = fs.readdirSync(path.join(ROOT, "public/media"));
     expect(media.filter((f) => /^gaurav-os-intro.*[.](mp4|webm|mov)$/.test(f))).toEqual(["gaurav-os-intro-45s.mp4"]);
     for (const old of ["gaurav-os-intro-av1-1080p.mp4", "gaurav-os-intro-h264-720p.mp4", "gaurav-os-intro.mp4", "gaurav-os-poster.webp", "gaurav-os-poster.jpg", "gaurav-os-intro-45s-poster.webp"]) expect(media, old).not.toContain(old);
-    // the data step must not copy the legacy site's poster back in (it lives in docs/media for the old static site)
+    // the data step must not copy the legacy site's poster back in (the old static site's docs/media was deleted on 25 Dec 2026)
     expect(fs.readFileSync(path.join(ROOT, "scripts/prepare-data.mjs"), "utf8")).not.toContain("gaurav-os-poster");
   });
   it("the poster is the owner-supplied thumbnail: a real JPEG, 1080 × 1920 (9:16), referenced by both players", () => {
@@ -199,7 +200,7 @@ describe("public identity", () => {
     expect(profile.name).toBe("Gaurav Singh");
     expect(profile.legalName).toBe("Gaurav Kumar Singh");
     expect(profile.seoDescription.startsWith("Gaurav Singh —")).toBe(true);
-    expect(profile.portrait.alt).toBe("Gaurav Singh");
+    expect(profile.portrait.alt).toBe("Photo of Gaurav Singh"); // a real photo since 25 Dec 2026
     const src = path.resolve(__dirname, "../../src");
     // readdirSync returns OS-native separators (content\profile.ts on Windows): compare as POSIX paths
     const offenders = fs.readdirSync(src, { recursive: true }).map((f) => String(f).replace(/\\/g, "/"))
@@ -216,8 +217,16 @@ describe("The Teardown newsletter", () => {
     expect(newsletter).toMatchObject({ name: "The Teardown", platform: "LinkedIn", cadence: "Weekly" });
     expect(newsletter.snapshot).toMatchObject({
       asOf: "25 Dec 2026", subscribers: 852, newLast7Days: 6, editions: 15, verification: "Self-reported",
-      latestPublished: "about 22 Dec 2026", latestTopic: "Swiggy's food delivery marketplace",
+      latest: { title: "1% of What? The Problem With ChatGPT's New Shared Limit", date: "21 Dec 2026",
+        url: "https://www.linkedin.com/pulse/1-what-problem-chatgpts-new-shared-limit-gaurav-singh-w8guc/" },
     });
+    // the old, wrong description of the latest edition ("about 22 Dec 2026", Swiggy) must not come back
+    expect(JSON.stringify(newsletter)).not.toMatch(/about 22 Dec 2026/);
+    expect(newsletter.startHere.map((e) => e.title)).toEqual([
+      "Arattai beat WhatsApp on the App Store. Here's why it couldn't keep the users.",
+      "AI Can Place Your Food Order. So Why Isn't Anyone Using It?",
+      "Inside Swiggy: The Product Decisions Behind India's Food Delivery Marketplace",
+    ]);
     // the display string is derived from the snapshot, never typed twice
     expect(newsletter.subscribers).toBe(String(newsletter.snapshot.subscribers));
     expect(newsletter.subscribersNote).toContain(newsletter.snapshot.asOf);
@@ -232,6 +241,11 @@ describe("The Teardown newsletter", () => {
 
 import { certificationGroups, certificationCount, certifications } from "~/content/experience";
 describe("certifications and learning", () => {
+  it("every certificate badge is a real file in the brand library (supplied by Gaurav, not redrawn)", () => {
+    const badges = certificationGroups.flatMap((g) => g.items.filter((i) => i.badge).map((i) => i.badge!));
+    expect(badges.length).toBeGreaterThan(0);
+    for (const b of badges) expect(fs.existsSync(path.join(ROOT, "../brand/assets", b.replace(/^\/brand\//, ""))), b).toBe(true);
+  });
   it("lists 17 certificates with no duplicates, the earlier ones kept", () => {
     const titles = certificationGroups.flatMap((g) => g.items.map((i) => i.title));
     expect(certificationCount).toBe(17);
@@ -253,7 +267,7 @@ describe("districts reach their projects", () => {
     for (const p of projects.filter((x) => x.district)) {
       const d = districts.find((x) => x.id === p.district)!;
       // the 90-study corpus is read at /research; every actual project at its own page
-      const home = p.slug === "90-day-case-studies" ? "/research" : `/projects/${p.slug}`;
+      const home = p.slug === "90-day-case-studies" ? "/case-studies" : `/projects/${p.slug}`;
       expect(d.destinations.map((x) => x.to), `${p.slug} in ${p.district}`).toContain(home);
     }
   });

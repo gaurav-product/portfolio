@@ -178,3 +178,18 @@ describe("Oz voice: quality ranking and pronunciation", () => {
     expect(pronounce("APMs at RAPMATE")).toBe("APMs at RAPMATE"); // whole words only
   });
 });
+
+// GitHub Pages serves the CV at /cv/ (trailing slash); the prerendered page hides Oz, so the
+// browser must agree or React reports a hydration error (#418).
+import { ozHiddenOn } from "~/guide/GuideRoot";
+describe("where Oz hides", () => {
+  it("hides on the CV with or without a trailing slash", () => {
+    expect(ozHiddenOn("/cv")).toBe(true);
+    expect(ozHiddenOn("/cv/")).toBe(true);
+  });
+  it("shows elsewhere", () => {
+    expect(ozHiddenOn("/")).toBe(false);
+    expect(ozHiddenOn("/cvx")).toBe(false);
+    expect(ozHiddenOn("/about/")).toBe(false);
+  });
+});

@@ -3,6 +3,7 @@ import { experience, education, certificationGroups, tools, writing, learningByB
 import { projects } from "~/content/projects";
 import { Container, ButtonLink, Button } from "~/components/ui";
 import { seo, asset } from "~/lib/meta";
+import { sentenceLabel } from "~/lib/label";
 
 export const meta = () => seo("CV", `${profile.name} (${profile.legalName}) — CV. ${profile.cvHeadline}.`, "/cv");
 
@@ -20,11 +21,13 @@ export default function CV() {
         <Button icon="download" onClick={() => window.print()}>Print</Button>
       </div>
       <article id="cv" className="cv mx-auto max-w-[860px] rounded-2xl bg-white p-8 text-[#111] sm:p-12 print:rounded-none print:p-0">
-        <header className="border-b-2 border-[#0B3D0B] pb-3 text-center print:pb-2 print:text-sm">
-          <h1 className="font-display text-3xl font-bold text-[#0B3D0B] print:text-xl">{profile.legalName}</h1>
+        <header className="pb-1 print:pb-0 print:text-sm">
+          <h1 className="text-3xl font-semibold text-[#080B09] print:text-xl">{profile.legalName}</h1>
           <p className="mt-1 font-semibold">{profile.cvHeadline} | Applying for: {profile.roles.slice(0, 4).join(" · ")}</p>
           <p className="mt-1 text-sm print:mt-0.5">{profile.location} | {profile.contact.email} | {profile.contact.linkedinLabel} | {profile.contact.githubLabel}</p>
           <p className="text-sm">{profile.availability}</p>
+          {/* the one thin green line (design add-on): a mark, never text */}
+          <div aria-hidden className="mt-2 h-[3px] w-16 bg-[#B7FF35] print:mt-1" />
         </header>
         <CvSection title="Summary"><p>{profile.summary}</p></CvSection>
         <CvSection title="Skills">
@@ -43,7 +46,7 @@ export default function CV() {
         <CvSection title="Projects">
           {list.map((p) => (
             <div key={p.slug} className="mb-2 print:mb-1">
-              <p className="flex justify-between gap-4"><span><b>{p.name} — {p.subtitle}</b> | {p.kind === "academic" ? "Academic capstone" : p.role} | {p.status}</span><span className="whitespace-nowrap">{p.period}</span></p>
+              <p className="flex justify-between gap-4"><span><b>{p.name} — {p.subtitle}</b> | {p.kind === "academic" ? "Academic capstone" : p.role} | {sentenceLabel(p.status)}</span><span className="whitespace-nowrap">{p.period}</span></p>
               <p className="ml-5">{p.oneLine}</p>
             </div>
           ))}
@@ -63,7 +66,7 @@ export default function CV() {
 function CvSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-4 text-sm leading-snug print:mt-2 print:text-sm print:leading-[1.3]">
-      <h2 className="mb-1.5 border-b border-[#0B3D0B] pb-0.5 font-display text-sm font-bold print:mb-1 print:text-sm text-[#0B3D0B]">{title}</h2>
+      <h2 className="mb-1.5 border-b border-[#080B09] pb-0.5 text-sm font-semibold text-[#080B09] print:mb-1 print:text-sm">{title}</h2>
       {children}
     </section>
   );

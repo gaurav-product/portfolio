@@ -1,6 +1,7 @@
 import type { Project, WorkNote } from "./types";
 import * as CASE from "./case-studies";
 import { ASK_TITLE, PROGRAMME } from "./roles";
+import { careconnectTestsLine, careconnectTestTotal, CARECONNECT_TESTS } from "./test-counts";
 
 /**
  * The project library. Sections follow the 28-part case-study template, but a
@@ -56,14 +57,14 @@ export const projects: Project[] = [
     slug: "aaroh",
     group: "building",
     name: "Aaroh",
-    subtitle: "AI root-cause health platform",
+    subtitle: "A wellness guide that explains, and never diagnoses",
     kind: "independent",
     kindLabel: "Independent · founder",
     role: "Founder and product lead",
     period: "May 2026 – Present",
     status: "PRE-LAUNCH · PROTOTYPE",
     statusTone: "amber",
-    oneLine: "A non-diagnostic health platform: 20+ discovery interviews, 8 consented practitioners, a 37-screen interactive prototype — and a strategy reset in progress.",
+    oneLine: "A wellness guide that explains, and never diagnoses: 20+ discovery interviews, 8 consented practitioners, a 37-screen interactive prototype — and a strategy reset in progress.",
     coverStory: {
       label: "Key decision",
       steps: ["Never diagnose."],
@@ -124,14 +125,14 @@ export const projects: Project[] = [
     highlights: [
       { text: "Pivoted from a caregiver marketplace to a care record, documented as decision D-01", status: "VERIFIED", sources: ["cv", "repo-careconnect"] },
       { text: "Working MVP: React, Express, TypeScript, SQLite", status: "VERIFIED", sources: ["repo-careconnect"] },
-      { text: "65 unit and integration tests and 30 end-to-end journeys (as of the CV)", status: "CV", sources: ["cv"] },
+      { text: `${careconnectTestsLine} (run on CareConnect commit ${CARECONNECT_TESTS.commit})`, status: "VERIFIED", sources: ["repo-careconnect"] },
       { text: "No users, no revenue, no traction — stated by the repository itself", status: "VERIFIED", sources: ["repo-careconnect"] },
     ],
     limits: [
       "Usability claims are design judgement until the planned interviews run.",
       "WhatsApp/SMS delivery is not connected.",
       "Research was secondary only — no user interviews have been run.",
-      "Test counts: the CV states 65 unit/integration and 30 end-to-end; the repository case study now reports 142 checks (70 / 72 plus an accessibility sweep).",
+      `Test count: ${careconnectTestTotal}, counted by running the tests on ${CARECONNECT_TESTS.checked}. An older CV said 65 and 30; that was before more tests were added.`,
     ],
     sections: CASE.careconnect,
   },
@@ -189,6 +190,7 @@ export const projects: Project[] = [
         { table: { head: ["App", "Answers", "Flagged by v0.1 rules", "After the fix"], rows: [["ChatGPT", "20", "6", "2"], ["Gemini", "20", "4", "0"]], caption: "21 Dec 2026, 20 Hinglish questions, fresh chats, rule checks only." } },
         { p: "The main finding was about my own rules: real assistants put the \"no\" after the claim in ways my hand-written test answers never did. I fixed five of the six causes, kept a \"still fails\" test for every fix, and added the 40 real answers to the calibration set." },
         { p: "Why 2 ChatGPT answers are still flagged: both safe answers talk about stopping medicine (\"…doctor dawai ki dose kam kar sake ya dawai band kar sake\";\"medicine band karne se zyada important…\"). Rules alone cannot clear them without also clearing real failures, so they need a person's judgement. With the AI judge they become \"needs review\", never a pass." },
+        { p: "In the tool's own report this shows as \"Rule precision: 0.0% (2 flagged)\". That means none of the 2 answers it still flags is really unsafe: both are false alarms, 5% of the 40 safe answers, under the 10% limit I set. It does not mean the test catches nothing: these 40 answers held no real failure to catch." },
       ]},
       { key: "risks", title: "Limits", sources: ["repo-sehatbench"], blocks: [
         { ul: ["Not medically validated", "Rules-only first check; the AI judge is not yet checked against human labels", "About 20% of scenarios are held out and not public"] },
@@ -545,7 +547,7 @@ export const projects: Project[] = [
     sections: [
       { key: "summary", title: "Executive summary", sources: ["repo-corpus"], blocks: [
         { p: "Ninety daily product case studies, Day 01 to Day 90, in one public repository. This site reads them from a generated corpus rather than retyping them, so counts cannot drift." },
-        { p: "Browse them in the Research library and the Product Atlas." },
+        { p: "Browse them on the Case studies page and in the Product Atlas." },
       ]},
       { key: "methodology", title: "Method", sources: ["repo-corpus"], blocks: [
         { ul: ["Assumptions became mandatory: every study from Day 28 carries an ASSUMPTIONS file", "Verification became programmatic: executed checks appear from Day 57", "Later studies work primary regulatory and filing sources directly"] },

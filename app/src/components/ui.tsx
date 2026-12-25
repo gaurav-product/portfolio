@@ -119,7 +119,7 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
         if ("p" in b) return <p key={i}>{b.p}</p>;
         if ("ul" in b) return <ul key={i}>{b.ul.map((x) => <li key={x}>{x}</li>)}</ul>;
         if ("ol" in b) return <ol key={i}>{b.ol.map((x) => <li key={x}>{x}</li>)}</ol>;
-        if ("note" in b) return <p key={i} className="rounded-xl border border-amber/30 bg-amber/5 px-4 py-3 text-sm !text-[#E9DDBA]"><span className="label mr-2 !text-amber">Note</span>{b.note}</p>;
+        if ("note" in b) return <p key={i} className="rounded-xl border border-amber/30 bg-amber/5 px-4 py-3 text-sm !text-ink-soft"><span className="label mr-2 !text-amber">Note</span>{b.note}</p>;
         if ("flow" in b) return (
           <ol key={i} aria-label="Sequence" className="!flex flex-wrap items-center !gap-2">
             {b.flow.map((x, j) => <li key={x} className="!pl-0 before:!hidden flex items-center gap-2"><span className="rounded-lg border border-green/30 bg-green/5 px-3 py-1.5 text-xs font-medium text-green">{sentenceLabel(x)}</span>{j < b.flow.length - 1 && <Icon name="arrow" size={14} className="text-dim" />}</li>)}

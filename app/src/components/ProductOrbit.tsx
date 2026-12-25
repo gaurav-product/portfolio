@@ -40,8 +40,9 @@ export function ProductOrbit() {
           <h3 className="mt-2 tabular-nums text-xl text-green">{inner[sel].label}</h3>
           <p className="mt-2 text-xl text-ink">{inner[sel].blurb}</p>
         </div>
-        <ol className="mt-4 grid gap-3 sm:grid-cols-3" aria-label="Operating loop">
-          {outer.map((o, i) => <li key={o.label} className="card p-4"><span className="tabular-nums text-xs text-dim">{String(i + 1).padStart(2, "0")}</span><p className="mt-1 tabular-nums text-sm text-muted">{o.label}</p><p className="mt-1 text-sm text-muted">{o.blurb}</p></li>)}
+        {/* a real loop, so numbered; a thin list keeps one row of cards per page (design add-on) */}
+        <ol className="mt-4 divide-y divide-line border-y border-line" aria-label="Operating loop">
+          {outer.map((o, i) => <li key={o.label} className="grid grid-cols-[2rem_1fr] gap-x-3 py-3"><span className="row-span-2 tabular-nums text-xs text-dim">{String(i + 1).padStart(2, "0")}</span><p className="tabular-nums text-sm text-muted">{o.label}</p><p className="mt-1 text-sm text-muted">{o.blurb}</p></li>)}
         </ol>
       </div>
     </div>

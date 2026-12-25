@@ -67,7 +67,7 @@ window.GOS_CONTENT = {
     },
     /* homepage auto-fills from these pointers — never edit the UI for this */
     current_focus: {
-      building: { label: "CURRENTLY BUILDING", value: "Aaroh", note: "AI root-cause health platform · strategy reset in progress", ref: "aaroh" },
+      building: { label: "CURRENTLY BUILDING", value: "Aaroh", note: "a wellness guide that explains, and never diagnoses · strategy reset in progress", ref: "aaroh" },
       completed: { label: "RECENTLY COMPLETED", value: "Future-Ready PM with Applied AI", note: "iHUB DivyaSampark, IIT Roorkee, with Masai School · Dec 2025 – Aug 2026" },
       exploring: { label: "CURRENTLY EXPLORING", value: "AI Product Management", note: "Where AI earns its place in a product — and where it shouldn't be" },
       writing: { label: "CURRENTLY WRITING", value: "Lab Notes", note: "Five drafts in the queue" }
@@ -137,7 +137,7 @@ window.GOS_CONTENT = {
       { id: "j7", when: "Dec 2025 – Aug 2026", what: "Future-Ready Product Management with Applied AI Program", where: "iHUB DivyaSampark, IIT Roorkee, with Masai School", phase: "AI",
         detail: "Formal AI product education run alongside the job, completed August 2026 — where the PhonePe Smart Spend Coach case study was produced." },
       { id: "j8", when: "May 2026 – Present", what: "Aaroh", where: "Founder & Product Manager", phase: "AI",
-        detail: "AI root-cause health platform. 20+ discovery interviews, PRDs for conversational intake, root-cause mapping and personalized recommendations, MVP built with Claude API, Lovable and Cursor. Currently in a strategy reset on positioning and scope." },
+        detail: "a wellness guide that explains, and never diagnoses. 20+ discovery interviews, PRDs for conversational intake, root-cause mapping and personalized recommendations, MVP built with Claude API, Lovable and Cursor. Currently in a strategy reset on positioning and scope." },
       { id: "j9", when: "Aug – Sep 2026", what: "Four portfolio builds", where: "PhonePe case · CareConnect · GharGyaan · Nexus", phase: "AI",
         detail: "A deliberate run of 0→1 product work: an analytics and growth case, a build where discovery killed my own brief, and two products currently in progress." }
     ]
@@ -147,7 +147,7 @@ window.GOS_CONTENT = {
   projects: [
     {
       id: "aaroh", slug: "aaroh", order: 1, featured: true,
-      name: "Aaroh", subtitle: "AI Root-Cause Health Platform",
+      name: "Aaroh", subtitle: "A wellness guide that explains, and never diagnoses",
       domain: "AI / Healthcare", role: "Founder & Product Manager",
       period: "May 2026 – Present", status: "IN PROGRESS", status_tone: "gold",
       headline: "The product I own outright — including its strategy mistakes.",
@@ -163,7 +163,7 @@ window.GOS_CONTENT = {
       ],
       chain: ["RESEARCH", "DISCOVERY", "HYPOTHESIS", "PRODUCT", "AI", "MEASUREMENT", "LEARNING", "STRATEGY RESET"],
       sections: [
-        { id: "context", label: "CONTEXT", body: "<p>Aaroh is an AI root-cause health platform I have been building as Founder and Product Manager since May 2026. It sits at the intersection I have worked in for four years: behavioural research, healthcare, and now AI.</p><p>It is the first product where I own the outcome rather than a feature area — which means the strategy mistakes are also mine, and they are on this page.</p>" },
+        { id: "context", label: "CONTEXT", body: "<p>Aaroh is a wellness guide that explains, and never diagnoses. I have been building it as Founder and Product Manager since May 2026. It sits at the intersection I have worked in for four years: behavioural research, healthcare, and now AI.</p><p>It is the first product where I own the outcome rather than a feature area — which means the strategy mistakes are also mine, and they are on this page.</p>" },
         { id: "problem", label: "PROBLEM", body: "<p>Health advice is delivered as isolated answers. A person gets a recommendation without an explanation of why their situation produced it, and without anything that carries their context forward to the next conversation.</p><p>The product question I set out to answer: can an AI product help someone understand the root cause of what they are experiencing, without ever pretending to be a clinician?</p>" },
         { id: "discovery", label: "DISCOVERY", body: "<p>I ran <b>20+ customer discovery interviews</b> before committing to a roadmap, and translated the findings into a RICE/MoSCoW-prioritized roadmap and an end-to-end product vision.</p><p class='note'><b>Integrity note.</b> The interview synthesis is not published in this portfolio, so no specific finding is quoted here as a statistic. What the interviews produced — a prioritized roadmap and a product vision — is what I can evidence.</p>" },
         { id: "insights", label: "INSIGHTS", tag: "HYPOTHESIS", body: "<p>The insight that changed the product was about authority rather than features: people want to <i>understand</i> their situation, and they want a human professional to remain in charge of it. Those two wants are usually treated as a trade-off. Aaroh treats them as a single requirement.</p>" },
@@ -224,7 +224,7 @@ window.GOS_CONTENT = {
         { k: "DECISION", t: "Reject the brief and document the rejection as a product decision, not a quiet rewrite.", tone: "hot" },
         { k: "PIVOT", t: "A post-discharge care accountability layer: the care record that stays with the patient, not the agency. Beachhead — the adult child supervising the first 30 days after a parent's discharge.", tone: "hot" },
         { k: "MVP", t: "React · Express · TypeScript · SQLite" },
-        { k: "VALIDATION", t: "65 unit and integration tests · 30 end-to-end journeys · a claim register grading all 13 conclusions by evidence strength.", tone: "end" }
+        { k: "VALIDATION", t: "142 automated tests (70 unit and integration, 72 end-to-end, counted 25 Dec 2026) · a claim register grading all 13 conclusions by evidence strength.", tone: "end" }
       ],
       sections: [
         { id: "brief", label: "THE BRIEF I WROTE, AND WHY I LET IT DIE", body: "<p>CareConnect started as a self-directed product build with one rule attached: if the evidence contradicted the brief, the brief was to be rejected — and the rejection documented as a product decision.</p><p>It was. The marketplace concept did not survive discovery, and the pivot is recorded as a decision record rather than presented as the plan all along.</p>" },
@@ -497,11 +497,11 @@ window.GOS_CONTENT = {
       sources: [["Journey", "journey"], ["Aaroh", "aaroh"], ["CareConnect", "careconnect"], ["Research", "research"]] },
     { id: "kb2", q: "Tell me about Aaroh.",
       keys: ["aaroh", "health platform", "founder", "root cause", "flagship", "current build"],
-      a: "<p><b>Aaroh — AI Root-Cause Health Platform.</b> I'm Founder and Product Manager, building since May 2026.</p><ul><li>Ran 20+ customer discovery interviews, then translated them into a RICE/MoSCoW-prioritized roadmap and end-to-end product vision.</li><li>Authored PRDs and user stories for three core AI features: conversational intake, root-cause mapping, and personalized recommendations.</li><li>Built and validated the MVP with Claude API, Lovable and Cursor, and defined the North Star Metric plus activation, retention and adoption instrumentation.</li></ul><p>The hard constraint is that the product <b>understands, explains, recommends and supports — it never diagnoses</b>. That rules out the most demo-friendly feature in AI health, on purpose.</p><p>Current state, stated plainly: a strategy reset on positioning and scope is in progress, with no live users yet.</p>",
+      a: "<p><b>Aaroh — A wellness guide that explains, and never diagnoses.</b> I'm Founder and Product Manager, building since May 2026.</p><ul><li>Ran 20+ customer discovery interviews, then translated them into a RICE/MoSCoW-prioritized roadmap and end-to-end product vision.</li><li>Authored PRDs and user stories for three core AI features: conversational intake, root-cause mapping, and personalized recommendations.</li><li>Built and validated the MVP with Claude API, Lovable and Cursor, and defined the North Star Metric plus activation, retention and adoption instrumentation.</li></ul><p>The hard constraint is that the product <b>understands, explains, recommends and supports — it never diagnoses</b>. That rules out the most demo-friendly feature in AI health, on purpose.</p><p>Current state, stated plainly: a strategy reset on positioning and scope is in progress, with no live users yet.</p>",
       sources: [["Aaroh", "aaroh"], ["Decision log", "aaroh"]] },
     { id: "kb3", q: "What did Gaurav learn from CareConnect?",
       keys: ["careconnect", "pivot", "learn", "hypothesis", "caregiver", "marketplace", "claim register", "wrong"],
-      a: "<p>That being wrong early is cheaper than being wrong late — and that it only counts if it is documented.</p><ul><li>The brief started as a <b>caregiver marketplace</b>. Discovery contradicted it, so I repositioned it as a <b>post-discharge care accountability layer</b> and wrote the pivot up as a decision record rather than quietly rewriting history.</li><li>The MVP shipped as React, Express, TypeScript and SQLite with <b>65 unit and integration tests</b> and <b>30 end-to-end journeys</b>.</li><li>Every conclusion went into a <b>claim register grading it by evidence strength</b> — 13 conclusions graded.</li><li>Iteration 2 deliberately added <b>zero features</b>: it renamed metrics that overstated what the system could prove, and tightened claims instead.</li></ul>",
+      a: "<p>That being wrong early is cheaper than being wrong late — and that it only counts if it is documented.</p><ul><li>The brief started as a <b>caregiver marketplace</b>. Discovery contradicted it, so I repositioned it as a <b>post-discharge care accountability layer</b> and wrote the pivot up as a decision record rather than quietly rewriting history.</li><li>The MVP shipped as React, Express, TypeScript and SQLite with <b>automated unit, integration and end-to-end tests</b>.</li><li>Every conclusion went into a <b>claim register grading it by evidence strength</b> — 13 conclusions graded.</li><li>Iteration 2 deliberately added <b>zero features</b>: it renamed metrics that overstated what the system could prove, and tightened claims instead.</li></ul>",
       sources: [["CareConnect", "careconnect"]] },
     { id: "kb4", q: "Show me an example of analytical thinking.",
       keys: ["analytic", "analysis", "funnel", "data", "metric", "number", "phonepe", "spend", "cohort", "experiment", "a/b"],
@@ -597,7 +597,7 @@ window.GOS_CONTENT = {
         ["EVIDENCE", "Grade it before acting. On CareConnect every conclusion went into a claim register scored by evidence strength — <b>13 graded conclusions</b> — so a pivot rests on strong evidence rather than one loud interview."],
         ["DECISION", "Reposition, and write the contradiction up as a decision record. I have done exactly this: CareConnect went from a caregiver marketplace to a post-discharge care accountability layer, narrowed to one person in one window — the adult child supervising the first 30 days after a parent's discharge."],
         ["TRADE-OFF", "The original scope and the date both go, and the project becomes harder to describe in one line for a while."],
-        ["GUARDRAIL", "Validation infrastructure travels with the pivot — <b>65 unit and integration tests, 30 end-to-end journeys</b>, and a written validation plan for the interviews still owed. Iteration 2 then added <b>no features at all</b>, only tighter claims."],
+        ["GUARDRAIL", "Validation infrastructure travels with the pivot — <b>automated unit, integration and end-to-end tests</b>, and a written validation plan for the interviews still owed. Iteration 2 then added <b>no features at all</b>, only tighter claims."],
         ["NEXT QUESTION", "Which of those 13 conclusions still rest on assumption rather than evidence — and what is the cheapest way to close the strongest one?"]
       ] }
   ],

@@ -52,7 +52,7 @@ const PAGES: { keys: RegExp; to: string; label: string; also?: GuideLink }[] = [
   { keys: /\bcontact\b|संपर्क/i, to: "/contact", label: "Contact" },
   { keys: /\b(cv|resume|résumé)\b/i, to: "/cv", label: "CV" },
   { keys: /\brecruiter\b/i, to: "/recruiter", label: "Recruiter Mode" },
-  { keys: /\bresearch\b/i, to: "/research", label: "Research library" },
+  { keys: /\bresearch\b/i, to: "/case-studies", label: "Case studies" },
   { keys: /\b(ai lab|lab)\b/i, to: "/ai-lab", label: "AI Lab" },
   ...ventures.map((v) => ({ keys: new RegExp(v.name.replace(/ /g, "[ -]?"), "i"), to: `/ventures/${v.slug}`, label: `${v.name} (concept)`, also: { label: `Visit ${v.name} in 3D`, to: `/ventures/${v.slug}/world`, action: true } })),
   { keys: /\b(emerging ventures?|ventures?|concepts? in development)\b/i, to: "/ventures", label: "Emerging Ventures" },
@@ -61,8 +61,8 @@ const PAGES: { keys: RegExp; to: string; label: string; also?: GuideLink }[] = [
   { keys: /\bexplore( mode)?\b|\b3d\b|\bcity\b/i, to: "/explore", label: "Explore Mode" },
   { keys: /\bskills?\b/i, to: "/skills", label: "Skills library" },
   { keys: /\bproduct thinking\b|\btools?\b/i, to: "/product-thinking", label: "Product Thinking" },
-  { keys: /\b(newsletter|teardown)\b.*\b3d\b|\b3d\b.*\b(newsletter|teardown)\b/i, to: "/writing/the-teardown", label: `${newsletter.name} in 3D` },
-  { keys: /\bnewsletter\b|\bteardown\b/i, to: "/about#writing-h", label: newsletter.name, also: { label: "See it in 3D", to: "/writing/the-teardown", action: true } },
+  { keys: /\b(newsletter|teardown)\b.*\b3d\b|\b3d\b.*\b(newsletter|teardown)\b/i, to: "/writing/the-teardown/3d", label: `${newsletter.name} in 3D` },
+  { keys: /\bnewsletter\b|\bteardown\b/i, to: "/writing/the-teardown", label: newsletter.name, also: { label: "See it in 3D", to: "/writing/the-teardown/3d", action: true } },
 ];
 const NAV_VERB = /\b(open|go to|goto|take me|show me|navigate|le chalo|le chaliye|kholo|khol do|dikhao|dikhaiye)\b|खोलो|दिखाओ|ले चलो/i;
 
@@ -173,8 +173,8 @@ function intent(q: string, r: Reply): GuideReply | null {
 
   // where to see the work
   if (/\b(where can i (see|find)|see his work|show (me )?(his )?work)\b|kaam (kahan|dikhao)|काम कहाँ/i.test(q))
-    return reply(r, "answer", L(`Start with "Explore my work" for every project as a chapter, or Recruiter Mode for the one-page overview. The 90 research case studies are in the Research library.`, `"Explore my work" mein har project hai, aur Recruiter Mode mein ek page ka overview. 90 case studies Research library mein hain.`, `"Explore my work" में हर प्रोजेक्ट है, और Recruiter Mode में एक पेज का ओवरव्यू।`, r),
-      [{ label: "Explore my work", to: "/projects" }, { label: "Recruiter Mode", to: "/recruiter" }, { label: "Research", to: "/research" }]);
+    return reply(r, "answer", L(`Start with "Explore my work" for every project as a chapter, or Recruiter Mode for the one-page overview. The 90 research case studies are on the Case studies page.`, `"Explore my work" mein har project hai, aur Recruiter Mode mein ek page ka overview. 90 case studies Case studies page mein hain.`, `"Explore my work" में हर प्रोजेक्ट है, और Recruiter Mode में एक पेज का ओवरव्यू।`, r),
+      [{ label: "Explore my work", to: "/projects" }, { label: "Recruiter Mode", to: "/recruiter" }, { label: "Case studies", to: "/case-studies" }]);
 
   // newsletter
   if (/\b(newsletter|teardown|write|writing|linkedin posts?)\b/i.test(q))

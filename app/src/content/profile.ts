@@ -55,10 +55,11 @@ export const profile = {
   /** Replaceable portrait. Set src to a new file (and update provenance) to swap
    *  in an original photograph; set src to null to show the brand mark instead. */
   portrait: {
-    src: "/media/portrait/gaurav-portrait.webp" as string | null,
-    alt: "Gaurav Singh",
-    provenance: "Gaurav.OS avatar artwork supplied by Gaurav (November 2026), cropped to the head and shoulders. Source: brand/portrait/gaurav-os-avatar-source.webp.",
-    width: 512, height: 512,
+    src: "/photo/gaurav-photo-480.webp" as string | null,
+    srcLarge: "/photo/gaurav-photo-960.webp",
+    alt: "Photo of Gaurav Singh",
+    provenance: "Photo supplied by Gaurav (25 Dec 2026) for the site. Resized only (it was already square); face and body unchanged.",
+    width: 480, height: 480,
   },
 } as const;
 

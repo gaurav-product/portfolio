@@ -12,6 +12,8 @@ import { cx } from "~/components/ui";
 import { track } from "~/lib/analytics";
 import { sentenceLabel } from "~/lib/label";
 import { ROLE_VIEWS, lensById, lensScore } from "~/content/lenses";
+import { careconnectTestTotal } from "~/content/test-counts";
+const careconnectTotalShort = `${careconnectTestTotal} automated tests, all passing`;
 
 /** "OPEN SOURCE · v0.1.0 · NOT MEDICALLY VALIDATED" -> "Open source · v0.1.0 · Not medically validated" */
 export const statusText = sentenceLabel;
@@ -136,7 +138,7 @@ export function PremiumHero() {
         <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-16 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-10 lg:py-24">
           <div className="lg:col-span-5">
             <h2 id="hero-product" className="text-section">Then it became a product.</h2>
-            <p className="mt-4 max-w-[46ch] text-lg text-muted">CareConnect: a working MVP with demo data. 65 tests and 30 end-to-end journeys. No users yet.</p>
+            <p className="mt-4 max-w-[46ch] text-lg text-muted">CareConnect: a working MVP with demo data. {careconnectTotalShort}. No users yet.</p>
             <Link to="/projects/careconnect" className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 text-sm font-semibold text-green-ink transition-[opacity,translate] duration-[120ms] hover:opacity-90 active:translate-y-px">See CareConnect</Link>
           </div>
           <div className="lg:col-span-7" data-hero-screen>
@@ -168,14 +170,25 @@ export function CaseFile({ p, flip, i = 0 }: { p: Project; flip?: boolean; i?: n
         </h3>
         <p className="mt-2 text-lg text-muted">{p.subtitle}</p>
         {!fr && <NoShotLine slug={p.slug} />}
+        {/* phones: Result first, Problem and What I did one tap away (nothing removed); wider screens: all three rows */}
         <dl className="mt-6 divide-y divide-line-soft border-y border-line-soft">
           {ROWS.map(([label, k]) => (
-            <div key={k} className="grid gap-1 py-4 sm:grid-cols-[7.5rem_1fr] sm:gap-6">
+            <div key={k} className={cx("grid gap-1 py-3 sm:grid-cols-[7.5rem_1fr] sm:gap-6 sm:py-4", k !== "result" && "max-sm:hidden")}>
               <dt className="mono-label pt-1 text-muted">{label}</dt>
               <dd className="text-sm leading-relaxed text-ink-soft">{p.brief![k]}</dd>
             </div>
           ))}
         </dl>
+        <details className="group mt-3 sm:hidden" data-testid="case-file-more">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
+            Problem and what I did <Icon name="down" size={16} className="transition-transform group-open:rotate-180" />
+          </summary>
+          <dl className="mt-1 grid gap-3">
+            {ROWS.filter(([, k]) => k !== "result").map(([label, k]) => (
+              <div key={k}><dt className="mono-label text-muted">{label}</dt><dd className="mt-1 text-sm leading-relaxed text-ink-soft">{p.brief![k]}</dd></div>
+            ))}
+          </dl>
+        </details>
         <Link to={to} className="link-draw mt-6 inline-flex items-center gap-2 text-sm font-semibold text-ink">Read the case study<span className="sr-only">: {p.name}</span> <Icon name="arrow" size={16} /></Link>
       </div>
     </article>
@@ -193,7 +206,7 @@ const LEAD: Record<ProjectGroup, string[]> = {
   tools: ["gaurav-os"], writing: ["90-day-case-studies"],
 };
 const isProject = (w: Item): w is Project & { group: ProjectGroup } => "kind" in w;
-const hrefOf = (w: Item) => (isProject(w) ? (w.slug === "90-day-case-studies" ? "/research" : `/projects/${w.slug}`) : w.href);
+const hrefOf = (w: Item) => (isProject(w) ? (w.slug === "90-day-case-studies" ? "/case-studies" : `/projects/${w.slug}`) : w.href);
 const metaLine = (w: Item) => (isProject(w) && w.workLine) || `${statusText(w.status)} · ${w.period}`;
 const sub = (w: Item) => (isProject(w) ? w.subtitle : w.oneLine.split(". ")[0] + ".");
 

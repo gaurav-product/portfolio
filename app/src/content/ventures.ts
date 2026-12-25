@@ -6,7 +6,7 @@ export interface Venture {
   slug: string;
   name: string;
   category: string;
-  status: "Concept in development";
+  status: "Concept, not built";
   vision: string;
   problem: string[];
   solution: string;
@@ -27,7 +27,7 @@ export const ventures: Venture[] = [
     slug: "interview-radar",
     name: "Interview Radar",
     category: "HRTech / JobTech",
-    status: "Concept in development",
+    status: "Concept, not built",
     vision: "Never miss an interview opportunity happening around you.",
     problem: [
       "Job seekers often do not know which companies nearby are organising walk-in interviews, when they are happening or how to apply.",
@@ -60,7 +60,7 @@ export const ventures: Venture[] = [
     slug: "repass",
     name: "Repass",
     category: "Consumer Marketplace / Recommerce",
-    status: "Concept in development",
+    status: "Concept, not built",
     vision: "Your Booking, Someone Else's Plan.",
     problem: [
       "A person buys a movie, concert, sports or experience booking and later cannot attend.",

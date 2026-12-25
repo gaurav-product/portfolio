@@ -47,7 +47,8 @@ export function buildKnowledgePack(): string {
   Object.entries(tools).forEach(([k, v]) => out.push(`- ${k}: ${v.join(", ")}`));
   out.push("", "## Newsletter", `${newsletter.name}: ${newsletter.cadence} on ${newsletter.platform} — ${newsletter.tagline}. ${newsletter.subscribers} subscribers, ${newsletter.snapshot.editions} editions, +${newsletter.snapshot.newLast7Days} subscribers in the 7 days before ${newsletter.snapshot.asOf} (${newsletter.snapshot.verification.toLowerCase()} snapshot from his LinkedIn newsletter page; not live data).`);
 
-  out.push(`Latest edition: ${newsletter.snapshot.latestPublished}, on ${newsletter.snapshot.latestTopic} (its exact title was not given).`);
+  out.push(`Latest edition: "${newsletter.snapshot.latest.title}", published ${newsletter.snapshot.latest.date}: ${newsletter.snapshot.latest.url}`);
+  out.push(`Three editions to start with: ${newsletter.startHere.map((e) => `"${e.title}" (${e.about.replace(/\.$/, "")})`).join("; ")}.`);
   out.push("", `## Recruiter answers (confirmed by ${profile.name}, 25 Dec 2026)`,
     `- Joining: ${recruiterFacts.join}.`,
     `- Based in ${recruiterFacts.base}. ${recruiterFacts.relocation}. ${recruiterFacts.remote}. No other city has been named: for any other city, ask him by email.`,
@@ -70,7 +71,7 @@ export function buildKnowledgePack(): string {
   for (const e of kb) out.push(`Q: ${e.q}`, `A: ${blocksToText(e.answer)}`, `Links: ${e.links.map((l) => `${l.label} (${l.to})`).join("; ")}`, "");
 
   out.push("## Not in the portfolio (always refuse)", NO_EVIDENCE_TERMS.join(", "));
-  out.push("", "## Site pages", "/, /about, /experience, /projects, /case-studies, /product-thinking, /research, /ai-lab, /skills, /explore, /universe (the Gaurav.OS solar system: one planet per project, and the Earth holding the 90 case studies — /universe?at=earth), /worlds (3D worlds of the 7 projects), /writing/the-teardown (newsletter in 3D), /ventures, /recruiter, /contact, /cv");
+  out.push("", "## Site pages", "/, /about, /experience, /projects, /case-studies (my case studies and company teardowns), /product-thinking, /ai-lab, /skills, /explore, /universe (the Gaurav.OS solar system: one planet per project, and the Earth holding the 90 case studies — /universe?at=earth), /worlds (3D worlds of the 7 projects), /writing/the-teardown (the newsletter: latest edition and three to start with), /writing/the-teardown/3d (newsletter in 3D), /ventures, /recruiter, /contact, /cv");
   return out.join("\n");
 }
 

@@ -59,8 +59,10 @@ export const NUDGES = [
 ];
 
 const READABLE = "a,button,input,select,textarea,label,p,li,dt,dd,h1,h2,h3,h4,h5,h6,figcaption,img,td,th,summary";
-/** True when a link, control or text sits under any of nine points of Oz's box (Oz's own subtree excluded). */
-function readableUnder(box: DOMRect, self: HTMLElement | null) {
+/** True when a link, control or text sits under any of nine points of Oz's box (Oz's own subtree excluded).
+ *  Some environments (older browsers, jsdom in tests) have no elementsFromPoint: then nothing is found and Oz stays put. */
+export function readableUnder(box: DOMRect, self: HTMLElement | null) {
+  if (typeof document === "undefined" || typeof document.elementsFromPoint !== "function") return false;
   for (const fx of [0.15, 0.5, 0.85]) for (const fy of [0.15, 0.5, 0.85]) {
     const x = box.left + box.width * fx, y = box.top + box.height * fy;
     if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
@@ -118,7 +120,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   }, [state]);
 
   // Oz never follows you into the intro film or print; hide on the CV page where the paper sheet is the content
-  const hidden = loc.pathname === "/cv";
+  const hidden = ozHiddenOn(loc.pathname);
 
   /* first-visit hello and one rare nudge — text only, never sound */
   const cinematic = isImmersive(loc.pathname);
@@ -127,13 +129,17 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
      page marks with [data-oz-avoid] — e.g. the homepage introduction — and returns once that content scrolls
      clear. Measured on Oz's layout box, which the slide transform does not move, so it cannot flicker.
      A spot the visitor chose by dragging Oz is respected: it never steps away from where it was put. */
-  const [avoid, setAvoid] = useState(false);
+  // why Oz stepped aside: "scroll" (a phone visitor is scrolling down) or "text" (text or a button is under him)
+  const [aside, setAside] = useState<"" | "scroll" | "text">("");
+  const avoid = aside !== "";
+  const setAvoid = (on: boolean) => setAside(on ? "text" : "");
   const [bubbleBlocked, setBubbleBlocked] = useState(false);
   useEffect(() => {
     if (hidden || open) { setAvoid(false); document.documentElement.dataset.ozChecked = ""; return; }
     const narrow = matchMedia("(max-width: 639px)");
     const LEAD = 160;
     let raf = 0;
+    let lastY = scrollY, goingDown = false;
     const check = () => {
       raf = 0;
       const box = host.current?.getBoundingClientRect();
@@ -146,25 +152,29 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
           return r.width > 0 && r.right > z.left && r.left < z.right && r.bottom > z.top && r.top < z.bottom;
         }));
       }
-      if (!box || !narrow.matches || pos || open) { setAvoid(false); document.documentElement.dataset.ozChecked = ""; return; }
+      if (!box || pos || open) { setAvoid(false); document.documentElement.dataset.ozChecked = ""; return; }
+      // phones: Oz hides while the visitor scrolls down (reading) and returns when they scroll back up
+      if (narrow.matches && goingDown && scrollY > 80) { setAside("scroll"); document.documentElement.dataset.ozChecked = ""; return; }
+      const lead = narrow.matches ? LEAD : 0;
       const marked = Array.from(document.querySelectorAll("[data-oz-avoid]")).some((el) => {
         const r = el.getBoundingClientRect();
         // LEAD: step aside slightly before content scrolls under Oz, so its 300 ms fade is done when it arrives
-        return r.width > 0 && r.right > box.left && r.left < box.right && r.bottom > box.top - LEAD && r.top < box.bottom + LEAD;
+        return r.width > 0 && r.right > box.left && r.left < box.right && r.bottom > box.top - lead && r.top < box.bottom + lead;
       });
-      // any text or link under Oz's resting spot also sends it aside: on a phone Oz never covers content
+      // at every size, any text, link or button under Oz's resting spot sends it aside: Oz never covers content
       const hit = marked || readableUnder(box, host.current);
       setAvoid(hit);
       document.documentElement.dataset.ozChecked = ""; // until this first check, CSS keeps Oz hidden on narrow screens (no flash over the intro)
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(check); };
+    const onScroll = () => { const y = scrollY; if (Math.abs(y - lastY) > 4) { goingDown = y > lastY; lastY = y; } schedule(); };
     schedule();
     const late = setTimeout(schedule, 400); // the new page's content may mount just after the route change
-    addEventListener("scroll", schedule, { passive: true }); addEventListener("resize", schedule);
+    addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", schedule);
     // content that opens without a scroll (e.g. the 3D city's district panel) also needs a re-check
     const mo = new MutationObserver(schedule); mo.observe(document.body, { childList: true, subtree: true });
     narrow.addEventListener("change", schedule);
-    return () => { mo.disconnect(); cancelAnimationFrame(raf); clearTimeout(late); removeEventListener("scroll", schedule); removeEventListener("resize", schedule); narrow.removeEventListener("change", schedule); };
+    return () => { mo.disconnect(); cancelAnimationFrame(raf); clearTimeout(late); removeEventListener("scroll", onScroll); removeEventListener("resize", schedule); narrow.removeEventListener("change", schedule); };
   }, [hidden, open, loc.pathname, pos]);
   useEffect(() => {
     if (open || docked || hidden || cinematic || avoid) return; // never talk over the cinematic universe, or while stepped aside
@@ -280,7 +290,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
       {children}
       {/* on a phone, Oz opens from the header button (Header.tsx), so nothing floats over the text */}
       {!hidden && !docked && <div ref={host} className="oz-root fixed z-[45] print:hidden" style={{ right: `calc(16px + ${off.x}px)`, bottom: `calc(16px + ${off.y}px + env(safe-area-inset-bottom, 0px))` }} data-testid="oz"
-        data-stepped-aside={avoid ? "" : undefined} inert={avoid || undefined}>
+        data-stepped-aside={avoid ? "" : undefined} data-aside-reason={aside || undefined} inert={avoid || undefined}>
         {bubble && !open && !avoid && !bubbleBlocked && (
           <div role="status" className={`oz-bubble absolute bottom-[86px] w-max max-w-[240px] rounded-2xl rounded-br-sm border border-green/40 bg-surface px-3.5 py-2.5 text-sm text-ink shadow-[0_12px_40px_-10px_rgb(0_0_0/.8)] ${onLeft ? "left-0 rounded-bl-sm rounded-br-2xl" : "right-0"}`}>
             {bubble}
@@ -307,4 +317,10 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
 function clamp(p: { x: number; y: number }) {
   if (typeof window === "undefined") return p;
   return { x: Math.max(0, Math.min(window.innerWidth - 100, p.x)), y: Math.max(0, Math.min(window.innerHeight - 110, p.y)) };
+}
+
+/** Oz hides on the CV, where the paper sheet is the content. GitHub Pages serves it at /cv/, so a trailing slash
+ *  must count too, or the browser disagrees with the prerendered page (React error #418). */
+export function ozHiddenOn(pathname: string) {
+  return pathname.replace(/\/+$/, "") === "/cv";
 }

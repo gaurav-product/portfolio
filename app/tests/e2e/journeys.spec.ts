@@ -21,6 +21,7 @@ test("J1 home → try my products → featured project → case study → next �
   await expect(page.getByRole("heading", { level: 1, name: "CareConnect" })).toBeVisible();
   // the first screen answers problem, role, key decision and result before any scrolling
   for (const label of ["Problem", "My role", "Key decision", "Result"]) await expect(page.getByTestId("project-brief")).toContainText(label);
+  await page.getByTestId("case-more").locator(":scope > summary").click(); // the case study after its first section is folded
   await expect(page.getByRole("heading", { name: "Key decisions and trade-offs" })).toBeVisible();
   await page.getByRole("link", { name: /Next project/ }).click();
   await expect(page).toHaveURL(/\/projects\/[a-z0-9-]+$/);
@@ -125,7 +126,7 @@ test("J6 PRD builder → enter details → export Markdown", async ({ page }) =>
 });
 
 test("J7 research → filter → article → back to library", async ({ page }) => {
-  await page.goto("/research");
+  await page.goto("/case-studies");
   await page.getByRole("group", { name: "Category" }).getByRole("button", { name: /^Healthcare/ }).click(); // category chips (was a dropdown)
   await expect(page.getByRole("status").filter({ hasText: /of 90 studies/ })).toContainText("24 of 90");
   await page.getByLabel("Evidence level").selectOption("VERIFIED");
@@ -133,8 +134,8 @@ test("J7 research → filter → article → back to library", async ({ page }) 
   await page.locator('a[href^="/research/"]').first().click();
   await expect(page.getByTestId("study-text")).not.toBeEmpty();
   await expect(page.getByRole("link", { name: "View source on GitHub" })).toHaveAttribute("href", /^https:\/\/github\.com\/gaurav-product\/product-management-case-studies\/blob\/[0-9a-f]{40}\//);
-  await page.getByRole("link", { name: "Research library" }).click();
-  await expect(page).toHaveURL(/\/research$/);
+  await page.getByRole("link", { name: "All case studies" }).click();
+  await expect(page).toHaveURL(/\/case-studies$/);
 });
 
 test("J8 Ask Gaurav → Oz gives a checked answer, refuses an unsupported ask, asks for a question", async ({ page }) => {
@@ -216,4 +217,123 @@ test("J11 product orbit — select and arrow-key through domains", async ({ page
   await page.keyboard.press("ArrowRight");
   await expect(tabs.getByRole("tab", { name: "HEALTHCARE" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#orbit-panel")).toContainText("trust, safety");
+});
+
+test("merged pages: /research and /now move on, keeping filters; every study keeps its address", async ({ page }) => {
+  await page.goto("/research?category=Fintech");
+  await expect(page).toHaveURL(/\/case-studies\?category=Fintech$/);
+  await expect(page.getByTestId("research-categories").getByRole("button", { name: /^Fintech/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("own-case-studies")).toBeVisible();
+  await page.goto("/now");
+  await expect(page).toHaveURL(/\/about#now$/);
+  await expect(page.getByTestId("about-now")).toBeVisible();
+  const r = await page.goto("/research/12");
+  expect(r?.status()).toBe(200);
+  await expect(page.getByTestId("study-text")).not.toBeEmpty();
+  const nav = await page.getByRole("navigation", { name: /main|primary/i }).first().getByRole("link").allTextContents();
+  expect(nav.join("|")).not.toMatch(/\bNow\b/);
+});
+
+test("footer: one Playground link holds the 3D pages; Lab Notes drafts are out of the menus", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.getByRole("navigation", { name: "Footer" });
+  await expect(footer.getByRole("link", { name: "Playground" })).toBeVisible();
+  await expect(footer.getByRole("link", { name: /Lab Notes|Explore in 3D/ })).toHaveCount(0);
+  await footer.getByRole("link", { name: "Playground" }).click();
+  await expect(page).toHaveURL(/\/playground$/);
+  const list = page.getByTestId("playground-list");
+  for (const href of ["/universe", "/worlds", "/explore", "/tour"]) await expect(list.locator(`a[href$="${href}"]`)).toHaveCount(1);
+  await expect(page.locator('a[href*="/districts/"]')).toHaveCount(6);
+  await page.goto("/lab-notes");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expect(page.getByText("Draft", { exact: false }).first()).toBeVisible();
+});
+
+test("Product Thinking: the three best tools first, each with the question it answers; Contact shows the location", async ({ page }) => {
+  await page.goto("/product-thinking");
+  const top = page.getByTestId("top-tools").getByRole("link");
+  await expect(top).toHaveCount(3);
+  for (const l of await top.all()) await expect(l).toContainText("?");
+  const t = (await page.getByTestId("top-tools").boundingBox())!, loop = (await page.locator("#s-loop").boundingBox())!;
+  expect(t.y).toBeLessThan(loop.y);
+  await expect(page.getByTestId("more-tools").getByRole("link")).toHaveCount(4);
+  await page.goto("/contact");
+  await expect(page.getByTestId("contact-location")).toContainText("New Delhi");
+});
+
+test("Home work pieces on phones: Result shows, Problem and What I did are one tap away", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 1280) >= 640, "phone layout only");
+  await page.goto("/?nointro");
+  const card = page.getByTestId("featured-card").first();
+  await expect(card.getByText("Result", { exact: true }).first()).toBeVisible();
+  const more = card.getByTestId("case-file-more");
+  await more.locator("summary").click();
+  await expect(more.getByText("Problem", { exact: true })).toBeVisible();
+});
+
+test("The Teardown page: count with its date, latest edition, three to start with, Subscribe, and the 3D link", async ({ page }) => {
+  await page.goto("/writing/the-teardown");
+  await expect(page.getByTestId("teardown-count")).toContainText("852 subscribers and 15 editions, on 25 Dec 2026");
+  const latest = page.getByTestId("teardown-latest").getByRole("link");
+  await expect(latest).toContainText("1% of What? The Problem With ChatGPT's New Shared Limit");
+  await expect(latest).toContainText("21 Dec 2026");
+  await expect(latest).toHaveAttribute("href", "https://www.linkedin.com/pulse/1-what-problem-chatgpts-new-shared-limit-gaurav-singh-w8guc/");
+  await expect(page.getByTestId("teardown-start").getByRole("link")).toHaveCount(3);
+  await expect(page.getByRole("link", { name: /Subscribe/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "See the workshop in 3D" })).toHaveAttribute("href", "/writing/the-teardown/3d");
+  await expect(page.locator("body")).not.toContainText("about 22 Dec");
+});
+
+test("About: five-part story on one line, Gaurav's photo, folded detail opens from a link", async ({ page }) => {
+  await page.goto("/about");
+  await expect(page.getByTestId("story-stop")).toHaveCount(5);
+  await expect(page.getByTestId("about-story")).toContainText("I can join immediately.");
+  await expect(page.getByTestId("about-photo")).toHaveAttribute("alt", "Photo of Gaurav Singh");
+  expect(await page.getByTestId("about-photo").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  await page.goto("/about#certifications");
+  await expect(page.locator("#certifications")).toBeVisible();
+});
+
+test("AI Lab: What failed comes second, with sources; older detail behind See more", async ({ page }) => {
+  await page.goto("/ai-lab");
+  const failed = page.getByTestId("ai-failed");
+  await expect(failed.getByRole("heading", { name: "What failed, and what I changed" })).toBeVisible();
+  await expect(page.getByTestId("ai-failure")).toHaveCount(3);
+  await expect(failed).toContainText("37 of 42");
+  await expect(failed).toContainText("No doctor has reviewed GharGyaan or SehatBench.");
+  const built = (await page.locator("section[aria-labelledby=gg]").boundingBox())!, f = (await failed.boundingBox())!;
+  expect(built.y).toBeLessThan(f.y);
+  await expect(page.getByText("Disclose the misses")).toHaveCount(0);
+  await expect(page.getByTestId("ai-more")).not.toHaveAttribute("open", "");
+});
+
+test("Recruiter: joining, three proofs, and Make this page about your job", async ({ page }) => {
+  await page.goto("/recruiter");
+  await expect(page.getByTestId("recruiter-joining")).toContainText("Can join immediately");
+  await expect(page.getByRole("link", { name: "Make this page about your job" })).toHaveAttribute("href", "/fit");
+  await expect(page.locator("section[aria-labelledby=proj-h] > ol > li")).toHaveCount(3);
+});
+
+test("Product Thinking: one challenge open, the rest behind See more; principles as a thin list, none dropped", async ({ page }) => {
+  await page.goto("/product-thinking");
+  const more = page.getByTestId("more-challenges");
+  await expect(more).not.toHaveAttribute("open", "");
+  await expect(page.locator("#s-challenges article")).toHaveCount(3); // all three are on the page
+  await more.locator(":scope > summary").click();
+  await expect(more.locator("article").first()).toBeVisible();
+  await expect(page.getByTestId("principles").locator("li")).toHaveCount(7);
+});
+
+test("Project page: first section and evidence open, the rest folded; a section link opens the fold", async ({ page, isMobile }) => {
+  await page.goto("/projects/careconnect");
+  const more = page.getByTestId("case-more");
+  await expect(more).not.toHaveAttribute("open", "");
+  await expect(page.getByTestId("evidence-panel")).toBeVisible();
+  const second = await more.locator("section").first().getAttribute("id");
+  if (isMobile) await page.getByRole("navigation", { name: "Case study sections" }).locator("summary").click();
+  await page.getByRole("navigation", { name: "Case study sections" }).locator(`a[href="#${second}"]`).filter({ visible: true }).click();
+  await expect(more).toHaveAttribute("open", "");
+  await expect(page.locator(`#${second}`)).toBeInViewport();
+  await page.goto(`/projects/careconnect#${second}`);
+  await expect(page.locator(`#${second}`)).toBeVisible();
 });

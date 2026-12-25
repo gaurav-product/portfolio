@@ -2,7 +2,7 @@ import { heroArt } from "~/components/CinematicImage";
 import { useState } from "react";
 import { Link } from "react-router";
 import { legacy } from "~/content/data";
-import { TOOLS } from "~/content/nav";
+import { TOOLS, TOP_TOOLS } from "~/content/nav";
 import { PageHero, Container, SectionHeader, cx } from "~/components/ui";
 import { Icon } from "~/components/Icon";
 import { ProductOrbit } from "~/components/ProductOrbit";
@@ -12,7 +12,7 @@ import { track } from "~/lib/analytics";
 
 export const meta = () => seo("Product Thinking", "The operating loop, principles, product challenges with reasoning revealed after you answer, and seven working PM tools.", "/product-thinking");
 
-const SECTIONS: [string, string][] = [["s-loop", "Operating loop"], ["s-orbit", "Product Orbit"], ["s-tools", "Working tools"], ["s-challenges", "Challenges"], ["s-principles", "Principles"]];
+const SECTIONS: [string, string][] = [["s-tools", "Working tools"], ["s-loop", "Operating loop"], ["s-orbit", "Product Orbit"], ["s-challenges", "Challenges"], ["s-principles", "Principles"]];
 
 export default function ProductThinking() {
   return (
@@ -23,14 +23,36 @@ export default function ProductThinking() {
       <nav aria-label="On this page" className="sticky top-[72px] z-20 border-y border-line-soft bg-bg/85 backdrop-blur-md" data-testid="pt-nav">
         <Container wide>
           <ol className="-mx-4 flex gap-1 overflow-x-auto px-4 py-2 text-sm sm:mx-0 sm:px-0">
-            {SECTIONS.map(([id, label], n) => (
+            {SECTIONS.map(([id, label]) => (
               <li key={id} className="shrink-0"><a href={`#${id}`} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3.5 text-muted hover:bg-raise hover:text-ink">
-                <span className="tabular-nums text-sm text-green">{String(n + 1).padStart(2, "0")}</span>{label}</a></li>
+{label}</a></li>
             ))}
           </ol>
         </Container>
       </nav>
       <Container wide className="grid gap-20 py-14">
+        <section aria-labelledby="tools" id="s-tools" className="scroll-mt-32">
+          <SectionHeader id="tools" eyebrow="Interactive tools" title="Working PM tools" intro="They calculate for real and keep your entries in this browser tab only. Nothing is sent anywhere." />
+          <ul className="grid gap-4 md:grid-cols-3" data-testid="top-tools">
+            {TOP_TOOLS.map((slug) => TOOLS.find((t) => t.slug === slug)!).map((t) => (
+              <li key={t.slug}><Link to={`/product-thinking/${t.slug}`} onClick={() => track("tool_used", { tool: t.slug })} className="card card-link flex h-full flex-col p-6">
+                <span className="text-xl font-semibold">{t.name}</span>
+                <span className="mt-2 text-ink-soft">{t.question}</span>
+                <span className="mt-2 text-sm text-muted">{t.blurb}</span>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-ink">Open the {t.name} <Icon name="arrow" size={16} /></span>
+              </Link></li>
+            ))}
+          </ul>
+          <h3 className="mt-10 text-lg font-semibold">More tools</h3>
+          <ul className="mt-3 divide-y divide-line border-y border-line" data-testid="more-tools">
+            {TOOLS.filter((t) => !(TOP_TOOLS as readonly string[]).includes(t.slug)).map((t) => (
+              <li key={t.slug}><Link to={`/product-thinking/${t.slug}`} onClick={() => track("tool_used", { tool: t.slug })} className="grid gap-1 py-3 sm:grid-cols-[13rem_1fr] sm:gap-6">
+                <span className="font-medium text-ink underline-offset-4 hover:underline">{t.name}</span><span className="text-muted">{t.question}</span>
+              </Link></li>
+            ))}
+          </ul>
+        </section>
+
         <section aria-labelledby="loop" id="s-loop" className="scroll-mt-32">
           <SectionHeader id="loop" eyebrow="Operating loop" title="Eight stages, each backed by real work" />
           {/* the ring is the diagram: it lights up the stage being read (the old static picture never changed) */}
@@ -42,29 +64,33 @@ export default function ProductThinking() {
           <ProductOrbit />
         </section>
 
-        <section aria-labelledby="tools" id="s-tools" className="scroll-mt-32">
-          <SectionHeader id="tools" eyebrow="Interactive tools" title="Working PM tools" intro="They calculate for real and keep your entries in this browser tab only — nothing is sent anywhere." />
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {TOOLS.map((t) => (
-              <li key={t.slug}><Link to={`/product-thinking/${t.slug}`} onClick={() => track("tool_used", { tool: t.slug })} className="card card-link flex h-full flex-col p-5">
-                <span className="font-display text-lg font-bold">{t.name}</span>
-                <span className="mt-2 text-sm text-muted">{t.blurb}</span>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-medium text-green">Open <Icon name="arrow" size={16} /></span>
-              </Link></li>
-            ))}
-          </ul>
-        </section>
 
         <section aria-labelledby="challenges" id="s-challenges" className="scroll-mt-32">
           <SectionHeader id="challenges" eyebrow="Challenge Gaurav" title="Commit to an answer, then see the reasoning" intro="Three real product scenarios. The approach is drawn from documented work — no answer is graded as right or wrong." />
-          <div className="grid gap-6">{legacy.challenges.map((c) => <Challenge key={c.id} c={c} />)}</div>
+          <div className="grid gap-6">
+            <Challenge c={legacy.challenges[0]} />
+            {legacy.challenges.length > 1 && (
+              <details className="group" data-testid="more-challenges">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line px-5 text-sm font-medium hover:border-ink [&::-webkit-details-marker]:hidden">
+                  See {legacy.challenges.length - 1} more challenges <Icon name="down" size={16} className="transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="mt-6 grid gap-6">{legacy.challenges.slice(1).map((c) => <Challenge key={c.id} c={c} />)}</div>
+              </details>
+            )}
+          </div>
         </section>
 
         <section aria-labelledby="principles" id="s-principles" className="scroll-mt-32">
           <SectionHeader id="principles" eyebrow="Principles" title="Seven product principles" />
-          <ol className="grid gap-3 md:grid-cols-2">
-            {legacy.principles.map(([t, d], i) => <li key={t} className="card p-5"><span className="tabular-nums text-sm text-green">{String(i + 1).padStart(2, "0")}</span><h3 className="mt-1 text-lg font-bold">{t}</h3><p className="mt-1 text-ink-soft">{d}</p></li>)}
-          </ol>
+          {/* principles, not steps: no numbers */}
+          <ul className="divide-y divide-line border-y border-line" data-testid="principles">
+            {legacy.principles.map(([t, d]) => (
+              <li key={t} className="grid gap-1 py-4 sm:grid-cols-[16rem_1fr] sm:gap-6">
+                <h3 className="font-semibold">{t}</h3>
+                <p className="text-ink-soft">{d}</p>
+              </li>
+            ))}
+          </ul>
         </section>
       </Container>
     </>

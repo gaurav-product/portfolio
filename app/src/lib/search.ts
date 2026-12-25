@@ -1,7 +1,6 @@
 import { projects } from "~/content/projects";
 import { experience, education, certifications } from "~/content/experience";
 import { capabilities } from "~/content/capabilities";
-import { legacy } from "~/content/data";
 import { corpus } from "~/content/corpus";
 import { TOOLS } from "~/content/nav";
 import { norm, stripHtml, tokens } from "./text";
@@ -16,12 +15,12 @@ const blockText = (b: Block): string =>
   "kv" in b ? b.kv.flat().join(" ") : "table" in b ? [...b.table.head, ...b.table.rows.flat()].join(" ") : "quote" in b ? b.quote : "";
 
 const PAGES: Doc[] = [
-  ["/", "Home", "Gaurav.OS overview"], ["/about", "About", "background education certifications writing"],
-  ["/recruiter", "Recruiter Mode", "30-second overview CV skills experience"], ["/explore", "Explore Mode", "3D districts city map"], ["/universe", "Solar system in 3D", "3D solar system planets projects earth globe product universe research 90 case studies map"], ["/worlds", "Project worlds", "3D buildings project worlds universe screenshots"], ["/writing/the-teardown", "The Teardown in 3D", "newsletter writing workshop 3D"], ["/ventures", "Emerging Ventures", "concepts interview radar repass startup ideas"],
-  ["/case-studies", "Case Studies", "in-depth case studies"], ["/product-thinking", "Product Thinking", "operating loop principles challenge tools"],
+  ["/", "Home", "Gaurav.OS overview"], ["/about", "About", "background education certifications writing now currently working on"],
+  ["/recruiter", "Recruiter Mode", "30-second overview CV skills experience"], ["/explore", "Explore Mode", "3D districts city map"], ["/universe", "Solar system in 3D", "3D solar system planets projects earth globe product universe research 90 case studies map"], ["/worlds", "Project worlds", "3D buildings project worlds universe screenshots"], ["/writing/the-teardown", "The Teardown", "newsletter writing latest edition subscribe linkedin"], ["/writing/the-teardown/3d", "The Teardown in 3D", "newsletter writing workshop 3D"], ["/ventures", "Emerging Ventures", "concepts interview radar repass startup ideas"],
+  ["/case-studies", "Case studies", "case studies research library 90 daily studies evidence"], ["/product-thinking", "Product Thinking", "operating loop principles challenge tools"],
   ["/skills", "Skills library", "product management capabilities evidence"], ["/atlas", "Product Atlas", "90 studies constellation evolution filters"],
   ["/ai-lab", "AI Lab", "AI safety evaluation guardrails experiments"], ["/ask", "Ask Gaurav", "questions grounded answers"],
-  ["/contact", "Contact", "email linkedin github cv"], ["/lab-notes", "Lab Notes", "writing drafts"], ["/cv", "CV", "curriculum vitae resume download"],
+  ["/contact", "Contact", "email linkedin github cv"], ["/playground", "Playground", "3D solar system city worlds districts tour fun"], ["/cv", "CV", "curriculum vitae resume download"],
 ].map(([to, title, text]) => ({ id: "page:" + to, type: "Page" as const, title, text, tags: [], to }));
 
 export function buildIndex(): Doc[] {
@@ -35,7 +34,7 @@ export function buildIndex(): Doc[] {
   for (const c of certifications) docs.push({ id: "cert:" + c.issuer, type: "Page", title: `Certifications — ${c.issuer}`, text: c.items.join(" "), tags: ["Certifications"], to: "/about#certifications" });
   for (const c of capabilities) docs.push({ id: "skill:" + c.id, type: "Skill", title: c.name, text: [c.definition, c.why, ...c.evidence.map((e) => e.note)].join(" "), tags: [c.category, c.status], to: `/skills/${c.id}` });
   for (const s of corpus.studies) docs.push({ id: "study:" + s.day, type: "Research", title: `Day ${String(s.day).padStart(2, "0")} — ${s.company}`, text: `${s.title} ${s.summary}`, tags: [s.category, s.evidence_level], to: `/research/${s.day}` });
-  for (const n of legacy.lab_notes) docs.push({ id: "note:" + n.slug, type: "Lab note", title: n.title, text: `${n.excerpt} ${stripHtml(n.content)}`, tags: [n.category, ...n.tags], to: `/lab-notes/${n.slug}` });
+  // Lab Notes stay out of search while every note is an unpublished draft (Stage 3.1)
   for (const t of TOOLS) docs.push({ id: "tool:" + t.slug, type: "Tool", title: t.name, text: t.blurb, tags: ["Product Thinking"], to: `/product-thinking/${t.slug}` });
   return docs;
 }

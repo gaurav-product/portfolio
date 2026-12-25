@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useHydratedSearchParams } from "~/lib/useHydratedSearchParams";
 import { profile, highlights } from "~/content/profile";
-import { experience, education, certifications, writing, tools } from "~/content/experience";
+import { experience, education, certifications, writing, tools, topCertificates, certificationCount } from "~/content/experience";
 import { projects } from "~/content/projects";
 import { capabilities } from "~/content/capabilities";
 import { LENSES } from "~/content/lenses";
@@ -29,12 +29,13 @@ export default function Recruiter() {
           <p className="eyebrow mb-4">Recruiter Mode · 30-second overview</p>
           <h1 className="text-5xl font-bold leading-[1.04] sm:text-6xl">{profile.name}</h1>
           <p className="mt-4 font-display text-xl text-ink">{profile.cvHeadline}</p>
-          <p className="mt-2 text-muted">{profile.location} · {profile.availability}</p>
+          <p className="mt-2 text-muted" data-testid="recruiter-joining">{profile.location} · Can join immediately · {profile.availability}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <ButtonLink to={cv} download="Gaurav-Kumar-Singh-CV.pdf" variant="primary" icon="download" onClick={() => track("cv_downloaded", { from: "recruiter" })}>Download CV</ButtonLink>
           <ButtonLink to={`mailto:${profile.contact.email}`} icon="mail" onClick={() => track("contact_click", { via: "email" })}>Email</ButtonLink>
           <ButtonLink to={profile.contact.linkedin} external icon="linkedin">LinkedIn</ButtonLink>
+          <ButtonLink to="/fit" icon="arrow">Make this page about your job</ButtonLink>
         </div>
       </header>
 
@@ -62,23 +63,26 @@ export default function Recruiter() {
 
       <section aria-labelledby="timeline-h" className="mt-10">
         <h2 id="timeline-h" className="label mb-4">Career timeline (employment, newest first)</h2>
-        <ol className="grid gap-3 lg:grid-cols-3">
+        {/* facts, so a thin-line list (design add-on): period, then role and employer */}
+        <ol className="divide-y divide-line border-y border-line" data-testid="recruiter-timeline">
           {experience.map((r) => (
-            <li key={r.id}><Link to={`/experience/${r.id}`} className="card card-link block h-full p-5">
+            <li key={r.id}><Link to={`/experience/${r.id}`} className="group grid gap-1 py-4 sm:grid-cols-[11rem_1fr] sm:gap-6">
               <span className="label">{r.period}</span>
-              <span className="mt-2 block font-display text-lg font-bold">{r.role}</span>
-              {r.focus && <span className="block text-sm text-ink/85">{r.focus}</span>}
-              <span className="block text-sm text-muted">{r.employer} · {r.location}</span>
-              {detail && <ul className="mt-3 grid gap-1.5 text-sm text-ink-soft">{r.work.map((w) => <li key={w}>· {w}</li>)}</ul>}
+              <span>
+                <span className="block font-display text-lg font-bold underline-offset-4 group-hover:underline">{r.role}</span>
+                {r.focus && <span className="block text-sm text-ink/85">{r.focus}</span>}
+                <span className="block text-sm text-muted">{r.employer} · {r.location}</span>
+                {detail && <ul className="mt-3 grid gap-1.5 text-sm text-ink-soft">{r.work.map((w) => <li key={w}>· {w}</li>)}</ul>}
+              </span>
             </Link></li>
           ))}
         </ol>
       </section>
 
       <section aria-labelledby="proj-h" className="mt-10">
-        <h2 id="proj-h" className="label mb-4">Featured projects — ordered for “{lens.label}”</h2>
+        <h2 id="proj-h" className="label mb-4">Three proofs — ordered for “{lens.label}”</h2>
         <ol className="grid gap-3">
-          {ordered.map((p, i) => (
+          {ordered.slice(0, 3).map((p, i) => (
             <li key={p.slug}><Link to={`/projects/${p.slug}`} className="card card-link grid gap-2 p-5 sm:grid-cols-[32px_1fr_auto] sm:items-center">
               <span className="tabular-nums text-sm text-dim">{String(i + 1).padStart(2, "0")}</span>
               <span><span className="font-medium">{p.name}</span> <span className="text-muted">— {p.subtitle}</span><span className="block text-sm text-dim">{p.kindLabel} · {p.role} · {p.period}</span>{detail && <span className="mt-1 block text-sm text-ink-soft">{p.oneLine}</span>}</span>
@@ -86,6 +90,18 @@ export default function Recruiter() {
             </Link></li>
           ))}
         </ol>
+        <details className="group mt-3" data-testid="recruiter-more-projects">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-ink underline underline-offset-4">See all {ordered.length} projects</summary>
+          <ol className="mt-3 grid gap-3">
+            {ordered.slice(3).map((p, i) => (
+              <li key={p.slug}><Link to={`/projects/${p.slug}`} className="card card-link grid gap-2 p-5 sm:grid-cols-[32px_1fr_auto] sm:items-center">
+                <span className="tabular-nums text-sm text-dim">{String(i + 4).padStart(2, "0")}</span>
+                <span><span className="font-medium">{p.name}</span> <span className="text-muted">— {p.subtitle}</span><span className="block text-sm text-dim">{p.kindLabel} · {p.role} · {p.period}</span>{detail && <span className="mt-1 block text-sm text-ink-soft">{p.oneLine}</span>}</span>
+                <Pill tone={statusTone(p.status)}>{p.status}</Pill>
+              </Link></li>
+            ))}
+          </ol>
+        </details>
       </section>
 
       <div className="mt-8 flex justify-center">
@@ -106,11 +122,17 @@ export default function Recruiter() {
         </div>
       </section>
 
-      <section className="mt-6 grid gap-6 lg:grid-cols-3" aria-label="Education, certifications and writing">
-        <div className="card p-6"><h2 className="label mb-4">Education</h2><ul className="grid gap-3 text-sm">{education.map((e) => <li key={e.id}><span className="font-medium">{e.what}</span><span className="block text-muted">{e.org} · {e.period}</span></li>)}</ul></div>
-        <div className="card p-6"><h2 className="label mb-4">Certifications</h2>{certifications.map((c) => <div key={c.issuer} className="mb-3"><p className="text-xs text-dim">{c.issuer}</p><ul className="mt-1 grid gap-1 text-sm">{c.items.map((i) => <li key={i} className="text-ink-soft">{i}</li>)}</ul></div>)}</div>
-        <div className="card p-6"><h2 className="label mb-4">Research and writing</h2><ul className="grid gap-3 text-sm">{writing.map((w) => <li key={w.title}><span className="font-medium">{w.title}</span><span className="block text-muted">{w.detail}</span></li>)}</ul>
-          <Link to="/research" className="mt-4 inline-block text-sm text-ink underline underline-offset-4">Open the research library</Link></div>
+      <section className="mt-10 grid gap-8 border-t border-line pt-6 lg:grid-cols-3" aria-label="Education, certifications and writing">
+        <div><h2 className="label mb-4">Education</h2><ul className="grid gap-3 text-sm">{education.map((e) => <li key={e.id}><span className="font-medium">{e.what}</span><span className="block text-muted">{e.org} · {e.period}</span></li>)}</ul></div>
+        <div><h2 className="label mb-4">Certifications</h2>
+          {/* two or three useful certificates (master prompt, Stage 3); the rest fold */}
+          <ul className="grid gap-2 text-sm">{topCertificates.slice(0, 3).map((c) => <li key={c.title}><span className="text-ink-soft">{c.title}</span><span className="block text-muted">{c.issuer}{c.date ? ` · ${c.date}` : ""}</span></li>)}</ul>
+          <details className="mt-3"><summary className="cursor-pointer text-sm text-ink underline underline-offset-4">All {certificationCount} certificates</summary>
+            {certifications.map((c) => <div key={c.issuer} className="mt-3"><p className="text-sm text-muted">{c.issuer}</p><ul className="mt-1 grid gap-1 text-sm">{c.items.map((i) => <li key={i} className="text-ink-soft">{i}</li>)}</ul></div>)}
+          </details>
+        </div>
+        <div><h2 className="label mb-4">Research and writing</h2><ul className="grid gap-3 text-sm">{writing.map((w) => <li key={w.title}><span className="font-medium">{w.title}</span><span className="block text-muted">{w.detail}</span></li>)}</ul>
+          <Link to="/case-studies" className="mt-4 inline-block text-sm text-ink underline underline-offset-4">Open the case studies</Link></div>
       </section>
 
       <section aria-labelledby="contact-h" className="card mt-6 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">

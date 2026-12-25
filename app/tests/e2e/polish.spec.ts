@@ -11,7 +11,7 @@ test("the 404 shell has a title and readable content before JavaScript, and no d
   const logs: string[] = [];
   page.on("console", (m) => logs.push(m.text()));
   await page.goto("/no-such-page");
-  await expect(page.getByRole("heading", { name: "This page does not exist." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This sheet isn't in the drawer." })).toBeVisible();
   await expect(page).toHaveTitle(/not found/i);
   expect(logs.filter((l) => l.includes("HydrateFallback"))).toEqual([]);
   const ctx = await browser.newContext({ javaScriptEnabled: false });
@@ -59,6 +59,7 @@ test("a study image deleted at its source is replaced by a plain note, not a bro
 
 test("About: evidence section is labelled by its heading and The Teardown is not listed twice", async ({ page }) => {
   await page.goto("/about");
+  await page.getByTestId("about-more").locator(":scope > summary").click(); // the lower sections are folded under "Show more"
   await expect(page.getByRole("region", { name: "How claims are labelled" })).toBeVisible();
   await expect(page.locator("#writing-h ~ ul li", { hasText: "The Teardown" })).toHaveCount(0);
 });
@@ -73,10 +74,12 @@ test("Project worlds uses the full page width and status pills fit their text", 
   for (const w of widths) expect(w).toBeLessThan(260);
 });
 
-test("case-study template chips are whole-chip links", async ({ page }) => {
+test("Case studies: my product case studies first, then Company teardowns; no 28-part template grid", async ({ page }) => {
   await page.goto("/case-studies");
-  const minH = await page.locator('ul[aria-label^="Template coverage"] a').evaluateAll((a) => Math.min(...a.map((x) => x.getBoundingClientRect().height)));
-  expect(minH).toBeGreaterThanOrEqual(24);
+  const own = (await page.getByTestId("own-case-studies").boundingBox())!, lib = (await page.getByTestId("study-library").boundingBox())!;
+  expect(own.y).toBeLessThan(lib.y);
+  await expect(page.getByRole("heading", { name: "Company teardowns" })).toBeVisible();
+  await expect(page.locator('ul[aria-label^="Template coverage"]')).toHaveCount(0);
 });
 
 test("Contact fits a 320px phone: the long email address wraps instead of widening the page", async ({ browser }) => {

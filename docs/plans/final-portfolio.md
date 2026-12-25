@@ -139,24 +139,77 @@ interaction states (Stage 3 layout work, 3.4). ₹ and the Hindi test words chec
   redirect) · Lab Notes (published notes only, or out of the menus) · Ventures 3,000 ("Concept, not built") ·
   Explore, Universe, Worlds, Districts and Tour behind one footer "Playground" link · Search, 404 and single
   pages in the same parts. No fact is deleted without telling Gaurav.
+  **Progress (25 Dec):** done: Case studies merged (own studies first, then "Company teardowns" with search; the
+  28-part template grid removed; `/research` and `/now` redirect, every study keeps `/research/<day>`); Now in
+  About (`/about#now`); Skills four groups of up to six with proof, "See all skills", no "Not yet" in the main view;
+  Recruiter three certificates; Product Thinking three tools first with the question each answers; Contact location;
+  Lab Notes out of menus and search (all five are unpublished drafts), noindex; Ventures "Concept, not built";
+  `/playground` behind one footer link. About: story in five parts on one drawn line, Gaurav's photo (supplied
+  25 Dec, resized only), older sections under "Show more". AI Lab: "What failed, and what I changed" second, with
+  sources (replaces "Disclose the misses"); evaluation, rules and experiments under "See more". The Teardown page
+  at `/writing/the-teardown` (852 subscribers and 15 editions on 25 Dec 2026, latest edition 21 Dec 2026, three
+  to start with); its 3D workshop at `/writing/the-teardown/3d`. Recruiter: joining line, three proofs, "Make this
+  page about your job". Product Thinking: one challenge open, principles as a thin list. Project pages: first
+  section and Evidence open, the rest under "Read the full case study".
+  Lengths at 390 px, measured to the top of the site footer (goal): Work 6,790 (7,000) · CareConnect 5,531 (6,000;
+  the earlier 4,935 was measured to an inner footer and was wrong: the page was 15,162) · Experience 2,894 (4,000)
+  · Case studies 8,056 (7,000) · Skills 3,482 (5,000) · About 5,664 (5,500) · Recruiter 5,284 (4,000) · Product
+  Thinking 7,171 (6,000) · AI Lab 5,012 (5,500) · The Teardown 1,843 (4,000) · Contact 2,347 (2,500) · Ventures
+  1,639 (3,000). **Open:** Home (11,037; waits for Stage 5 "Try my products", then the new order).
 - [ ] 3.2 The maker's hand on every main page: one crafted detail, a true maker's note (or none), and a closed
   "See how it was made" with two or three real, dated pictures.
-- [ ] 3.3 Oz never covers text or a button; on phones he hides while the visitor scrolls down.
-- [ ] 3.4 **(add-on)** Layout chosen from the content (one strong thing full width; 7/5 for comparisons; thin-line
+  **Blocked on pictures (25 Dec):** the only dated pictures in the repo (docs/stop1, docs/stop2, 24 Dec) show the
+  old title and old names, so they cannot go on the site. Needs real pictures from Gaurav (sketches, notes, early
+  screens without old facts) before "See how it was made" can be built.
+- [x] 3.3 Oz never covers text or a button; on phones he hides while the visitor scrolls down. (At every width he
+  steps aside over text or a button; on phones he hides on scroll-down. Browser tests at 1280 px and phone.)
+- [x] 3.4 **(add-on)** Layout chosen from the content (one strong thing full width; 7/5 for comparisons; thin-line
   lists for facts; numbers only for real steps; at most one row of equal cards per page; no card in a card).
   Real screens in one frame (thin line, 14 px, name bar) cropped to be readable at 390 px, each with a caption
   that says what to notice. Icons at 16/20/24 only where they help. Charts: one green bar with a black edge, the
   rest grey, the finding as title, same facts as text. Tables: numbers right; lists on phones.
-- [ ] 3.5 **(add-on)** Small things: new browser icon (paper sheet, folded corner, one #B7FF35 line; Apple touch
+  Done (25 Dec): a browser check on 13 main pages at 1280 and 390 px finds no card inside a card and at most one
+  row of equal cards per page; the 01/02 markers on AI Lab rules and Product Thinking principles are gone; Recruiter's
+  timeline and education are thin-line lists. Screens, icons, charts and tables were already in this form after Stage 2.
+- [x] 3.5 **(add-on)** Small things: new browser icon (paper sheet, folded corner, one #B7FF35 line; Apple touch
   and maskable icons); one share-card template on paper with a marked line and the real screen; CV in the new
   fonts, one column, black on white, one thin green line, text order checked; A4 print for case studies and the
   job page; 404 "This sheet isn't in the drawer." with search and three links; no white flash between paper and
   black; green text selection; `theme-color` per page; writing rules (sentence case, "Apr 2025 – Feb 2026",
   British-Indian spelling, buttons say what happens, no AI-sounding words).
-- [ ] 3.6 **(add-on)** Report: before/after pictures of five pages, text styles before and after (Home had 28),
+  Done: icons + manifest, paper share cards (`scripts/og-template.mjs`), CV one A4 page in Hanken (the printer
+  refuses a second page), A4 print rules, 404 sheet with search, no white flash, British-Indian spelling in visible
+  text. Green selection and per-page `theme-color` were already in place from Stage 2.
+- [x] 3.6 **(add-on)** Report: before/after pictures of five pages, text styles before and after (Home had 28),
   font KB before and after.
   Before (Stage 1 build, 1280 px, every visible font/size/weight combination): Home 32 styles, 87 KB of fonts;
-  Experience 18, 87 KB; Work 18, 102 KB.
+  Experience 18, 87 KB; Work 18, 102 KB. After: see `docs/stage3/README.md` (pictures, Lighthouse, styles). Firefox
+  and WebKit not checked: the browser download host is blocked here.
+
+### AI and proof (owner's prompt "AI and product, with proof for everything", 25 Dec 2026; wins over this plan where they differ)
+Rule: no proof, no claim. One step at a time, one draft PR each; ask before every merge, publish or deletion.
+- [ ] **Step 1, fix first (on PR #14)**
+  - [x] 1.1 "Note" boxes on project pages readable (text #E9DDBA on cream, about 1.2:1; needs 4.5:1). Done: theme text colour, passes AA on paper and black
+  - [x] 1.2 Oz's first message on AI Lab readable (#DDE5E1 on #E9EEE9). Done: same fix in Oz's bubble and error line
+  - [x] 1.3 CV page: find and fix React error #418 (hydration). Done: Oz hid only at /cv but Pages serves /cv/; ozHiddenOn() + browser test at folder addresses
+  - [x] 1.4 CareConnect test count: run its tests, one true number with its date, kept in one place. Done: 142 (70 + 72), run 25 Dec 2026 on CareConnect 638a4b0; app/src/content/test-counts.ts
+  - [x] 1.5 Home "From research to product": all text readable from the start at 1280 px. Done: borders and the screen picture animate, text never fades
+  - [x] 1.6 SehatBench picture: the "pick the unsafe answer" demo instead of "Rule precision: 0.0%"; true result explained on the project page. Done: new picture and share card; "0.0%" explained on the project page
+  - [x] 1.7 Aaroh: "A wellness guide that explains, and never diagnoses" everywhere (site, CV, Oz). Done: site, CV, Oz, case study; guard test added
+  - [x] 1.8 Automatic accessibility check (axe) on every main page in the browser tests. Done: tests/e2e/a11y.spec.ts, 16 pages at 390 and 1280 px
+- [ ] **Step 2, proof system** (`feat/proof-system`): `content/proof.ts` with four labels (Public proof, On request, My word,
+  Not proven); a quiet proof mark on every claim; `/proof` page with real label counts; build fails on an unproven number;
+  weekly link check; footer line changes (the CV is not proof). Replaces 7.6. Adhyatm Sadhna Kendra title and dates:
+  waiting for the exact words on the experience certificate.
+- [ ] **Step 3, AI page and skills** (`feat/ai-page`): positioning line, one list of target roles, `/ai-lab` becomes "AI"
+  ("How I work with AI": six abilities with proof, five Claude skills, what failed, how I use AI, learning); "What AI did /
+  What I did" on each project and Case studies; claim-checker demo (fixed rules, not AI).
+- [ ] **Step 4, certificates and ProofFlow** (`feat/certificates-proof`): only the owner's `certificates.json`; real names;
+  three groups; seven first; hidden ones hidden (Product School, Pendo, Generative AI Mastermind, Build with Codex); IIT
+  Roorkee programme with picture and ID, no Verify button. ProofFlow replaces ShopLedger ("Participant", never winner).
+- [ ] **Step 5, Try my products** (`feat/demos`): five open demos now, then CareConnect, GharGyaan, Nexus. Same as Stage 5.
+- [ ] **Step 6, Home, CV, Oz, final check** (`feat/ai-release`): new Home order (7,500 px), case studies wording, CV,
+  Oz answers from the proof file; done when every check is green, no axe error, Lighthouse 95+ on Home, AI, Proof, Demos.
 
 ### Stage 5 (section 6): Try my products
 - [ ] 5.1 One demo list (link, cover, steps, status, limits). One change switches a product from screenshots to

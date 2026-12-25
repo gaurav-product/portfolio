@@ -2,17 +2,17 @@ import { useMemo } from "react";
 import { Link } from "react-router";
 import { useHydratedSearchParams } from "~/lib/useHydratedSearchParams";
 import { corpus } from "~/content/corpus";
-import { PageHero, Container, Pill, Empty, evidenceTone, ButtonLink, cx } from "~/components/ui";
+import { Pill, Empty, evidenceTone, ButtonLink, cx } from "~/components/ui";
 import { CAT_COLOR } from "~/content/studyMap";
-import { seo } from "~/lib/meta";
 import { norm } from "~/lib/text";
 
-export const meta = () => seo("Research", `${corpus.counts.written} product case studies with search, filters and evidence levels, read from the public repository.`, "/research");
 const LEVELS = ["VERIFIED", "DOCUMENTED", "SOURCED", "NARRATIVE"];
 const RANGES: [string, number, number][] = [["All days", 1, 90], ["Days 1–30", 1, 30], ["Days 31–60", 31, 60], ["Days 61–90", 61, 90]];
 const PAGE = 24;
 
-export default function Research() {
+/** The 90 daily product case studies: category chips, search, evidence and day filters, 24 at a time.
+ *  Filters live in the address (?category, ?evidence, ?q, ?range), so a filtered list can be shared. */
+export function StudyLibrary({ headingId }: { headingId: string }) {
   const [p, setP] = useHydratedSearchParams();
   const cat = p.get("category") ?? "All", lvl = p.get("evidence") ?? "All", q = p.get("q") ?? "", range = Number(p.get("range") ?? 0), shownCount = Number(p.get("show") ?? PAGE);
   const set = (k: string, v: string) => { const n = new URLSearchParams(p); v && v !== "All" && v !== "0" ? n.set(k, v) : n.delete(k); n.delete("show"); setP(n, { replace: true, preventScrollReset: true }); };
@@ -21,12 +21,10 @@ export default function Research() {
   const list = useMemo(() => corpus.studies.filter((s) => (cat === "All" || s.category === cat) && (lvl === "All" || s.evidence_level === lvl) && s.day >= from && s.day <= to &&
     (!q || norm(`${s.company} ${s.title} ${s.summary}`).includes(norm(q)))), [cat, lvl, q, from, to]);
   return (
-    <>
-      <PageHero scene="research" eyebrow="Research library" title={`${corpus.counts.written} product case studies`}
-        intro={<>Each study comes straight from <a href={corpus.repo} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">the public repository</a>, checked {corpus.audited}. The evidence label shows how much evidence a study carries, not how good it is.</>}>
-        <div className="mt-6 flex flex-wrap gap-3"><ButtonLink to="/universe?at=earth" icon="explore">See all 90 on the 3D Earth</ButtonLink><ButtonLink to="/atlas" icon="arrow">Product Atlas (2D)</ButtonLink></div>
-      </PageHero>
-      <Container wide className="py-10">
+    <section aria-labelledby={headingId} className="py-10" data-testid="study-library">
+      <h2 id={headingId} className="text-2xl font-semibold">Company teardowns</h2>
+      <p className="mt-3 max-w-2xl text-muted">{corpus.counts.written} short case studies of other companies' products, written one a day from Jul to Sep 2026 and published in <a href={corpus.repo} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">the public repository</a>, checked {corpus.audited}. The evidence label shows how much evidence a study carries, not how good it is.</p>
+      <div className="mb-8 mt-5 flex flex-wrap gap-3"><ButtonLink to="/universe?at=earth" icon="explore">See all 90 on the 3D Earth</ButtonLink><ButtonLink to="/atlas" icon="arrow">Product Atlas (2D)</ButtonLink></div>
         {/* categories as colour-coded chips (the colours of the 3D Earth and the Atlas), with counts */}
         <div role="group" aria-label="Category" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" data-testid="research-categories">
           {["All", ...cats].map((c) => (
@@ -49,7 +47,7 @@ export default function Research() {
             <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {list.slice(0, shownCount).map((s) => (
                 <li key={s.day}><Link to={`/research/${s.day}`} data-cursor="open" className="card card-link flex h-full flex-col p-5">
-                  <span className="flex items-center justify-between gap-2"><span className="tabular-nums text-sm text-ink">DAY {String(s.day).padStart(2, "0")}</span><Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill></span>
+                  <span className="flex items-center justify-between gap-2"><span className="tabular-nums text-sm text-ink">Day {String(s.day).padStart(2, "0")}</span><Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill></span>
                   <span className="mt-2 font-display text-lg font-bold">{s.company}</span>
                   <span className="mt-1 line-clamp-2 text-sm text-muted">{s.title}</span>
                   <span className="mt-3 flex flex-wrap gap-1.5 text-xs text-dim"><span>{s.category} (derived)</span>·<span>{s.words.toLocaleString("en-IN")} words</span>·<span>{s.sources} refs</span></span>
@@ -64,7 +62,6 @@ export default function Research() {
             )}
           </>
         )}
-      </Container>
-    </>
+    </section>
   );
 }

@@ -51,6 +51,7 @@ export default function Contact() {
             <ButtonLink to={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" variant="primary" icon="download" onClick={() => track("cv_downloaded", { from: "contact" })}>Download CV (PDF)</ButtonLink>
             <ButtonLink to="/cv" icon="arrow">View CV online</ButtonLink>
           </div>
+          <p className="flex items-center gap-2 text-ink-soft" data-testid="contact-location"><Icon name="pin" size={20} />Based in {profile.location}</p>
           <p className="text-sm text-dim">The public CV omits the phone number. It is shared on request.</p>
         </section>
 

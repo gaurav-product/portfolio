@@ -100,7 +100,7 @@ test("J22 ambient sound is off by default and toggles only on request", async ({
 });
 
 test("J23 About → How I Think: illustration and interactive loop", async ({ page }) => {
-  await page.goto("/about");
+  await page.goto("/about#how-i-think"); // folded under "Show more"; the address opens it
   const sec = page.locator("#how-i-think");
   await expect(sec.locator('[data-cinematic="how-i-think"] img')).toHaveAttribute("alt", /\(Illustration\)$/);
   await expect(sec.getByText("Illustration", { exact: true })).toBeVisible();
@@ -121,7 +121,7 @@ test("J24 Work — seven groups; every piece has a status, and a link or a note 
   const groups = page.locator("#p-work section[aria-labelledby^='g-']");
   await expect(groups).toHaveCount(7);
   // every project page is reachable from Work
-  for (const p of projects) await expect(page.locator(p.slug === "90-day-case-studies" ? `#p-work a[href$="/research"]` : `#p-work a[href$="/projects/${p.slug}"]`).first()).toBeAttached();
+  for (const p of projects) await expect(page.locator(p.slug === "90-day-case-studies" ? `#p-work a[href$="/case-studies"]` : `#p-work a[href$="/projects/${p.slug}"]`).first()).toBeAttached();
   // group filter (Flip-animated), kept in the URL and restored by All
   await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /Competitions and challenges/ }).click();
   await expect(page).toHaveURL(/group=challenges/);
