@@ -20,7 +20,7 @@ const PAGES: Doc[] = [
   ["/case-studies", "Case studies", "case studies research library 90 daily studies evidence"], ["/product-thinking", "Product Thinking", "operating loop principles challenge tools"],
   ["/skills", "Skills library", "product management capabilities evidence"], ["/atlas", "Product Atlas", "90 studies constellation evolution filters"],
   ["/ai-lab", "AI Lab", "AI safety evaluation guardrails experiments"], ["/ask", "Ask Gaurav", "questions grounded answers"],
-  ["/contact", "Contact", "email linkedin github cv"], ["/playground", "Playground", "3D solar system city worlds districts tour fun"], ["/cv", "CV", "curriculum vitae resume download"],
+  ["/contact", "Contact", "email linkedin github cv"], ["/playground", "Playground", "3D solar system city worlds districts tour fun"], ["/cv", "CV", "curriculum vitae resume download"], ["/proof", "Proof", "every claim evidence label public on request my word not proven"],
 ].map(([to, title, text]) => ({ id: "page:" + to, type: "Page" as const, title, text, tags: [], to }));
 
 export function buildIndex(): Doc[] {

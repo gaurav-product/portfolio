@@ -1,0 +1,20 @@
+# Opens every proof link once a week and reports the broken ones in the run summary.
+# A site that only blocks robots is listed as "check by hand", not broken. It never deploys.
+name: proof-links
+on:
+  schedule:
+    - cron: "17 3 * * 1"   # Mondays, 03:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci
+      - run: npm run prepare-data   # proof.ts reads the generated data
+      - run: node scripts/proof-links.mjs

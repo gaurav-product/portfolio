@@ -13,7 +13,8 @@ export const LABELS: Record<ProofLabel, { name: string; meaning: string }> = {
   unproven: { name: "Not proven", meaning: "An idea or a plan. No result yet." },
 };
 
-import { projects, workNotes } from "./projects";
+import { projects, workNotes, IDEAS_NOT_BUILT } from "./projects";
+import { legacy } from "./data";
 import { certificationGroups } from "./experience";
 import { ASK_TITLE, INTERN_TITLE, PROGRAMME } from "./roles";
 import { careconnectTestTotal, CARECONNECT_TESTS } from "./test-counts";
@@ -170,9 +171,30 @@ const CERT_PROOF: Proof[] = [
   }))),
 ];
 
-export const PROOF: Proof[] = [...CLAIMS.map((c) => ({ ...c, checked: CHECKED })), ...PROJECT_PROOF, ...CERT_PROOF];
+/** The AI Lab experiments, labelled as recorded: only the running one can be opened. */
+const EXPERIMENT_PROOF: Proof[] = legacy.experiments.map((e) => {
+  const running = e.status === "RUNNING";
+  return {
+    id: `experiment:${e.num}`, kind: "result", topic: "ai", checked: CHECKED, claim: `Experiment ${e.num}: ${e.name} (${e.status.toLowerCase()})`,
+    label: running ? "public" : e.status === "CONCEPT" ? "unproven" : "word",
+    ...(running ? { href: "/ask", source: "Ask Oz on this site" } : {}),
+    limit: running ? "It shows the answers work; there is no measure yet of whether they help a visitor."
+      : e.status === "CONCEPT" ? "A plan only. Nothing has been run, so there is no result." : "In use, but not written up and not measured.",
+  } satisfies Proof;
+});
+
+/** Ideas listed on the Work page that were never built. */
+const IDEA_PROOF: Proof[] = IDEAS_NOT_BUILT.map((i) => ({
+  id: `idea:${i.name}`, kind: "project", topic: "product", label: "unproven", checked: CHECKED, claim: `${i.name}: an idea, not built`,
+  href: i.href, source: "The idea page", limit: "An idea on paper. No product, no users and no result.",
+}));
+
+export const PROOF: Proof[] = [...CLAIMS.map((c) => ({ ...c, checked: CHECKED })), ...PROJECT_PROOF, ...CERT_PROOF, ...EXPERIMENT_PROOF, ...IDEA_PROOF];
 
 const BY_ID = new Map(PROOF.map((p) => [p.id, p]));
+/** A row's address on /proof: letters, digits and dashes only, so it is a valid HTML id and needs no escaping. */
+export const anchorOf = (id: string) => "p-" + id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 export function proof(id: string): Proof {
   const p = BY_ID.get(id);
   if (!p) throw new Error(`No proof entry "${id}" in src/content/proof.ts`);

@@ -1,9 +1,11 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { PROOF, proof, proofsIn, counts, LABELS } from "~/content/proof";
+import { PROOF, proof, proofsIn, counts, anchorOf, LABELS } from "~/content/proof";
+import { staticPaths } from "~/content/routes-manifest";
 import { projects, workNotes } from "~/content/projects";
 import { certificationGroups } from "~/content/experience";
 import { claimDigits, unmarked } from "../../scripts/proof-scan.mjs";
+import { classify, sitePath } from "../../scripts/proof-links.mjs";
 
 describe("proof file: no proof, no claim", () => {
   it("ids are unique and every entry is complete", () => {
@@ -70,5 +72,33 @@ describe("build check", () => {
     expect(unmarked(page('<p data-proof-skip>6</p>')).misses).toEqual([]);
     expect(unmarked(page('<table data-proof-scope><caption>Results <button data-proof="gg-tests"></button></caption><tr><td>214 / 214</td></tr></table>')).misses).toEqual([]);
     expect(unmarked(page('<p>ok <button data-proof="x"></button></p>')).ids).toEqual(["x"]);
+  });
+});
+
+describe("proof links and the /proof page", () => {
+  it("the weekly check counts robot blocks as 'check by hand', not broken", () => {
+    expect(classify(200)).toBe("ok");
+    expect(classify(301)).toBe("ok");
+    for (const s of [401, 403, 429, 999]) expect(classify(s)).toBe("hand");
+    expect(classify(503, "<title>Just a moment...</title> cf-challenge")).toBe("hand");
+    expect(classify(200, "Please complete the captcha")).toBe("hand");
+    for (const s of [0, 404, 410, 500, 503]) expect(classify(s)).toBe("broken");
+  });
+
+  it("every link to this site points to a built page", () => {
+    const pages = new Set(staticPaths());
+    for (const p of PROOF.filter((x) => x.href?.startsWith("/"))) expect(pages.has(sitePath(p.href!)), `${p.id} → ${p.href}`).toBe(true);
+    expect(pages.has("/proof")).toBe(true);
+  });
+
+  it("every label has at least one entry, so the weak ones are counted and shown", () => {
+    const c = counts();
+    for (const l of ["public", "request", "word", "unproven"] as const) expect(c[l], l).toBeGreaterThan(0);
+  });
+
+  it("row anchors are valid, unique HTML ids", () => {
+    const a = PROOF.map((p) => anchorOf(p.id));
+    expect(new Set(a).size).toBe(a.length);
+    for (const x of a) expect(x).toMatch(/^p-[a-z0-9-]+$/);
   });
 });

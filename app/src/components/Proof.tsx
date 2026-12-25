@@ -1,6 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router";
-import { proof, proofsIn, LABELS, type ProofLabel } from "~/content/proof";
+import { proof, proofsIn, anchorOf, LABELS, type ProofLabel } from "~/content/proof";
 import { Icon } from "./Icon";
 
 /** The label's glyph: filled for Public proof, half for On request, a ring for My word, dashed for Not proven. */
@@ -41,7 +41,7 @@ export function ProofMark({ id }: { id: string }) {
         <span className="proof-muted mt-3 block">What it does not show: {p.limit}</span>
         <span className="proof-muted mt-2 flex flex-wrap items-center justify-between gap-2">
           <span>Checked {p.checked}</span>
-          <Link to={`/proof#${encodeURIComponent(p.id)}`} className="underline underline-offset-4">Every claim and its proof</Link>
+          <Link to={`/proof#${anchorOf(p.id)}`} className="underline underline-offset-4">Every claim and its proof</Link>
         </span>
       </span>
     </>

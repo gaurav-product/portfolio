@@ -42,7 +42,10 @@ for (let shard = 0; shard < SHARDS; shard++) {
           if (!vis(b)) return;
           const p = props(b);
           const submit = (b.getAttribute("type") || "submit") === "submit" && !!b.closest("form");
-          out.push({ kind: "button", name: name(b), handler: !!(p && (p.onClick || p.onPointerDown)) || submit, submit, disabled: (b as HTMLButtonElement).disabled, title: b.getAttribute("title"), region: region(b) });
+          // a native popover button (the proof marks) acts with no script: it counts when its target exists
+          const pop = b.getAttribute("popovertarget");
+          const opens = !!pop && !!document.getElementById(pop)?.hasAttribute("popover");
+          out.push({ kind: "button", name: name(b), handler: !!(p && (p.onClick || p.onPointerDown)) || submit || opens, submit, disabled: (b as HTMLButtonElement).disabled, title: b.getAttribute("title"), region: region(b) });
         });
         document.querySelectorAll("input, select, textarea").forEach((f) => {
           if (!vis(f)) return;

@@ -197,10 +197,20 @@ Rule: no proof, no claim. One step at a time, one draft PR each; ask before ever
   - [x] 1.6 SehatBench picture: the "pick the unsafe answer" demo instead of "Rule precision: 0.0%"; true result explained on the project page. Done: new picture and share card; "0.0%" explained on the project page
   - [x] 1.7 Aaroh: "A wellness guide that explains, and never diagnoses" everywhere (site, CV, Oz). Done: site, CV, Oz, case study; guard test added
   - [x] 1.8 Automatic accessibility check (axe) on every main page in the browser tests. Done: tests/e2e/a11y.spec.ts, 16 pages at 390 and 1280 px
-- [ ] **Step 2, proof system** (`feat/proof-system`): `content/proof.ts` with four labels (Public proof, On request, My word,
-  Not proven); a quiet proof mark on every claim; `/proof` page with real label counts; build fails on an unproven number;
-  weekly link check; footer line changes (the CV is not proof). Replaces 7.6. Adhyatm Sadhna Kendra title and dates:
-  waiting for the exact words on the experience certificate.
+- [x] **Step 2, proof system** (`feat/proof-system`). Replaces 7.6.
+  - [x] 2.1 `app/src/content/proof.ts`: every claim with its label, link, date checked and what the proof does not show;
+    an entry for every project, work note, certificate, AI Lab experiment and unbuilt idea. Done: 68 entries; unit tests
+  - [x] 2.2 Adhyatm Sadhna Kendra title and dates "On request" (certificate matches the site, owner, 25 Dec 2026); the work
+    under it, the internship and Live Your Best Life stay "My word". The certificate is not published. Done
+  - [x] 2.3 A quiet mark beside each claim opens a paper slip (link, date, limit); works by keyboard and by tap. Done:
+    `Proof.tsx`, browser tests for Enter, Tab, Esc, a phone tap and the link to the row on /proof
+  - [x] 2.4 Marks on Home, Work, Experience, AI Lab and the CV; UI counters marked as not claims. Done
+  - [x] 2.5 The build fails when a number on a main page has no mark, or a mark has no entry. Done: `scripts/check-proof.mjs`
+  - [x] 2.6 `/proof`: real count of each label, every claim in one table, filters by label and topic. Done: axe clean at
+    390 and 1280 px, no sideways scroll at 390, 768, 1280; mobile Lighthouse 99 to 100
+  - [x] 2.7 Weekly link check: robots-only answers are "check by hand". Done: `.github/workflows/proof-links.yml`,
+    `scripts/proof-links.mjs`; rules unit-tested. The sites outside GitHub can be reached only from GitHub's runner
+  - [x] 2.8 Footer: "Open the proof next to any claim. If I can't prove it, the label says so." Done
 - [ ] **Step 3, AI page and skills** (`feat/ai-page`): positioning line, one list of target roles, `/ai-lab` becomes "AI"
   ("How I work with AI": six abilities with proof, five Claude skills, what failed, how I use AI, learning); "What AI did /
   What I did" on each project and Case studies; claim-checker demo (fixed rules, not AI).
@@ -228,7 +238,7 @@ Rule: no proof, no claim. One step at a time, one draft PR each; ask before ever
   proof with links, honest gaps ("Not shown here. Ask me"), no score; Save as PDF, Copy link, Email Gaurav;
   the link holds only the role and proof numbers after `#`; no network request (tested); 20 real-style job
   posts tested and wrong matches shown to Gaurav; `/fit` keeps working.
-- [ ] 7.6 Proof mode: a switch on every main page; marks Public proof, My word, Not proven, from the sources in
+- [x] 7.6 Replaced by AI and proof, step 2 (marks are always on; no switch). Was: Proof mode: a switch on every main page; marks Public proof, My word, Not proven, from the sources in
   `app/src/content`; never upgraded; off by default; the build prints claims without a source.
 - [ ] 7.7 Company pages `/for/<company>` from one template, for the 15 best-supported studies only (list shown to
   Gaurav first); out of search engines and menus; linked from the job page when a pasted post names a studied
