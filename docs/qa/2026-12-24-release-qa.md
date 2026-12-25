@@ -51,6 +51,6 @@ Checked against the CV PDF in the repo, the cloned project repos, and the owner'
 ## Follow-ups (need the owner's yes)
 
 1. Generate `og/shopledger.png`, make the two wording fixes, and add `.env*` to `.gitignore`. One small fix branch. **Done on `fix/qa-followups`, which was approved:** card generated, and the other 11 cards came out pixel-identical. A new unit test checks that every project page has its card. Quote corrected against the calibration data, caption trimmed, and `.env`, `.env.*` and `.dev.vars` ignored.
-2. Delete the unused `app/src/components/FeaturedWork.tsx`.
+2. Delete the unused `app/src/components/FeaturedWork.tsx`. **Done:** nothing imported it. With and without it, the built site matches file for file apart from content-hashed file names. The one real change is 7 Tailwind rules, used only by that file, dropping out of the stylesheet (264 bytes).
 3. Delete the merged branches `feat/portfolio-2027` and `feat/portfolio-premium`.
 4. Deploy to GitHub Pages (manual workflow).
