@@ -66,6 +66,9 @@ export interface CaseSection {
 
 export interface Project {
   slug: string;
+  /** For a project without a screenshot: what its text cover shows instead of repeating the name.
+   *  Only phrases already in the project's own text (tests/unit/covers.test.tsx checks this). */
+  coverStory?: { label: string; steps: string[]; note: string };
   name: string;
   subtitle: string;
   kind: ProjectKind;

@@ -1,5 +1,26 @@
 /** Identity and positioning. Facts: Healthcare CV (Nov 2026). Positioning
  *  line: owner's brief. No phone number anywhere in public code. */
+const contact = {
+  email: "gauravkumarsingh773@gmail.com",
+  linkedin: "https://www.linkedin.com/in/gaurav-singh-product",
+  linkedinLabel: "linkedin.com/in/gaurav-singh-product",
+  github: "https://github.com/gaurav-product",
+  githubLabel: "github.com/gaurav-product",
+  } as const;
+
+/** Gaurav's public accounts, from his master prompt (25 Dec 2026). One list, rendered everywhere (footer, Contact,
+ *  About, under the newsletter) and in the page's sameAs data. LinkedIn and GitHub stay first: recruiters use them
+ *  most, and email is shown right after them. Links only: no follower counts. */
+const social = [
+  { id: "linkedin", name: "LinkedIn", handle: "gaurav-singh-product", href: contact.linkedin },
+  { id: "github", name: "GitHub", handle: "gaurav-product", href: contact.github },
+  { id: "instagram", name: "Instagram", handle: "@gaurav.os", href: "https://www.instagram.com/gaurav.os" },
+  { id: "youtube", name: "YouTube", handle: "@gauravos.official", href: "https://www.youtube.com/@gauravos.official" },
+  { id: "x", name: "X", handle: "@gaurav_product", href: "https://x.com/gaurav_product" },
+  { id: "threads", name: "Threads", handle: "@gaurav.os", href: "https://www.threads.com/@gaurav.os" },
+  { id: "facebook", name: "Facebook", handle: "gauravos.official", href: "https://www.facebook.com/gauravos.official" },
+] as const;
+
 export const profile = {
   /** Public-facing name (owner's decision, Nov 2026). */
   name: "Gaurav Singh",
@@ -28,13 +49,8 @@ export const profile = {
     "Product Management", "Product Discovery", "AI Product Development", "Healthcare Technology",
     "User Research", "Product Analytics", "Product Strategy",
   ],
-  contact: {
-    email: "gauravkumarsingh773@gmail.com",
-    linkedin: "https://www.linkedin.com/in/gaurav-singh-product",
-    linkedinLabel: "linkedin.com/in/gaurav-singh-product",
-    github: "https://github.com/gaurav-product",
-    githubLabel: "github.com/gaurav-product",
-  },
+  contact,
+  social,
   cvFile: "/media/gaurav-kumar-singh-cv.pdf",
   /** Replaceable portrait. Set src to a new file (and update provenance) to swap
    *  in an original photograph; set src to null to show the brand mark instead. */

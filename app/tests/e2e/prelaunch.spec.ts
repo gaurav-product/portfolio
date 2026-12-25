@@ -1,4 +1,6 @@
 import { test, expect, devices, type Page } from "@playwright/test";
+import { newsletter } from "../../src/content/newsletter";
+import { profile } from "../../src/content/profile";
 
 /** Pre-launch pass: the solar system, the PhonePe tower, the world tour, the operating loop, skills, newsletter, certifications. */
 const noErrors = (page: Page) => { const errs: string[] = []; page.on("pageerror", (e) => errs.push(e.message)); page.on("console", (m) => m.type() === "error" && errs.push(m.text())); return errs; };
@@ -171,12 +173,47 @@ test.describe("pages", () => {
   test("newsletter: a dated, self-reported snapshot with its source — never presented as live", async ({ page }) => {
     await page.goto("/about");
     const n = page.getByTestId("newsletter").first();
-    await expect(n.getByTestId("newsletter-stats")).toContainText("806");
-    await expect(n.getByTestId("newsletter-stats")).toContainText("+7");
-    await expect(n.getByTestId("newsletter-source")).toContainText("10 Nov 2026");
+    const s = newsletter.snapshot; // the one source: content/newsletter.ts
+    await expect(n.getByTestId("newsletter-stats")).toContainText(String(s.subscribers));
+    await expect(n.getByTestId("newsletter-stats")).toContainText(`+${s.newLast7Days}`);
+    await expect(n.getByTestId("newsletter-stats")).toContainText(String(s.editions));
+    await expect(n.getByTestId("newsletter-latest")).toContainText(s.latestTopic);
+    await expect(n.getByTestId("newsletter-latest")).toContainText(s.latestPublished);
+    await expect(n.getByTestId("newsletter-source")).toContainText(`as of ${s.asOf}`);
     await expect(n.getByTestId("newsletter-source")).toContainText("Self-reported");
     await expect(n.getByTestId("newsletter-source")).toContainText("not a live feed");
-    await expect(n.getByRole("link", { name: /Read the 10 editions/ })).toHaveAttribute("href", /linkedin\.com\/newsletters\//);
+    await expect(n.getByRole("link", { name: /^Subscribe/ })).toHaveAttribute("href", newsletter.url!);
+    await expect(n.getByRole("link", { name: new RegExp(`Read the ${s.editions} editions`) })).toHaveAttribute("href", /linkedin\.com\/newsletters\//);
+  });
+
+  test("social accounts: every one is a named link in the footer, on Contact and on About (from the one list)", async ({ page }) => {
+    for (const path of ["/contact", "/about"]) {
+      await page.goto(path);
+      const footer = page.getByRole("contentinfo");
+      const main = page.getByRole("main");
+      for (const s of profile.social) {
+        await expect(footer.getByRole("link", { name: s.name, exact: true }), `footer ${path} ${s.name}`).toHaveAttribute("href", s.href);
+        await expect(main.locator(`a[href="${s.href}"]`).first(), `main ${path} ${s.name}`).toBeVisible();
+      }
+      for (const row of await page.getByTestId("social-links").all()) await expect(row).not.toContainText(/\d/); // links only, no follower counts
+    }
+  });
+
+  test("Work filter: one row from 768 px up; the group chips scroll sideways, the page does not", async ({ page }) => {
+    for (const width of [768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/projects");
+      const bar = page.getByTestId("role-view").locator("xpath=ancestor::div[contains(@class,'sticky')][1]");
+      const box = (await bar.boundingBox())!;
+      expect(box.height, `filter bar height at ${width}px`).toBeLessThanOrEqual(72);
+      const chips = page.getByRole("group", { name: "Show one group" });
+      expect(await chips.evaluate((el) => getComputedStyle(el).flexWrap), `chips wrap at ${width}px`).toBe("nowrap");
+      expect(await chips.evaluate((el) => ["auto", "scroll"].includes(getComputedStyle(el).overflowX))).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `page sideways scroll at ${width}px`).toBeLessThanOrEqual(0);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/projects");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 
   test("certifications: summary from the supplied data; undated ones say so", async ({ page }) => {

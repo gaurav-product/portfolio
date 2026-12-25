@@ -212,9 +212,15 @@ describe("public identity", () => {
 import { newsletter, writing as writingList } from "../../src/content/experience";
 describe("The Teardown newsletter", () => {
   it("states only the owner-supplied facts, consistently everywhere", () => {
-    // 806: the count on the author's own LinkedIn newsletter page in his 10 Nov 2026 recording (was 800, self-reported earlier)
-    expect(newsletter).toMatchObject({ name: "The Teardown", platform: "LinkedIn", cadence: "Weekly", subscribers: "806" });
-    expect(newsletter.snapshot).toMatchObject({ asOf: "10 Nov 2026", subscribers: 806, newLast7Days: 7, editions: 10, verification: "Self-reported" });
+    // 852 subscribers and 15 editions: read by Gaurav from his own LinkedIn newsletter page on 25 Dec 2026 (master prompt §1)
+    expect(newsletter).toMatchObject({ name: "The Teardown", platform: "LinkedIn", cadence: "Weekly" });
+    expect(newsletter.snapshot).toMatchObject({
+      asOf: "25 Dec 2026", subscribers: 852, newLast7Days: 6, editions: 15, verification: "Self-reported",
+      latestPublished: "about 22 Dec 2026", latestTopic: "Swiggy's food delivery marketplace",
+    });
+    // the display string is derived from the snapshot, never typed twice
+    expect(newsletter.subscribers).toBe(String(newsletter.snapshot.subscribers));
+    expect(newsletter.subscribersNote).toContain(newsletter.snapshot.asOf);
     const entry = writingList.find((w) => w.title === newsletter.name)!;
     expect(entry.status).toBe("SELF-REPORTED");
     expect(entry.detail).toContain(`${newsletter.subscribers} subscribers`);
@@ -250,5 +256,16 @@ describe("districts reach their projects", () => {
       const home = p.slug === "90-day-case-studies" ? "/research" : `/projects/${p.slug}`;
       expect(d.destinations.map((x) => x.to), `${p.slug} in ${p.district}`).toContain(home);
     }
+  });
+});
+
+import { workNotes } from "../../src/content/projects";
+describe("VetReady (master prompt §2.5)", () => {
+  it("links to its live prototype, which opens without login", () => {
+    const v = workNotes.find((w) => w.slug === "vetready")!;
+    expect(v.href).toBe("https://vet-ready-handover.lovable.app");
+    expect("linkNote" in v ? v.linkNote : undefined).toBeUndefined();
+    expect(v.status).toBe("TAKE-HOME ASSIGNMENT");
+    expect(v.oneLine).toMatch(/Fictional demo data/);
   });
 });

@@ -52,6 +52,22 @@ export function TextCover({ slug, className, paper }: { slug: string; className?
   const w = [...projects, ...workNotes].find((x) => x.slug === slug)!;
   const why = coverReason(slug);
   const role = "role" in w ? w.role : w.status.toLowerCase().replace(/^./, (c) => c.toUpperCase());
+  const c = "coverStory" in w ? w.coverStory : undefined;
+  const muted = paper ? "text-paper-muted" : "text-muted";
+  if (c) return (
+    <div className={cx("relative flex min-h-[220px] flex-col overflow-hidden rounded-[14px] p-5 sm:aspect-[16/10] sm:min-h-0 sm:p-7",
+      paper ? "paper" : "border border-line bg-surface grid-faint", className)} data-testid={`cover-${slug}`}>
+      <p className={cx("mono-label", muted)}>Text cover · {why}</p>
+      <p className={cx("mono-label mt-auto", muted)}>{c.label}</p>
+      <ul className="mt-2 grid gap-1">
+        {c.steps.map((step) => (
+          <li key={step} className={cx("font-display font-bold leading-[1.05] tracking-tight", c.steps.length > 1 ? "text-[clamp(20px,2.4vw,30px)]" : "text-[clamp(28px,4.4vw,52px)] leading-[.95]")}>{step}</li>
+        ))}
+      </ul>
+      <p className={cx("mt-3 max-w-[50ch] text-[14px] leading-snug sm:text-[15px]", muted)}>{c.note}</p>
+      <p className={cx("mono-label mt-3 border-t pt-3", paper ? "border-paper-rule text-paper-muted" : "border-line-soft text-muted")}>{w.name} · {role}</p>
+    </div>
+  );
   return (
     <div className={cx("relative flex min-h-[220px] flex-col overflow-hidden rounded-[14px] p-5 sm:aspect-[16/10] sm:min-h-0 sm:p-7",
       paper ? "paper" : "border border-line bg-surface grid-faint", className)}>
@@ -215,19 +231,20 @@ export function WorkIndex() {
       </div>
 
       <div onPointerEnter={preload} onFocusCapture={preload} className="z-20 border-b border-line-soft bg-bg/85 backdrop-blur-xl sm:sticky sm:top-[64px]">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:px-10">
-          <div role="group" aria-label="Show one group" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:pb-0">
+        {/* one row from sm up: the chips scroll sideways in their own strip, so the sticky bar never grows taller and covers the work */}
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:px-6 lg:px-10">
+          <div role="group" aria-label="Show one group" className="-mx-1 flex min-w-0 flex-1 flex-nowrap gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin] sm:pr-8 sm:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]">
             {chip(null, "All", ALL.length)}
             {PROJECT_GROUPS.map((g) => chip(g.id, g.label, ALL.filter((w) => w.group === g.id).length))}
           </div>
-          <label className="flex shrink-0 items-center gap-2 text-[13.5px] text-muted lg:ml-auto">
-            <span className="whitespace-nowrap">View for</span>
+          <label className="flex shrink-0 items-center gap-2 text-[13.5px] text-muted">
+            <span className="whitespace-nowrap sm:sr-only xl:not-sr-only">View for</span>
             <select value={role ?? ""} onChange={(e) => set("role", e.target.value || null)} className="field !h-10 !w-auto max-w-[15rem] !py-0" data-testid="role-view">
               <option value="">Any role</option>
               {ROLE_VIEWS.map((id) => <option key={id} value={id}>{lensById(id)!.label.replace(" (applying for)", "")}</option>)}
             </select>
           </label>
-          <label className="relative block shrink-0 lg:w-48">
+          <label className="relative block shrink-0 sm:w-40 xl:w-48">
             <span className="sr-only">Search work</span>
             <input type="search" value={q} onChange={(e) => set("q", e.target.value || null)} placeholder="Search work" className="field" />
           </label>
@@ -290,6 +307,9 @@ export function WorkIndex() {
   );
 }
 
+/** A text cover that shows a fact (flow or decision) rather than repeating the name. */
+const hasCover = (w: Item) => isProject(w) && !!w.coverStory;
+
 function LeadCard({ w, wide }: { w: Item; wide: boolean }) {
   const href = hrefOf(w);
   const ext = href?.startsWith("http");
@@ -301,11 +321,11 @@ function LeadCard({ w, wide }: { w: Item; wide: boolean }) {
     <li className={cx(wide && "lg:col-span-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10")}>
       {/* content-visibility: Chrome lays out (and so fetches) the screenshot only as the visitor nears it, so
           the images far down the page no longer compete with the first paint on a phone */}
-      <div className={cx(wide && "lg:col-span-6", !FRAMES[w.slug] && "max-sm:hidden", "[content-visibility:auto] [contain-intrinsic-size:auto_300px]")}>{visual}</div>
-      <div className={cx(FRAMES[w.slug] ? "mt-5" : "sm:mt-5", wide && "lg:col-span-5 lg:col-start-8 lg:mt-0")}>
+      <div className={cx(wide && "lg:col-span-6", !FRAMES[w.slug] && !hasCover(w) && "max-sm:hidden", "[content-visibility:auto] [contain-intrinsic-size:auto_300px]")}>{visual}</div>
+      <div className={cx(FRAMES[w.slug] || hasCover(w) ? "mt-5" : "sm:mt-5", wide && "lg:col-span-5 lg:col-start-8 lg:mt-0")}>
         <p className="mono-label text-muted">{metaLine(w)}</p>
         <h3 className={cx("mt-2 font-display font-bold tracking-tight", "text-2xl sm:text-3xl")}>{title}</h3>
-        {!FRAMES[w.slug] && <NoShotLine slug={w.slug} />}
+        {!FRAMES[w.slug] && !hasCover(w) && <NoShotLine slug={w.slug} />}
         <p className="mt-2 max-w-[60ch] leading-relaxed text-[#D7DEDA]">{w.oneLine}</p>
         {!isProject(w) && w.linkNote && <p className="mt-2 text-sm text-muted">{w.linkNote}</p>}
       </div>
