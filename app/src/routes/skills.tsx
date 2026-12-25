@@ -1,5 +1,5 @@
 import { heroArt } from "~/components/CinematicImage";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useHydratedSearchParams } from "~/lib/useHydratedSearchParams";
 import { capabilities, CAPABILITY_CATEGORIES, DOMAINS, domainOf, type CapabilityStatus, type Capability } from "~/content/capabilities";
@@ -61,6 +61,9 @@ export default function Skills() {
   const anyFilter = dom !== "All" || cat !== "All" || st !== "All" || q || src;
   // the full library opens by itself when the address carries a filter (a shared link), and stays as the reader leaves it
   const [allOpen, setAllOpen] = useState(false);
+  const allRef = useRef<HTMLDetailsElement>(null);
+  // a tap before the page finished loading opens the fold with nothing in it: build the list it then needs
+  useEffect(() => { if (allRef.current?.open) setAllOpen(true); }, []);
   useEffect(() => { if (anyFilter) setAllOpen(true); }, [anyFilter]);
   return (
     <>
@@ -92,7 +95,7 @@ export default function Skills() {
           </div>
         </section>
 
-        <details className="group mt-14 border-t border-line pt-6" open={allOpen} onToggle={(e) => setAllOpen(e.currentTarget.open)} data-testid="all-skills">
+        <details ref={allRef} className="group mt-14 border-t border-line pt-6" open={allOpen} onToggle={(e) => setAllOpen(e.currentTarget.open)} data-testid="all-skills">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-lg font-semibold">
             <Icon name="down" size={20} className="transition-transform group-open:rotate-180" />See all skills ({capabilities.length}, with search and filters)
           </summary>

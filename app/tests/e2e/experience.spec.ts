@@ -296,6 +296,7 @@ test.describe("library pages", () => {
     await expect(page.getByText(/Not yet/).filter({ visible: true })).toHaveCount(0);
     await page.getByTestId("all-skills").locator("summary").click();
     const cards = page.getByTestId("skill-card");
+    await expect(cards.first()).toBeVisible(); // the list is built when the fold opens, a moment after the click
     const all = await cards.count();
     expect(all).toBeGreaterThan(50);
     await page.getByRole("group", { name: "Category" }).getByRole("button", { name: /^Healthcare/ }).click();
