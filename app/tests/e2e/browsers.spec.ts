@@ -29,6 +29,11 @@ for (const url of PAGES) {
       expect(box.x + box.width).toBeLessThanOrEqual(vp.width + 1);
       await page.keyboard.press("Escape");
       await expect(page.locator("[data-proof-slip]:popover-open")).toHaveCount(0);
+      // a click outside closes it too
+      await mark.click();
+      await expect(slip).toBeVisible();
+      await page.locator("h1").first().click({ position: { x: 2, y: 2 } });
+      await expect(page.locator("[data-proof-slip]:popover-open")).toHaveCount(0);
     }
     await page.screenshot({ path: `reports/browsers/${info.project.name}${url === "/" ? "/home" : url}.png` });
     expect(errors).toEqual([]);

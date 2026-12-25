@@ -65,7 +65,8 @@ test("no horizontal scroll on /proof at 390, 768 and 1280 px", async ({ page }) 
 
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 412, height: 839 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2.625 });
-  test("a tap opens the slip at the bottom of the screen, inside the screen; a tap outside closes it", async ({ page }) => {
+  test("a tap opens the slip at the bottom of the screen, inside the screen; a tap outside closes it", async ({ page, browserName }) => {
+    test.skip(browserName === "firefox", "Playwright cannot emulate a phone in Firefox; desktop Firefox checks click-outside in browsers.spec");
     await page.goto("/", { waitUntil: "networkidle" });
     const mark = page.locator('[data-proof="cc-tests"]').first();
     await mark.scrollIntoViewIfNeeded();
