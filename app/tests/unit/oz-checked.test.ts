@@ -11,7 +11,7 @@ describe("checked answers: the recruiter questions that used to fail", () => {
     ["Tell me about CareConnect", ["CareConnect", "MVP, no users", "D-01"]],
     ["What is SehatBench?", ["SehatBench", "not medically validated", "160"]],
     ["Can he join immediately?", ["join immediately", "New Delhi"]],
-    ["Did he win any competition?", ["No win", "ShopLedger", "Participant", "RupeeRadar"]],
+    ["Did he win any competition?", ["No win", "ProofFlow", "Participant", "RupeeRadar"]],
   ])("%s", (q, has) => {
     const a = ask(q);
     expect(a.kind).toBe("answer");
@@ -129,7 +129,7 @@ describe("checked answers: projects by name or nickname, with typos", () => {
     expect(a.text).toMatch(/No user, revenue or funding figures are recorded for CareConnect/);
     expect(a.text).toContain("MVP, no users");
   });
-  it("a project that did not win says so", () => expect(ask("Did ShopLedger win?").text).toMatch(/No win/));
+  it("a project that did not win says so", () => expect(ask("Did ProofFlow win?").text).toMatch(/No win/));
   it("validation questions get the real status", () => expect(ask("Is SehatBench clinically validated?").text).toMatch(/not medically validated/));
 });
 

@@ -319,7 +319,7 @@ test.describe("library pages", () => {
     await expect(page.locator("#certifications")).toBeVisible();
     await expect(page.locator("#learning")).toBeAttached();
     expect(await page.getByTestId("degree").count()).toBeGreaterThanOrEqual(3);
-    expect(await page.getByTestId("cert-group").count()).toBeGreaterThan(0);
+    expect(await page.getByTestId("cert-topic").count()).toBe(3);
     expect(await page.getByTestId("programme").count()).toBeGreaterThan(0);
   });
 

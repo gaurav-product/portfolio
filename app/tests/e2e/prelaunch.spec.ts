@@ -221,7 +221,7 @@ test.describe("pages", () => {
 
   test("certifications: summary from the supplied data; every certificate shown has a date", async ({ page }) => {
     await page.goto("/about");
-    await expect(page.getByTestId("cert-summary")).toContainText("14 certificates");
+    await expect(page.getByTestId("cert-summary")).toContainText("15 certificates");
     await expect(page.getByTestId("cert-summary")).not.toContainText("without a stated date");
     await expect(page.getByTestId("all-certs").getByText("Date not stated")).toHaveCount(0);
   });
