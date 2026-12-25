@@ -163,11 +163,14 @@ interaction states (Stage 3 layout work, 3.4). ₹ and the Hindi test words chec
   screens without old facts) before "See how it was made" can be built.
 - [x] 3.3 Oz never covers text or a button; on phones he hides while the visitor scrolls down. (At every width he
   steps aside over text or a button; on phones he hides on scroll-down. Browser tests at 1280 px and phone.)
-- [ ] 3.4 **(add-on)** Layout chosen from the content (one strong thing full width; 7/5 for comparisons; thin-line
+- [x] 3.4 **(add-on)** Layout chosen from the content (one strong thing full width; 7/5 for comparisons; thin-line
   lists for facts; numbers only for real steps; at most one row of equal cards per page; no card in a card).
   Real screens in one frame (thin line, 14 px, name bar) cropped to be readable at 390 px, each with a caption
   that says what to notice. Icons at 16/20/24 only where they help. Charts: one green bar with a black edge, the
   rest grey, the finding as title, same facts as text. Tables: numbers right; lists on phones.
+  Done (25 Dec): a browser check on 13 main pages at 1280 and 390 px finds no card inside a card and at most one
+  row of equal cards per page; the 01/02 markers on AI Lab rules and Product Thinking principles are gone; Recruiter's
+  timeline and education are thin-line lists. Screens, icons, charts and tables were already in this form after Stage 2.
 - [x] 3.5 **(add-on)** Small things: new browser icon (paper sheet, folded corner, one #B7FF35 line; Apple touch
   and maskable icons); one share-card template on paper with a marked line and the real screen; CV in the new
   fonts, one column, black on white, one thin green line, text order checked; A4 print for case studies and the
@@ -177,10 +180,11 @@ interaction states (Stage 3 layout work, 3.4). ₹ and the Hindi test words chec
   Done: icons + manifest, paper share cards (`scripts/og-template.mjs`), CV one A4 page in Hanken (the printer
   refuses a second page), A4 print rules, 404 sheet with search, no white flash, British-Indian spelling in visible
   text. Green selection and per-page `theme-color` were already in place from Stage 2.
-- [ ] 3.6 **(add-on)** Report: before/after pictures of five pages, text styles before and after (Home had 28),
+- [x] 3.6 **(add-on)** Report: before/after pictures of five pages, text styles before and after (Home had 28),
   font KB before and after.
   Before (Stage 1 build, 1280 px, every visible font/size/weight combination): Home 32 styles, 87 KB of fonts;
-  Experience 18, 87 KB; Work 18, 102 KB.
+  Experience 18, 87 KB; Work 18, 102 KB. After: see `docs/stage3/README.md` (pictures, Lighthouse, styles). Firefox
+  and WebKit not checked: the browser download host is blocked here.
 
 ### Stage 5 (section 6): Try my products
 - [ ] 5.1 One demo list (link, cover, steps, status, limits). One change switches a product from screenshots to
