@@ -74,8 +74,8 @@ export const experience: Role[] = [
     scope: "Product research for a US wellness company.",
     work: [
       "Led multiple product research projects end to end and developed research-backed wellness modules.",
-      "Conducted 30+ structured user interviews; synthesized behavioral patterns and onboarding drop-offs into recommendations adopted across 3 major feature iterations.",
-      "Ran competitive analysis and A/B tests on feature and content variants; tracked engagement for 500+ users and delivered weekly insight reports that shaped sprint prioritization.",
+      "Conducted 30+ structured user interviews; synthesised behavioural patterns and onboarding drop-offs into recommendations adopted across 3 major feature iterations.",
+      "Ran competitive analysis and A/B tests on feature and content variants; tracked engagement for 500+ users and delivered weekly insight reports that shaped sprint prioritisation.",
     ],
     outcomes: [
       { value: "30+", label: "structured user interviews" },

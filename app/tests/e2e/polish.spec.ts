@@ -11,7 +11,7 @@ test("the 404 shell has a title and readable content before JavaScript, and no d
   const logs: string[] = [];
   page.on("console", (m) => logs.push(m.text()));
   await page.goto("/no-such-page");
-  await expect(page.getByRole("heading", { name: "This page does not exist." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This sheet isn't in the drawer." })).toBeVisible();
   await expect(page).toHaveTitle(/not found/i);
   expect(logs.filter((l) => l.includes("HydrateFallback"))).toEqual([]);
   const ctx = await browser.newContext({ javaScriptEnabled: false });

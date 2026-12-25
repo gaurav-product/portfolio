@@ -121,6 +121,6 @@ const brandSrc = path.join(REPO, "brand/assets");
 const brandOut = path.join(APP, "public/brand");
 fs.cpSync(brandSrc, brandOut, { recursive: true });
 fs.copyFileSync(path.join(REPO, "brand/preview/og-default-1200x630.png"), path.join(APP, "public/og-default.png"));
-fs.copyFileSync(path.join(REPO, "brand/assets/brand/gauravos-favicon.svg"), path.join(APP, "public/favicon.svg"));
+// the browser icon is built by scripts/build-icons.mjs from scripts/icons/sheet.svg (paper sheet, design add-on)
 
 console.log(`prepare-data: ${corpus.studies.length} studies, ${legacy.lab_notes.length} lab notes, ${CORRECTIONS.length} corrections applied`);

@@ -25,7 +25,7 @@ export const evamastu: CaseSection[] = [
     { p: "I wrote the PRD for the platform. Research insights became program features, assessment components and measurable outcomes in that document." },
   ]},
   { key: "execution", title: "Modules and UI", sources: ["owner"], blocks: [
-    { ul: ["Designed structured learning and wellness modules", "Gave input on the UI", "Contributed to program architecture, documentation and standardization", "Collaborated on research methodology, evidence development and program improvement"] },
+    { ul: ["Designed structured learning and wellness modules", "Gave input on the UI", "Contributed to program architecture, documentation and standardisation", "Collaborated on research methodology, evidence development and program improvement"] },
   ]},
   { key: "results", title: "Team results (self-reported)", sources: ["owner"], blocks: [
     { table: { head: ["Measure", "Self-reported result"], rows: [["Participant cohorts", "50+"], ["Drop-off points found", "2"], ["Consistency in the 6 weeks after an onboarding redesign", "Up 20–25%"]], caption: "Self-reported team results. Not independently verified, and the definition of consistency is not published." } },
@@ -49,7 +49,7 @@ export const aaroh: CaseSection[] = [
     { p: "The product question: can an AI product help someone understand what is contributing to what they experience, without ever pretending to be a clinician?" },
   ]},
   { key: "methodology", title: "Discovery", sources: ["cv"], blocks: [
-    { p: "20+ customer discovery interviews before committing to a roadmap, translated into a RICE/MoSCoW-prioritized roadmap and an end-to-end product vision. 8 practitioners were onboarded with consent across four disciplines." },
+    { p: "20+ customer discovery interviews before committing to a roadmap, translated into a RICE/MoSCoW-prioritised roadmap and an end-to-end product vision. 8 practitioners were onboarded with consent across four disciplines." },
     { note: "The interview synthesis is not published, so no finding is quoted as a statistic." },
   ]},
   { key: "insights", title: "Insight", tag: "HYPOTHESIS", sources: ["aaroh-docs"], blocks: [
@@ -72,7 +72,7 @@ export const aaroh: CaseSection[] = [
       ["Reset positioning and scope", "The scope outgrew the evidence behind it", "Harder to describe in one line, for now"],
     ] } },
   ]},
-  { key: "prioritization", title: "Prioritization and roadmap", sources: ["aaroh-roadmap", "cv"], blocks: [
+  { key: "prioritization", title: "Prioritisation and roadmap", sources: ["aaroh-roadmap", "cv"], blocks: [
     { p: "The roadmap makes gating visible rather than hiding it behind “TBD” dates:" },
     { table: { head: ["Milestone", "Status"], rows: [
       ["M0 — Constitutional foundation", "Complete"], ["M1 — Prototype freeze (37 screens, 304 interactive elements)", "Complete"], ["M2 — Engineering handbook (21 documents)", "Complete"],
@@ -280,7 +280,7 @@ export const phonepe: CaseSection[] = [
     { kv: [["Primary persona", "Mid-career household financial managers, 33–45, tier-1/2 cities"], ["Secondary persona", "Young urban salaried professionals, 24–32"], ["Primary segmentation factor", "Expected retention (a hypothesis rating)"]] },
     { note: "No user research, interviews or surveys informed the personas; they are PM-derived and labelled so. Segment sizes are order-of-magnitude only, because PhonePe publishes no MAU or category mix." },
   ]},
-  { key: "prioritization", title: "Prioritization", sources: ["repo-phonepe"], blocks: [
+  { key: "prioritization", title: "Prioritisation", sources: ["repo-phonepe"], blocks: [
     { p: "Five opportunities were scored with RICE in an Airtable backlog. The selected feature was C2 — Flagged Commitment + One-Tap Action (RICE 2.800)." },
   ]},
   { key: "prd", title: "PRD: detection and the one-tap action", sources: ["pp-prd"], blocks: [

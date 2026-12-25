@@ -81,7 +81,7 @@ const RAW: Raw[] = [
   ["gtm", "Go-to-market strategy", "Product Strategy", "How a product reaches its first users.", "Distribution is often harder than the product.", [P("careconnect", "Distribution options documented: discharge desks, physiotherapists, employer benefits.")], "Not executed."],
   ["product-lifecycle", "Product lifecycle", "Product Strategy", "Managing a product from introduction through decline.", "Different stages need different metrics and bets.", []],
   ["tradeoffs", "Strategic trade-offs", "Product Strategy", "Choosing what to give up, explicitly.", "Hidden trade-offs become surprises later.", [P("careconnect", "25 decisions logged with alternatives and trade-offs."), P("aaroh", "Each decision logged with what it gives up.")]],
-  ["roadmap", "Strategic roadmap", "Product Strategy", "Sequencing bets over time against a goal.", "Communicates intent, not a delivery promise.", [P("aaroh", "RICE/MoSCoW-prioritized roadmap from discovery."), K("strategy", "Roadmaps across the case studies.")]],
+  ["roadmap", "Strategic roadmap", "Product Strategy", "Sequencing bets over time against a goal.", "Communicates intent, not a delivery promise.", [P("aaroh", "RICE/MoSCoW-prioritised roadmap from discovery."), K("strategy", "Roadmaps across the case studies.")]],
   ["opportunity-sizing", "Opportunity sizing", "Product Strategy", "Estimating the value of solving a problem.", "Lets opportunities be compared.", [K("research", "Market sizing in 79 studies.")]],
   ["build-vs-buy", "Build vs buy", "Product Strategy", "Deciding what to build, buy or partner for.", "Focuses scarce engineering on what differentiates.", [P("careconnect", "D-02: own no supply, ever — sit on top of existing attendants.")]],
 
@@ -89,12 +89,12 @@ const RAW: Raw[] = [
   ["roadmap-planning", "Product roadmap", "Execution", "Turning strategy into a sequenced plan.", "Makes trade-offs visible to the team.", []],
   ["quarterly-planning", "Quarterly planning", "Execution", "Committing a quarter's goals and capacity.", "Matches ambition to capacity.", []],
   ["mvp", "MVP definition", "Execution", "The smallest product that tests the riskiest assumption.", "Learning per unit of effort.", [P("careconnect", "MVP scoped to one beachhead in one window."), P("aaroh", "Prototype frozen once surface area outran evidence.")]],
-  ["feature-prioritization", "Feature prioritization", "Execution", "Ordering features by value, cost and risk.", "Capacity is always smaller than the backlog.", [P("phonepe-smart-spend-coach", "5 candidates scored before one was designed.")]],
+  ["feature-prioritization", "Feature prioritisation", "Execution", "Ordering features by value, cost and risk.", "Capacity is always smaller than the backlog.", [P("phonepe-smart-spend-coach", "5 candidates scored before one was designed.")]],
   ["rice", "RICE", "Execution", "Reach × Impact × Confidence ÷ Effort.", "Forces explicit estimates instead of opinions.", [P("phonepe-smart-spend-coach", "RICE on 5 candidate features."), K("prioritization", "RICE and/or MoSCoW in 88 studies.")]],
-  ["moscow", "MoSCoW", "Execution", "Must, Should, Could, Won't.", "Makes scope cuts explicit.", [P("aaroh", "MoSCoW-prioritized roadmap.")]],
+  ["moscow", "MoSCoW", "Execution", "Must, Should, Could, Won't.", "Makes scope cuts explicit.", [P("aaroh", "MoSCoW-prioritised roadmap.")]],
   ["ice", "ICE", "Execution", "Impact × Confidence × Ease.", "Fast scoring for experiments.", []],
   ["kano", "Kano Model", "Execution", "Classifying features as basic, performance or delight.", "Explains why some features matter only when absent.", []],
-  ["impact-effort", "Impact vs effort", "Execution", "A two-axis quick prioritization.", "Finds quick wins and money pits.", []],
+  ["impact-effort", "Impact vs effort", "Execution", "A two-axis quick prioritisation.", "Finds quick wins and money pits.", []],
   ["value-complexity", "Value vs complexity", "Execution", "Weighing user value against delivery complexity.", "Keeps complexity honest.", []],
   ["cost-of-delay", "Cost of delay", "Execution", "The value lost by waiting.", "Sequencing by urgency, not just size.", []],
   ["dependency-mapping", "Dependency mapping", "Execution", "Making cross-team and technical dependencies explicit.", "Unmapped dependencies are where plans slip.", [P("aaroh", "Milestones gated on legal, backend and AI orchestrator dependencies.")]],
@@ -156,7 +156,7 @@ const RAW: Raw[] = [
   ["event-tracking", "Event tracking", "Analytics", "Recording user actions as events.", "No events, no analytics.", [P("careconnect", "First-party analytics; no free text or readings recorded."), P("ghargyaan", "10 privacy-safe events.")]],
   ["instrumentation", "Instrumentation", "Analytics", "Designing what to measure before launch.", "Unmeasured launches teach nothing.", [P("aaroh", "Activation, retention and adoption defined before launch.")]],
   ["dashboards", "Analytics dashboards", "Analytics", "Visualising product metrics.", "Makes trends visible to a team.", []],
-  ["data-driven", "Data-driven decision-making", "Analytics", "Letting evidence decide.", "Opinions are cheap.", [R(LYBL, "Insight reports shaped sprint prioritization.")]],
+  ["data-driven", "Data-driven decision-making", "Analytics", "Letting evidence decide.", "Opinions are cheap.", [R(LYBL, "Insight reports shaped sprint prioritisation.")]],
 
   /* -------------------------------------------------------------- GROWTH */
   ["hypothesis-development", "Hypothesis development", "Growth", "Turning an observation into a testable bet.", "Every experiment starts here.", [P("phonepe-smart-spend-coach", "Hypothesis tied to observation F-01 and the funnel.")]],
@@ -168,11 +168,11 @@ const RAW: Raw[] = [
   ["stat-sig", "Statistical significance", "Growth", "Whether a difference is likely to be real.", "Avoids shipping noise.", [], "No experiment has been run to analyse."],
   ["sample-size", "Sample size", "Growth", "How many users a test needs.", "Underpowered tests mislead.", []],
   ["experiment-duration", "Experiment duration", "Growth", "How long a test must run.", "Too short and weekly cycles bias the result.", [P("phonepe-smart-spend-coach", "14 days enrolment + 7-day attribution tail; guardrail read at day 35.")]],
-  ["cro", "Conversion optimization", "Growth", "Improving conversion at a step.", "Small step changes compound.", [P("phonepe-smart-spend-coach", "Targets the 4→5 step.")]],
+  ["cro", "Conversion optimisation", "Growth", "Improving conversion at a step.", "Small step changes compound.", [P("phonepe-smart-spend-coach", "Targets the 4→5 step.")]],
   ["growth-loops", "Growth loops", "Growth", "Self-reinforcing acquisition cycles.", "More durable than funnels.", []],
   ["referral-loops", "Referral loops", "Growth", "Users bringing in users.", "Lowers CAC.", []],
-  ["funnel-optimization", "Funnel optimization", "Growth", "Systematically reducing loss across a funnel.", "Most value is lost between steps.", []],
-  ["onboarding-optimization", "Onboarding optimization", "Growth", "Improving first-run completion and value.", "The highest-leverage growth surface.", []],
+  ["funnel-optimization", "Funnel optimisation", "Growth", "Systematically reducing loss across a funnel.", "Most value is lost between steps.", []],
+  ["onboarding-optimization", "Onboarding optimisation", "Growth", "Improving first-run completion and value.", "The highest-leverage growth surface.", []],
   ["retention-strategies", "Retention strategies", "Growth", "Deliberate efforts to keep users.", "Retention is the base of growth.", []],
   ["iteration", "Iteration", "Growth", "Changing one thing at a time and re-measuring.", "Learning compounds.", [P("careconnect", "Iteration 2 shipped no features — it tightened claims.")]],
 
@@ -251,7 +251,7 @@ export const capabilityById = (id: string) => capabilities.find((c) => c.id === 
 
 /** The seven domains of the skills library: each groups existing categories (nothing is re-labelled). */
 export const DOMAINS: { id: string; name: string; categories: CapabilityCategory[]; blurb: string }[] = [
-  { id: "strategy-delivery", name: "Product strategy & delivery", categories: ["Product Strategy", "Execution"], blurb: "Vision, roadmaps, prioritization, PRDs and shipping." },
+  { id: "strategy-delivery", name: "Product strategy & delivery", categories: ["Product Strategy", "Execution"], blurb: "Vision, roadmaps, prioritisation, PRDs and shipping." },
   { id: "research-analytics", name: "Research & analytics", categories: ["Discovery", "Analytics"], blurb: "Interviews, synthesis, funnels, cohorts and experiments." },
   { id: "ai-technology", name: "AI & technology", categories: ["AI", "Technical"], blurb: "AI product boundaries, evaluation and the technical depth to build." },
   { id: "health-safety", name: "Healthcare product safety", categories: ["Healthcare"], blurb: "Safety designed in: guardrails, crisis routing, consent." },

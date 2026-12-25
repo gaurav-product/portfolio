@@ -189,10 +189,19 @@
 }
 
 @media print {
-  html, body { background: #fff !important; color: #111 !important; }
-  @page { size: A4; margin: 0; }
-  /* the CV carries its own white page margin, so no dark frame can print around it */
-  #cv { padding: 9mm 11mm !important; min-height: 297mm; }
+  /* A4 with real margins for case studies, the job page and every other page (design add-on 3.5) */
+  @page { size: A4; margin: 16mm 14mm; }
+  /* the CV carries its own white page margin, so it prints on a page with none */
+  @page cv { margin: 0; }
+  #cv { page: cv; padding: 8mm 11mm !important; min-height: 297mm; }
+  /* print only: the 15 px floor is for screens; a printed CV is set at 9.5 pt so it stays one A4 page in Hanken */
+  #cv, #cv .text-sm, #cv h2 { font-size: 9.5pt !important; line-height: 1.27 !important; } #cv h1 { font-size: 16pt !important; }
+  html, body, .tone-dark, .tone-paper, section, header, .paper, .card { background: #fff !important; color: #111 !important; box-shadow: none !important; }
+  .tone-dark *, .tone-paper * { color: #111 !important; border-color: #c8ccc9 !important; }
+  .hl { background: none !important; text-decoration: underline 2px #111; }
+  main button, [data-testid="hero-scene"], [data-testid="hero-scene-phone"], video, canvas { display: none !important; }
+  main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; word-break: break-all; }
+  h1, h2, h3 { break-after: avoid; } img, figure, table, pre, li { break-inside: avoid; }
 }
 
 /* Rendered study text (research reading pages) — long-form reading typography */

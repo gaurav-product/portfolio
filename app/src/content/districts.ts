@@ -24,8 +24,8 @@ export interface District {
 
 export const districts: District[] = [
   { id: "product-leadership", index: "01", name: "Product Leadership", icon: "product", tone: "green",
-    summary: "Product requirements, prioritization and the tools I use to think: the Evamastu PRD and my own builds.",
-    represents: ["Product strategy and discovery", "Roadmaps and PRDs", "Prioritization with RICE and MoSCoW"],
+    summary: "Product requirements, prioritisation and the tools I use to think: the Evamastu PRD and my own builds.",
+    represents: ["Product strategy and discovery", "Roadmaps and PRDs", "Prioritisation with RICE and MoSCoW"],
     image: "product-leadership", background: "/brand/districts/district-01-product-leadership.svg", pos: [-6, -8], world: [26.3, 31.5],
     destinations: [
       { label: "Evamastu", to: "/projects/evamastu", note: "Team product · my PRD and modules" },
