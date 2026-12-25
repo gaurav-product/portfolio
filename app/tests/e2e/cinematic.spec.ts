@@ -100,7 +100,7 @@ test("J22 ambient sound is off by default and toggles only on request", async ({
 });
 
 test("J23 About → How I Think: illustration and interactive loop", async ({ page }) => {
-  await page.goto("/about");
+  await page.goto("/about#how-i-think"); // folded under "Show more"; the address opens it
   const sec = page.locator("#how-i-think");
   await expect(sec.locator('[data-cinematic="how-i-think"] img')).toHaveAttribute("alt", /\(Illustration\)$/);
   await expect(sec.getByText("Illustration", { exact: true })).toBeVisible();
