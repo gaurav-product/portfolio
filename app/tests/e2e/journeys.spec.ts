@@ -247,3 +247,15 @@ test("footer: one Playground link holds the 3D pages; Lab Notes drafts are out o
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.getByText("Draft", { exact: false }).first()).toBeVisible();
 });
+
+test("Product Thinking: the three best tools first, each with the question it answers; Contact shows the location", async ({ page }) => {
+  await page.goto("/product-thinking");
+  const top = page.getByTestId("top-tools").getByRole("link");
+  await expect(top).toHaveCount(3);
+  for (const l of await top.all()) await expect(l).toContainText("?");
+  const t = (await page.getByTestId("top-tools").boundingBox())!, loop = (await page.locator("#s-loop").boundingBox())!;
+  expect(t.y).toBeLessThan(loop.y);
+  await expect(page.getByTestId("more-tools").getByRole("link")).toHaveCount(4);
+  await page.goto("/contact");
+  await expect(page.getByTestId("contact-location")).toContainText("New Delhi");
+});
