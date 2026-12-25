@@ -4,4 +4,6 @@
 export const MOVED: Record<string, string> = {
   "/research": "/case-studies",
   "/now": "/about#now",
+  // ShopLedger was replaced by ProofFlow as the Codex challenge entry (owner, 25 Dec 2026)
+  "/projects/shopledger": "/projects",
 };

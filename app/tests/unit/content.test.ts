@@ -87,8 +87,8 @@ describe("referential integrity", () => {
     expect(new Set(corpus.studies.map((s) => s.day)).size).toBe(90);
   });
   it("prerenders one route per project, role, skill, tool, study, note, venture, world and old universe address", () => {
-    // 28 static pages (STATIC_PAGES, /proof, Playground and the Teardown 3D workshop included; /research and /now are counted as moved pages)
-    expect(paths.size).toBe(28 + ventures.length + worlds.length + ventureWorlds.length + Object.keys(UNIVERSE_REDIRECTS).length + projects.length + experience.length + Object.keys(OLD_ROLE_REDIRECTS).length + capabilities.length + TOOLS.length + corpus.studies.length + legacy.lab_notes.length + districts.length);
+    // 29 static pages (STATIC_PAGES, /proof, Playground and the Teardown 3D workshop included; /research, /now and the old ShopLedger address are counted as moved pages)
+    expect(paths.size).toBe(29 + ventures.length + worlds.length + ventureWorlds.length + Object.keys(UNIVERSE_REDIRECTS).length + projects.length + experience.length + Object.keys(OLD_ROLE_REDIRECTS).length + capabilities.length + TOOLS.length + corpus.studies.length + legacy.lab_notes.length + districts.length);
   });
 });
 
@@ -239,28 +239,39 @@ describe("The Teardown newsletter", () => {
   });
 });
 
-import { certificationGroups, certificationCount, certifications } from "~/content/experience";
+import { certificationGroups, certificationCount } from "~/content/experience";
+import { CERTIFICATES, CERT_TOPICS, topSeven, certCount } from "~/content/certificates";
 describe("certifications and learning", () => {
   it("every certificate badge is a real file in the brand library (supplied by Gaurav, not redrawn)", () => {
     const badges = certificationGroups.flatMap((g) => g.items.filter((i) => i.badge).map((i) => i.badge!));
     expect(badges.length).toBeGreaterThan(0);
     for (const b of badges) expect(fs.existsSync(path.join(ROOT, "../brand/assets", b.replace(/^\/brand\//, ""))), b).toBe(true);
   });
-  it("lists 14 certificates with no duplicates; the three without proof are hidden (owner, 25 Dec 2026)", () => {
-    const titles = certificationGroups.flatMap((g) => g.items.map((i) => i.title));
-    expect(certificationCount).toBe(14);
-    expect(new Set(titles.map((t) => t.toLowerCase())).size).toBe(titles.length);
-    for (const kept of ["Claude Developer Platform", "Claude Agent Development", "Model Context Protocol (MCP)", "Claude Code Learning Path"]) expect(titles).toContain(kept);
-    for (const c of certificationGroups.flatMap((g) => g.items)) expect(c.url, c.title).toBeTruthy();
-    expect(titles).not.toContain("Qualcomm AI Upskilling"); // now listed as its two certificates
+  it("lists the 15 certificates in certificates.json under the name on the certificate, not the LinkedIn heading", () => {
+    const names = CERTIFICATES.map((c) => c.name);
+    expect(certCount).toBe(15);
+    expect(certificationCount).toBe(15);
+    expect(new Set(names.map((t) => t.toLowerCase())).size).toBe(names.length);
+    for (const real of ["Introduction to agent skills", "Introduction to Model Context Protocol", "Claude Platform 101", "Claude with Amazon Bedrock", "Claude Code 101", "AI Fluency: Framework & Foundations", "Claude 101", "Agile Project Management"]) expect(names).toContain(real);
+    for (const heading of CERTIFICATES.flatMap((c) => c.linkedin ? [c.linkedin] : [])) expect(names, heading).not.toContain(heading);
+    expect(names).not.toContain("Qualcomm AI Upskilling"); // listed as its two certificates
   });
-  it("shows issue dates where stated, and no invented credential links", () => {
-    for (const g of certificationGroups) for (const i of g.items) expect(i.date, i.title).toMatch(/^(May|Jun|Jul|Aug) 2026$/);
-    // links come only from the owner's certificate list, and each opens the issuer's own check page
+  it("shows seven first, in the order set by the owner, each with a topic, date and Open certificate link", () => {
+    expect(topSeven.map((c) => c.id)).toEqual(["programme", "agent-skills", "mcp", "platform-101", "ai-fluency", "qc-hands-on", "gfg-pm"]);
+    for (const c of CERTIFICATES) { expect(CERT_TOPICS, c.name).toContain(c.topic); expect(c.date, c.name).toMatch(/^(\d{1,2} )?(May|Jun|Jul|Aug) 2026$/); }
+    // links come only from certificates.json: the issuer's own page, or the IIT Roorkee certificate picture
     const HOSTS = ["verify.skilljar.com", "www.credly.com", "www.geeksforgeeks.org", "www.life-global.org"];
-    for (const i of certificationGroups.flatMap((g) => g.items)) if (i.url) expect(HOSTS, i.title).toContain(new URL(i.url).host);
+    for (const c of CERTIFICATES) if (c.id === "programme") expect(fs.existsSync(path.join(ROOT, "public", c.url))).toBe(true); else expect(HOSTS, c.name).toContain(new URL(c.url).host);
     for (const g of certificationGroups) if (g.logo) expect(fs.existsSync(path.join(ROOT, "public", g.logo)), g.logo).toBe(true);
-    expect(certifications.reduce((n, g) => n + g.items.length, 0)).toBe(14);
+  });
+  it("the IIT Roorkee course is one certificate course, issued by iHUB DivyaSampark, never an IIT degree", () => {
+    const p = CERTIFICATES.find((c) => c.id === "programme")!;
+    expect(p.issuer).toBe("iHUB DivyaSampark, IIT Roorkee");
+    expect(p.kind).toBe("Instructor-led online certificate course");
+    expect(p.period).toBe("23 Dec 2025 – 23 Aug 2026");
+    expect(p.credentialId).toBe("MSTIH-FRPM2611050");
+    expect(p.issuer).not.toMatch(/Masai/);
+    expect(JSON.stringify(CERTIFICATES)).not.toMatch(/certified|professional certification/i);
   });
 });
 

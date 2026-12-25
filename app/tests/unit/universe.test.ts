@@ -58,8 +58,8 @@ describe("the Earth: one marker per case study", () => {
 describe("3D worlds", () => {
   it("the /worlds hub holds exactly the 7 actual projects — no concepts, newsletter or corpus", () => {
     expect(worlds.length).toBe(7);
-    // newer work (SehatBench, take-homes, ProofFlow, ShopLedger) is 2D only and has no world
-    const NO_WORLD = ["90-day-case-studies", "sehatbench", "oauth-setup-navigator", "composio-app-research", "proofflow", "shopledger"];
+    // newer work (SehatBench, take-homes, ProofFlow) is 2D only and has no world
+    const NO_WORLD = ["90-day-case-studies", "sehatbench", "oauth-setup-navigator", "composio-app-research", "proofflow"];
     expect(worlds.map((w) => w.slug).sort()).toEqual(projects.filter((p) => !NO_WORLD.includes(p.slug)).map((p) => p.slug).sort());
     expect(worlds.some((w) => w.concept || w.slug === "the-teardown")).toBe(false);
     for (const w of worlds) { expect(w.worldPath).toBe(`/worlds/${w.slug}`); expect(w.back.to).toBe("/worlds"); }

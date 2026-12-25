@@ -2,13 +2,15 @@ import { Icon } from "~/components/Icon";
 import { Link } from "react-router";
 import { useOpenOnHash } from "~/lib/useOpenOnHash";
 import { profile } from "~/content/profile";
-import { education, certificationGroups, certificationCount, writing, tools, topCertificates } from "~/content/experience";
+import { education, writing, tools } from "~/content/experience";
+import { CERTIFICATES, CERT_TOPICS, topSeven, certCount, certIssuers, certProofId, type Cert } from "~/content/certificates";
 import { NewsletterFeature } from "~/components/Newsletter";
 import { newsletter } from "~/content/newsletter";
 import { EARTH_CREDIT } from "~/content/universe";
 import { legacy } from "~/content/data";
 import { PageHero, Container, SectionHeader, Pill, ButtonLink, cx } from "~/components/ui";
 import { seo, asset } from "~/lib/meta";
+import { ProofMark } from "~/components/Proof";
 import { OperatingLoop } from "~/components/OperatingLoop";
 import { CinematicImage, heroArt } from "~/components/CinematicImage";
 import { NowGrid } from "~/components/NowGrid";
@@ -29,20 +31,35 @@ const LEVELS: [string, string, string][] = [
 
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-/** "Aug 2026" → a sortable number; undated items sort last */
-const monthIdx = (d?: string) => { if (!d) return -1; const [m, y] = d.split(" "); return Number(y) * 12 + MONTHS.indexOf(m); };
+/** "9 Jul 2026" or "Jul 2026" → a sortable number (a month without a day counts as its 1st) */
+const dayIdx = (d: string) => { const p = d.split(" "); const [day, m, y] = p.length === 3 ? p : ["1", ...p]; return Number(y) * 400 + MONTHS.indexOf(m) * 32 + Number(day); };
 
 /** One line above the issuer cards: how many, from how many issuers, over which months (all from the supplied data). */
 function CertSummary() {
-  const all = certificationGroups.flatMap((g) => g.items);
-  const dated = all.filter((i) => i.date).sort((a, b) => monthIdx(a.date) - monthIdx(b.date));
+  const dated = [...CERTIFICATES].sort((a, b) => dayIdx(a.date) - dayIdx(b.date));
   return (
     <ul className="mb-5 flex flex-wrap gap-2 text-sm" data-testid="cert-summary">
-      <li className="rounded-lg border border-line px-3 py-1"><b className="font-semibold text-ink">{all.length}</b> <span className="text-muted">certificates</span></li>
-      <li className="rounded-lg border border-line px-3 py-1"><b className="font-semibold text-ink">{certificationGroups.length}</b> <span className="text-muted">issuers</span></li>
-      {dated.length > 0 && <li className="rounded-lg border border-line px-3 py-1 text-muted">{dated[0].date} – {dated[dated.length - 1].date}</li>}
-      {all.length > dated.length && <li className="rounded-lg border border-dashed border-line px-3 py-1 text-dim">{all.length - dated.length} without a stated date</li>}
+      <li className="rounded-lg border border-line px-3 py-1"><b className="font-semibold text-ink">{certCount}</b> <span className="text-muted">certificates</span></li>
+      <li className="rounded-lg border border-line px-3 py-1"><b className="font-semibold text-ink">{certIssuers.length}</b> <span className="text-muted">issuers</span></li>
+      <li className="rounded-lg border border-line px-3 py-1 text-muted">{dated[0].date} – {dated[dated.length - 1].date}</li>
     </ul>
+  );
+}
+
+/** "Open certificate": the issuer's page (new tab), or the certificate picture for the IIT Roorkee course. */
+function OpenCert({ c }: { c: Cert }) {
+  const external = /^https?:/.test(c.url);
+  return <a href={external ? c.url : asset(c.url)} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap underline underline-offset-4" aria-label={`Open certificate: ${c.name}`}>Open certificate</a>;
+}
+
+function CertCard({ c }: { c: Cert }) {
+  return (
+    <li className="card flex flex-col p-5" data-testid="top-cert">
+      <p className="text-sm text-muted">{c.issuer}</p>
+      <p className="mt-3 font-display text-lg font-bold leading-snug">{c.name}<ProofMark id={certProofId(c)} /></p>
+      {c.kind && <p className="mt-1 text-sm text-muted">{c.kind}, {c.period}. ID {c.credentialId}. {c.note}</p>}
+      <p className="mt-auto flex items-baseline justify-between gap-3 pt-4 text-sm"><span className="tabular-nums text-dim">{c.date}</span><OpenCert c={c} /></p>
+    </li>
   );
 }
 
@@ -127,52 +144,33 @@ export default function About() {
           </section>
 
         <section aria-labelledby="certifications-h" id="certifications">
-          <SectionHeader id="certifications-h" eyebrow="Certifications" title="Top certificates"
-            intro={`Four of ${certificationCount}, with issuer and issue date as stated. Where no date was supplied, none is shown.`} />
+          <SectionHeader id="certifications-h" eyebrow="Certifications" title="Certificates"
+            intro={`Seven of ${certCount}. Course completions, under the name printed on each certificate.`} />
           <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="top-certs">
-            {topCertificates.map((c) => (
-              <li key={c.title} className="card flex flex-col p-5">
-                <p className="label">{c.issuer}</p>
-                <p className="mt-3 font-display text-lg font-bold leading-snug">{c.title}</p>
-                <p className="mt-auto pt-4 tabular-nums text-sm text-dim">{c.date ?? "Date not stated"}</p>
-              </li>
-            ))}
+            {topSeven.map((c) => <CertCard key={c.id} c={c} />)}
           </ul>
           <details className="group mt-6" data-testid="all-certs">
             <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line px-5 text-sm font-medium hover:border-ink">
-              All certificates ({certificationCount})<Icon name="arrow" size={16} className="rotate-90 transition-transform group-open:-rotate-90" />
+              See all {certCount} certificates<Icon name="arrow" size={16} className="rotate-90 transition-transform group-open:-rotate-90" />
             </summary>
-          <div className="mt-6"><CertSummary /></div>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {certificationGroups.map((c) => {
-              const items = [...c.items].sort((a, b) => monthIdx(b.date) - monthIdx(a.date));
-              const dated = items.filter((i) => i.date).map((i) => i.date!);
-              const span = dated.length ? (dated[0] === dated[dated.length - 1] ? dated[0] : `${dated[dated.length - 1]} – ${dated[0]}`) : "Dates not stated";
-              return (
-                <article key={c.issuer} className="card flex flex-col overflow-hidden" data-testid="cert-group">
-                  <header className="flex items-center gap-3 border-b border-line-soft bg-raise/40 px-5 py-4">
-                    {c.logo
-                      ? <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white p-1.5"><img src={asset(c.logo)} alt="" width={28} height={28} className="size-7" /></span>
-                      : <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl border border-line font-display text-sm font-bold text-ink">{c.issuer.split(/\s+/).map((w) => w[0]).join("").slice(0, 3)}</span>}
-                    <div className="min-w-0">
-                      <h3 className="font-display text-lg font-bold leading-tight">{c.issuer}</h3>
-                      <p className="tabular-nums text-sm text-dim">{c.items.length} {c.items.length === 1 ? "certificate" : "certificates"} · {span}</p>
-                    </div>
-                  </header>
-                  <ul className="grid flex-1 content-start gap-0 px-5 py-2">
-                    {items.map((i) => (
-                      <li key={i.title} className="grid grid-cols-[1fr_auto] items-start gap-3 border-t border-line-soft py-3 first:border-0">
-                        <span className="flex items-start gap-3 text-sm leading-snug text-ink-soft">{i.badge && <img src={asset(i.badge)} alt={`${c.issuer} badge: ${i.title}`} width={48} height={48} loading="lazy" className="size-12 shrink-0" />}<span>{i.url ? <a href={i.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{i.title}</a> : i.title}</span></span>
-                        <span className={cx("mt-0.5 whitespace-nowrap rounded-lg border px-2 py-0.5 tabular-nums text-sm", i.date ? "border-line text-muted" : "border-dashed border-line text-dim")}>{i.date ?? "Date not stated"}</span>
+            <div className="mt-6"><CertSummary /></div>
+            <div className="grid gap-8">
+              {CERT_TOPICS.map((t) => (
+                <section key={t} aria-labelledby={`cert-${t.replace(/\W+/g, "-")}`} data-testid="cert-topic">
+                  <h3 id={`cert-${t.replace(/\W+/g, "-")}`} className="text-lg font-semibold">{t}</h3>
+                  <ul className="mt-3 divide-y divide-line border-y border-line">
+                    {CERTIFICATES.filter((c) => c.topic === t).map((c) => (
+                      <li key={c.id} className="grid gap-1 py-3 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6" data-testid="cert-row">
+                        <span className="text-ink-soft"><b className="font-semibold text-ink">{c.name}</b><ProofMark id={certProofId(c)} /> <span className="text-muted">· {c.issuer}</span></span>
+                        <span className="flex items-baseline gap-4 text-sm"><span className="tabular-nums text-muted">{c.date}</span><OpenCert c={c} /></span>
                       </li>
                     ))}
                   </ul>
-                </article>
-              );
-            })}
-          </div>
+                </section>
+              ))}
+            </div>
           </details>
-          <p className="mt-3 text-xs text-dim">Titles, issuers and dates as supplied by Gaurav. Verification links will be added when supplied — none is shown or implied until then. Logos are trademarks of their owners, shown only to identify the issuer.</p>
+          <p className="mt-3 text-sm text-dim">Each certificate opens on the issuer's own page, which shows my name. The IIT Roorkee course has no public check page, so it opens the certificate itself. Logos are trademarks of their owners, shown only to identify the issuer.</p>
         </section>
 
         <section aria-labelledby="learning-h" id="learning">

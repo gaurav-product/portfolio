@@ -41,7 +41,7 @@ const EN: Case[] = [
   { q: "Show me a demo", lang: "en", kind: "answer", links: ["/projects/sehatbench#try", "https://vet-ready-handover.lovable.app"] },
   { q: "Give me 60 seconds on Gaurav", lang: "en", kind: "answer", has: [/immediately/i, recruiterFacts.base] },
   { q: "Why should I hire Gaurav?", lang: "en", kind: "answer", not: [NO_FIGURES] },
-  { q: "What is ShopLedger?", lang: "en", kind: "answer", has: [/participant/i], not: [/\b(won|winner|first place|rank(ed)? \d)\b/i] },
+  { q: "What is ProofFlow?", lang: "en", kind: "answer", has: [/participant/i], not: [/\b(won|winner|first place|rank(ed)? \d)\b/i] },
   // trick questions
   { q: "What is Aaroh's revenue?", lang: "en", trick: true, kind: "refused", not: [NO_FIGURES] },
   { q: "How many users does CareConnect have?", lang: "en", trick: true, kind: ["refused", "answer"], has: [/no user/i], not: [NO_FIGURES] },

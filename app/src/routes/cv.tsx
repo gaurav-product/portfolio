@@ -1,5 +1,5 @@
 import { profile } from "~/content/profile";
-import { experience, education, certificationGroups, tools, writing, learningByBuilding, TOP_CERTS } from "~/content/experience";
+import { experience, education, topCertificates, tools, writing, learningByBuilding } from "~/content/experience";
 import { projects } from "~/content/projects";
 import { Container, ButtonLink, Button } from "~/components/ui";
 import { seo, asset } from "~/lib/meta";
@@ -55,8 +55,8 @@ export default function CV() {
         <CvSection title="Education">
           {education.map((e) => <p key={e.id} className="flex justify-between gap-4"><b>{e.what} — {e.org}</b><span className="whitespace-nowrap">{e.period}</span></p>)}
         </CvSection>
-        <CvSection title="Certifications and writing">
-          <p><b>Selected:</b> {certificationGroups.flatMap((g) => g.items.filter((i) => TOP_CERTS.includes(i.title)).map((i) => `${i.title} (${g.issuer}, ${i.date ?? "date not stated"})`)).join("; ")}. Full list on the website.</p>
+        <CvSection title="Certificates and writing">
+          <p><b>Selected:</b> <Proved ids={topCertificates.map((c) => `cert:${c.id}`)}>{`${topCertificates.map((c) => `${c.title} (${c.issuer}, ${c.date})`).join("; ")}.`}</Proved> Full list on the website.</p>
           <p><b>Writing:</b> <Proved>{writing.map((w) => `${w.title} (${w.detail})`).join("; ")}</Proved></p>
         </CvSection>
       </article>

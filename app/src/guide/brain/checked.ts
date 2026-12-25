@@ -99,7 +99,6 @@ const ALIAS: Record<string, string[]> = {
   "oauth-setup-navigator": ["oauth", "setup navigator"],
   "composio-app-research": ["composio"],
   proofflow: ["proof flow"],
-  shopledger: ["shop ledger", "शॉपलेजर"],
   "90-day-case-studies": ["90 case studies", "90 product case studies", "90 day case studies", "90 day"],
   vetready: ["vet ready", "वेटरेडी"],
   "gaurav-os": ["this site", "this portfolio", "this website"],

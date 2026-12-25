@@ -1,4 +1,5 @@
 import { ASK_TITLE, INTERN_TITLE, PROGRAMME, PROGRAMME_ORG } from "./roles";
+import { certCount, topSeven } from "./certificates";
 import type { Block } from "./types";
 
 /**
@@ -86,7 +87,7 @@ export const kb: KbEntry[] = [
         "GharGyaan: a deterministic safety engine that runs before any AI — 21 emergency categories, crisis routing, hard blocks on dosing — and a 214-case evaluation suite. Held-out rounds found 4 safety misses before fixes; all are now regression tests.",
         "Nexus: optional AI that is schema-validated and grounding-checked; it never acts on the user's behalf.",
         "SehatBench: an open safety test for wellness AI. The first check (ChatGPT and Gemini, 20 questions, rules only) found all 10 flags were false alarms from his own rules. He fixed five of the six causes; 2 answers are still flagged and need human judgement.",
-        `Certifications: Anthropic Claude Developer Platform, Claude Agent Development, MCP; Claude Code learning path; ${PROGRAMME}.`,
+        `Certificates (${certCount}, course completions): ${topSeven.map((c) => c.name).join("; ")}. The rest are on the About page.`,
       ] },
       { note: "No AI system he built is in production with users." },
     ],

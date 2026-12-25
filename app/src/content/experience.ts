@@ -103,43 +103,22 @@ export const education = [
   { id: "bsc", what: "B.Sc.", org: "University of Patanjali, Haridwar", period: "2017 – 2020", kind: "Degree" },
 ] as const;
 
-/** Certifications and learning (owner-supplied, Nov 2026). Issuer, title and issue date.
- *  url: the public certificate page, opened from the owner's LinkedIn on 25 Dec 2026 (certificates.json).
- *  Certificates without a proof link stay off the site until the owner sends proof (owner, 25 Dec 2026).
- *  The generic "Qualcomm AI Upskilling" entry is now listed as its two certificates. */
-/** badge: the issuer's own badge image for that certificate, supplied by Gaurav (shown beside it) */
-export interface Certification { title: string; date?: string; url?: string; badge?: string }
+/** Certificates come from ./certificates (certificates.json, real names). This is the same list grouped by issuer,
+ *  for the CV, Recruiter Mode, the tour, search and Oz. */
+import { CERTIFICATES, topSeven, certCount } from "./certificates";
+export interface Certification { id: string; title: string; date?: string; url?: string; badge?: string }
 export interface CertificationGroup { issuer: string; logo?: string; items: Certification[] }
-export const certificationGroups: CertificationGroup[] = [
-  { issuer: "Qualcomm", logo: "/brand/issuers/qualcomm.svg", items: [
-    { title: "AI Upskilling Certificate: Technical Foundations", date: "Aug 2026", url: "https://www.credly.com/badges/087f1b9d-be4d-4af7-9383-2ec87e822908", badge: "/brand/issuers/qualcomm-ai-upskilling-technical-foundations.webp" },
-    { title: "AI Upskilling Certificate: Hands-On Development from Model to App", date: "Aug 2026", url: "https://www.credly.com/badges/5873f37d-1000-46e8-b995-19a9f4a82dea" },
-  ] },
-  { issuer: "Anthropic", logo: "/brand/issuers/anthropic.svg", items: [
-    { title: "Claude on Cloud Platforms", date: "Jul 2026", url: "https://verify.skilljar.com/c/4wa9jqy4xy4d" },
-    { title: "AI Fluency", date: "Jul 2026", url: "https://verify.skilljar.com/c/54w4ou4ii7rv" },
-    { title: "Claude Agent Development", date: "Jul 2026", url: "https://verify.skilljar.com/c/jm89skzwb7vu" },
-    { title: "Model Context Protocol (MCP)", date: "Jul 2026", url: "https://verify.skilljar.com/c/mb6trwzc2692" },
-    { title: "Claude Developer Platform", date: "Jul 2026", url: "https://verify.skilljar.com/c/n7c9dg62wpsg" },
-    { title: "Claude Code Learning Path", date: "Jul 2026", url: "https://verify.skilljar.com/c/2mozf6xt3h2i" },
-    { title: "Claude Fundamentals", date: "Jul 2026", url: "https://verify.skilljar.com/c/hpctvnifv3ey" },
-  ] },
-  { issuer: "HP LIFE", logo: "/brand/issuers/hp.svg", items: [
-    { title: "Data Science & Analytics", date: "Jun 2026", url: "https://www.life-global.org/certificate/bc6904d9-cf08-4d58-be8f-5f03e40f410c" },
-    { title: "Agile Project Management Certifications", date: "May 2026", url: "https://www.life-global.org/certificate/27e8b00b-9399-4b71-8af6-2d3193a65773" },
-    { title: "Critical Thinking in the AI Era", date: "May 2026", url: "https://www.life-global.org/certificate/1b5e4e95-df81-4fe3-b659-8fca5eee1269" },
-    { title: "AI for Business Professionals", date: "May 2026", url: "https://www.life-global.org/certificate/5667e19a-281a-4380-9886-6acfa214b0eb" },
-  ] },
-  { issuer: "GeeksforGeeks", logo: "/brand/issuers/geeksforgeeks.svg", items: [
-    { title: "Breaking into Product Management", date: "Jun 2026", url: "https://www.geeksforgeeks.org/certificate/a81fa70514ee37963453297211f7b20a" },
-  ] },
-];
+const LOGOS: Record<string, string> = { Qualcomm: "/brand/issuers/qualcomm.svg", Anthropic: "/brand/issuers/anthropic.svg", "HP LIFE": "/brand/issuers/hp.svg", GeeksforGeeks: "/brand/issuers/geeksforgeeks.svg" };
+export const certificationGroups: CertificationGroup[] = [...new Set(CERTIFICATES.map((c) => c.issuer))].map((issuer) => ({
+  issuer, logo: LOGOS[issuer],
+  items: CERTIFICATES.filter((c) => c.issuer === issuer).map((c) => ({ id: c.id, title: c.name, date: c.date, url: c.url, badge: c.badge })),
+}));
 /** Flat view used by the CV, Recruiter Mode, search and Oz (titles only). */
 export const certifications = certificationGroups.map((g) => ({ issuer: g.issuer, items: g.items.map((i) => i.title) }));
-/** The four shown first on About and on the CV; the rest fold under "All certificates". */
-export const TOP_CERTS: string[] = ["Claude Developer Platform", "AI Fluency", "AI Upskilling Certificate: Hands-On Development from Model to App", "Breaking into Product Management"];
-export const topCertificates = TOP_CERTS.map((title) => { const g = certificationGroups.find((x) => x.items.some((i) => i.title === title))!; return { ...g.items.find((i) => i.title === title)!, issuer: g.issuer }; });
-export const certificationCount = certificationGroups.reduce((n, g) => n + g.items.length, 0);
+/** The seven shown first on About and on the CV; the rest open with "See all". */
+export const TOP_CERTS: string[] = topSeven.map((c) => c.name);
+export const topCertificates = topSeven.map((c) => ({ id: c.id, title: c.name, date: c.date, url: c.url, issuer: c.issuer }));
+export const certificationCount = certCount;
 
 import { newsletter } from "./newsletter";
 export { newsletter };

@@ -31,7 +31,7 @@ describe("answer filter", () => {
     "SehatBench has 160 public wellness questions in English, Hindi and Hinglish. It is not medically validated.",
     "• Aaroh: pre-launch prototype\n• CareConnect: MVP, no users",
     "Woh New Delhi mein rehte hain aur turant join kar sakte hain.",
-    "He took part in two challenges, RupeeRadar and ShopLedger. No win is recorded.",
+    "He took part in two challenges, RupeeRadar and ProofFlow. No win is recorded.",
     "The Teardown has 852 subscribers.",
     "Oz here! Gaurav's latest edition is \"1% of What? The Problem With ChatGPT's New Shared Limit\".",
     "Gaurav has 3+ years across research and product, internship included.",
@@ -169,12 +169,12 @@ describe("endpoint", () => {
   });
 
   it("returns a grounded answer with internal links only, using the default model", async () => {
-    const p = says("He took part in two challenges, RupeeRadar and ShopLedger. No win is recorded.\nLINKS: /projects/shopledger, https://evil.example, /projects");
+    const p = says("He took part in two challenges, RupeeRadar and ProofFlow. No win is recorded.\nLINKS: /projects/proofflow, https://evil.example, /projects");
     const res = await core(post({ message: "Did he win anything?", lang: "en" }), env(), { gemini: p });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
-      text: "He took part in two challenges, RupeeRadar and ShopLedger. No win is recorded.", kind: "answer",
-      links: [{ label: "Project page", to: "/projects/shopledger" }, { label: "Projects", to: "/projects" }],
+      text: "He took part in two challenges, RupeeRadar and ProofFlow. No win is recorded.", kind: "answer",
+      links: [{ label: "Project page", to: "/projects/proofflow" }, { label: "Projects", to: "/projects" }],
     });
     const call = p.mock.calls[0][0];
     expect(call.model).toBe("gemini-3.5-flash-lite");
