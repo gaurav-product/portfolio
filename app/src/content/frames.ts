@@ -16,5 +16,6 @@ export const FRAMES: Record<string, Frame> = {
   "rupee-radar": f("rupee-radar", "RupeeRadar dashboard after a statement upload: inflow, outflow, savings rate, spend by category and monthly trend.", "Run locally on the repository's synthetic test statement."),
   "oauth-setup-navigator": f("oauth-setup-navigator", "OAuth Setup Navigator library: apps rated from easy to very hard, with setup time and what can block you.", "Screenshot from the OAuth Setup Navigator repository."),
   "composio-app-research": f("composio-app-research", "Composio research report: 58 of 100 apps ready for agent toolkits, with 71, 55, 84 and 90% headline figures.", "The repository's built report page."),
+  vetready: f("vetready", "VetReady pet record for Bruno, a golden retriever: a skin infection linked to its source prescription, and a form to add a record from a demo document.", "Screenshot of the live prototype, fictional demo data."),
   proofflow: f("proofflow", "ProofFlow project record for a fictional studio: agreed scope, current milestone and what is missing before an invoice.", "Run locally with the built-in demo project."),
 };

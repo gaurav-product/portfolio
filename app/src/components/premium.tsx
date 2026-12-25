@@ -127,7 +127,7 @@ export function PremiumHero() {
             <p className="mt-6 max-w-[64ch] text-lg text-muted [@media(max-height:640px)]:mt-3"><Proved>{profile.heroSupport}</Proved></p>
             <ProofHint className="mt-2" />
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 [@media(max-height:640px)]:mt-4">
-              <Link to="/projects" data-press onClick={() => track("cta_click", { cta: "try_products" })} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 text-sm font-semibold text-green-ink transition-[opacity,translate] duration-[120ms] hover:opacity-90 active:translate-y-px">Try my products</Link>
+              <Link to="/demos" data-press onClick={() => track("cta_click", { cta: "try_products" })} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 text-sm font-semibold text-green-ink transition-[opacity,translate] duration-[120ms] hover:opacity-90 active:translate-y-px">Try my products</Link>
               <Link to="/fit" onClick={() => track("cta_click", { cta: "job_page" })} className="inline-flex min-h-11 items-center text-sm text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">Hiring? Make this page about your job</Link>
             </div>
           </div>

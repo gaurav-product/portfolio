@@ -6,6 +6,7 @@ export default [
   route("experience", "routes/experience.tsx"),
   route("experience/:id", "routes/experience-detail.tsx"),
   route("projects", "routes/projects.tsx"),
+  route("demos", "routes/demos.tsx"),
   route("projects/shopledger", "routes/moved.tsx", { id: "moved-shopledger" }),
   route("projects/:slug", "routes/project-detail.tsx"),
   route("case-studies", "routes/case-studies.tsx"),

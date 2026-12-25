@@ -10,6 +10,7 @@ import { asset } from "~/lib/meta";
 // the 3D pages (solar system, worlds, city, districts, tour) sit behind one "Playground" link.
 // Lab Notes are left out of the menus while every note is an unpublished draft.
 const FOOTER_EXTRA = [
+  { to: "/demos", label: "Try my products" },
   { to: "/recruiter", label: "Recruiter Mode" },
   { to: "/product-thinking", label: "Product Thinking" },
   { to: "/skills", label: "Skills" },

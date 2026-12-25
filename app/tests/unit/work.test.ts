@@ -56,11 +56,11 @@ describe("screenshots", () => {
   const pub = path.join(__dirname, "../../public");
   it("every frame is a real file in both sizes, with alt text and a source", () => {
     for (const [slug, fr] of Object.entries(FRAMES)) {
-      expect(projects.some((p) => p.slug === slug), slug).toBe(true);
+      expect([...projects, ...workNotes].some((p) => p.slug === slug), slug).toBe(true);
       expect(fs.existsSync(path.join(pub, fr.src)), fr.src).toBe(true);
       expect(fs.existsSync(path.join(pub, fr.small)), fr.small).toBe(true);
       expect(fr.alt.length, slug).toBeGreaterThan(40);
-      expect(fr.from, slug).toMatch(/repository|demo|Run locally|output/);
+      expect(fr.from, slug).toMatch(/repository|demo|Run locally|output|live prototype/);
     }
   });
 });
