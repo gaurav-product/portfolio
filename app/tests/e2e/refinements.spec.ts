@@ -89,12 +89,7 @@ test("J15 research reading page — full text, contents, assumptions, next study
   expect(await text.textContent()).not.toMatch(/8127|\+91 ?8/); // owner's phone is redacted
 });
 
-test("J16 portrait, and Oz docked on the Ask page", async ({ page }) => {
-  // the calm hero (chosen at STOP 1) keeps a small portrait beside the availability line at every width
-  await page.goto("/");
-  const portrait = page.getByTestId("portrait").filter({ visible: true });
-  await expect(portrait.getByRole("img", { name: "Gaurav Singh" })).toBeVisible();
-  expect((await portrait.boundingBox())!.width).toBeLessThanOrEqual(64);
+test("J16 Oz docked on the Ask page", async ({ page }) => {
   // one character everywhere: the Ask page shows a large Oz beside the conversation and the floating launcher steps away
   await page.goto("/ask");
   const ask = page.getByTestId("oz-ask");

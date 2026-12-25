@@ -44,6 +44,9 @@ export function Transitions() {
     if (original) {
       doc.startViewTransition = function (this: Document, ...args: Parameters<Document["startViewTransition"]>) {
         const t = original.apply(this, args); // arguments passed through untouched (callback or options)
+        // a quick second navigation (Back straight after a link) skips this transition, and `ready` then
+        // rejects with "Transition was skipped": expected, so it must not surface as an unhandled error
+        t.ready.catch(() => {});
         if (pending) { const id = pending; pending = 0; t.finished.finally(() => finish(id)).catch(() => {}); }
         return t;
       } as Document["startViewTransition"];
