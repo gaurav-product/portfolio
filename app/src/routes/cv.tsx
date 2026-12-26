@@ -40,7 +40,7 @@ export default function CV() {
         <CvSection title="Summary"><p>{profile.tagline} <Proved>{CV_SUMMARY}</Proved></p></CvSection>
         <CvSection title="AI work" testId="cv-ai-work">
           <p>{aiWork.map(({ a, repo }) => (
-            <span key={a.id} data-testid="cv-ai-proof"><b>{a.title}</b>{a.proof.map((id) => <ProofMark key={id} id={id} />)}: {repo ? <a href={repo.href} className="underline">{repo.label}</a> : a.link}. </span>
+            <span key={a.id} data-testid="cv-ai-proof"><b>{a.title}</b>{a.proof.map((id) => <ProofMark key={id} id={id} />)}: {repo ? <a href={repo.href} target="_blank" rel="noopener noreferrer" className="underline">{repo.label}<span className="sr-only"> (opens in a new tab)</span></a> : a.link}. </span>
           ))}</p>
         </CvSection>
         <CvSection title="Skills">

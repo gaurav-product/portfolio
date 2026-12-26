@@ -4,7 +4,7 @@ import { ABILITIES } from "~/content/ai-page";
 import { careconnectTestTotal } from "~/content/test-counts";
 import { Container, SectionHeader } from "~/components/ui";
 import { ScreenFrame, PaperNote } from "~/components/premium";
-import { Proved } from "~/components/Proof";
+import { Proved, ProofMark } from "~/components/Proof";
 import { track } from "~/lib/analytics";
 
 /* Home, after the first screen. Each project appears once on Home:
@@ -30,7 +30,7 @@ export function TryThree() {
           {demos.map((d) => (
             <li key={d.slug} className="relative flex w-[85%] shrink-0 snap-start flex-col md:w-auto" data-testid="home-demo" data-slug={d.slug}>
               <ScreenFrame slug={d.slug} label={new URL(d.to).host} />
-              <p className="mt-5 text-sm text-muted">{d.kind}</p>
+              <p className="mt-5 text-sm text-muted">{d.kind}<ProofMark id={`project:${d.slug}`} /></p>
               <h3 className="mt-1 text-2xl font-semibold">{d.name}</h3>
               <p className="mt-2 leading-relaxed">{d.try}</p>
               <p className="mt-2 text-sm text-muted">{d.limit}</p>
