@@ -8,8 +8,8 @@ import { replyLang } from "~/guide/lang";
 const ask = (q: string) => answerLocally(q, replyLang(q, "auto"));
 
 describe("Try my products (/demos)", () => {
-  it("shows the ones that open without a login, in the owner's order: the five first, then CareConnect", () =>
-    expect(DEMOS.map((d) => d.slug)).toEqual(["sehatbench", "proofflow", "oauth-setup-navigator", "composio-app-research", "vetready", "careconnect"]));
+  it("shows the ones that open without a login, in the owner's order: the five first, then CareConnect and GharGyaan", () =>
+    expect(DEMOS.map((d) => d.slug)).toEqual(["sehatbench", "proofflow", "oauth-setup-navigator", "composio-app-research", "vetready", "careconnect", "ghargyaan"]));
   it("each has a real picture, what to try, a time and one honest limit", () => {
     for (const d of DEMOS) {
       expect(FRAMES[d.slug], d.slug).toBeTruthy();
@@ -27,9 +27,12 @@ describe("Try my products (/demos)", () => {
     expect(by("vetready").limit).toMatch(/no diagnosis/);
     expect(by("careconnect").limit).toMatch(/No users yet/);
     expect(by("careconnect").to).toBe("https://gaurav-product.github.io/portfolio/live/careconnect/");
+    expect(by("ghargyaan").limit).toMatch(/Not medical advice/);
+    expect(by("ghargyaan").limit).toMatch(/112/);
+    expect(by("ghargyaan").to).toBe("https://gaurav-product.github.io/portfolio/live/ghargyaan/");
   });
-  it("GharGyaan and Nexus come next, with real screens", () => {
-    expect([...NEXT_DEMOS]).toEqual(["ghargyaan", "nexus"]);
+  it("Nexus comes next, with real screens", () => {
+    expect([...NEXT_DEMOS]).toEqual(["nexus"]);
     for (const s of NEXT_DEMOS) expect(FRAMES[s], s).toBeTruthy();
   });
   it("the menu entry and Oz open /demos; Oz no longer says only two can be tried", () => {

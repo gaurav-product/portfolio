@@ -339,9 +339,9 @@ function employerDetail(es: (typeof experience)[number][], r: Reply) {
 function demoAnswer(r: Reply) {
   const names = DEMOS.map((d) => d.name).join(", ");
   return say(r, "demo", L(
-    `${DEMOS.length} things you can try today, without a login:\n${DEMOS.map((d) => `• ${d.name}: ${d.try}`).join("\n")}\nGharGyaan and Nexus are next; they have real screens but no live demo yet.`,
-    `Aaj aap ${DEMOS.length} cheezein login ke bina try kar sakte hain: ${names}. Sab "Try my products" page par hain. GharGyaan aur Nexus agle hain; unke real screens hain, par abhi live demo nahi.`,
-    `आज आप ${DEMOS.length} चीज़ें बिना लॉगिन आज़मा सकते हैं: ${names}। सब "Try my products" पेज पर हैं। GharGyaan और Nexus अगले हैं; उनकी असली स्क्रीन हैं, पर अभी लाइव डेमो नहीं।`, r),
+    `${DEMOS.length} things you can try today, without a login:\n${DEMOS.map((d) => `• ${d.name}: ${d.try}`).join("\n")}\nNexus is next; it has real screens but no live demo yet.`,
+    `Aaj aap ${DEMOS.length} cheezein login ke bina try kar sakte hain: ${names}. Sab "Try my products" page par hain. Nexus agla hai; uske real screens hain, par abhi live demo nahi.`,
+    `आज आप ${DEMOS.length} चीज़ें बिना लॉगिन आज़मा सकते हैं: ${names}। सब "Try my products" पेज पर हैं। Nexus अगला है; उसकी असली स्क्रीन हैं, पर अभी लाइव डेमो नहीं।`, r),
     [{ label: "Try my products", to: "/demos", action: true }, TRY.sehatbench]);
 }
 

@@ -221,7 +221,7 @@ export const projects: Project[] = [
       { text: "Deterministic safety screening across 21 emergency categories runs before retrieval and AI", status: "VERIFIED", sources: ["repo-ghargyaan", "cv"] },
       { text: "214/214 tests: 206 scenario cases, 2 knowledge-base integrity checks, 6 output-validator checks", status: "VERIFIED", sources: ["repo-ghargyaan"] },
       { text: "Held-out rounds found 4 safety misses before fixes; all are now regression tests", status: "VERIFIED", sources: ["repo-ghargyaan"] },
-      { text: "Working prototype in demo mode · not deployed · no users · not clinically reviewed", status: "VERIFIED", sources: ["repo-ghargyaan"] },
+      { text: "Working prototype · demo mode runs on this site; live AI mode not deployed · no users · not clinically reviewed", status: "VERIFIED", sources: ["repo-ghargyaan"] },
     ],
     limits: [
       "Not for real-world medical use; no clinician has reviewed any guide or rule.",
