@@ -17,6 +17,10 @@ import { experience, education, tools, learningByBuilding } from "~/content/expe
 import { INJECTION, SYMPTOM, ADVICE, MONEY_PHONE, PRIVATE, FIGURES } from "./patterns";
 import { newsletter } from "~/content/newsletter";
 import { INTERN_TITLE } from "~/content/roles";
+import { ABILITIES, HOW_I_BUILD } from "~/content/ai-page";
+import { PROOF, LABELS, counts } from "~/content/proof";
+import { CERTIFICATES, certCount } from "~/content/certificates";
+import { PUBLIC_SKILLS, SKILL_INTRO, SKILL_MADE } from "~/content/skills-public";
 import type { Project } from "~/content/types";
 import type { Reply } from "../lang";
 import type { GuideLink, GuideReply, ProjectCard } from "./types";
@@ -149,7 +153,8 @@ function named(q: Q): Item[] {
 type Topic =
   | "join" | "location" | "relocation" | "remote" | "languages" | "roles" | "experience" | "fit" | "whyHire" | "strengths"
   | "gaps" | "hardest" | "competitions" | "sixty" | "social" | "contact" | "tools" | "sql" | "education" | "newsletter"
-  | "title" | "employer" | "demo" | "team";
+  | "title" | "employer" | "demo" | "team"
+  | "aiWork" | "aiWrote" | "unproven" | "certificates" | "claudeSkills";
 
 /** The question Oz suggests for each topic, in the reply language. Each one is itself answered by this module. */
 const ASK: Record<Topic | "careconnect" | "sehatbench", (r: Reply) => string> = {
@@ -177,6 +182,11 @@ const ASK: Record<Topic | "careconnect" | "sehatbench", (r: Reply) => string> = 
   employer: (r) => L("Where has he worked?", "Unhone kahan kaam kiya hai?", "उन्होंने कहाँ काम किया है?", r),
   demo: (r) => L("Show me a demo", "Mujhe demo dikhao", "मुझे डेमो दिखाओ", r),
   team: (r) => L("Has he led a team?", "Kya unhone team lead ki hai?", "क्या उन्होंने टीम का नेतृत्व किया है?", r),
+  aiWork: (r) => L("What AI work has he done?", "AI ke saath unhone kya kaam kiya hai?", "उन्होंने AI के साथ क्या काम किया है?", r),
+  aiWrote: (r) => L("Did AI write this?", "Kya yeh AI ne likha hai?", "क्या यह AI ने लिखा है?", r),
+  unproven: (r) => L("Which claims are not proven?", "Kaun se claims sabit nahi hain?", "कौन से दावे साबित नहीं हैं?", r),
+  certificates: (r) => L("Show me his certificates", "Unke certificates dikhao", "उनके सर्टिफिकेट दिखाओ", r),
+  claudeSkills: (r) => L("What are Claude skills?", "Claude skills kya hain?", "Claude skills क्या हैं?", r),
   careconnect: (r) => L("Tell me about CareConnect", "CareConnect ke baare mein batao", "CareConnect के बारे में बताओ", r),
   sehatbench: (r) => L("What is SehatBench?", "SehatBench kya hai?", "SehatBench क्या है?", r),
 };
@@ -196,6 +206,8 @@ const NEXT: Record<Topic, (keyof typeof ASK)[]> = {
   contact: ["join", "roles", "social"], tools: ["sql", "strengths", "roles"], sql: ["tools", "strengths", "fit"],
   education: ["experience", "roles", "whyHire"], newsletter: ["social", "sixty", "contact"], title: ["roles", "experience", "whyHire"],
   employer: ["experience", "roles", "whyHire"], demo: ["sehatbench", "careconnect", "whyHire"], team: ["experience", "strengths", "gaps"],
+  aiWork: ["aiWrote", "claudeSkills", "unproven"], aiWrote: ["aiWork", "unproven", "claudeSkills"], unproven: ["certificates", "aiWork", "gaps"],
+  certificates: ["unproven", "claudeSkills", "education"], claudeSkills: ["aiWork", "aiWrote", "certificates"],
 };
 
 /** The page that holds the full version of each topic ("show me"). */
@@ -204,10 +216,12 @@ const PAGE: Record<Topic, string> = {
   experience: "/experience", fit: "/fit", whyHire: "/recruiter", strengths: "/recruiter", gaps: "/recruiter", hardest: "/recruiter",
   competitions: "/projects", sixty: "/recruiter", social: "/contact", contact: "/contact", tools: "/skills", sql: "/skills",
   education: "/about", newsletter: "/writing/the-teardown", title: "/experience", employer: "/experience", demo: "/demos", team: "/experience",
+  aiWork: "/ai-lab", aiWrote: "/ai-lab", unproven: "/proof", certificates: "/proof", claudeSkills: "/ai-lab",
 };
 const PAGE_LABEL: Record<string, string> = {
   "/recruiter": "Recruiter Mode", "/experience": "Experience", "/fit": "Check my fit", "/projects": "Explore my work", "/contact": "Contact",
   "/skills": "Skills library", "/about": "About", "/writing/the-teardown": "The Teardown",
+  "/ai-lab": "How I work with AI", "/proof": "Proof",
 };
 
 const out = (r: Reply, kind: GuideReply["kind"], text: string, links: GuideLink[], topic: string, next: string[], extra: Partial<GuideReply> = {}): GuideReply =>
@@ -254,6 +268,15 @@ const K = {
   tools: ["tool", "tools", "tech stack", "stack", "software", "technolog*", "skill", "skills", "skillset", "jira", "excel", "tableau", "power bi", "mixpanel", "amplitude", "google analytics", "टूल*", "सॉफ्टवेयर", "स्किल*"],
   education: ["education", "degree*", "studied", "college", "university", "qualification*", "graduat*", "school", "mca", "msc", "bsc", "masters", "bachelor*", "padhai", "पढ़ाई", "शिक्षा", "डिग्री", "कॉलेज"],
   demo: ["demo", "demos", "live demo", "something i can try", "can i try", "try something", "hands on", "डेमो"],
+  // the proof file (proof prompt, section 8): phrases only, so "skills" and "proof" alone keep their older answers
+  aiWrote: ["did ai", "ai write", "ai writes", "ai wrote", "ai written", "written by ai", "ai generated", "generated by ai", "who wrote", "who wrote this",
+    "ai ne likha", "ai se likha", "ai ne banaya", "ai ने लिखा", "एआई ने लिखा"],
+  claudeSkills: ["claude skill", "claude skills", "agent skill", "agent skills", "skill file", "skill files", "skills for claude"],
+  unproven: ["not proven", "unproven", "isnt proven", "arent proven", "not verified", "unverified", "no proof", "without proof", "which claims", "what claims",
+    "proof file", "sabit nahi", "proof nahi", "साबित नहीं", "प्रमाण नहीं"],
+  certificates: ["certificat*", "certification*", "certified", "credential*", "courses", "सर्टिफिकेट*", "प्रमाणपत्र*"],
+  aiWork: ["ai work", "work with ai", "works with ai", "worked with ai", "with ai", "ai projects", "ai project", "ai experience", "using ai", "use ai", "uses ai",
+    "do with ai", "done with ai", "built with ai", "ai kaam", "ai ka kaam", "ai ne kya", "ai के साथ", "ai का काम", "एआई के साथ"],
   team: ["led a team", "lead a team", "leads a team", "managed a team", "manage a team", "team lead", "leadership", "people management", "managed people", "team lead ki", "टीम का नेतृत्व", "टीम लीड"],
 } satisfies Partial<Record<Topic, string[]>>;
 
@@ -688,10 +711,64 @@ const TOPIC_ANSWER: Record<Topic, (q: Q, r: Reply) => GuideReply> = {
   tools: toolsAnswer, sql: (_, r) => sqlAnswer(r), education: (_, r) => educationAnswer(r), newsletter: (_, r) => newsletterAnswer(r),
   title: (_, r) => titleAnswer(r), employer: (q, r) => employerAnswer(q, r) ?? experienceAnswer(q, r),
   demo: (_, r) => demoAnswer(r), team: (_, r) => teamAnswer(r),
+  aiWork: (_, r) => aiWorkAnswer(r), aiWrote: (_, r) => aiWroteAnswer(r), unproven: (_, r) => unprovenAnswer(r),
+  certificates: (_, r) => certificatesAnswer(r), claudeSkills: (_, r) => claudeSkillsAnswer(r),
 };
 
+/* ------------------------------------------------------------ answers from the proof file */
+
+/** Lines that stay in English (they are the site's own wording), with a note in the other two languages. */
+const ENGLISH_NOTE = (r: Reply) => L("", "\n(Details English mein hain.)", "\n(विवरण अंग्रेज़ी में हैं।)", r);
+
+function aiWorkAnswer(r: Reply) {
+  // the same three proofs as Home and the CV; the AI page lists the rest
+  const three = ABILITIES.slice(0, 3);
+  const lines = three.map((a) => `• ${a.title} (${a.link}): ${a.text}`).join("\n");
+  const aiProjects = projects.filter((p) => (p.categories as readonly string[]).includes("AI")).map((p) => p.name);
+  return say(r, "aiWork", `${L("His AI work, in his own words from the AI page. Each has proof you can open:", "AI ke saath unka kaam, AI page se unke apne shabdon mein. Har ek ka proof khol kar dekh sakte hain:", "AI के साथ उनका काम, AI पेज से उनके अपने शब्दों में। हर एक का सबूत खोलकर देख सकते हैं:", r)}\n${lines}\n${L(
+    "Projects that use AI", "AI wale projects", "AI वाले प्रोजेक्ट", r)}: ${aiProjects.join(", ")}.\n${L(
+    "The AI page has the rest, and what failed.", "Baaki kaam aur jo fail hua, AI page par hai.", "बाकी काम और जो नाकाम रहा, AI पेज पर है।", r)}${ENGLISH_NOTE(r)}`,
+  [{ label: "How I work with AI", to: "/ai-lab" }, ...three.map((a) => ({ label: a.link, to: a.href }))]);
+}
+
+function aiWroteAnswer(r: Reply) {
+  return say(r, "aiWrote", `${L("Partly, and the site says so. In his words:", "Kuch hissa, aur site yeh khud batati hai. Unke shabdon mein:", "कुछ हिस्सा, और साइट यह खुद बताती है। उनके शब्दों में:", r)} “${HOW_I_BUILD}”\n${L(
+    "Each project page also says what AI did and what he did.", "Har project page par yeh bhi likha hai ki AI ne kya kiya aur unhone kya kiya.", "हर प्रोजेक्ट पेज पर यह भी लिखा है कि AI ने क्या किया और उन्होंने क्या किया।", r)}${ENGLISH_NOTE(r)}`,
+  [{ label: "How I work with AI", to: "/ai-lab" }, { label: "Explore my work", to: "/projects" }]);
+}
+
+function unprovenAnswer(r: Reply) {
+  const n = counts();
+  const of = (label: keyof typeof LABELS) => PROOF.filter((p) => p.label === label);
+  const list = (label: keyof typeof LABELS) => of(label).map((p) => `• ${p.claim}`).join("\n");
+  return say(r, "unproven", [
+    L(`Every claim on the site has an entry in the proof file, with one of four labels.`, `Site ke har claim ki proof file mein entry hai, chaar mein se ek label ke saath.`, `साइट के हर दावे की सबूत फ़ाइल में एंट्री है, चार में से एक लेबल के साथ।`, r),
+    `${LABELS.unproven.name}, ${n.unproven} ${L("claims (an idea or a plan, no result yet):", "claims (idea ya plan, abhi koi result nahi):", "दावे (एक विचार या योजना, अभी कोई नतीजा नहीं):", r)}`,
+    list("unproven"),
+    `${LABELS.word.name}, ${n.word} ${L("claims (true, but nothing to show yet):", "claims (sach, par abhi dikhane ko kuch nahi):", "दावे (सच, पर अभी दिखाने को कुछ नहीं):", r)}`,
+    list("word"),
+    L(`${n.request} is ${LABELS.request.name.toLowerCase()}, and the other ${n.public} have public proof.`, `${n.request} ${LABELS.request.name.toLowerCase()} hai, aur baaki ${n.public} ka public proof hai.`, `${n.request} ${LABELS.request.name.toLowerCase()} है, और बाकी ${n.public} का सार्वजनिक सबूत है।`, r),
+  ].join("\n") + ENGLISH_NOTE(r), [{ label: "Proof", to: "/proof" }]);
+}
+
+function certificatesAnswer(r: Reply) {
+  const [prog, ...rest] = CERTIFICATES;
+  const issuers = [...new Set(rest.map((c) => c.issuer))].map((i) => `• ${i}: ${rest.filter((c) => c.issuer === i).map((c) => c.name).join("; ")}`).join("\n");
+  return say(r, "certificates", [
+    L(`${certCount} certificates, all course completions. Each issuer's link opens a page with his name; the IIT Roorkee programme has no such page, so it is shown as its picture.`, `${certCount} certificates, sab course completion. Har issuer ka link unke naam wala page kholta hai; IIT Roorkee programme ka aisa page nahi hai, isliye uski picture dikhayi gayi hai.`, `${certCount} सर्टिफिकेट, सब कोर्स पूरे करने के। हर जारीकर्ता का लिंक उनके नाम वाला पेज खोलता है; IIT Roorkee प्रोग्राम का ऐसा पेज नहीं है, इसलिए उसकी तस्वीर दिखाई गई है।`, r),
+    `• ${prog.name}, ${prog.issuer} (${prog.kind}, ${prog.period}). ${prog.note} ${L(`Shown as its picture with ID ${prog.credentialId}; iHUB DivyaSampark can confirm this ID.`, `Iski picture aur ID ${prog.credentialId} dikhayi gayi hai; iHUB DivyaSampark is ID ki pushti kar sakta hai.`, `इसकी तस्वीर और ID ${prog.credentialId} दिखाई गई है; iHUB DivyaSampark इस ID की पुष्टि कर सकता है।`, r)}`,
+    issuers,
+  ].join("\n") + ENGLISH_NOTE(r), [{ label: "Proof", to: "/proof" }, { label: "Certificates on About", to: "/about#certifications" }]);
+}
+
+function claudeSkillsAnswer(r: Reply) {
+  const lines = PUBLIC_SKILLS.map((s) => `• ${s.name}: ${s.does}`).join("\n");
+  return say(r, "claudeSkills", `${SKILL_INTRO} ${L("In his words:", "Unke shabdon mein:", "उनके शब्दों में:", r)} “${SKILL_MADE}”\n${lines}\n${L("Their full text is on the AI page.", "Inka poora text AI page par hai.", "इनका पूरा टेक्स्ट AI पेज पर है।", r)}${ENGLISH_NOTE(r)}`,
+    [{ label: "The five skills", to: "/ai-lab#skills" }]);
+}
+
 /** Recruiter topics, most specific first: "Is he right for this role?" is fit, not roles. */
-const ORDER: (keyof typeof K)[] = ["sql", "join", "relocation", "remote", "location", "languages", "fit", "whyHire", "team", "strengths", "gaps", "hardest", "competitions", "sixty", "demo", "experience", "roles", "newsletter", "social", "contact", "tools", "education"];
+const ORDER: (keyof typeof K)[] = ["aiWrote", "claudeSkills", "unproven", "certificates", "sql", "join", "relocation", "remote", "location", "languages", "fit", "whyHire", "aiWork", "team", "strengths", "gaps", "hardest", "competitions", "sixty", "demo", "experience", "roles", "newsletter", "social", "contact", "tools", "education"];
 
 /** Asking to go somewhere: "take me to", "go to", "open the …" (but not "open to relocating"). */
 const NAV = /\b(go to|goto|take me|navigate to|le chalo|le chaliye|kholo|khol do)\b|\bopen\b(?! to\b)|खोलो|ले चलो/i;
