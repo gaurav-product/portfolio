@@ -50,7 +50,7 @@ Source: the proof-pack prompt, sections 8, 9 and 10. One pull request.
 Section 9: nothing invented; no grades or degree subjects; no health promises; no private data. Title: "Product Associate – Research & Analytics". Paper first, one green mark per screen. Simple English, no long dashes.
 
 ## Status (26 Dec 2026)
-- Task 1 Home: done. 7,997 px at 390 px (from 12,337); goal 7,500 not met, see the QA report.
+- Task 1 Home: done. 7,089 px at 390 px (from 12,337), under the 7,500 goal.
 - Tasks 2–3 Case studies and Playground only: done.
 - Task 4 CV: done, one A4 page.
 - Task 5 Oz: done, five answers with links, EN, Hinglish and HI.

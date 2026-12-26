@@ -267,7 +267,7 @@ test("Home demos on phones: a swipe row with no sideways page scroll, and the pa
   expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth + 100)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   // Home was 12,337 px tall at 390 px before step 6; the goal is about 7,500 (footer included)
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(8300);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(7500); // proof prompt, section 8: about 7,500 px at 390 px wide
 });
 
 test("The Teardown page: count with its date, latest edition, three to start with, Subscribe, and no 3D link (Playground only)", async ({ page }) => {
