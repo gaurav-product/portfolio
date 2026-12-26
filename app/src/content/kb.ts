@@ -39,7 +39,7 @@ export const kb: KbEntry[] = [
         "SehatBench — open-source safety test for wellness AI: 160 public scenarios in English, Hindi and Hinglish. v0.1.0, not medically validated.",
         "Aaroh — a wellness guide that explains, and never diagnoses. Founder and product lead. Pre-launch interactive prototype, 0 live users.",
         "CareConnect — post-discharge care accountability layer. Independent build; working MVP, no users.",
-        "GharGyaan — self-care knowledge app with a safety engine. Independent build; prototype in demo mode, not deployed.",
+        "GharGyaan — self-care knowledge app with a safety engine. Independent build; prototype in demo mode, which runs on this site; the live AI mode is not deployed.",
         "Nexus — situation inbox over email, calendar and documents. Independent build; demo mode with fictional data.",
         "RupeeRadar — bank-statement analysis built to an AI engineering challenge brief. Independent build; working prototype, not deployed.",
         "PhonePe Smart Spend Coach — academic capstone. Case data; A/B test designed, not run.",
@@ -128,7 +128,7 @@ export const kb: KbEntry[] = [
       { p: "No. None of the health products on this site is clinically validated, regulator-approved or diagnostic." },
       { ul: [
         "Aaroh — designed as non-diagnostic; pre-launch prototype with 0 live users; clinical and commercial claims await an external legal citation pass.",
-        "GharGyaan — working prototype in demo mode; not deployed, no users, not clinically reviewed. Its safety suites pass, but held-out evaluation found 4 safety misses, disclosed on the case study.",
+        "GharGyaan — working prototype; its demo mode runs on this site, the live AI mode is not deployed, no users, not clinically reviewed. Its safety suites pass, but held-out evaluation found 4 safety misses, disclosed on the case study.",
         "CareConnect — MVP with no users; no clinical study.",
         "Evamastu — a wellness and mindfulness platform, not a medical product.",
       ] },

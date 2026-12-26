@@ -43,6 +43,16 @@ jobs:
           DEMO_BASE="${BASE_PATH}live/careconnect/" npm run build:demo
           mkdir -p ../app/build/client/live/careconnect
           cp -R dist/demo/. ../app/build/client/live/careconnect/
+      # GharGyaan's demo mode (no AI, no keys) is a static app with relative paths: built as-is into live/ghargyaan/.
+      - uses: actions/checkout@v4
+        with: { repository: gaurav-product/ghargyaan, ref: main, path: ghargyaan }
+      - name: Build the GharGyaan demo into live/ghargyaan/
+        working-directory: ghargyaan
+        run: |
+          npm ci
+          npm run build
+          mkdir -p ../app/build/client/live/ghargyaan
+          cp -R dist/. ../app/build/client/live/ghargyaan/
       - uses: actions/upload-pages-artifact@v3
         with: { path: app/build/client }
   deploy:
