@@ -8,16 +8,15 @@ const openNav = async (page: Page, name: string) => {
   else await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name, exact: true }).click();
 };
 
-test("J1 home → try my products → featured project → case study → next → home", async ({ page }) => {
+test("J1 home → try my products → the decision → case study → next → home", async ({ page }) => {
   const errs = noErrors(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("I turn research into products you can try.");
   await page.locator("main").getByRole("link", { name: "Try my products" }).click();
   await expect(page).toHaveURL(/\/demos$/);
   await page.goBack();
-  await page.locator("#work").scrollIntoViewIfNeeded();
-  await expect(page.locator("#work")).toBeInViewport();
-  await page.getByTestId("featured-card").filter({ hasText: "CareConnect" }).getByRole("link", { name: "CareConnect" }).first().click();
+  await page.getByTestId("home-decision").scrollIntoViewIfNeeded();
+  await page.getByTestId("home-decision").getByRole("link", { name: "Read the case study" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "CareConnect" })).toBeVisible();
   // the first screen answers problem, role, key decision and result before any scrolling
   for (const label of ["Problem", "My role", "Key decision", "Result"]) await expect(page.getByTestId("project-brief")).toContainText(label);
@@ -261,17 +260,17 @@ test("Product Thinking: the three best tools first, each with the question it an
   await expect(page.getByTestId("contact-location")).toContainText("New Delhi");
 });
 
-test("Home work pieces on phones: Result shows, Problem and What I did are one tap away", async ({ page }) => {
+test("Home demos on phones: a swipe row with no sideways page scroll, and the page is short", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 1280) >= 640, "phone layout only");
   await page.goto("/?nointro");
-  const card = page.getByTestId("featured-card").first();
-  await expect(card.getByText("Result", { exact: true }).first()).toBeVisible();
-  const more = card.getByTestId("case-file-more");
-  await more.locator("summary").click();
-  await expect(more.getByText("Problem", { exact: true })).toBeVisible();
+  const row = page.getByTestId("home-try").locator("ul");
+  expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth + 100)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  // Home was 12,337 px tall at 390 px before step 6; the goal is about 7,500 (footer included)
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(7500); // proof prompt, section 8: about 7,500 px at 390 px wide
 });
 
-test("The Teardown page: count with its date, latest edition, three to start with, Subscribe, and the 3D link", async ({ page }) => {
+test("The Teardown page: count with its date, latest edition, three to start with, Subscribe, and no 3D link (Playground only)", async ({ page }) => {
   await page.goto("/writing/the-teardown");
   await expect(page.getByTestId("teardown-count")).toContainText("852 subscribers and 15 editions, on 25 Dec 2026");
   const latest = page.getByTestId("teardown-latest").getByRole("link");
@@ -280,7 +279,7 @@ test("The Teardown page: count with its date, latest edition, three to start wit
   await expect(latest).toHaveAttribute("href", "https://www.linkedin.com/pulse/1-what-problem-chatgpts-new-shared-limit-gaurav-singh-w8guc/");
   await expect(page.getByTestId("teardown-start").getByRole("link")).toHaveCount(3);
   await expect(page.getByRole("link", { name: /Subscribe/ }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "See the workshop in 3D" })).toHaveAttribute("href", "/writing/the-teardown/3d");
+  await expect(page.getByRole("link", { name: "See the workshop in 3D" })).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText("about 22 Dec");
 });
 

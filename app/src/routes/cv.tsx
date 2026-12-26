@@ -1,6 +1,8 @@
 import { profile } from "~/content/profile";
 import { experience, education, topCertificates, tools, writing, learningByBuilding } from "~/content/experience";
 import { projects } from "~/content/projects";
+import { ABILITIES } from "~/content/ai-page";
+import { HOME_ABILITIES } from "~/components/HomeSections";
 import { Container, ButtonLink, Button } from "~/components/ui";
 import { seo, asset } from "~/lib/meta";
 import { sentenceLabel } from "~/lib/label";
@@ -10,11 +12,16 @@ export const meta = () => seo("CV", `${profile.name} (${profile.legalName}) — 
 
 /** The public CV, rendered from the same content as every other page.
  *  No phone number. scripts/build-cv.mjs prints this page to the PDF. */
-/** One page: the three independent projects featured on the homepage (Evamastu sits under Experience). */
-const CV_PROJECTS = ["aaroh", "sehatbench", "careconnect"];
+/** One page: two independent projects (Evamastu sits under Experience; SehatBench is under AI work). */
+const CV_PROJECTS = ["aaroh", "careconnect"];
+
+/** The site's summary without its last sentence (the projects since March 2026), which AI work and Projects below cover. */
+const CV_SUMMARY = profile.summary.split(/(?<=\.) /).slice(0, 3).join(" ");
 
 export default function CV() {
   const list = CV_PROJECTS.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean);
+  // the same three AI proofs as Home, each with the repository a reader can open
+  const aiWork = HOME_ABILITIES.map((id) => ABILITIES.find((a) => a.id === id)!).map((a) => ({ a, repo: projects.find((p) => `/projects/${p.slug}` === a.href)?.repo }));
   return (
     <Container wide className="py-12 print:p-0">
       <div className="mx-auto mb-6 flex max-w-[860px] flex-wrap gap-2 print:hidden">
@@ -28,9 +35,14 @@ export default function CV() {
           <p className="mt-1 text-sm print:mt-0.5">{profile.location} | {profile.contact.email} | {profile.contact.linkedinLabel} | {profile.contact.githubLabel}</p>
           <p className="text-sm">{profile.availability}</p>
           {/* the one thin green line (design add-on): a mark, never text */}
-          <div aria-hidden className="mt-2 h-[3px] w-16 bg-[#B7FF35] print:mt-1" />
+          <div aria-hidden className="mt-2 h-[3px] w-16 bg-[#B7FF35] print:mt-0.5" />
         </header>
-        <CvSection title="Summary"><p><Proved>{profile.summary}</Proved></p></CvSection>
+        <CvSection title="Summary"><p>{profile.tagline} <Proved>{CV_SUMMARY}</Proved></p></CvSection>
+        <CvSection title="AI work" testId="cv-ai-work">
+          <p>{aiWork.map(({ a, repo }) => (
+            <span key={a.id} data-testid="cv-ai-proof"><b>{a.title}</b>{a.proof.map((id) => <ProofMark key={id} id={id} />)}: {repo ? <a href={repo.href} target="_blank" rel="noopener noreferrer" className="underline">{repo.label}<span className="sr-only"> (opens in a new tab)</span></a> : a.link}. </span>
+          ))}</p>
+        </CvSection>
         <CvSection title="Skills">
           {Object.entries(tools).map(([k, v]) => <p key={k}><b>{k}:</b> {v.join(", ")}</p>)}
         </CvSection>
@@ -47,7 +59,7 @@ export default function CV() {
         <CvSection title="Projects">
           {list.map((p) => (
             <div key={p.slug} className="mb-2 print:mb-1">
-              <p className="flex justify-between gap-4"><span><b>{p.name} — {p.subtitle}</b> | {p.kind === "academic" ? "Academic capstone" : p.role} | {sentenceLabel(p.status)}<ProofMark id={`project:${p.slug}`} /></span><span className="whitespace-nowrap">{p.period}</span></p>
+              <p className="flex justify-between gap-4"><span><b>{p.name}{!p.oneLine.startsWith(p.subtitle) && ` — ${p.subtitle}`}</b> | {p.kind === "academic" ? "Academic capstone" : p.role} | {sentenceLabel(p.status)}<ProofMark id={`project:${p.slug}`} /></span><span className="whitespace-nowrap">{p.period}</span></p>
               <p className="ml-5"><Proved>{p.oneLine}</Proved></p>
             </div>
           ))}
@@ -64,10 +76,10 @@ export default function CV() {
   );
 }
 
-function CvSection({ title, children }: { title: string; children: React.ReactNode }) {
+function CvSection({ title, children, testId }: { title: string; children: React.ReactNode; testId?: string }) {
   return (
-    <section className="mt-4 text-sm leading-snug print:mt-2 print:text-sm print:leading-[1.3]">
-      <h2 className="mb-1.5 border-b border-[#080B09] pb-0.5 text-sm font-semibold text-[#080B09] print:mb-1 print:text-sm">{title}</h2>
+    <section className="mt-4 text-sm leading-snug print:mt-1 print:text-sm print:leading-[1.25]" data-testid={testId}>
+      <h2 className="mb-1.5 border-b border-[#080B09] pb-0.5 text-sm font-semibold text-[#080B09] print:mb-0.5 print:text-sm">{title}</h2>
       {children}
     </section>
   );

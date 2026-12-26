@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { type Study } from "~/content/data";
 import { corpus } from "~/content/corpus";
-import { PageHero, Container, SectionHeader, Pill, evidenceTone, ButtonLink, cx } from "~/components/ui";
+import { PageHero, Container, SectionHeader, Pill, evidenceTone, cx } from "~/components/ui";
 import { seo } from "~/lib/meta";
 
 export const meta = () => seo("Product Atlas", "The 90-day corpus as a constellation, an evolution view and an operating model — all drawn from the generated data.", "/atlas");
@@ -34,7 +34,6 @@ export default function Atlas() {
     <>
       <PageHero {...heroArt("render-atlas")} eyebrow="Product Atlas" title="The 90-day corpus, mapped"
         intro={`${corpus.counts.written} studies · ${corpus.counts.sources.toLocaleString("en-IN")} references · ${corpus.counts.assumption_files} ASSUMPTIONS files · ${corpus.counts.verified} studies with programmatic checks. Audited ${corpus.audited}.`}>
-        <div className="mt-6"><ButtonLink to="/universe?at=earth" icon="explore">See the 90 on the 3D Earth</ButtonLink></div>
       </PageHero>
       <Container wide className="grid gap-20 py-12">
         <section aria-labelledby="const">

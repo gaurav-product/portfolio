@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { DEMOS, type Demo } from "~/content/demos";
 import { projects } from "~/content/projects";
 import { ScreenFrame } from "~/components/premium";
+import { ProofMark } from "~/components/Proof";
 import { seo } from "~/lib/meta";
 
 export const meta = () => seo("Try my products", `${DEMOS.length} things you can open now, without a login: ${DEMOS.map((d) => d.name).join(", ")}. Each says what to try, how long it takes and one honest limit.`, "/demos");
@@ -14,7 +15,7 @@ function DemoCard({ d, first }: { d: Demo; first: boolean }) {
     <li className="grid gap-6 border-t border-line pt-10 lg:grid-cols-12 lg:gap-10" data-testid="demo">
       <div className="lg:col-span-7"><ScreenFrame slug={d.slug} label={d.external ? new URL(d.to).host : "on this site"} eager={first} /></div>
       <div className="lg:col-span-5">
-        <p className="text-sm text-muted">{d.kind}</p>
+        <p className="text-sm text-muted">{d.kind}<ProofMark id={`project:${d.slug}`} /></p>
         <h2 className="mt-2 font-display text-3xl font-bold tracking-[-.02em]">{d.name}</h2>
         <dl className="mt-5 grid gap-4">
           <div><dt className="text-sm text-muted">Try this</dt><dd className="mt-1 text-lg leading-relaxed">{d.try}</dd></div>

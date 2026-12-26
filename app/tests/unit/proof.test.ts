@@ -6,7 +6,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { staticPaths } from "~/content/routes-manifest";
 import { projects, workNotes } from "~/content/projects";
-import { CERTIFICATES } from "~/content/certificates";
+import { CERTIFICATES, topSeven } from "~/content/certificates";
+import { DEMOS } from "~/content/demos";
+import { ABILITIES } from "~/content/ai-page";
+import { experience } from "~/content/experience";
 import { claimDigits, unmarked } from "../../scripts/proof-scan.mjs";
 import { classify, sitePath } from "../../scripts/proof-links.mjs";
 
@@ -37,6 +40,14 @@ describe("proof file: no proof, no claim", () => {
     for (const p of [...projects, ...workNotes]) expect(() => proof(`project:${p.slug}`)).not.toThrow();
     for (const c of CERTIFICATES) expect(() => proof(`cert:${c.id}`)).not.toThrow();
     expect(() => proof("cert:programme")).not.toThrow();
+  });
+
+  it("Home, AI, Work, Experience and the CV: every demo, AI proof, role and shown certificate has an entry (done-when 3)", () => {
+    const ids = new Set(PROOF.map((p) => p.id));
+    for (const d of DEMOS) expect(ids, `demo ${d.slug}`).toContain(`project:${d.slug}`);
+    for (const a of ABILITIES) for (const id of a.proof) expect(ids, `ability ${a.id}`).toContain(id);
+    for (const r of experience) expect(PROOF.some((p) => p.kind === "role" && p.claim.includes(r.period)), `role ${r.role}`).toBe(true);
+    for (const c of topSeven) expect(ids, `certificate ${c.id}`).toContain(`cert:${c.id}`);
   });
 
   it("a certificate is Public proof only with its public page", () => {

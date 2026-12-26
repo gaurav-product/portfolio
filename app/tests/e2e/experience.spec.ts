@@ -33,11 +33,14 @@ test.describe("home hero", () => {
     await ctx.close();
   });
 
-  test("the featured work and the writing card lead to the work and the research library", async ({ page }) => {
+  test("the three demos each say what to try and one limit, and the newsletter card leads to the case studies", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByTestId("featured-card")).toHaveCount(4);
-    for (const card of await page.getByTestId("featured-card").all()) await expect(card).toContainText(/Problem/);
-    await page.locator('section[aria-labelledby="writing-h"] a[href$="/case-studies"]').click();
+    await expect(page.getByTestId("home-demo")).toHaveCount(3);
+    for (const card of await page.getByTestId("home-demo").all()) {
+      await expect(card.getByRole("link", { name: /^Open / })).toHaveAttribute("href", /^https:\/\//);
+      await expect(card.locator("p")).toHaveCount(3); // kind, what to try, honest limit
+    }
+    await page.locator('section[aria-labelledby="newsletter-h"] a[href$="/case-studies"]').click();
     await expect(page).toHaveURL(/\/case-studies$/);
   });
 });
@@ -107,9 +110,12 @@ test.describe("final corrections", () => {
     await expect(page.locator("#oz-panel")).toBeVisible();
   });
 
-  test("wording stays factual: featured heading, CareConnect summary, no certificate without proof", async ({ page }) => {
+  test("wording stays factual: the decision, CareConnect summary, no certificate without proof", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Four pieces of work, with honest status" })).toBeVisible();
+    const d = page.getByTestId("home-decision");
+    await expect(d.getByRole("heading", { name: "One decision I changed" })).toBeVisible();
+    await expect(d).toContainText("No users yet.");
+    await expect(d.getByRole("link", { name: /Read decision D-01/ })).toHaveAttribute("href", /careconnect\/blob\/main\/docs\/05-decisions\/decision-log\.md$/);
     await expect(page.getByText("Products built, shipped and researched")).toHaveCount(0);
     await page.goto("/projects/careconnect");
     await expect(page.getByText("What was built", { exact: true })).toBeVisible();
