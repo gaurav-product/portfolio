@@ -56,8 +56,8 @@ test.describe("Phase 2 — page transitions", () => {
     await maybeSlow(page);
     if (process.env.CPU_THROTTLE) { const cdp = await page.context().newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.CPU_THROTTLE) }); }
     await page.addInitScript(countTransitions);
-    await page.goto("/projects"); await ready(page);
-    await page.locator("#main").getByRole("link", { name: "Explore in 3D", exact: true }).click();
+    await page.goto("/playground"); await ready(page);
+    await page.getByTestId("playground-list").getByRole("link", { name: /Solar system/ }).click();
     await expect(page).toHaveURL(/\/universe$/);
     // 1. the reveal flag was applied (recorded when set, so the check cannot be too late)
     await expect.poll(() => page.evaluate(() => (window as unknown as { __vtFlags: string[] }).__vtFlags)).toContain("reveal");
@@ -118,7 +118,9 @@ test.describe("Phase 2 — page transitions", () => {
     await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Work" }).click();
     await expect(page).toHaveURL(/\/projects$/);
     expect(await page.evaluate(() => document.documentElement.dataset.vt ?? null)).toBeNull();
-    await page.locator("#main").getByRole("link", { name: "Explore in 3D", exact: true }).click(); // no reveal either
+    await page.locator("footer").getByRole("link", { name: "Playground" }).click();
+    await expect(page).toHaveURL(/\/playground$/);
+    await page.getByTestId("playground-list").getByRole("link", { name: /Solar system/ }).click(); // no reveal either
     await expect(page).toHaveURL(/\/universe$/);
     expect(await page.evaluate(() => document.documentElement.dataset.vt ?? null)).toBeNull();
     expect(errs).toEqual([]);
@@ -149,8 +151,8 @@ test.describe("Phase 2 — page transitions", () => {
       const orig = d.startViewTransition?.bind(d);
       if (orig) d.startViewTransition = (cb: () => unknown) => { const t = orig(cb); t.skipTransition(); return t; };
     });
-    await page.goto("/projects"); await ready(page);
-    await page.locator("#main").getByRole("link", { name: "Explore in 3D", exact: true }).click();
+    await page.goto("/playground"); await ready(page);
+    await page.getByTestId("playground-list").getByRole("link", { name: /Solar system/ }).click();
     await expect(page).toHaveURL(/\/universe$/);
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset.vt ?? null)).toBeNull();
   });
@@ -165,8 +167,8 @@ test.describe("Phase 2 — page transitions", () => {
         return { finished: never, ready: never, updateCallbackDone: Promise.resolve(), skipTransition() {}, types: new Set() };
       };
     });
-    await page.goto("/projects"); await ready(page);
-    await page.locator("#main").getByRole("link", { name: "Explore in 3D", exact: true }).click();
+    await page.goto("/playground"); await ready(page);
+    await page.getByTestId("playground-list").getByRole("link", { name: /Solar system/ }).click();
     await expect(page).toHaveURL(/\/universe$/);
     expect(await page.evaluate(() => document.documentElement.dataset.vt ?? null)).toBe("reveal"); // still set: no finish signal yet
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset.vt ?? null), { timeout: 7_000, intervals: [250] }).toBeNull();

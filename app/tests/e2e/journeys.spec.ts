@@ -270,7 +270,7 @@ test("Home demos on phones: a swipe row with no sideways page scroll, and the pa
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(8300);
 });
 
-test("The Teardown page: count with its date, latest edition, three to start with, Subscribe, and the 3D link", async ({ page }) => {
+test("The Teardown page: count with its date, latest edition, three to start with, Subscribe, and no 3D link (Playground only)", async ({ page }) => {
   await page.goto("/writing/the-teardown");
   await expect(page.getByTestId("teardown-count")).toContainText("852 subscribers and 15 editions, on 25 Dec 2026");
   const latest = page.getByTestId("teardown-latest").getByRole("link");
@@ -279,7 +279,7 @@ test("The Teardown page: count with its date, latest edition, three to start wit
   await expect(latest).toHaveAttribute("href", "https://www.linkedin.com/pulse/1-what-problem-chatgpts-new-shared-limit-gaurav-singh-w8guc/");
   await expect(page.getByTestId("teardown-start").getByRole("link")).toHaveCount(3);
   await expect(page.getByRole("link", { name: /Subscribe/ }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "See the workshop in 3D" })).toHaveAttribute("href", "/writing/the-teardown/3d");
+  await expect(page.getByRole("link", { name: "See the workshop in 3D" })).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText("about 22 Dec");
 });
 

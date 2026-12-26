@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { Link } from "react-router";
-import { projects, workNotes, IDEAS_NOT_BUILT } from "~/content/projects";
+import { projects, workNotes } from "~/content/projects";
 import { PROJECT_GROUPS, type Project, type ProjectGroup, type WorkNote } from "~/content/types";
 import { FRAMES } from "~/content/frames";
 import { profile } from "~/content/profile";
@@ -248,10 +248,6 @@ export function WorkIndex() {
             <button type="button" onClick={() => setParams(new URLSearchParams(), { replace: true })} className="mt-3 underline underline-offset-4">Show all work</button>
           </div>
         )}
-        <p className="border-t border-line-soft py-10 text-muted">
-          Ideas, not built: {IDEAS_NOT_BUILT.map((i, n) => <span key={i.name}>{n > 0 && " and "}<Link to={i.href} className="text-ink underline underline-offset-4">{i.name}</Link><ProofMark id={`idea:${i.name}`} /></span>)}. Written up as concepts; no product exists.
-          {" "}The same work is also laid out as a 3D map: <Link to="/universe" className="text-ink underline underline-offset-4">Explore in 3D</Link>.
-        </p>
       </div>
     </section>
   );

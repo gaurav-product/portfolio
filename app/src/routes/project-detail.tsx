@@ -1,12 +1,10 @@
 import { useOpenOnHash } from "~/lib/useOpenOnHash";
 import { AiUseLine } from "~/components/AiUseLine";
-import { project3dPath, CORPUS_SLUG } from "~/lib/immersive";
-import { worlds } from "~/content/universe";
+import { CORPUS_SLUG } from "~/lib/immersive";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { projects } from "~/content/projects";
 import { capabilityById } from "~/content/capabilities";
-import { districtById } from "~/content/districts";
 import { Container, Pill, Blocks, ButtonLink, cx, evidenceTone } from "~/components/ui";
 import { ScreenFrame, TextCover, statusText } from "~/components/premium";
 import { FRAMES } from "~/content/frames";
@@ -42,8 +40,6 @@ export default function ProjectDetail() {
     return () => io.disconnect();
   }, [p]);
 
-  const district = p.district ? districtById(p.district) : undefined;
-  const has3d = p.slug === CORPUS_SLUG || worlds.some((w) => w.slug === p.slug);
   return (
     <article>
       {/* first screen: the problem, my role, the key decision and the result or honest status */}
@@ -72,7 +68,6 @@ export default function ProjectDetail() {
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
             {p.repo && <ButtonLink to={p.repo.href} external icon="github" aria-label={`View repository: ${p.repo.label}`}>View repository</ButtonLink>}
-            {has3d && <ButtonLink to={project3dPath(p.slug)} variant="ghost" icon="explore">{p.slug === CORPUS_SLUG ? "See all 90 on the 3D Earth" : "View in 3D"}</ButtonLink>}
           </div>
         </Container>
       </header>
@@ -139,7 +134,6 @@ export default function ProjectDetail() {
             <ul className="flex flex-wrap gap-2">
               {p.skills.map((id) => { const c = capabilityById(id); return c ? <li key={id}><Link to={`/skills/${id}`} className="inline-block rounded-lg border border-line px-3 py-1.5 text-sm hover:border-green/60">{c.name}</Link></li> : null; })}
             </ul>
-            {district && <p className="mt-6 text-sm text-muted">In Explore Mode this project sits in <Link to={`/explore?d=${district.id}`} className="text-ink underline underline-offset-4">{district.name}</Link>.</p>}
           </section>
 
           <nav aria-label="More projects" className="grid gap-3 border-t border-line pt-8 sm:grid-cols-2">

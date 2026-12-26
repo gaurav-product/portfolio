@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router";
-import { NAV, PRIMARY_NAV, EXPLORE_3D, MORE_NAV, TRY_NAV } from "~/content/nav";
+import { NAV, PRIMARY_NAV, MORE_NAV, TRY_NAV } from "~/content/nav";
 import { profile } from "~/content/profile";
 import { Icon } from "./Icon";
 import { cx } from "./ui";
@@ -62,8 +62,6 @@ export function Header() {
           {PRIMARY_NAV.map((n) => <NavLink key={n.to} to={n.to} className={navCls}>{n.label}</NavLink>)}
         </nav>
         <div className="ml-auto flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
-          <Link to={EXPLORE_3D.to} onClick={() => track("cta_click", { cta: "explore_3d", from: "header" })} aria-label={EXPLORE_3D.label} title={EXPLORE_3D.label}
-            className="inline-flex size-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-raise hover:text-ink max-[359px]:hidden"><Icon name="explore" /></Link>
           <button type="button" onClick={openSearch} aria-label="Search the portfolio" aria-keyshortcuts="Control+K /" title="Search (Ctrl K)"
             className="inline-flex size-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-raise hover:text-ink"><Icon name="search" /></button>
           <Link to="/recruiter" data-magnetic onClick={() => track("recruiter_mode_opened")} aria-label="Recruiter Mode" title="Recruiter Mode"
@@ -98,7 +96,6 @@ export function Header() {
             </nav>
             <div className="mt-6 grid gap-1 border-t border-line pt-5">
               <Link to="/recruiter" className="flex min-h-12 items-center gap-3 rounded-lg px-3 hover:bg-raise"><Icon name="recruiter" />Recruiter Mode</Link>
-              <Link to={EXPLORE_3D.to} className="flex min-h-12 items-center gap-3 rounded-lg px-3 hover:bg-raise"><Icon name="explore" />{EXPLORE_3D.label}</Link>
             </div>
             <div className="mt-4 border-t border-line pt-4">
               <p className="label px-3 pb-2">More</p>

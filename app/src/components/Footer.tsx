@@ -15,7 +15,6 @@ const FOOTER_EXTRA = [
   { to: "/product-thinking", label: "Product Thinking" },
   { to: "/skills", label: "Skills" },
   { to: "/proof", label: "Proof" },
-  { to: "/ventures", label: "Emerging Ventures" },
   { to: "/playground", label: "Playground" },
 ] as const;
 

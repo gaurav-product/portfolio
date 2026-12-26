@@ -2,11 +2,13 @@ import { Link } from "react-router";
 import { districts } from "~/content/districts";
 import { worlds } from "~/content/universe";
 import { corpus } from "~/content/corpus";
+import { IDEAS_NOT_BUILT } from "~/content/projects";
+import { ProofMark } from "~/components/Proof";
 import { PageHero, Container } from "~/components/ui";
 import { Icon } from "~/components/Icon";
 import { seo } from "~/lib/meta";
 
-export const meta = () => seo("Playground", "The 3D side of the site in one place: the solar system, the 3D city and its districts, the project worlds and the guided tour.", "/playground");
+export const meta = () => seo("Playground", "The 3D side of the site in one place: the solar system, the 3D city and its districts, the project worlds, the guided tour and two ideas not built.", "/playground");
 
 /** Stage 3.1: the 3D pages leave the menus and live behind one footer link. Each keeps its own address. */
 const ITEMS = [
@@ -34,6 +36,12 @@ export default function Playground() {
             </li>
           ))}
         </ul>
+        <section aria-labelledby="ideas-h" className="mt-12" data-testid="playground-ideas">
+          <h2 id="ideas-h" className="text-xl font-semibold">Two ideas, not built</h2>
+          <p className="mt-3 text-muted">Written up as concepts; no product exists. {IDEAS_NOT_BUILT.map((i, n) => (
+            <span key={i.name}>{n > 0 && " and "}<Link to={i.href} className="text-ink underline underline-offset-4">{i.name}</Link><ProofMark id={`idea:${i.name}`} /></span>
+          ))}. Both are on <Link to="/ventures" className="text-ink underline underline-offset-4">Emerging Ventures</Link>.</p>
+        </section>
         <h2 className="mt-12 text-xl font-semibold">Districts of the 3D city</h2>
         <ul className="mt-4 flex flex-wrap gap-2">
           {districts.map((d) => (

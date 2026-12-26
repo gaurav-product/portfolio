@@ -131,3 +131,12 @@ test("with JavaScript: the no-JS stand-ins stay hidden", async ({ page }) => {
   await page.goto("/?nointro");
   await expect(page.getByTestId("copy-email")).toBeVisible();
 });
+
+test("Case studies: five featured with how AI helped, the rest listed, and the teardowns are not called short", async ({ page }) => {
+  await page.goto("/case-studies");
+  const featured = page.getByTestId("featured-case-study");
+  await expect(featured.locator("h3")).toHaveText(["CareConnect", "Aaroh", "GharGyaan", "PhonePe Smart Spend Coach", "RupeeRadar"]);
+  for (const f of await featured.all()) await expect(f.getByTestId("how-ai-helped")).toContainText(/^How AI helped: .+/);
+  await expect(page.getByTestId("more-case-studies").getByRole("link")).toHaveCount(2);
+  await expect(page.locator("main")).not.toContainText(/\bshort (case )?studies\b/i);
+});

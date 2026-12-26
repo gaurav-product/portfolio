@@ -1,4 +1,3 @@
-import { Link } from "react-router";
 import { newsletter } from "~/content/newsletter";
 import { PageHero, Container, ButtonLink } from "~/components/ui";
 import { Icon } from "~/components/Icon";
@@ -51,7 +50,6 @@ export default function Teardown() {
         <section aria-labelledby="more-h" className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <h2 id="more-h" className="sr-only">More</h2>
           <ButtonLink to={subscribe} external variant="primary">Subscribe to {newsletter.name}</ButtonLink>
-          <Link to="/writing/the-teardown/3d" className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ink underline-offset-4 hover:underline">See the workshop in 3D <Icon name="arrow" size={16} /></Link>
         </section>
       </Container>
     </>

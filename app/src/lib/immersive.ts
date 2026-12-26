@@ -3,5 +3,3 @@ export const isImmersive = (pathname: string) => /^\/(universe(\/|$)|tour(\/|$)|
 
 /** The research corpus project: its 3D view is the Earth of the 90 studies, not a world. */
 export const CORPUS_SLUG = "90-day-case-studies";
-/** Where a project's 3D view lives (kept here, light, so project pages need not load the 3D content). */
-export const project3dPath = (slug: string) => (slug === CORPUS_SLUG ? "/universe?at=earth" : `/worlds/${slug}`);

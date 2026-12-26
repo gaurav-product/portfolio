@@ -162,14 +162,16 @@ test("reduced motion: no flight, no skip button; keyboard reaches the search and
   await ctx.close();
 });
 
-test("Explore in 3D: one entry point in the header, opens the 3D Earth; Exit returns", async ({ page }) => {
+test("3D lives in Playground: the footer link leads to the solar system; Exit returns", async ({ page }) => {
   await seen(page);
   await page.goto("/");
-  await page.locator("header").getByRole("link", { name: "Explore in 3D" }).click();
+  await expect(page.locator("header").getByRole("link", { name: "Explore in 3D" })).toHaveCount(0);
+  await page.locator("footer").getByRole("link", { name: "Playground" }).click();
+  await page.getByTestId("playground-list").getByRole("link", { name: /Solar system/ }).click();
   await expect(page).toHaveURL(/\/universe$/);
   await expect(page.locator("header").first()).toHaveCount(0); // site header hidden in cinematic mode
   await page.getByTestId("exit-universe").click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/playground$/);
 });
 
 test("project worlds: the hub holds exactly 7 projects; a world keeps its building, panel, gallery and lightbox", async ({ page }) => {
@@ -216,8 +218,8 @@ test("The Teardown and the concepts keep their 3D worlds at their own routes, la
   await expect(page.getByText("Illustrative example — not transaction data")).toBeVisible();
   await page.getByRole("link", { name: "Visit in 3D" }).click();
   await expect(page).toHaveURL(/\/ventures\/repass\/world$/);
-  await page.goto("/writing/the-teardown");
-  await page.getByRole("link", { name: "See the workshop in 3D" }).click();
+  await page.goto("/playground"); // the workshop is reached from Playground only
+  await page.getByTestId("playground-list").getByRole("link", { name: /The Teardown workshop/ }).click();
   await expect(page).toHaveURL(/\/writing\/the-teardown\/3d$/);
 });
 
@@ -240,13 +242,12 @@ test("old addresses keep their query string and hash: with the app running and b
   await expect(page).toHaveURL(/\/ventures\/repass\/world\?view=2d$/, { timeout: 10_000 });
 });
 
-test("the menu drawer links 3D exactly once, and the city and worlds stay out of the menus", async ({ page }) => {
+test("the menu drawer links no 3D page: the city, worlds and solar system stay in Playground", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/about");
   await page.getByRole("button", { name: "Open menu" }).click();
   const drawer = page.getByRole("dialog", { name: "Site menu" });
-  await expect(drawer.getByRole("link", { name: "Explore in 3D" })).toHaveCount(1);
-  await expect(drawer.getByRole("link", { name: /Project Worlds|3D city|Solar system/ })).toHaveCount(0);
+  await expect(drawer.getByRole("link", { name: /Explore in 3D|Project Worlds|3D city|Solar system/ })).toHaveCount(0);
 });
 
 test("Oz opens a concept page and offers its 3D world, and finds the Earth", async ({ page }) => {

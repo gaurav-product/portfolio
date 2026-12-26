@@ -7,7 +7,7 @@ import { ventures, VENTURES_NOTE } from "~/content/ventures";
 import { answerLocally } from "~/guide/brain/local";
 import { buildKnowledgePack } from "~/guide/knowledge";
 import { staticPaths } from "~/content/routes-manifest";
-import { isImmersive, project3dPath } from "~/lib/immersive";
+import { isImmersive } from "~/lib/immersive";
 import { withQuery } from "~/routes/universe-redirect";
 import shots from "~/data/screenshots.json";
 
@@ -127,8 +127,6 @@ describe("routes and redirects", () => {
     for (const p of ["/universe", "/universe/repass", "/worlds/nexus", "/writing/the-teardown/3d", "/ventures/repass/world"]) expect(isImmersive(p)).toBe(true);
     expect(isImmersive("/writing/the-teardown")).toBe(false); // the newsletter page itself is a paper page
     for (const p of ["/worlds", "/ventures", "/ventures/repass", "/projects", "/", "/about"]) expect(isImmersive(p)).toBe(false);
-    expect(project3dPath("careconnect")).toBe("/worlds/careconnect");
-    expect(project3dPath("90-day-case-studies")).toBe("/universe?at=earth");
   });
 });
 
