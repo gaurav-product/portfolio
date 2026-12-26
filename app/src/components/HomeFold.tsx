@@ -92,7 +92,9 @@ export function HomeFold() {
       const tall = Math.min(H + lift - (sm ? 40 : 90), 660, (W * 0.9) / RATIO), zoom = 1 + (tall / h - 1) * grow;
       pans[0].style.transform = `translateZ(-1px) rotateY(${left * 179}deg)`;
       pans[2].style.transform = `translateZ(${-(1 + right * 2)}px) rotateY(${-right * 179}deg)`;
-      pans.forEach((e) => { e.style.visibility = front ? "" : "hidden"; });
+      // a side that faces away is switched off here: some browsers would draw its words from behind, mirrored
+      const seen = [angle + left * 179 < 90, true, angle - right * 179 > -90];
+      pans.forEach((e, i) => { e.style.visibility = front && seen[i] ? "" : "hidden"; });
       phone.style.visibility = front ? "hidden" : "visible";
       sheet.style.transform = `translateY(${(-lift / 2 + (sm ? 8 : 0)) * grow}px) rotateX(${10 * tilt + 2 * turn}deg) rotateY(${angle}deg) rotateZ(${-1.5 * tilt}deg) scale(${zoom})`;
       // one light from the top left: what turns away from it gets darker

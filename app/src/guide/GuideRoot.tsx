@@ -148,7 +148,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
     const done = (why: "" | "text" | "menu") => { setAside(why); document.documentElement.dataset.ozChecked = ""; };
     if (hidden || open) { done(""); return; }
     const small = matchMedia(SMALL);
-    let raf = 0, looked = 0, quiet: ReturnType<typeof setTimeout> | undefined;
+    let on = true, raf = 0, looked = 0, quiet: ReturnType<typeof setTimeout> | undefined;
     const covers = (lead: number) => {
       const b = host.current?.getBoundingClientRect();
       return !!b && b.width > 0 && textIn({ left: b.left, right: b.right, top: b.top - lead, bottom: b.bottom + lead }, host.current);
@@ -160,10 +160,11 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
       if (!raf && performance.now() - looked > 90) raf = requestAnimationFrame(() => { raf = 0; looked = performance.now(); if (!drag.current && covers(90)) setAside((w) => w || "text"); });
     };
     settle();
+    document.fonts?.ready.then(() => { if (on) later(); }); // the lines of text move when their fonts arrive
     const late = setTimeout(settle, 400); // the new page's content may mount just after the route change
     addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", later);
     const mo = new MutationObserver(later); mo.observe(document.body, { childList: true, subtree: true }); // content that opens without a scroll
-    return () => { mo.disconnect(); cancelAnimationFrame(raf); clearTimeout(quiet); clearTimeout(late); removeEventListener("scroll", onScroll); removeEventListener("resize", later); };
+    return () => { on = false; mo.disconnect(); cancelAnimationFrame(raf); clearTimeout(quiet); clearTimeout(late); removeEventListener("scroll", onScroll); removeEventListener("resize", later); };
   }, [hidden, open, loc.pathname, home, pos]);
   useEffect(() => {
     if (open || docked || hidden || cinematic || avoid) return; // never talk over the cinematic universe, or while stepped aside

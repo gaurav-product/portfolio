@@ -15,7 +15,7 @@ export function Backdrop() {
   useEffect(() => {
     if (reducedMotion()) return;
     const sets = [field, fade].map((f) => [...f.current!.children] as HTMLElement[]);
-    return onScrollFrame((y) => sets.forEach((set) => set.forEach((s, i) => { s.style.transform = `translate3d(${(Math.sin(y / 900 + i * 2) * 9).toFixed(2)}vmax, ${(Math.cos(y / 1100 + i) * 7).toFixed(2)}vmax, 0)`; })));
+    return onScrollFrame((y) => sets.forEach((set) => set.forEach((s, i) => { s.style.transform = `translate(${(Math.sin(y / 900 + i * 2) * 9).toFixed(2)}vmax, ${(Math.cos(y / 1100 + i) * 7).toFixed(2)}vmax)`; })));
   }, []);
   const look = { "data-field": fieldFor(pathname), "data-quiet": isLongRead(pathname) ? "" : undefined };
   return (

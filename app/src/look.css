@@ -32,10 +32,12 @@
      same places, so nobody sees a bar: words simply fade out before they reach the pills. */
   .top-fade { position: fixed; z-index: 19; top: 0; left: 0; right: 0; height: 104px; overflow: hidden; pointer-events: none; background: var(--color-bg);
     -webkit-mask-image: linear-gradient(#000 72px, rgba(0, 0, 0, .86) 79px, rgba(0, 0, 0, .3) 93px, transparent); mask-image: linear-gradient(#000 72px, rgba(0, 0, 0, .86) 79px, rgba(0, 0, 0, .3) 93px, transparent); }
+  @media (min-width: 821px) { .top-fade { height: 120px; -webkit-mask-image: linear-gradient(#000 72px, rgba(0, 0, 0, .8) 80px, rgba(0, 0, 0, .4) 94px, rgba(0, 0, 0, .12) 108px, transparent); mask-image: linear-gradient(#000 72px, rgba(0, 0, 0, .8) 80px, rgba(0, 0, 0, .4) 94px, rgba(0, 0, 0, .12) 108px, transparent); } }
   /* a page with its own filter row: nothing shows in the gap above the row either */
-  body:has([data-filter-row="always"]) .top-fade { -webkit-mask-image: linear-gradient(#000 92px, transparent); mask-image: linear-gradient(#000 92px, transparent); }
-  @media (min-width: 640px) { body:has([data-filter-row="wide"]) .top-fade { -webkit-mask-image: linear-gradient(#000 92px, transparent); mask-image: linear-gradient(#000 92px, transparent); } }
+  body:has([data-filter-row="always"]) .top-fade { height: 104px; -webkit-mask-image: linear-gradient(#000 92px, transparent); mask-image: linear-gradient(#000 92px, transparent); }
+  @media (min-width: 640px) { body:has([data-filter-row="wide"]) .top-fade { height: 104px; -webkit-mask-image: linear-gradient(#000 92px, transparent); mask-image: linear-gradient(#000 92px, transparent); } }
   .top-fade .soft-field { position: absolute; z-index: 0; inset: auto; left: -10vw; top: -10vh; width: 120vw; height: 120vh; }
+  .top-fade .soft-field i { will-change: auto; } /* only a strip of it shows: three more full-size layers would cost memory for nothing */
 
   /* ------------------------------------------------------------------- glass */
   /* Only for things that float above the page: logo, menu, theme button, CV, filter row, Oz's panel. At most five
@@ -100,6 +102,7 @@
     .more-panel { top: auto; bottom: max(var(--edge), env(safe-area-inset-bottom)); left: var(--edge); width: calc(100% - 32px); margin: 0; transform-origin: 87% calc(100% - 32px); }
     .more-link { padding: 0 12px; gap: 10px; }
     @media (max-width: 379px) { .more-panel { padding: 12px 6px; } .more-link { padding: 0 6px; gap: 6px; font-size: .9375rem; } .more-link svg { width: 16px; height: 16px; } }
+    @media (max-width: 339px) { .more-link { padding: 0 5px; gap: 5px; font-size: .875rem; } }
     /* the menu floats over the end of the page: leave room to read the last line */
     .page-body { padding-top: 80px; padding-bottom: 96px; }
   }

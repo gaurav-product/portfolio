@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 /* The owner's fixes to the look (Stage A), in every browser, light and dark, at 390 and 1280 px. */
 const shot = (p: Page, project: string, name: string) => p.screenshot({ path: `reports/browsers/look/${project}-${name}.png` });
-const fold = async (p: Page, x: number) => { await p.evaluate((x) => { const s = document.querySelector<HTMLElement>(".fold")!; scrollTo(0, x * (s.offsetHeight - innerHeight)); }, x); await p.waitForTimeout(140); };
+const fold = async (p: Page, x: number) => { await p.evaluate((x) => { const s = document.querySelector<HTMLElement>(".fold")!; scrollTo(0, x * (s.offsetHeight - innerHeight)); return new Promise<void>((done) => { let n = 0; const next = () => (++n > 3 ? done() : requestAnimationFrame(next)); requestAnimationFrame(next); }); }, x); await p.waitForTimeout(60); }; // three real frames: a browser without a graphics card is slow
 const see = (p: Page) => p.evaluate(() => {
   const css = (s: string) => getComputedStyle(document.querySelector(s)!);
   return { m: Number(css(".fold-sheet").getPropertyValue("--m")), lens: css(".loupe").visibility === "visible" && Number(css(".loupe").opacity) > 0,
@@ -38,6 +38,8 @@ for (const w of [390, 1280]) for (const colorScheme of ["light", "dark"] as cons
     for (let x = 0.5; x <= 1; x += 0.04) {
       await fold(page, x); const s = await see(page);
       expect(s.solid, `see-through at ${x}`).toBe(true); expect(s.paper !== s.phone, `one side at ${x}`).toBe(true);
+      // no side of the paper is ever seen from behind, with its words mirrored
+      expect(await page.locator(".fold-pan").evaluateAll((l) => l.filter((e) => { if (getComputedStyle(e).visibility === "hidden") return false; const a = (t: string) => Number(/rotateY\((-?[\d.]+)deg\)/.exec(t)?.[1] ?? 0); return Math.abs(a((e as HTMLElement).style.transform) + a(e.parentElement!.style.transform)) >= 90; }).length), `mirrored at ${x}`).toBe(0);
       if (s.phone) turned ||= x; else expect(turned, "it turns once").toBe(0);
       if (Math.abs(x - 0.62) < 0.01) await shot(page, info.project.name, name("fold"));
     }
@@ -110,9 +112,9 @@ for (const w of [390, 1280]) for (const colorScheme of ["light", "dark"] as cons
       await page.goto(url); await page.waitForTimeout(700);
       if (w < 500) { await expect(page.locator(".oz-launch")).toBeHidden(); continue; }
       const h = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-      for (let i = 0; i <= 8; i++) { await page.evaluate((y) => scrollTo(0, y), (h * i) / 8); await page.waitForTimeout(420); expect(await covered(), `${url} ${i}/8`).toBe(""); }
+      for (let i = 0; i <= 8; i++) { await page.evaluate((y) => scrollTo(0, y), (h * i) / 8); await page.waitForTimeout(420); await expect.poll(covered, { message: `${url} ${i}/8`, timeout: 2500 }).toBe(""); }
     }
-    await page.goto("/"); await page.waitForTimeout(700); expect(await covered()).toBe("");
+    await page.goto("/"); await page.waitForTimeout(700); await expect.poll(covered, { timeout: 2500 }).toBe("");
     if (w < 500) { await page.goto("/about"); await page.getByRole("button", { name: "More", exact: true }).click(); await page.getByTestId("oz-tab").click(); await expect(page.getByTestId("oz-panel")).toBeVisible(); }
     await shot(page, info.project.name, name("oz"));
   });
