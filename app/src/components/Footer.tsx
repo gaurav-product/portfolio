@@ -4,12 +4,16 @@ import { profile } from "~/content/profile";
 import { newsletter } from "~/content/newsletter";
 import { Container } from "./ui";
 import { Icon } from "./Icon";
+import { Wordmark } from "./Header";
 import { SocialLinks } from "./SocialLinks";
 import { asset } from "~/lib/meta";
 
 // the 3D pages (solar system, worlds, city, districts, tour) sit behind one "Playground" link.
 // Lab Notes are left out of the menus while every note is an unpublished draft.
 const FOOTER_EXTRA = [
+  { to: "/experience", label: "Experience" },
+  { to: "/case-studies", label: "Case studies" },
+  { to: "/contact", label: "Contact" },
   { to: "/demos", label: "Try my products" },
   { to: "/recruiter", label: "Recruiter Mode" },
   { to: "/product-thinking", label: "Product Thinking" },
@@ -20,17 +24,10 @@ const FOOTER_EXTRA = [
 
 export function Footer() {
   return (
-    <footer className="mt-28 border-t border-line-soft print:hidden">
+    <footer className="mt-16 border-t border-[var(--hair)] sm:mt-28 print:hidden">
       <Container wide className="grid gap-12 py-16 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
-          <span className="block w-[260px] max-w-full overflow-hidden rounded-2xl border border-line-soft">
-            {/* plain picture (not CinematicImage) so the footer never pulls the image manifest into every page */}
-            <picture>
-              <source type="image/avif" srcSet={`${asset("/cinematic/brand-gaurav-os-logo-480.avif")} 480w, ${asset("/cinematic/brand-gaurav-os-logo-768.avif")} 768w`} sizes="260px" />
-              <img src={asset("/cinematic/brand-gaurav-os-logo-480.webp")} srcSet={`${asset("/cinematic/brand-gaurav-os-logo-480.webp")} 480w, ${asset("/cinematic/brand-gaurav-os-logo-768.webp")} 768w`} sizes="260px"
-                alt="" aria-hidden="true" width={1536} height={1024} loading="lazy" decoding="async" className="block aspect-[16/9] w-full object-cover" />
-            </picture>
-          </span>
+          <p className="text-3xl" aria-hidden="true"><Wordmark /></p>
           <p className="sr-only">{profile.brand}: {profile.brandLine}</p>
           <p className="mt-4 max-w-sm text-sm text-muted">Open the proof next to any claim. If I can't prove it, the label says so. <Link to="/proof" className="text-ink underline underline-offset-4">Every claim and its proof</Link></p>
         </div>

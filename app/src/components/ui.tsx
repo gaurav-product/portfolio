@@ -6,8 +6,10 @@ import { sentenceLabel } from "~/lib/label";
 import { PaperSceneWide, PaperScenePhone, type SceneId } from "./PaperScene";
 import { Icon, type IconName } from "./Icon";
 import { Proved } from "./Proof";
+import { cx } from "~/lib/cx";
+import { Rise } from "~/motion/effects";
 
-export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+export { cx };
 
 export function Container({ children, className = "", wide = false }: { children: ReactNode; className?: string; wide?: boolean }) {
   // Narrow containers share the wide container's left edge (aligned with the header) and cap the
@@ -17,20 +19,20 @@ export function Container({ children, className = "", wide = false }: { children
 
 type Variant = "primary" | "secondary" | "ghost";
 const BTN: Record<Variant, string> = {
-  // green with dark text on black; on paper the tone makes it black with paper text (design add-on)
+  // dark on light, off-white on dark: --color-green is the main button's colour in both
   primary: "bg-green text-green-ink hover:opacity-90 font-semibold",
-  secondary: "border border-ink/40 text-ink hover:border-ink hover:bg-raise",
+  secondary: "btn-glass text-ink",
   ghost: "text-muted hover:text-ink hover:bg-raise",
 };
-const base = "inline-flex items-center justify-center gap-2 rounded-lg px-5 min-h-11 text-sm font-medium transition-[color,background-color,border-color,opacity,translate] duration-[120ms] active:translate-y-px whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
+const base = "inline-flex items-center justify-center gap-2 rounded-full px-6 min-h-12 text-base font-medium transition-[opacity,transform] duration-[240ms] active:scale-[.97] whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
 
-export function ButtonLink({ to, children, variant = "secondary", icon, className = "", external, download, onClick, ...rest }:
-  { to: string; children: ReactNode; variant?: Variant; icon?: IconName; className?: string; external?: boolean; download?: string | boolean; onClick?: () => void; "aria-label"?: string }) {
+export function ButtonLink({ to, children, variant = "secondary", icon, className = "", external, newTab, download, onClick, ...rest }:
+  { to: string; children: ReactNode; variant?: Variant; icon?: IconName; className?: string; external?: boolean; newTab?: boolean; download?: string | boolean; onClick?: () => void; "aria-label"?: string }) {
   const cls = cx(base, BTN[variant], className);
   const mag = variant === "primary" ? { "data-magnetic": "" } : {};
-  const inner = <>{icon && <Icon name={icon} />}{children}{external && <Icon name="external" size={14} />}</>;
-  if (external || download !== undefined || to.startsWith("mailto:"))
-    return <a href={to} className={cls} onClick={onClick} {...mag} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...(download !== undefined ? { download } : {})} {...rest}>{inner}</a>;
+  const inner = <>{icon && <Icon name={icon} />}{children}{external && <Icon name="external" size={14} />}{newTab && <span className="sr-only"> (opens in a new tab)</span>}</>;
+  if (external || newTab || download !== undefined || to.startsWith("mailto:"))
+    return <a href={to} className={cls} onClick={onClick} {...mag} {...(external || newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...(download !== undefined ? { download } : {})} {...rest}>{inner}</a>;
   return <Link to={to} className={cls} onClick={onClick} {...mag} {...rest}>{inner}</Link>;
 }
 
@@ -78,34 +80,19 @@ export function SectionHeader({ eyebrow, title, intro, id, as: H = "h2", action 
   );
 }
 
-/** Section header. `backdrop` is desktop-only art beside the title; `mobileArt` is a slim banner
- *  above it on phones (pass both via heroArt() for the 3D renders). */
-export function PageHero({ eyebrow, title, intro, children, backdrop, mobileArt, scene }: { eyebrow: string; title: string; intro?: ReactNode; children?: ReactNode; backdrop?: ReactNode; mobileArt?: ReactNode; scene?: SceneId }) {
+/** The top of a page: title, one line, and the page's still picture where it has one. */
+export function PageHero({ eyebrow, title, intro, children, scene }: { eyebrow: string; title: string; intro?: ReactNode; children?: ReactNode; scene?: SceneId }) {
   return (
-    <header className={cx("relative overflow-hidden border-b border-line-soft", backdrop ? "tone-dark" : undefined)}>
+    <header className="relative overflow-hidden">
       {scene && (
         <>
-          <div aria-hidden="true" className="relative aspect-[5/2] max-h-60 overflow-hidden lg:hidden" data-testid="hero-scene-phone"><PaperScenePhone id={scene} /></div>
-          <div aria-hidden="true" className="absolute inset-y-0 right-0 w-[62%] max-lg:hidden" data-testid="hero-scene"><PaperSceneWide id={scene} /></div>
+          <div aria-hidden="true" className="relative aspect-[5/2] max-h-60 scene-art overflow-hidden lg:hidden" data-testid="hero-scene-phone"><PaperScenePhone id={scene} /></div>
+          <div aria-hidden="true" className="absolute inset-y-0 right-0 scene-art w-[62%] max-lg:hidden" data-testid="hero-scene"><PaperSceneWide id={scene} /></div>
         </>
-      )}
-      {mobileArt && (
-        <div aria-hidden="true" className="relative h-44 overflow-hidden sm:h-56 lg:hidden" data-testid="hero-mobile-art">
-          {mobileArt}
-          <div className="absolute inset-0 bg-gradient-to-b from-bg/40 via-transparent to-bg" />
-        </div>
-      )}
-      {backdrop && (
-        <div aria-hidden="true" className="absolute inset-0 max-lg:hidden" data-testid="hero-backdrop">
-          <div className="absolute inset-y-0 right-0 w-[52%] opacity-95 [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:object-[60%_80%]">{backdrop}</div>
-          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-bg to-transparent" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,#080B09_0%,#080B09_50%,rgb(11_17_16/.75)_64%,rgb(11_17_16/.1)_100%)]" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-bg to-transparent" />
-        </div>
       )}
       <Container className={cx("relative py-16 sm:py-24", scene && "lg:[&>*]:max-w-[54%]")}>
         <p className="eyebrow mb-5">{eyebrow}</p>
-        <h1 className="max-w-4xl text-5xl font-bold leading-[1.04] sm:text-6xl">{title}</h1>
+        <Rise as="h1" first className="max-w-4xl text-title">{title}</Rise>
         {intro && <div className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{typeof intro === "string" ? <Proved>{intro}</Proved> : intro}</div>}
         {children && <div className="mt-8">{children}</div>}
       </Container>

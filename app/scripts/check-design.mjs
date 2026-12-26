@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** Design guard (design add-on): fails the build on the legacy fonts and colour, text sizes under
- *  15 px, spaced capitals, cyan or violet, and corner sizes outside 0 / 10 / 14 px (round only for
- *  dots, the photo and Oz). Per-page rules (ten styles, green on paper, one main button) are checked
+ *  15 px, spaced capitals, cyan or violet, corner sizes outside 0 / 10 / 14 / 16 / 28 / 32 px (controls are fully
+ *  round) and page colours that ignore the light or dark mode. Per-page rules (ten styles, green on paper, one main button) are checked
  *  in the browser by tests/e2e/design.spec.ts. */
 import fs from "node:fs";
 import path from "node:path";
@@ -16,7 +16,8 @@ const RULES = [
   [/\b(?:uppercase|tracking-(?:wide|wider|widest|\[\.?\d))/, "spaced capitals"],
   [/text-transform:\s*uppercase/, "spaced capitals"],
   [/\b(?:text|bg|border)-(?:cyan|violet)\b/, "cyan or violet"],
-  [/\brounded-\[(?!10px\]|14px\]|0px\])[^\]]+\]/, "corner outside 0 / 10 / 14 px"],
+  [/\brounded-\[(?!(?:10|14|16|28|32|0)px\])[^\]]+\]/, "corner outside 0 / 10 / 14 / 16 / 28 / 32 px"],
+  [/\btone-(?:paper|dark)\b|\bbg-white\b(?!\/)/, "fixed light or dark colour (use the named colours, which know both modes)"],
 ];
 // the 3D worlds draw their own scenes; their canvas labels are not page text
 const SKIP = [/[\\/]universe[\\/]/, /[\\/]explore[\\/]/, /[\\/]routes[\\/](universe|tour|world|teardown-world|venture-world|explore|district)\.tsx$/];
@@ -41,4 +42,4 @@ if (hits.length) {
   console.error(`check-design: ${hits.length} problem(s)\n` + hits.join("\n"));
   process.exit(1);
 }
-console.log("check-design: fonts, colours, text sizes, capitals and corners follow the design add-on");
+console.log("check-design: fonts, colours, text sizes, capitals and corners follow the final look");

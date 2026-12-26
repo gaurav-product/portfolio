@@ -1,4 +1,3 @@
-import { heroArt } from "~/components/CinematicImage";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { type Study } from "~/content/data";
@@ -32,7 +31,7 @@ export default function Atlas() {
 
   return (
     <>
-      <PageHero {...heroArt("render-atlas")} eyebrow="Product Atlas" title="The 90-day corpus, mapped"
+      <PageHero eyebrow="Product Atlas" title="The 90-day corpus, mapped"
         intro={`${corpus.counts.written} studies · ${corpus.counts.sources.toLocaleString("en-IN")} references · ${corpus.counts.assumption_files} ASSUMPTIONS files · ${corpus.counts.verified} studies with programmatic checks. Audited ${corpus.audited}.`}>
       </PageHero>
       <Container wide className="grid gap-20 py-12">

@@ -1,4 +1,3 @@
-import { heroArt } from "~/components/CinematicImage";
 import { useState } from "react";
 import { Link } from "react-router";
 import { legacy } from "~/content/data";
@@ -17,10 +16,10 @@ const SECTIONS: [string, string][] = [["s-tools", "Working tools"], ["s-loop", "
 export default function ProductThinking() {
   return (
     <>
-      <PageHero {...heroArt("render-product-thinking")} eyebrow="Product Thinking" title="Discover → define → decide → measure → learn."
+      <PageHero eyebrow="Product Thinking" title="Discover → define → decide → measure → learn."
         intro="How the work gets done, with the evidence for each step — then tools you can use and challenges you can answer." />
       {/* section navigator: the page is long, so every part is one tap away (sticky under the header) */}
-      <nav aria-label="On this page" className="sticky top-[72px] z-20 border-y border-line-soft bg-bg/85 backdrop-blur-md" data-testid="pt-nav">
+      <nav aria-label="On this page" className="glass sticky top-[80px] z-20 mx-4 rounded-full sm:mx-6 lg:mx-10" data-testid="pt-nav">
         <Container wide>
           <ol className="-mx-4 flex gap-1 overflow-x-auto px-4 py-2 text-sm sm:mx-0 sm:px-0">
             {SECTIONS.map(([id, label]) => (

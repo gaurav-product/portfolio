@@ -1,4 +1,3 @@
-import { heroArt } from "~/components/CinematicImage";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useHydratedSearchParams } from "~/lib/useHydratedSearchParams";
@@ -67,7 +66,7 @@ export default function Skills() {
   useEffect(() => { if (anyFilter) setAllOpen(true); }, [anyFilter]);
   return (
     <>
-      <PageHero {...heroArt("render-skills")} eyebrow="Skills library" title="Capabilities, mapped to evidence"
+      <PageHero eyebrow="Skills library" title="Capabilities, mapped to evidence"
         intro="No percentages, no self-ratings. A capability is “demonstrated” only when a project or role shows it; otherwise it says what kind of evidence exists, or that none does. Open any skill to see how it was used." >
       </PageHero>
       <Container wide className="py-10">

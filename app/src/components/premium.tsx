@@ -78,43 +78,6 @@ export function TextCover({ slug, className, paper }: { slug: string; className?
   );
 }
 
-/** A research note: a white sheet with sharp corners, the text in Newsreader (serif = something found or
- *  decided, on paper), with the one highlighted phrase of the view. */
-export function PaperNote({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
-  return (
-    <aside className={cx("paper p-6 sm:p-8", className)}>
-      <p className="text-sm text-paper-muted">{label}</p>
-      <p className="paper-text text-sheet mt-3">{children}</p>
-    </aside>
-  );
-}
-
-/* -------------------------------------------------------------------- hero */
-
-/** Home's first view: who I am and what to do next. CareConnect's research note is in the decision section further down. */
-export function PremiumHero() {
-  return (
-    <>
-      <section id="p-hero" aria-labelledby="hero-title" className="border-b border-line-soft" data-hero>
-        <div className="mx-auto max-w-[1280px] px-5 pb-16 pt-12 sm:px-6 lg:px-10 lg:pb-24 lg:pt-16">
-          <div className="max-w-[60rem]" data-oz-avoid>
-            <h1 id="hero-title" className="font-display text-hero font-semibold">
-              <span className="mb-4 block text-lg font-normal tracking-normal text-muted">{profile.name}.</span>
-              <span className="block" data-split>{profile.tagline}</span>
-            </h1>
-            <p className="mt-6 max-w-[64ch] text-lg text-muted [@media(max-height:640px)]:mt-3"><Proved>{profile.heroSupport}</Proved></p>
-            <ProofHint className="mt-2" />
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 [@media(max-height:640px)]:mt-4">
-              <Link to="/demos" data-press onClick={() => track("cta_click", { cta: "try_products" })} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 text-sm font-semibold text-green-ink transition-[opacity,translate] duration-[120ms] hover:opacity-90 active:translate-y-px">Try my products</Link>
-              <Link to="/fit" onClick={() => track("cta_click", { cta: "job_page" })} className="inline-flex min-h-11 items-center text-sm text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">Hiring? Make this page about your job</Link>
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
-
 /* ---------------------------------------------------------------- work index */
 
 type Item = (Project | WorkNote) & { group: ProjectGroup };
@@ -180,7 +143,7 @@ export function WorkIndex() {
         </div>
       </div>
 
-      <div onPointerEnter={preload} onFocusCapture={preload} className="z-20 border-b border-line-soft bg-bg/85 backdrop-blur-xl sm:sticky sm:top-[64px]">
+      <div onPointerEnter={preload} onFocusCapture={preload} className="glass z-20 sm:sticky sm:top-[80px] mx-4 rounded-3xl sm:mx-6 lg:mx-10">
         {/* one row from sm up: the chips scroll sideways in their own strip, so the sticky bar never grows taller and covers the work */}
         <div className="mx-auto flex max-w-[1280px] flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:px-6 lg:px-10">
           <div role="group" aria-label="Show one group" className="-mx-1 flex min-w-0 flex-1 flex-nowrap gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin] sm:pr-8 sm:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]">

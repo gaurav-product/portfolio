@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./look.css";
 /* 3D pages: side panel on wide screens and on short landscape phones; bottom sheet otherwise (keep in sync with SIDE_QUERY in universe/shell.tsx) */
 @custom-variant side {
   @media (min-width: 900px) { @slot; }
@@ -20,49 +21,57 @@
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 
-/* Gaurav.OS design tokens — one source for every surface */
+/* Gaurav.OS design tokens: one source for every surface. One design, two lights (final look, 26 Dec 2026).
+   Every colour has a name here and two values: light below, dark under html[data-theme="dark"]. No page or
+   component has its own dark code. lib/theme.ts sets data-theme before the first paint. */
 @theme {
-  --color-bg: #080B09;
-  --color-surface: #0F1411;
-  --color-raise: #171D19;
-  --color-line: #262D28;
-  --color-line-soft: #161B18;
-  --color-green: #B7FF35;
-  --color-green-ink: #0A1200;
-  --color-cyan: #35D6D0;
-  --color-ink: #F4F7F4;
-  --color-muted: #A3ABA5;
-  --color-dim: #8A928C;
-  --color-amber: #F2C14E;
-  --color-violet: #BCA6FF;
-  --color-red: #FF7A70;
-  /* research material: paper on obsidian (contrast: ink 18.3:1, muted 7.4:1, rule decorative) */
-  --color-paper: #F4F7F4;
-  --color-paper-2: #E9EEE9;
-  --color-paper-ink: #080B09;
-  --color-paper-muted: #4B534D;
-  --color-paper-rule: #CDD4CE;
+  --color-bg: #F5F7F4;
+  --color-surface: #FFFFFF;
+  --color-raise: #E9EEE9;
+  --color-line: #CDD4CE;
+  --color-line-soft: #DFE5E0;
+  --color-green: #121613;
+  --color-green-ink: #F5F7F4;
+  --color-cyan: #48514B;
+  --color-ink: #121613;
+  --color-muted: #48514B;
+  --color-dim: #48514B;
+  --color-amber: #7A5600;
+  --color-violet: #48514B;
+  --color-red: #B3261E;
+  --color-paper: var(--color-bg);
+  --color-paper-2: var(--color-raise);
+  --color-paper-ink: var(--color-ink);
+  --color-paper-muted: var(--color-muted);
+  --color-paper-rule: var(--color-line);
+  --color-sage: var(--card-sage);
+  --color-lilac: var(--card-lilac);
+  --color-sand: var(--card-sand);
+  --color-mist: var(--card-mist);
+  --color-stone: var(--card-stone);
   --font-display: "Hanken Grotesk", "Mukta", "Hanken Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Hanken Grotesk", "Mukta", "Hanken Fallback", ui-sans-serif, system-ui, sans-serif;
-  /* only on paper: research notes, key decisions, my own quotes, large numbers on paper */
+  /* only on my research note and in quotes from my own notes */
   --font-paper: "Newsreader", "Mukta", "Newsreader Fallback", Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --radius-card: 14px;
-  --shadow-glow: 0 0 0 1px rgb(183 255 53 / .3), 0 0 20px -8px rgb(183 255 53 / .35);
+  --radius-card: 28px;
+  --shadow-float: 0 24px 60px -28px rgb(18 22 19 / .42);
 
-  /* the highlighter: the one colour no tone changes */
+  /* the marker line: the one colour neither light changes */
   --color-marker: #B7FF35;
-  --color-good: #B7FF35;
-  --color-focus: #B7FF35;
-  --color-ink-soft: #C9D2CD;
-  --color-hover-line: #3A433D;
-  --color-hover-bg: #121814;
+  --color-good: #2F6B00;
+  --color-focus: #121613;
+  --color-ink-soft: #1F2621;
+  --color-unread: #69736C;
+  --color-hover-line: #8A928C;
+  --color-hover-bg: #FFFFFF;
 
-  /* Ten text styles, and no others (design add-on). Phone 390 px -> desktop 1280 px, in rem for zoom. */
-  --text-hero: clamp(2.75rem, 1.764rem + 4.0449vw, 5rem);           --text-hero--line-height: 1;    --text-hero--letter-spacing: -0.035em;   --text-hero--font-weight: 600;
+  /* The text styles, and no others. Phone 390 px -> desktop 1280 px, in rem for zoom. */
+  --text-hero: clamp(2.4375rem, 1.4759rem + 3.9326vw, 4.625rem);           --text-hero--line-height: 1.02;    --text-hero--letter-spacing: -0.035em;   --text-hero--font-weight: 600;
   --text-title: clamp(2.25rem, 1.7022rem + 2.2472vw, 3.5rem);       --text-title--line-height: 1.05; --text-title--letter-spacing: -0.03em;  --text-title--font-weight: 600;
   --text-section: clamp(1.75rem, 1.4213rem + 1.3483vw, 2.5rem);     --text-section--line-height: 1.12; --text-section--letter-spacing: -0.022em; --text-section--font-weight: 600;
   --text-card: clamp(1.3125rem, 1.2303rem + 0.3371vw, 1.5rem);      --text-card--line-height: 1.25; --text-card--letter-spacing: -0.01em;    --text-card--font-weight: 600;
+  --text-statement: clamp(1.75rem, 1.1457rem + 2.4719vw, 3.125rem); --text-statement--line-height: 1.22; --text-statement--letter-spacing: -0.022em; --text-statement--font-weight: 600;
   --text-sheet: clamp(1.6875rem, 1.3862rem + 1.236vw, 2.375rem);    --text-sheet--line-height: 1.15; --text-sheet--letter-spacing: -0.016em; --text-sheet--font-weight: 480;
   --text-sheet-num: clamp(2.5rem, 2.0618rem + 1.7978vw, 3.5rem);    --text-sheet-num--line-height: 1; --text-sheet-num--letter-spacing: -0.02em; --text-sheet-num--font-weight: 480;
   --text-lead: clamp(1.1875rem, 1.1327rem + 0.2247vw, 1.3125rem);   --text-lead--line-height: 1.45;
@@ -82,9 +91,9 @@
   --text-6xl: var(--text-title); --text-6xl--line-height: 1.05;
   --text-7xl: var(--text-hero); --text-7xl--line-height: 1;
 
-  /* Paper has sharp corners, products round ones: 0 (sheets), 10 px (buttons, fields), 14 px (frames, cards) */
+  /* corners: the research note is paper (0); fields 10; pictures 14 and 16; cards 28 and 32; controls fully round */
   --radius-xs: 10px; --radius-sm: 10px; --radius-md: 10px; --radius-lg: 10px;
-  --radius-xl: 14px; --radius-2xl: 14px; --radius-3xl: 14px;
+  --radius-xl: 14px; --radius-2xl: 16px; --radius-3xl: 28px; --radius-4xl: 32px;
   --ease-out: cubic-bezier(.2, .7, .2, 1);
   /* one curve, three times: 120 ms touch, 240 ms opening, 600 ms picture (design add-on) */
   --default-transition-duration: 120ms; --default-transition-timing-function: cubic-bezier(.2, .7, .2, 1);
@@ -92,38 +101,65 @@
   --font-weight-medium: 600; --font-weight-semibold: 600; --font-weight-bold: 600; --font-weight-extrabold: 600; --font-weight-black: 600;
 }
 
-/* Two tones (design add-on): paper is research and reading, Obsidian is the product. Every colour
-   utility reads these variables, so a section changes tone with one class. On paper the accent
-   becomes ink: a green button turns black with paper text, and green text or borders turn black,
-   because green on paper can't be read (1.1:1). Only the highlighter (--color-marker) stays green. */
-.tone-dark {
+/* The light values, again for anything that stays light in both modes: .on-paper is my white research note. */
+:root, .on-paper {
+  --color-bg: #F5F7F4; --color-surface: #FFFFFF; --color-raise: #E9EEE9; --color-line: #CDD4CE; --color-line-soft: #DFE5E0;
+  --color-ink: #121613; --color-ink-soft: #1F2621; --color-muted: #48514B; --color-dim: #48514B; --color-unread: #69736C;
+  --color-green: #121613; --color-green-ink: #F5F7F4; --color-good: #2F6B00; --color-amber: #7A5600; --color-red: #B3261E;
+  --color-cyan: #48514B; --color-violet: #48514B;
+  --color-focus: #121613; --color-hover-line: #8A928C; --color-hover-bg: #FFFFFF;
+  /* one card colour for each project, everywhere (content/project-color.ts) */
+  --card-sage: #D3E6D9; --card-lilac: #DFDAF0; --card-sand: #F1E4D0; --card-mist: #D2E0EC; --card-stone: #E2E6E0;
+  /* glass: milky white, a thin dark edge and a bright line of light */
+  --glass-1: rgba(255, 255, 255, .74); --glass-2: rgba(255, 255, 255, .6); --glass-edge: rgba(18, 22, 19, .17);
+  --glass-shine: rgba(255, 255, 255, .95); --glass-line: #FFFFFF; --glass-drop: rgba(255, 255, 255, .72); --glass-panel: rgba(250, 252, 249, .9);
+  --hair: rgba(18, 22, 19, .08); --image-edge: rgba(18, 22, 19, .1); --shade: rgba(18, 22, 19, .26); --scrim: rgba(18, 22, 19, .34);
+  /* the soft colour field: three tints for each group of pages (lib/field.ts) */
+  --tint-home-1: #CFE5D6; --tint-home-2: #CFDFEE; --tint-home-3: #F2E4CF;
+  --tint-work-1: #DAD6EF; --tint-work-2: #CFE0EC; --tint-work-3: #D6E8DB;
+  --tint-ai-1: #C9DDEF; --tint-ai-2: #D5E9DD; --tint-ai-3: #E3DBF1;
+  --tint-about-1: #F3E1CB; --tint-about-2: #D8E7D6; --tint-about-3: #F0DAD6;
+  --tint-read-1: #D5E8DB; --tint-read-2: #F3E6D2; --tint-read-3: #EBE7F4;
+}
+html[data-theme="dark"] {
+  --color-bg: #0F1211; --color-surface: #171C19; --color-raise: #212824; --color-line: #343D37; --color-line-soft: #242B27;
+  --color-ink: #F1F4F0; --color-ink-soft: #D3DAD4; --color-muted: #A9B3AC; --color-dim: #A9B3AC; --color-unread: #97A19A;
+  --color-green: #F1F4F0; --color-green-ink: #121613; --color-good: #A5D67A; --color-amber: #F2C14E; --color-red: #FF8A80;
+  --color-cyan: #A9B3AC; --color-violet: #A9B3AC;
+  --color-focus: #F1F4F0; --color-hover-line: #5A645D; --color-hover-bg: #1D2320;
+  --card-sage: #1F3529; --card-lilac: #2A2641; --card-sand: #362C1E; --card-mist: #1D2E3D; --card-stone: #272C29;
+  --glass-1: rgba(38, 45, 41, .8); --glass-2: rgba(26, 31, 28, .74); --glass-edge: rgba(0, 0, 0, .55);
+  --glass-shine: rgba(255, 255, 255, .2); --glass-line: rgba(255, 255, 255, .62); --glass-drop: rgba(255, 255, 255, .15); --glass-panel: rgba(24, 29, 26, .92);
+  --hair: rgba(255, 255, 255, .09); --image-edge: rgba(255, 255, 255, .14); --shade: rgba(0, 0, 0, .7); --scrim: rgba(0, 0, 0, .55);
+  --tint-home-1: #1C382A; --tint-home-2: #182C40; --tint-home-3: #33291A;
+  --tint-work-1: #2B2648; --tint-work-2: #182C3D; --tint-work-3: #1C3327;
+  --tint-ai-1: #172E46; --tint-ai-2: #1A3326; --tint-ai-3: #292442;
+  --tint-about-1: #382B1B; --tint-about-2: #1D3122; --tint-about-3: #362220;
+  --tint-read-1: #1B3326; --tint-read-2: #30281B; --tint-read-3: #211E33;
+}
+.on-paper { color-scheme: light; color: var(--color-ink); }
+/* The old full-screen 3D pages keep their black look until they go (Stage D). Only root.tsx sets this. */
+.old-3d {
   --color-bg: #080B09; --color-surface: #0F1411; --color-raise: #171D19; --color-line: #262D28; --color-line-soft: #161B18;
   --color-ink: #F4F7F4; --color-ink-soft: #C9D2CD; --color-muted: #A3ABA5; --color-dim: #A3ABA5;
   --color-green: #B7FF35; --color-green-ink: #0A1200; --color-good: #B7FF35; --color-amber: #F2C14E; --color-red: #FF7A70;
   --color-focus: #B7FF35; --color-hover-line: #3A433D; --color-hover-bg: #121814;
-  color-scheme: dark; background-color: var(--color-bg); color: var(--color-ink);
-}
-.tone-paper {
-  --color-bg: #F4F7F4; --color-surface: #FFFFFF; --color-raise: #E9EEE9; --color-line: #CDD4CE; --color-line-soft: #E1E7E2;
-  --color-ink: #080B09; --color-ink-soft: #1F2621; --color-muted: #4B534D; --color-dim: #4B534D;
-  --color-green: #080B09; --color-green-ink: #F4F7F4; --color-good: #2F6B00; --color-amber: #7A5600; --color-red: #B3261E;
-  --color-cyan: #4B534D; --color-violet: #4B534D;
-  --color-focus: #080B09; --color-hover-line: #8A928C; --color-hover-bg: #FFFFFF;
-  color-scheme: light; background-color: var(--color-bg); color: var(--color-ink);
+  color-scheme: dark; background-color: var(--color-bg); color: var(--color-ink); min-height: 100vh;
 }
 
 @layer base {
-  html { color-scheme: dark; background: var(--color-bg); -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
-  body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.6;
+  html { color-scheme: light; background: var(--color-bg); -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  body { color: var(--color-ink); font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.6;
          text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
   h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
-  h1 { font-size: var(--text-title); line-height: 1.05; letter-spacing: -0.03em; }
+  h1 { font-size: var(--text-title); line-height: 1.05; letter-spacing: -0.035em; }
   h2 { font-size: var(--text-section); line-height: 1.12; letter-spacing: -0.022em; }
   h3, h4 { font-size: var(--text-card); line-height: 1.25; letter-spacing: -0.01em; }
   :lang(hi) { font-size: 1.05em; line-height: max(1.7, 1em); letter-spacing: 0; }
   p { text-wrap: pretty; }
   a { color: inherit; }
-  ::selection { background: var(--color-marker); color: #080B09; }
+  ::selection { background: var(--color-marker); color: #121613; }
   :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
   [hidden] { display: none !important; }
 }
@@ -140,9 +176,7 @@
   .card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
   .card-link { transition: border-color 120ms var(--ease-out), background 120ms var(--ease-out); }
   .card-link:hover { border-color: var(--color-hover-line); background: var(--color-hover-bg); }
-  .card-link:focus-within { border-color: #5A645D; }
-  .hero-glow { background: radial-gradient(60% 120% at 85% 0%, rgb(183 255 53 / .07), transparent 60%), radial-gradient(40% 80% at 0% 100%, rgb(53 214 208 / .04), transparent 70%); }
-  .grid-bg { background-image: linear-gradient(rgb(243 246 244 / .035) 1px, transparent 1px), linear-gradient(90deg, rgb(243 246 244 / .035) 1px, transparent 1px); background-size: 64px 64px; }
+  .card-link:focus-within { border-color: var(--color-hover-line); }
   .prose-os p, .prose-os li { color: var(--color-ink-soft); }
   .prose-os p + p { margin-top: .85em; }
   .prose-os ul { list-style: none; padding: 0; display: grid; gap: .5em; }
@@ -155,7 +189,7 @@
   .field { width: 100%; background: var(--color-bg); border: 1px solid var(--color-line); border-radius: 10px; padding: .6rem .75rem; color: var(--color-ink); font-size: max(16px, var(--text-small)); }
   .field:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
   .field[aria-invalid="true"] { border-color: var(--color-red); }
-  .skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--color-green); color: var(--color-green-ink); padding: 10px 14px; border-radius: 8px; font-weight: 600; }
+  .skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--color-green); color: var(--color-green-ink); padding: 10px 18px; border-radius: 999px; font-weight: 600; }
   .skip-link:focus { top: 12px; }
 }
 
@@ -196,10 +230,10 @@
   #cv { page: cv; padding: 8mm 11mm !important; min-height: 297mm; }
   /* print only: the 15 px floor is for screens; a printed CV is set at 9.5 pt so it stays one A4 page in Hanken */
   #cv, #cv .text-sm, #cv h2 { font-size: 9.5pt !important; line-height: 1.27 !important; } #cv h1 { font-size: 16pt !important; }
-  html, body, .tone-dark, .tone-paper, section, header, .paper, .card { background: #fff !important; color: #111 !important; box-shadow: none !important; }
-  .tone-dark *, .tone-paper * { color: #111 !important; border-color: #c8ccc9 !important; }
+  html, body, section, header, .paper, .card { background: #fff !important; color: #111 !important; box-shadow: none !important; }
+  html { color-scheme: light !important; } html * { color: #111 !important; border-color: #c8ccc9 !important; }
   .hl { background: none !important; text-decoration: underline 2px #111; }
-  main button, [data-testid="hero-scene"], [data-testid="hero-scene-phone"], video, canvas { display: none !important; }
+  .soft-field, main button, [data-testid="hero-scene"], [data-testid="hero-scene-phone"], video, canvas { display: none !important; }
   main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; word-break: break-all; }
   #cv a[href^="http"]::after { content: none; } /* the CV's link text already is the address */
   h1, h2, h3 { break-after: avoid; } img, figure, table, pre, li { break-inside: avoid; }
@@ -335,20 +369,17 @@ html.gos-cursor .intro-gate button { cursor: pointer !important; }
 
 /* ---------- premium: paper, highlighter, one screenshot frame ---------- */
 @layer components {
-  /* a sheet of paper: white, sharp corners, the one shadow on the site (light from the top right) */
-  .paper { background-color: #FFFFFF; color: var(--color-paper-ink); border-radius: 0 !important;
-    --color-ink: #080B09; --color-muted: #4B534D; --color-dim: #4B534D; --color-line: #CDD4CE; --color-green: #080B09; --color-green-ink: #F4F7F4; --color-focus: #080B09;
-    box-shadow: -18px 24px 48px -28px rgb(8 11 9 / .38), 0 1px 2px rgb(8 11 9 / .06); }
+  /* a plain sheet for lists and long text: one step lighter than the page, in both lights */
+  .paper { background-color: var(--color-surface); color: var(--color-ink); border-radius: 28px; overflow: hidden; }
+  /* my research note: white paper with sharp corners, in both lights */
+  .note-sheet { background: #FFFFFF; border-radius: 0; box-shadow: var(--shadow-float), 0 0 0 1px var(--image-edge); }
   .paper-text { font-family: var(--font-paper); }
-  .paper :focus-visible { outline-color: var(--color-paper-ink); }
-  /* one phrase per view: a marker stroke behind dark text */
-  .hl { color: var(--color-paper-ink); padding: 0 .18em; margin: 0 -.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
-    background: linear-gradient(100deg, transparent .2em, var(--color-marker) .2em, var(--color-marker) calc(100% - .15em), transparent calc(100% - .15em)) 0 58% / 100% 78% no-repeat; }
+  /* one phrase per screen: a marker line behind dark text */
+  .hl { color: #121613; padding: 0 .12em; margin: 0 -.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    background: linear-gradient(var(--color-marker), var(--color-marker)) 0 58% / calc(var(--m, 1) * 100%) 1.12em no-repeat; }
   .mono-label { font-family: var(--font-sans); font-size: var(--text-small); line-height: 1.45; letter-spacing: 0; }
-  .screen { position: relative; overflow: hidden; border-radius: 14px; background: #0F1411;
-    border: 1px solid rgb(244 247 244 / .12); box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 40px 80px -40px rgb(0 0 0 / .8), 0 12px 24px -16px rgb(0 0 0 / .6); }
-  .screen-bar { display: flex; align-items: center; gap: .5rem; height: 30px; padding: 0 .8rem; border-bottom: 1px solid rgb(244 247 244 / .08); background: #121815; color: #A3ABA5; }
-  .grid-faint { background-image: linear-gradient(to right, rgb(244 247 244 / .03) 1px, transparent 1px), linear-gradient(to bottom, rgb(244 247 244 / .03) 1px, transparent 1px); background-size: 48px 48px; }
+  .screen { position: relative; overflow: hidden; border-radius: 16px; background: var(--color-surface); box-shadow: 0 0 0 1px var(--image-edge), var(--shadow-float); }
+  .screen-bar { display: flex; align-items: center; gap: .5rem; height: 30px; padding: 0 .8rem; border-bottom: 1px solid var(--color-line-soft); background: var(--color-surface); color: var(--color-muted); }
 }
 
 @layer components {
@@ -399,17 +430,16 @@ html.gos-cursor .intro-gate button { cursor: pointer !important; }
 
   .proof-slip {
     position: fixed; inset: auto 12px 12px 12px; margin: 0 auto; width: auto; max-width: 26rem;
-    padding: 16px 18px; border: 1px solid #CDD4CE; border-radius: 14px; background: #FFFFFF; color: #080B09;
+    padding: 16px 18px; border: 1px solid var(--color-line); border-radius: 28px; background: var(--color-surface); color: var(--color-ink);
     font-family: var(--font-sans); font-size: var(--text-small); line-height: 1.5; text-align: left;
     font-weight: 400; letter-spacing: normal; white-space: normal;
-    box-shadow: 0 12px 32px rgb(8 11 9 / .18);
+    box-shadow: var(--shadow-float);
   }
   .proof-slip:not(:popover-open) { display: none; }
-  .proof-slip a, .proof-slip button { color: #080B09; }
-  .proof-slip .proof-glyph { color: #080B09; }
-  .proof-muted { color: #4B534D; }
-  .proof-close { display: inline-grid; place-items: center; width: 32px; height: 32px; margin: -6px -8px -6px 0; border-radius: 10px; }
-  .proof-close:focus-visible, .proof-slip a:focus-visible { outline: 2px solid #080B09; outline-offset: 2px; }
+  .proof-slip a, .proof-slip button, .proof-slip .proof-glyph { color: var(--color-ink); }
+  .proof-muted { color: var(--color-muted); }
+  .proof-close { display: inline-grid; place-items: center; width: 32px; height: 32px; margin: -6px -8px -6px 0; border-radius: 999px; }
+  .proof-close:focus-visible, .proof-slip a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   @media (min-width: 640px) {
     @supports (position-area: bottom) {
       .proof-slip { inset: auto; margin: 6px 0; width: 22rem; position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline; }

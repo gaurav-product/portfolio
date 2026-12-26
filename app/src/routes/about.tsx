@@ -12,7 +12,7 @@ import { PageHero, Container, SectionHeader, Pill, ButtonLink, cx } from "~/comp
 import { seo, asset } from "~/lib/meta";
 import { ProofMark } from "~/components/Proof";
 import { OperatingLoop } from "~/components/OperatingLoop";
-import { CinematicImage, heroArt } from "~/components/CinematicImage";
+import { CinematicImage } from "~/components/CinematicImage";
 import { NowGrid } from "~/components/NowGrid";
 import { NOW_UPDATED } from "~/content/now";
 import { learningByBuilding } from "~/content/experience";
@@ -68,7 +68,7 @@ export default function About() {
   const moreRef = useOpenOnHash();
   return (
     <>
-      <PageHero {...heroArt("render-about")} eyebrow="About" title="Behavioural research first. Product second. AI where it earns its place."
+      <PageHero eyebrow="About" title="Behavioural research first. Product second. AI where it earns its place."
         intro={profile.summary}>
         <div className="flex flex-wrap gap-3">
           <ButtonLink to="/experience" variant="primary" icon="experience">Experience</ButtonLink>

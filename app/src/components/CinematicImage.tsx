@@ -23,9 +23,3 @@ export function CinematicImage({ id, className = "", decorative = false, tag = f
     </span>
   );
 }
-
-/** Header art for a page. The dark 3D renders do not sit on paper (design add-on: pages without their own
- *  paper object get paper and light only), so this gives no picture; pages with an object pass `scene`. */
-export function heroArt(_id: string): { backdrop?: React.ReactNode; mobileArt?: React.ReactNode } {
-  return {};
-}

@@ -54,7 +54,7 @@ describe("Stage 1: the words", () => {
   });
 
   it("the main menu names the AI page AI, right after Work", () => {
-    expect(NAV.map((n) => n.label)).toEqual(["Work", "AI", "Experience", "Case studies", "About", "Contact"]);
+    expect(NAV.map((n) => n.label)).toEqual(["Work", "AI", "About"]);
     expect(NAV[1].to).toBe("/ai-lab");
   });
 

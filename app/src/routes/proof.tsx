@@ -41,7 +41,7 @@ export default function ProofPage() {
           <h2 id="count-h" className="sr-only">How many claims have each label</h2>
           <dl className="grid gap-px overflow-hidden border border-line-soft bg-line-soft sm:grid-cols-2 lg:grid-cols-4" data-testid="proof-counts">
             {ORDER.map((l) => (
-              <div key={l} className="bg-white p-5">
+              <div key={l} className="bg-surface p-5">
                 <dt className="flex items-center gap-2 font-medium"><ProofGlyph label={l} />{LABELS[l].name}</dt>
                 <dd className="mt-2 font-display text-5xl font-bold tabular-nums" data-label-count={l}>{ALL[l]}</dd>
                 <dd className="mt-2 text-sm text-muted">{LABELS[l].meaning}</dd>
@@ -65,7 +65,7 @@ export default function ProofPage() {
           </div>
           <p role="status" className="mt-4 text-sm text-muted">{rows.length} of {PROOF.length} claims shown</p>
 
-          <div className="mt-3 overflow-x-auto border border-line-soft bg-white">
+          <div className="mt-3 overflow-x-auto border border-line-soft bg-surface">
             <table className="w-full min-w-[44rem] border-collapse text-left text-sm" data-testid="proof-table">
               <caption className="sr-only">Every claim, its label, its proof and what the proof does not show</caption>
               <thead>
@@ -78,7 +78,7 @@ export default function ProofPage() {
               </thead>
               <tbody>
                 {rows.map((p) => (
-                  <tr key={p.id} id={anchorOf(p.id)} className="scroll-mt-24 border-b border-line-soft align-top last:border-0 target:bg-[#B7FF35]/40">
+                  <tr key={p.id} id={anchorOf(p.id)} className="scroll-mt-24 border-b border-line-soft align-top last:border-0 target:bg-raise">
                     <th scope="row" className="p-3 font-normal text-ink">{p.claim}</th>
                     <td className="p-3"><span className="inline-flex items-center gap-2"><ProofGlyph label={p.label} />{LABELS[p.label].name}</span></td>
                     <td className="p-3">

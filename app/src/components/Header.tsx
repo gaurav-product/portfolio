@@ -1,115 +1,135 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router";
-import { NAV, PRIMARY_NAV, MORE_NAV, TRY_NAV } from "~/content/nav";
+import { NAV, MORE_NAV, menuPlace } from "~/content/nav";
 import { profile } from "~/content/profile";
-import { Icon } from "./Icon";
-import { cx } from "./ui";
-import { useSearch } from "./Search";
+import { cx } from "~/lib/cx";
+import { bend } from "~/lib/glass";
 import { asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
+import { reducedMotion } from "~/motion/scroll";
+import { Icon } from "./Icon";
+import { useSearch } from "./Search";
+import { ThemeButton } from "./ThemeButton";
 
 export function Wordmark({ className = "" }: { className?: string }) {
-  return <span className={cx("font-display text-xl font-bold tracking-tight", className)}>Gaurav<span className="text-muted">.OS</span></span>;
+  return <span className={cx("font-display font-bold tracking-tight", className)}>Gaurav<span className="text-muted">.OS</span></span>;
 }
 
-/** "Open menu" works from first paint. Until the header has hydrated, a click on the prerendered button only
- *  records the intent here; the header opens the drawer the moment it mounts (progressive enhancement: the
+/** "More" works from first paint. Until the header has hydrated, a click on the prerendered button only
+ *  records the intent here; the header opens the panel the moment it mounts (progressive enhancement: the
  *  click is never lost on a slow phone or a busy CPU). Inlined in <head> by root.tsx. */
 export const MENU_EARLY_SCRIPT = `document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest("[data-menu-open]");if(t&&!window.__gosMenuReady){window.__gosMenuPending=true;t.setAttribute("aria-expanded","true")}},true)`;
 
-export function Header() {
-  const [open, setOpen] = useState(false);
-  const { openSearch } = useSearch();
-  const loc = useLocation();
-  const drawerRef = useRef<HTMLDivElement>(null);
-  const menuBtn = useRef<HTMLButtonElement>(null);
 
+/** Logo, menu, light and dark, CV: the same four pieces of glass on every page. */
+export function Header() {
+  const { pathname } = useLocation();
+  const [panel, setPanel] = useState<"closed" | "open" | "closing">("closed");
+  const more = useRef<HTMLButtonElement>(null);
+  const top = useRef<HTMLElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  const place = menuPlace(pathname);
+
+  const close = useCallback(() => setPanel((p) => (p === "open" ? (reducedMotion() ? "closed" : "closing") : p)), []);
+  useEffect(() => { if (panel !== "closing") return; const t = setTimeout(() => setPanel("closed"), 220); return () => clearTimeout(t); }, [panel]);
   // close on navigation, but not on first mount (that would cancel a tap made just as the page hydrated)
-  const lastPath = useRef(loc.pathname);
-  useEffect(() => { if (lastPath.current !== loc.pathname) { lastPath.current = loc.pathname; setOpen(false); } }, [loc.pathname]);
+  const last = useRef(pathname);
+  useEffect(() => { if (last.current !== pathname) { last.current = pathname; close(); } }, [pathname, close]);
   useEffect(() => {
     const w = window as unknown as { __gosMenuReady?: boolean; __gosMenuPending?: boolean };
     w.__gosMenuReady = true;
-    if (w.__gosMenuPending) { w.__gosMenuPending = false; setOpen(true); } // a tap made before hydration
+    if (w.__gosMenuPending) { w.__gosMenuPending = false; setPanel("open"); } // a tap made before hydration
   }, []);
   useEffect(() => {
-    if (!open) return;
-    const prev = document.activeElement as HTMLElement | null;
-    drawerRef.current?.querySelector<HTMLElement>("a,button")?.focus();
+    const stops = [nav.current!, ...top.current!.querySelectorAll<HTMLElement>(".glass")].map((el) => bend(el));
+    return () => stops.forEach((s) => s());
+  }, []);
+
+  return (
+    <>
+      <header ref={top} className="site-top print:hidden">
+        <Link to="/" aria-label={`${profile.brand} — home`} className="glass glass-squeeze glass-pill"><Wordmark /></Link>
+        <div className="flex gap-2.5">
+          <ThemeButton />
+          <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" onClick={() => track("cv_downloaded")} aria-label="Download CV" className="glass glass-squeeze glass-pill"><span>CV</span></a>
+        </div>
+      </header>
+      <nav ref={nav} aria-label="Primary" className="site-nav glass print:hidden">
+        <ul className="relative">
+          <Drop place={place} />
+          {NAV.map((n) => <li key={n.to}><NavLink to={n.to} className="nav-item">{n.label}</NavLink></li>)}
+          <li>
+            <button ref={more} type="button" data-menu-open data-here={place === NAV.length ? "" : undefined} onClick={() => setPanel("open")}
+              aria-expanded={panel === "open"} aria-haspopup="dialog" className="nav-item">More</button>
+          </li>
+        </ul>
+      </nav>
+      {/* portalled to <body>, above Oz */}
+      {panel !== "closed" && createPortal(<MorePanel closing={panel === "closing"} close={close} back={more} />, document.body)}
+    </>
+  );
+}
+
+/** The glass drop behind the page you are on. When the page changes it stretches towards the new place and settles. */
+function Drop({ place }: { place: number | null }) {
+  const ref = useRef<HTMLLIElement>(null);
+  const from = useRef(place);
+  useEffect(() => {
+    const a = from.current; from.current = place;
+    if (a === place || place === null || a === null || reducedMotion()) return;
+    const at = (x: number, s = "") => `translateX(${x * 100}%) ${s}`;
+    const wide = Math.abs(place - a) + 1, left = Math.min(a, place);
+    ref.current?.animate([
+      { transform: at(a, "scale(1, 1)"), transformOrigin: "0 50%" },
+      { transform: at(left, `scale(${wide}, .86)`), transformOrigin: "0 50%", offset: 0.42 },
+      { transform: at(place, "scale(1, 1)"), transformOrigin: "0 50%" },
+    ], { duration: 560, easing: "cubic-bezier(.3, 1.2, .4, 1)" });
+  }, [place]);
+  return <li ref={ref} aria-hidden="true" role="presentation" className="nav-drop" style={{ "--at": place ?? 0, opacity: place === null ? 0 : 1 } as React.CSSProperties} />;
+}
+
+/** The other pages, Search, Oz and Recruiter Mode. It grows out of the menu and shrinks back into it. */
+function MorePanel({ closing, close, back }: { closing: boolean; close: () => void; back: React.RefObject<HTMLButtonElement | null> }) {
+  const { openSearch } = useSearch();
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const button = back.current;
+    box.current?.querySelector<HTMLElement>("a,button")?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-      if (e.key === "Tab" && drawerRef.current) {
-        const f = drawerRef.current.querySelectorAll<HTMLElement>("a,button");
-        const first = f[0], last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
+      if (e.key === "Escape") close();
+      if (e.key !== "Tab" || !box.current) return;
+      const f = box.current.querySelectorAll<HTMLElement>("a,button"), first = f[0], end = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); end.focus(); }
+      else if (!e.shiftKey && document.activeElement === end) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; (prev ?? menuBtn.current)?.focus(); };
-  }, [open]);
-
-  const navCls = ({ isActive }: { isActive: boolean }) =>
-    cx("relative whitespace-nowrap px-3 py-2 text-sm transition-colors", isActive ? "text-ink after:absolute after:inset-x-3 after:-bottom-[21px] after:h-px after:bg-green" : "text-muted hover:text-ink");
-
+    return () => {
+      document.removeEventListener("keydown", onKey); document.body.style.overflow = "";
+      if (!document.activeElement || document.activeElement === document.body) button?.focus({ preventScroll: true });
+    };
+  }, [close, back]);
+  const flag = closing ? { "data-closing": "" } : {};
+  // opens another layer in place of this one: that layer takes the focus
+  const instead = (f: () => void) => () => { close(); back.current?.focus({ preventScroll: true }); f(); };
   return (
-    <header className="sticky top-0 z-40 border-b border-line-soft/80 bg-bg/80 backdrop-blur-xl print:hidden">
-      <div className="mx-auto flex h-[72px] max-w-[1280px] items-center gap-4 px-5 sm:px-6 lg:px-10">
-        <Link to="/" aria-label={`${profile.brand} — home`} className="shrink-0"><Wordmark /></Link>
-        <nav aria-label="Primary" className="ml-6 hidden lg:flex items-center">
-          {PRIMARY_NAV.map((n) => <NavLink key={n.to} to={n.to} className={navCls}>{n.label}</NavLink>)}
+    <div className="fixed inset-0 z-[55] print:hidden">
+      <button type="button" aria-label="Close menu" tabIndex={-1} className="more-scrim absolute inset-0 h-full w-full bg-[var(--scrim)]" onClick={close} {...flag} />
+      <div ref={box} id="nav-drawer" role="dialog" aria-modal="true" aria-label="Site menu" className="more-panel glass" {...flag}
+        onClick={(e) => { if ((e.target as HTMLElement).closest("a")) close(); /* also closes on the current page's link */ }}>
+        <nav aria-label="More pages">
+          <ul className="grid grid-cols-2 gap-x-2 gap-y-1">
+            {MORE_NAV.map((n) => <li key={n.to}><NavLink to={n.to} end={n.to === "/"} className="more-link">{n.label}</NavLink></li>)}
+          </ul>
         </nav>
-        <div className="ml-auto flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
-          <button type="button" onClick={openSearch} aria-label="Search the portfolio" aria-keyshortcuts="Control+K /" title="Search (Ctrl K)"
-            className="inline-flex size-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-raise hover:text-ink"><Icon name="search" /></button>
-          <Link to="/recruiter" data-magnetic onClick={() => track("recruiter_mode_opened")} aria-label="Recruiter Mode" title="Recruiter Mode"
-            className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm text-muted transition-colors hover:bg-raise hover:text-ink"><Icon name="recruiter" /><span className="hidden xl:inline whitespace-nowrap">Recruiter Mode</span></Link>
-          <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" data-magnetic onClick={() => track("cv_downloaded")} className="hidden md:inline-flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-semibold text-bg transition-colors hover:bg-white"><Icon name="download" size={16} />CV</a>
-          <button type="button" onClick={() => dispatchEvent(new Event("gos:open-oz"))} aria-label="Open Oz, the Gaurav.OS AI Guide" data-testid="oz-tab"
-            className="inline-flex h-10 items-center rounded-lg px-2.5 text-sm font-bold text-muted transition-colors hover:bg-raise hover:text-ink sm:hidden">Oz</button>
-          <button ref={menuBtn} type="button" data-menu-open onClick={() => setOpen(true)} aria-expanded={open} aria-controls="nav-drawer" aria-label="Open menu" title="Menu"
-            className="inline-flex size-10 items-center justify-center rounded-lg border border-line text-ink transition-colors hover:bg-raise"><Icon name="menu" /></button>
-        </div>
+        <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 border-t border-[var(--hair)] pt-2">
+          <li><button type="button" onClick={instead(openSearch)} aria-keyshortcuts="Control+K /" className="more-link w-full"><Icon name="search" />Search</button></li>
+          <li><button type="button" onClick={instead(() => dispatchEvent(new Event("gos:open-oz")))} data-testid="oz-tab" className="more-link w-full"><Icon name="ask" />Ask Oz</button></li>
+          <li><Link to="/recruiter" onClick={() => track("recruiter_mode_opened")} className="more-link"><Icon name="recruiter" />Recruiter Mode</Link></li>
+          <li><button type="button" onClick={close} className="more-link w-full"><Icon name="close" />Close menu</button></li>
+        </ul>
       </div>
-      {/* portalled to <body>: inside the sticky, backdrop-blurred header the drawer was trapped in the header's
-          stacking context (z-40), so Oz (z-45) floated over the open menu */}
-      {open && createPortal(
-        <div className="fixed inset-0 z-[55]">
-          <button type="button" aria-label="Close menu" tabIndex={-1} className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
-          <div ref={drawerRef} id="nav-drawer" role="dialog" aria-modal="true" aria-label="Site menu"
-            onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); /* also closes on the current page's link */ }}
-            className="absolute right-0 top-0 flex h-dvh w-[min(360px,88vw)] flex-col overflow-y-auto border-l border-line bg-surface p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <Wordmark />
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="inline-flex size-10 items-center justify-center rounded-lg border border-line hover:bg-raise"><Icon name="close" /></button>
-            </div>
-            <nav aria-label="Mobile">
-              <ul className="grid gap-1">
-                <li><NavLink to="/" end className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-base", isActive ? "bg-raise text-ink" : "text-ink hover:bg-raise")}>Home</NavLink></li>
-                <li><NavLink to={TRY_NAV.to} className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-base", isActive ? "bg-raise text-ink" : "text-ink hover:bg-raise")}>{TRY_NAV.label}</NavLink></li>
-                {NAV.map((n) => (
-                  <li key={n.to}><NavLink to={n.to} className={({ isActive }) => cx("flex min-h-12 items-center rounded-lg px-3 text-base", isActive ? "bg-raise text-ink" : "text-ink hover:bg-raise")}>{n.label}</NavLink></li>
-                ))}
-              </ul>
-            </nav>
-            <div className="mt-6 grid gap-1 border-t border-line pt-5">
-              <Link to="/recruiter" className="flex min-h-12 items-center gap-3 rounded-lg px-3 hover:bg-raise"><Icon name="recruiter" />Recruiter Mode</Link>
-            </div>
-            <div className="mt-4 border-t border-line pt-4">
-              <p className="label px-3 pb-2">More</p>
-              <ul className="grid gap-1">
-                {MORE_NAV.map((n) => <li key={n.to}><Link to={n.to} className="flex min-h-11 items-center rounded-lg px-3 text-sm text-muted hover:bg-raise hover:text-ink">{n.label}</Link></li>)}
-              </ul>
-            </div>
-            <div className="mt-4">
-              <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-lg bg-green font-semibold text-green-ink"><Icon name="download" />Download CV</a>
-            </div>
-          </div>
-        </div>,
-        document.body,
-      )}
-    </header>
+    </div>
   );
 }

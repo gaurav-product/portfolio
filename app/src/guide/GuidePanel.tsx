@@ -22,8 +22,8 @@ export default function GuidePanel({ anchorLeft }: { anchorLeft: boolean }) {
 
   return (
     <div ref={panel} id="oz-panel" role="dialog" aria-modal="false" aria-label="Oz, the Gaurav.OS AI Guide"
-      className={cx("fixed z-[46] flex flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_24px_80px_-20px_rgb(0_0_0/.9)]",
-        "inset-x-2 bottom-2 max-h-[min(82dvh,640px)] sm:inset-x-auto sm:bottom-[104px] sm:w-[380px]", anchorLeft ? "sm:left-4" : "sm:right-4")}
+      className={cx("fixed z-[46] flex flex-col overflow-hidden glass oz-panel rounded-3xl",
+        "inset-x-2 bottom-2 max-h-[min(82dvh,640px)] sm:inset-x-auto sm:bottom-[calc(var(--oz-rest)+88px)] sm:w-[380px]", anchorLeft ? "sm:left-4" : "sm:right-4")}
       data-testid="oz-panel">
       {/* header */}
       <div className="flex items-center gap-3 border-b border-line-soft px-4 py-3">

@@ -11,7 +11,8 @@ import { GuideRoot, OZ_EARLY_SCRIPT } from "./guide/GuideRoot";
 import { Transitions } from "./interaction/Transitions";
 import { IntroGate, INTRO_HEAD_SCRIPT } from "./components/IntroGate";
 import { INTRO_FILM_ENABLED } from "./content/flags";
-import { toneFor, TONE_COLOR } from "./lib/tone";
+import { THEME_COLOR, THEME_EARLY_SCRIPT } from "./lib/theme";
+import { Backdrop } from "./components/Backdrop";
 import { SafeScrollRestoration } from "./lib/SafeScrollRestoration";
 
 export const links: Route.LinksFunction = () => [
@@ -22,22 +23,23 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const tone = toneFor(useLocation().pathname);
   return (
-    <html lang="en" className={`tone-${tone}`}>
+    // data-theme is set by the first script, before React: the server can't know the visitor's choice
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content={TONE_COLOR[tone]} />
-        {/* paint the page colour before the stylesheet arrives: no white flash on paper or black */}
-        <style>{`html.tone-paper{background:${TONE_COLOR.paper}}html.tone-dark{background:${TONE_COLOR.dark}}`}</style>
+        <meta name="theme-color" content={THEME_COLOR.light} suppressHydrationWarning />
+        {/* light or dark, decided and painted before the stylesheet arrives: no white flash */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_EARLY_SCRIPT }} />
+        <style>{`html{background:${THEME_COLOR.light}}html[data-theme="dark"]{background:${THEME_COLOR.dark}}`}</style>
         <meta name="author" content="Gaurav Singh" />
         <Meta />
         {/* old addresses (prerendered redirect pages): carry the query string and hash to the new address before the meta refresh fires */}
         <script dangerouslySetInnerHTML={{ __html: KEEP_QUERY }} />
         {/* before first paint: decide whether this visit opens with the full-screen introduction (IntroGate) */}
         {INTRO_FILM_ENABLED && <script dangerouslySetInnerHTML={{ __html: INTRO_HEAD_SCRIPT }} />}
-        {/* "Open menu" taps made before hydration are kept, not lost (Header) */}
+        {/* "More" taps made before hydration are kept, not lost (Header) */}
         <script dangerouslySetInnerHTML={{ __html: MENU_EARLY_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: OZ_EARLY_SCRIPT }} />
         <Links />
@@ -62,11 +64,14 @@ export default function App() {
       <a href="#main" className="skip-link">Skip to content</a>
       {/* Oz wraps every page: a page can show him docked (the Ask page) and share the one conversation */}
       <GuideRoot>
+        {!immersive && <Backdrop />}
         {!immersive && <Header />}
-        <main id="main" tabIndex={-1} className="outline-none">
-          <Outlet />
-        </main>
-        {!immersive && <Footer />}
+        <div className={immersive ? "old-3d" : "page-body"}>
+          <main id="main" tabIndex={-1} className="outline-none">
+            <Outlet />
+          </main>
+          {!immersive && <Footer />}
+        </div>
       </GuideRoot>
       {/* custom cursor off (2027 brief): the native cursor is calmer and needs no justification */}
       <Transitions />

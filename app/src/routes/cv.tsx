@@ -28,7 +28,7 @@ export default function CV() {
         <ButtonLink to={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" variant="primary" icon="download">Download PDF</ButtonLink>
         <Button icon="download" onClick={() => window.print()}>Print</Button>
       </div>
-      <article id="cv" className="cv mx-auto max-w-[860px] rounded-2xl bg-white p-8 text-[#111] sm:p-12 print:rounded-none print:p-0">
+      <article id="cv" className="cv mx-auto max-w-[860px] rounded-2xl bg-[#FFFFFF] p-8 text-[#111] sm:p-12 print:rounded-none print:p-0">
         <header className="pb-1 print:pb-0 print:text-sm">
           <h1 className="text-3xl font-semibold text-[#080B09] print:text-xl">{profile.legalName}</h1>
           <p className="mt-1 font-semibold">{profile.cvHeadline} | Applying for: {profile.roles.join(" · ")}</p>

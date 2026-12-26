@@ -26,7 +26,7 @@ function SkillCard({ s }: { s: PublicSkill }) {
   };
   return (
     <li>
-      <details className="group border border-line bg-white" data-testid="skill-card">
+      <details className="group border border-line bg-surface" data-testid="skill-card">
         <summary className="flex cursor-pointer list-none items-start justify-between gap-4 p-4 sm:p-5">
           <span>
             <span className="block text-lg font-semibold text-ink">{s.name}</span>

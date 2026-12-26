@@ -1,0 +1,189 @@
+/* The final look (26 Dec 2026): soft colour field, glass, the menu, and the six effects.
+   Colours come from app.css. Everything here is finished without JavaScript and with reduced motion. */
+
+/* the field's tints are registered as colours, so they melt when the page or the light changes */
+@property --f1 { syntax: "<color>"; inherits: true; initial-value: #CFE5D6; }
+@property --f2 { syntax: "<color>"; inherits: true; initial-value: #CFDFEE; }
+@property --f3 { syntax: "<color>"; inherits: true; initial-value: #F2E4CF; }
+
+:root {
+  --spring: cubic-bezier(.3, 1.35, .45, 1); --settle: cubic-bezier(.2, .75, .15, 1);
+  --bar: 54px; --edge: 16px; --oz-rest: 16px;
+}
+@media (max-width: 820px) { :root { --oz-rest: 96px; } }
+
+@layer components {
+  /* ------------------------------------------------------- soft colour field */
+  .soft-field { position: fixed; inset: -10%; z-index: -1; overflow: hidden; pointer-events: none; transition: --f1 1s, --f2 1s, --f3 1s, opacity 1s;
+    --f1: var(--tint-home-1); --f2: var(--tint-home-2); --f3: var(--tint-home-3); }
+  .soft-field[data-field="work"] { --f1: var(--tint-work-1); --f2: var(--tint-work-2); --f3: var(--tint-work-3); }
+  .soft-field[data-field="ai"] { --f1: var(--tint-ai-1); --f2: var(--tint-ai-2); --f3: var(--tint-ai-3); }
+  .soft-field[data-field="about"] { --f1: var(--tint-about-1); --f2: var(--tint-about-2); --f3: var(--tint-about-3); }
+  .soft-field[data-field="read"] { --f1: var(--tint-read-1); --f2: var(--tint-read-2); --f3: var(--tint-read-3); }
+  .soft-field[data-quiet] { opacity: .5; }
+  .soft-field i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; will-change: transform; }
+  .soft-field i:nth-child(1) { right: -14vmax; top: -22vmax; background: radial-gradient(closest-side, var(--f1), transparent); }
+  .soft-field i:nth-child(2) { left: -26vmax; top: 18vmax; background: radial-gradient(closest-side, var(--f2), transparent); }
+  .soft-field i:nth-child(3) { right: -6vmax; bottom: -34vmax; background: radial-gradient(closest-side, var(--f3), transparent); }
+
+  /* ------------------------------------------------------------------- glass */
+  /* Only for things that float above the page: logo, menu, theme button, CV, filter row, Oz's panel. At most five
+     on one screen. lib/glass.ts adds the pointer light and, in Chrome and Edge, the bending; this is complete alone. */
+  .glass { isolation: isolate; background: linear-gradient(180deg, var(--glass-1), var(--glass-2));
+    -webkit-backdrop-filter: blur(16px) saturate(1.8) brightness(1.04); backdrop-filter: blur(16px) saturate(1.8) brightness(1.04); }
+  .glass, .btn-glass { transition: transform .35s var(--spring);
+    box-shadow: 0 0 0 .75px var(--glass-edge), 0 1px 1px rgba(18, 22, 19, .08), 0 14px 34px -14px rgba(18, 22, 19, .34), inset 0 -10px 18px -12px rgba(18, 22, 19, .13), inset 0 9px 14px -8px var(--glass-shine); }
+  .glass::before, .btn-glass::before { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1.6px; pointer-events: none;
+    background: conic-gradient(from var(--glass-turn, 35deg), var(--glass-line) 0 24deg, rgba(255, 255, 255, .15) 80deg 150deg, var(--glass-line) 192deg 214deg, rgba(255, 255, 255, .15) 270deg 330deg, var(--glass-line));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .glass::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s;
+    background: radial-gradient(90px 90px at var(--x, 50%) var(--y, 50%), var(--glass-shine), transparent); }
+  @media (hover: hover) { .glass:hover::after { opacity: .6; } }
+  .glass-squeeze:active { transform: scale(.97, 1.03); }
+  .glass > * { position: relative; z-index: 3; }
+  /* the second button: the same light and edge, but nothing passes behind it, so it does no blurring work */
+  .btn-glass { position: relative; background: linear-gradient(180deg, var(--glass-1), var(--glass-2)); }
+  @media (hover: hover) { .btn-glass:hover { background: var(--color-surface); } }
+
+  /* --------------------------------------------------------- top bar and menu */
+  .site-top { position: fixed; z-index: 40; top: var(--edge); left: 0; right: 0; display: flex; justify-content: space-between; gap: 10px; pointer-events: none;
+    padding: 0 max(24px, calc(50vw - 600px)); }
+  .site-top > * { pointer-events: auto; }
+  .glass-pill { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--bar); padding: 0 22px; border-radius: 999px;
+    color: var(--color-ink); font-weight: 600; white-space: nowrap; }
+  .glass-round { width: var(--bar); padding: 0; }
+  .site-nav { position: fixed; z-index: 41; top: var(--edge); left: 50%; width: 430px; height: var(--bar); margin-left: -215px; padding: 5px; border-radius: 999px; }
+  .site-nav ul { display: grid; grid-template-columns: repeat(4, 1fr); height: 100%; }
+  .nav-item { position: relative; z-index: 2; display: grid; width: 100%; height: 100%; place-items: center; border-radius: 999px; color: var(--color-ink); cursor: pointer; }
+  .nav-item[aria-current="page"], .nav-item[data-here] { font-weight: 600; }
+  /* the glass drop behind the page you are on */
+  .nav-drop { position: absolute; z-index: 1; top: 0; left: 0; width: 25%; height: 100%; border-radius: 999px; background: var(--glass-drop); transform: translateX(calc(var(--at, 0) * 100%));
+    box-shadow: 0 0 0 .75px var(--glass-edge), 0 4px 12px -4px rgba(18, 22, 19, .28), inset 0 5px 8px -5px var(--glass-shine), inset 0 -6px 10px -7px rgba(18, 22, 19, .2); }
+  /* "More" grows out of the menu, over it, and shrinks back the same way */
+  .more-panel { position: absolute; top: var(--edge); left: 50%; width: 430px; margin-left: -215px; max-height: calc(100dvh - 32px); overflow-y: auto; border-radius: 32px; padding: 16px;
+    background: var(--glass-panel); color: var(--color-ink); transform-origin: 87% 27px; }
+  .more-panel::after { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .more-panel { animation: more-in .42s var(--settle) both; }
+    .more-panel[data-closing] { animation: more-out .22s cubic-bezier(.4, 0, 1, 1) both; }
+    .more-scrim { animation: scrim-in .3s both; }
+    .more-scrim[data-closing] { animation: scrim-in .22s reverse both; }
+  }
+  .more-link { display: flex; min-height: 48px; align-items: center; gap: 12px; padding: 0 16px; border-radius: 999px; color: var(--color-ink); text-align: left; }
+  .more-link:hover, .more-link[aria-current="page"] { background: var(--glass-drop); }
+  .theme-moon, [data-theme="dark"] .theme-sun { display: none; }
+  [data-theme="dark"] .theme-moon { display: block; }
+  .page-body { padding-top: 88px; }
+  .oz-panel { background: var(--glass-panel); } .oz-panel::after { display: none; }
+
+  @media (max-width: 820px) {
+    .site-top { padding: 0 var(--edge); }
+    .site-nav { top: auto; bottom: max(var(--edge), env(safe-area-inset-bottom)); left: var(--edge); width: calc(100% - 32px); height: 64px; margin: 0; }
+    .more-panel { top: auto; bottom: max(var(--edge), env(safe-area-inset-bottom)); left: var(--edge); width: calc(100% - 32px); margin: 0; transform-origin: 87% calc(100% - 32px); }
+    /* the menu floats over the end of the page: leave room to read the last line */
+    .page-body { padding-top: 80px; padding-bottom: 96px; }
+  }
+
+  /* -------------------------------------------------------------- six effects */
+  /* 1. words rise. The first title of a page is painted at once, so its effect never delays it */
+  .rise .wd { display: inline-block; }
+  .rise[data-wait] .wd { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .rise.go .wd { animation: rise .8s var(--settle) both; animation-delay: calc(var(--i) * 55ms); }
+    .rise-first .wd { animation: rise-first .7s var(--settle) both; animation-delay: calc(var(--i) * 45ms); }
+  }
+  /* 2. words fill as you scroll */
+  .fill .wd { color: color-mix(in srgb, var(--color-ink) calc(var(--t, 1) * 100%), var(--color-unread)); }
+  /* 3. cards arrive */
+  .arrive[data-wait] { opacity: 0; transform: translateY(46px) scale(.985); }
+  .arrive.go { transition: opacity .8s var(--settle), transform .9s var(--settle); transition-delay: calc(var(--d, 0) * 80ms); }
+  /* 4. a real screen slides inside its colour card: transform set by StackCard */
+
+  /* ------------------------------------------------------------ colour cards */
+  .color-card { position: relative; overflow: hidden; border-radius: 32px; box-shadow: 0 0 0 1px var(--hair); }
+  .color-card[data-color="sage"] { background: var(--card-sage); } .color-card[data-color="lilac"] { background: var(--card-lilac); }
+  .color-card[data-color="sand"] { background: var(--card-sand); } .color-card[data-color="mist"] { background: var(--card-mist); }
+  .color-card[data-color="stone"] { background: var(--card-stone); }
+  .stack-card { display: grid; grid-template-columns: .8fr 1.2fr; min-height: min(600px, 72vh); margin-bottom: 40px; transform-origin: 50% 0; }
+  .stack-card img { position: absolute; left: 0; top: 64px; width: 118%; max-width: none; border-radius: 16px 0 0 0; box-shadow: 0 0 0 1px var(--image-edge), var(--shadow-float); }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 560px) { .stack-card { position: sticky; top: 88px; } }
+  @media (max-width: 820px) {
+    .stack-card { grid-template-columns: 1fr; min-height: 0; top: 80px; border-radius: 28px; margin-bottom: 24px; }
+    .stack-card img { top: 8px; left: 24px; }
+  }
+
+  /* ----------------------------------------------- Home: the note that folds */
+  .fold { padding: 104px 0 64px; margin-top: -88px; }
+  .fold-in { display: grid; grid-template-columns: 1fr 1.08fr; align-items: center; gap: 24px; }
+  .fold-scene { position: relative; display: grid; place-items: center; min-height: 480px; }
+  .fold-sheet { --w: 590px; --h: 430px; position: relative; width: var(--w); height: var(--h); }
+  .fold-pan { position: absolute; top: 0; width: 33.334%; height: 100%; }
+  .fold-pan[data-pan="1"] { left: 33.333%; } .fold-pan[data-pan="2"] { left: 66.666%; }
+  .fold-face { position: absolute; inset: 0 -.7px; overflow: hidden; background: #FFFFFF; }
+  .fold-back, .fold-shade, .fold-ground, .fold-phone, .loupe { display: none; }
+  .fold-note { position: absolute; top: 0; left: calc(var(--w) / -3 * var(--pan)); width: var(--w); height: var(--h); padding: 48px 46px; }
+  .fold-beside { display: block; width: 172px; margin-top: 24px; border: 5px solid #121613; border-radius: 28px; box-shadow: var(--shadow-float), 0 0 0 1px var(--image-edge); }
+  .fold-caps { display: grid; gap: 8px; margin-top: 40px; }
+
+  /* the scene moves only when scripts run, motion is wanted and there is room */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+    .js .fold { height: 360vh; padding: 0; }
+    .js .fold-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+    .js .fold-in { height: 100%; padding-top: 60px; }
+    .js .fold-scene { height: 100%; min-height: 0; perspective: 1700px; }
+    .js .fold-sheet, .js .fold-pan { transform-style: preserve-3d; }
+    .js .fold-sheet { transform: rotateX(10deg) rotateY(-9deg) rotateZ(-1.5deg); }
+    .js .fold-pan[data-pan="0"] { transform-origin: 100% 50%; } .js .fold-pan[data-pan="2"] { transform-origin: 0 50%; }
+    .js .fold-face { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .js .fold-back { display: block; position: absolute; inset: 0; background: linear-gradient(100deg, #E3E8E2, #F1F4F0); transform: rotateY(180deg); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    /* one light, from the top left: the part that turns away from it gets darker */
+    .js .fold-shade { display: block; position: absolute; inset: 0; background: #121613; opacity: 0; }
+    .js .fold-ground { display: block; position: absolute; left: 6%; right: 0; bottom: -34px; height: 50px; border-radius: 50%; background: radial-gradient(closest-side, var(--shade), transparent); transform: translateZ(-30px); }
+    .js .fold-phone { display: block; position: absolute; inset: 0; overflow: hidden; background: #121613; opacity: 0; box-shadow: 0 0 0 1px var(--image-edge); }
+    .js .fold-phone img { position: absolute; inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); max-width: none; object-fit: cover; object-position: 0 0; border-radius: inherit; }
+    .js .fold-beside { display: none; }
+    .js .fold-sheet { --m: 0; }
+    .js .loupe { display: block; position: absolute; z-index: 6; left: 0; top: 0; width: 156px; height: 156px; margin: -78px; border-radius: 50%; pointer-events: none; visibility: hidden;
+      background: radial-gradient(circle at 32% 22%, rgba(255, 255, 255, .55), transparent 32%); -webkit-backdrop-filter: none; backdrop-filter: none; --glass-edge: rgba(18, 22, 19, .3); --glass-line: #FFFFFF; }
+    .js .fold-caps { gap: 0; margin-top: 40px; min-height: 60px; }
+    .js .fold-caps > * { grid-area: 1 / 1; opacity: 0; transform: translateY(12px); transition: opacity .45s var(--settle), transform .45s var(--settle); }
+    .js .fold-caps > [data-on] { opacity: 1; transform: none; }
+  }
+  @media (max-width: 820px) {
+    .fold { margin-top: -80px; padding-top: 96px; }
+    .fold-in { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .fold-scene { min-height: 0; }
+    .fold-sheet { --w: min(342px, 100vw - 40px); --h: 270px; }
+    .fold-note { padding: 20px 22px; }
+    .fold-note .text-sheet { font-size: 1.375rem; }
+    .fold-note .text-body { font-size: .9375rem; line-height: 1.5; }
+  }
+  @media (max-width: 820px) and (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+    .js .fold { padding: 0; }
+    .js .fold-in { grid-template-rows: auto minmax(0, 1fr); gap: 0; padding: 88px 20px 88px; }
+    .js .loupe { width: 104px; height: 104px; margin: -52px; }
+    .js .fold-caps { margin-top: 16px; min-height: 52px; }
+  }
+
+  /* the wide line, moved only by scrolling */
+  .wide-line { overflow: hidden; padding: 64px 0 40px; white-space: nowrap; line-height: 1; font-size: clamp(4.375rem, 13vw, 11.875rem); font-weight: 600; letter-spacing: -.05em; }
+  .wide-line > span { display: inline-block; padding-left: 4vw; }
+  .wide-line i { padding: 0 .18em; font-style: normal; font-weight: 400; opacity: .28; }
+
+  /* still pictures drawn on the old paper colour: no hard edge on the colour field (new pictures come in Stage E) */
+  .scene-art { mix-blend-mode: multiply; -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); }
+  [data-theme="dark"] .scene-art { display: none; } /* pale studio pictures: a grey box on the dark page */
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(.55em) rotate(2.5deg); filter: blur(9px); } }
+@keyframes rise-first { from { transform: translateY(.32em) rotate(1.5deg); filter: blur(5px); } }
+@keyframes more-in { from { opacity: 0; transform: scale(.24, .14); } 40% { opacity: 1; } }
+@keyframes more-out { to { opacity: 0; transform: scale(.24, .14); } }
+@keyframes scrim-in { from { opacity: 0; } }
+
+/* less transparency or more contrast: solid, and nothing to read through */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass, .btn-glass, .more-panel { background: var(--color-surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .loupe { display: none !important; }
+}
+@media print { .site-top, .site-nav, .fold-scene { display: none !important; } .page-body { padding: 0 !important; } .fold { height: auto !important; margin: 0 !important; padding: 0 !important; } .rise .wd, .arrive { opacity: 1 !important; transform: none !important; } }
