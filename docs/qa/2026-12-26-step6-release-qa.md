@@ -23,6 +23,6 @@ Demo cards carry proof marks. The research pages use the approved Aaroh wording.
 | Certificate links | Not checked here | This container cannot reach the certificate hosts. The weekly `proof-links` workflow checks them; see the PR |
 
 ## Open
-- Delete `app/public/brand/covers/cover-shopledger.svg` (needs approval).
+- Deleted the ShopLedger cover (`brand/assets/covers/cover-shopledger.svg`) and the unused `ResearchToProduct` component, approved 26 Dec 2026.
 - Oz and the site search still find 3D pages when asked by name; menus no longer link them.
 - The IIT Roorkee programme's education line reads "with Masai School"; the update file asks for "taught with Masai School". Owner to confirm.
