@@ -28,8 +28,7 @@ export const DEMOS: Demo[] = [
   { slug: "ghargyaan", name: "GharGyaan", to: "https://gaurav-product.github.io/portfolio/live/ghargyaan/", external: true, kind: "Independent build",
     try: "Tap Try GharGyaan, type \"haath jal gaya thoda\" and answer its questions, then try \"my son swallowed rat poison\" to see it send you to help first.", minutes: 3,
     limit: "Demo mode, no AI. Not medical advice and not reviewed by a clinician; in an emergency call 112." },
+  { slug: "nexus", name: "Nexus", to: "https://gaurav-product.github.io/portfolio/live/nexus/", external: true, kind: "Independent build",
+    try: "Open the interview conflict, tap Why am I seeing this? and Choose the correct version, then open Sources to see a suspicious email treated as data.", minutes: 2,
+    limit: "Fictional data only: no accounts are connected and no AI is called. Not tested with real users." },
 ];
-
-/** Next, in this order, one pull request per repository (CareConnect and GharGyaan are live, served from this site's /live/). Until each works, its real screens and this line. */
-export const NEXT_DEMOS = ["nexus"] as const;
-export const NOT_READY = "Live demo not ready yet";

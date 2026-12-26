@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { DEMOS, NEXT_DEMOS, NOT_READY, type Demo } from "~/content/demos";
+import { DEMOS, type Demo } from "~/content/demos";
 import { projects } from "~/content/projects";
 import { ScreenFrame } from "~/components/premium";
 import { seo } from "~/lib/meta";
@@ -38,24 +38,6 @@ export default function Demos() {
       <h1 id="demos-h" className="font-display text-5xl font-bold tracking-[-.03em] sm:text-6xl">Try my products</h1>
       <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-muted">{DEMOS.length} things you can open now, without a login. Each one says what to try, roughly how long it takes, and what it does not show.</p>
       <ul className="mt-12 grid gap-14">{DEMOS.map((d, i) => <DemoCard key={d.slug} d={d} first={i === 0} />)}</ul>
-
-      <section aria-labelledby="next-h" className="mt-20 border-t border-line pt-10">
-        <h2 id="next-h" className="font-display text-3xl font-bold tracking-[-.02em]">Coming next</h2>
-        <p className="mt-3 max-w-[60ch] text-muted">These have real screens and code, but no live demo yet. They will open here in this order.</p>
-        <ul className="mt-8 grid gap-8 md:grid-cols-3">
-          {NEXT_DEMOS.map((slug) => {
-            const p = projects.find((x) => x.slug === slug)!;
-            return (
-              <li key={slug} data-testid="next-demo">
-                <ScreenFrame slug={slug} />
-                <h3 className="mt-4 text-xl font-semibold">{p.name}</h3>
-                <p className="mt-1 text-sm text-muted">{NOT_READY}</p>
-                <Link to={`/projects/${slug}`} className="mt-2 inline-block text-sm underline underline-offset-4">See the screens and case study</Link>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
     </section>
   );
 }
