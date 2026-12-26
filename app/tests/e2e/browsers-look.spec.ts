@@ -45,6 +45,8 @@ for (const w of [390, 1280]) for (const colorScheme of ["light", "dark"] as cons
     await shot(page, info.project.name, name("phone"));
     const box = await page.locator(".fold-phone img").evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left >= 0, r.right <= innerWidth, r.height > 380, (e as HTMLImageElement).naturalWidth >= 640]; });
     expect(box).toEqual([true, true, true, true]);
+    // drawn large enough to be sharp (a fold only grows what the browser has already drawn), and never stretched
+    expect(await page.locator(".fold-phone img").evaluate((e) => ({ sharp: (e as HTMLElement).offsetHeight >= e.getBoundingClientRect().height, fit: getComputedStyle(e).objectFit }))).toEqual({ sharp: true, fit: "cover" });
   });
 
   test("captions: the old one is gone before the new one appears", async ({ page }) => {

@@ -164,10 +164,11 @@
     /* one light, from the top left: the part that turns away from it gets darker */
     .js .fold-shade { display: block; position: absolute; inset: 0; background: #121613; opacity: 0; }
     .js .fold-ground { display: block; position: absolute; left: 50%; top: 50%; width: calc(var(--w) * 1.02); height: 50px; margin-top: -8px; border-radius: 50%; background: radial-gradient(closest-side, var(--shade), transparent); transform: translate(-50%, 200px); }
-    /* the phone is on the other side of the folded paper: solid from its first moment */
-    .js .fold-phone { display: block; position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 320 / 678; overflow: hidden; padding: .9%; border-radius: 10% / 4.72%; background: #121613; box-shadow: 0 0 0 .8px var(--phone-edge);
-      transform: translate3d(-50%, 0, -5px) rotateY(180deg); -webkit-backface-visibility: hidden; backface-visibility: hidden; visibility: hidden; }
-    .js .fold-phone img { width: 100%; height: 100%; max-width: none; border-radius: 9% / 4.25%; }
+    /* the phone is on the other side of the folded paper: solid from its first moment. It is laid out twice as large
+       and halved, because the browser draws it once, at its laid-out size, and the fold then grows it: so it stays sharp */
+    .js .fold-phone { display: block; position: absolute; top: 0; left: 50%; height: 200%; aspect-ratio: 320 / 678; overflow: hidden; padding: 1.8%; border-radius: 10% / 4.72%; background: #121613; box-shadow: 0 0 0 1.6px var(--phone-edge);
+      transform-origin: 50% 0; transform: translate3d(-50%, 0, -5px) rotateY(180deg) scale(.5); -webkit-backface-visibility: hidden; backface-visibility: hidden; visibility: hidden; }
+    .js .fold-phone img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; border-radius: 9% / 4.25%; }
     .js .fold-glare { position: absolute; inset: 0; background: #121613; opacity: 0; }
     .js .fold-beside { display: none; }
     .js .fold-sheet { --m: 0; }
