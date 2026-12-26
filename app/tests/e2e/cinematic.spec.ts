@@ -21,9 +21,13 @@ test("J18 home hero: name, the first line, Try my products + the job link, hones
   expect(await page.locator("body").innerText()).not.toContain("Gaurav Kumar Singh"); // legal name is for the formal CV only
   expect(await page.locator('meta[property="og:title"]').getAttribute("content")).toMatch(/^Gaurav Singh/);
   expect(await page.locator('meta[name="description"]').getAttribute("content")).toMatch(/^Gaurav Singh — product, research and analysis\. I turn research into products you can try/);
-  // the four featured pieces, in order, each with an honest status
-  await expect(page.getByTestId("featured-card").locator("h3")).toHaveText(["Evamastu", "Aaroh", "SehatBench", "CareConnect"]);
-  await expect(page.getByRole("link", { name: "Explore in 3D" }).first()).toHaveAttribute("href", /\/universe$/);
+  // the order of Home (proof prompt, section 8): first screen, three products, AI proofs, one decision, experience, newsletter, contact
+  expect(await page.locator("main section h2").evaluateAll((hs) => hs.map((h) => h.id))).toEqual(["try-h", "ai-h", "decision-h", "exp-h", "newsletter-h", "contact-h"]);
+  await expect(page.getByTestId("home-demo").locator("h3")).toHaveText(["ProofFlow", "Nexus", "VetReady"]);
+  await expect(page.getByTestId("home-ability").locator("h3")).toHaveCount(3);
+  await expect(page.getByTestId("home-decision")).toContainText("D-01");
+  // the 3D city, worlds and tour live in Playground only
+  await expect(page.locator('main a[href$="/universe"], main a[href$="/explore"], main a[href$="/tour"], main a[href$="/worlds"]')).toHaveCount(0);
   await page.getByRole("link", { name: "Recruiter Mode" }).first().click();
   await expect(page).toHaveURL(/\/recruiter$/);
   expect(errs).toEqual([]);

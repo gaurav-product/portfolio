@@ -1,17 +1,14 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { profile } from "~/content/profile";
-import { featuredProjects } from "~/content/projects";
 import { newsletter } from "~/content/newsletter";
-import { corpusSummary } from "~/content/data";
 import { Container, ButtonLink, SectionHeader } from "~/components/ui";
 import { CopyEmail } from "~/components/CopyEmail";
-import { PremiumHero, CaseFile, GroupStrip } from "~/components/premium";
-import { ResearchToProduct } from "~/components/ResearchToProduct";
 import { ExperienceList } from "~/components/ExperienceList";
-import { NowGrid } from "~/components/NowGrid";
+import { PremiumHero } from "~/components/premium";
+import { TryThree, AiProofs, Decision } from "~/components/HomeSections";
+import { Proved } from "~/components/Proof";
 import { Icon } from "~/components/Icon";
-import { Proved, ProofMark } from "~/components/Proof";
 import { seo, structuredData, asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
 
@@ -39,30 +36,17 @@ export default function Home() {
       {/* 1 ------------------------------------------------------------ HERO */}
       <PremiumHero />
 
-      {/* 2 -------------------------------------------------------- FEATURED */}
-      <section id="work" aria-labelledby="work-h" className="scroll-mt-20 py-20 lg:py-24">
-        <Container wide>
-          <SectionHeader id="work-h" eyebrow="Selected work" title="Four pieces of work, with honest status"
-            intro="One product I worked on in a team, and three I built myself. Each says what is done and what is not." />
-          <div data-case-stack>
-            {featuredProjects.map((p, i) => <CaseFile key={p.slug} p={p} flip={i % 2 === 1} i={i} />)}
-          </div>
-          <h3 className="mt-16 font-display text-2xl font-bold">All work, in seven groups</h3>
-          <div className="mt-6"><GroupStrip /></div>
-        </Container>
-      </section>
+      {/* 2 ------------------------------------------- TRY THREE PRODUCTS */}
+      <TryThree />
 
-      {/* 3 ----------------------------------------------------- SIGNATURE */}
-      <section aria-labelledby="r2p-h" className="border-y border-line-soft py-20 lg:py-24">
-        <Container wide>
-          <SectionHeader id="r2p-h" eyebrow="How I work" title="From research to product"
-            intro="One real example, CareConnect: notes became themes, themes became a one-page PRD, and the PRD became a screen someone can test." />
-          <ResearchToProduct />
-        </Container>
-      </section>
+      {/* 3 ---------------------------------------------- WHAT I DO WITH AI */}
+      <AiProofs />
 
-      {/* 4 ---------------------------------------------------- EXPERIENCE */}
-      <section aria-labelledby="exp-h" className="py-20 lg:py-24">
+      {/* 4 ----------------------------------------- ONE DECISION I CHANGED */}
+      <Decision />
+
+      {/* 5 ---------------------------------------------------- EXPERIENCE */}
+      <section aria-labelledby="exp-h" className="border-t border-line-soft py-14 sm:py-20 lg:py-24">
         <Container wide>
           <div className="grid gap-10 lg:grid-cols-[minmax(0,360px)_1fr] lg:gap-16">
             <SectionHeader id="exp-h" eyebrow="Experience" title="3+ years across research and product"
@@ -73,32 +57,17 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* 5 ----------------------------------------------------------- NOW */}
-      <section aria-labelledby="now-h" className="border-t border-line-soft py-20 lg:py-24">
+      {/* 6 ---------------------------------------------------- NEWSLETTER */}
+      <section aria-labelledby="newsletter-h" className="border-t border-line-soft py-14 sm:py-20 lg:py-24">
         <Container wide>
-          <SectionHeader id="now-h" eyebrow="Now" title="Build · Learn · Open source" action={<ButtonLink to="/about#now" icon="arrow">More on About</ButtonLink>} />
-          <NowGrid />
-        </Container>
-      </section>
-
-      {/* 6 ------------------------------------------------------- WRITING */}
-      <section aria-labelledby="writing-h" className="border-t border-line-soft py-20 lg:py-24">
-        <Container wide>
-          <SectionHeader id="writing-h" eyebrow="Writing" title="Case studies and a newsletter" />
-          <div className="grid gap-5 md:grid-cols-[1.4fr_1fr]">
-            <div className="card flex flex-col p-7 sm:p-9">
-              <span className="label">Product case studies</span>
-              <p className="mt-4 flex items-center gap-1"><span className="font-display text-7xl font-bold leading-none">{corpusSummary.counts.written}</span><ProofMark id="corpus" /></p>
-              <span className="mt-3 max-w-[40ch] text-lg text-ink-soft">Studies of real companies' products, written in public, each with its evidence level shown.</span>
-              <span className="mt-2 text-sm text-dim">Research and analysis of other companies' products, not products I launched.</span>
-              <Link to="/case-studies" className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-medium text-ink underline-offset-4 hover:underline">Read the case studies <Icon name="arrow" size={16} /></Link>
-            </div>
-            <div className="card flex flex-col p-7 sm:p-9">
-              <span className="label">Newsletter · {newsletter.cadence} on {newsletter.platform}</span>
-              <span className="mt-4 font-display text-4xl font-bold">{newsletter.name}</span>
-              <span className="mt-3 text-ink-soft">{newsletter.description}</span>
-              <p className="mt-3 text-sm text-dim"><Proved>{`${s.subscribers} subscribers and ${s.editions} editions, as of ${s.asOf}.`}</Proved></p>
-              <a href={newsletter.page} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-medium text-ink underline-offset-4 hover:underline">Read on {newsletter.platform} <Icon name="external" size={16} /></a>
+          <div className="card flex max-w-3xl flex-col p-7 sm:p-9">
+            <span className="label">Newsletter · {newsletter.cadence} on {newsletter.platform}</span>
+            <h2 id="newsletter-h" className="mt-4 font-display text-4xl font-bold">{newsletter.name}</h2>
+            <span className="mt-3 text-ink-soft">{newsletter.description}</span>
+            <p className="mt-3 text-sm text-dim"><Proved>{`${s.subscribers} subscribers and ${s.editions} editions, as of ${s.asOf}.`}</Proved></p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium">
+              <a href={newsletter.page} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-ink underline-offset-4 hover:underline">Read on {newsletter.platform} <Icon name="external" size={16} /></a>
+              <Link to="/case-studies" className="inline-flex items-center gap-1.5 text-ink underline-offset-4 hover:underline">Case studies of other companies' products <Icon name="arrow" size={16} /></Link>
             </div>
           </div>
         </Container>

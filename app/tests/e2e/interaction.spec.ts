@@ -31,15 +31,11 @@ test("the custom cursor is gone: the native cursor shows everywhere, on desktop 
   expect(errs).toEqual([]);
 });
 
-test("a featured card's screenshot grows into the project page header (same view-transition name)", async ({ page }) => {
+test("Home's three AI proofs each link to their project page", async ({ page }) => {
   await page.goto("/"); await ready(page);
-  const card = page.getByTestId("featured-card").filter({ hasText: "CareConnect" });
-  expect(await card.locator("[data-pointer-light]").evaluate((el) => getComputedStyle(el).viewTransitionName)).toBe("shot-careconnect");
-  await card.getByRole("link", { name: "CareConnect" }).first().click();
-  await expect(page).toHaveURL(/\/projects\/careconnect$/);
-  // the router updates the URL before the new page is in place, so wait for the project's own title
-  await expect(page.getByRole("heading", { level: 1, name: "CareConnect" })).toBeVisible();
-  expect(await page.locator("article header [style*='shot-careconnect']").evaluate((el) => getComputedStyle(el).viewTransitionName)).toBe("shot-careconnect");
+  const links = page.getByTestId("home-ability").getByRole("link");
+  await expect(links).toHaveCount(3);
+  for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")))) expect(href).toMatch(/^\/(projects\/[a-z0-9-]+|ai-lab)/);
 });
 
 test.describe("Phase 2 — page transitions", () => {

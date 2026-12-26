@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { Link } from "react-router";
 import { projects, workNotes, IDEAS_NOT_BUILT } from "~/content/projects";
 import { PROJECT_GROUPS, type Project, type ProjectGroup, type WorkNote } from "~/content/types";
@@ -7,14 +7,11 @@ import { profile } from "~/content/profile";
 import { asset } from "~/lib/meta";
 import { norm } from "~/lib/text";
 import { useHydratedSearchParams } from "~/lib/useHydratedSearchParams";
-import { Icon } from "~/components/Icon";
 import { cx } from "~/components/ui";
 import { track } from "~/lib/analytics";
 import { sentenceLabel } from "~/lib/label";
 import { ROLE_VIEWS, lensById, lensScore } from "~/content/lenses";
-import { careconnectTestTotal } from "~/content/test-counts";
 import { Proved, ProofMark, ProofHint } from "./Proof";
-const careconnectTotalShort = `${careconnectTestTotal} automated tests, all passing`;
 
 /** "OPEN SOURCE · v0.1.0 · NOT MEDICALLY VALIDATED" -> "Open source · v0.1.0 · Not medically validated" */
 export const statusText = sentenceLabel;
@@ -81,45 +78,26 @@ export function TextCover({ slug, className, paper }: { slug: string; className?
   );
 }
 
-/** A research note on paper, with the one highlighted phrase of the view. */
 /** A research note: a white sheet with sharp corners, the text in Newsreader (serif = something found or
- *  decided, on paper), one marked phrase. `foot` is a plain sentence under it; `facts` are numbers on paper. */
-export function PaperNote({ label, children, className, marker, foot, facts }:
-  { label: string; children: ReactNode; className?: string; big?: boolean; marker?: boolean; foot?: ReactNode; facts?: { n: string; what: string }[] }) {
-  const text = "paper-text text-sheet";
+ *  decided, on paper), with the one highlighted phrase of the view. */
+export function PaperNote({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
     <aside className={cx("paper p-6 sm:p-8", className)}>
       <p className="text-sm text-paper-muted">{label}</p>
-      <div className="relative mt-3">
-        <p className={text} data-note-text>{children}</p>
-        {/* the highlighter pass: an identical copy whose only visible ink is the marker, revealed with clip-path */}
-        {marker && <p aria-hidden="true" className={cx(text, "pointer-events-none absolute inset-0 text-transparent [&_.hl]:text-paper-ink")} data-note-marker>{children}</p>}
-      </div>
-      {foot && <p className="mt-4 max-w-[52ch] text-base text-paper-muted">{foot}</p>}
-      {facts && (
-        <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-paper-rule pt-5">
-          {facts.map((f) => <div key={f.what}><dt className="sr-only">{f.what}</dt><dd className="paper-text text-sheet-num tabular-nums">{f.n}</dd><dd className="mt-1 text-sm text-paper-muted">{f.what}</dd></div>)}
-        </dl>
-      )}
+      <p className="paper-text text-sheet mt-3">{children}</p>
     </aside>
   );
 }
 
 /* -------------------------------------------------------------------- hero */
 
-const NOTE = (
-  <>Finding an attendant was not the problem. <span className="hl">Proving the day's care happened</span> was.</>
-);
-const NOTE_LABEL = "Research note · CareConnect, decision D-01";
-const NOTE_FOOT = "So I rejected my own marketplace brief and built a care record for the first 30 days after discharge.";
-
-/** Home's first view: research on paper, then the product on black (design add-on). */
+/** Home's first view: who I am and what to do next. CareConnect's research note is in the decision section further down. */
 export function PremiumHero() {
   return (
     <>
       <section id="p-hero" aria-labelledby="hero-title" className="border-b border-line-soft" data-hero>
-        <div className="mx-auto grid max-w-[1280px] gap-12 px-5 pb-16 pt-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-10 lg:pb-24 lg:pt-16">
-          <div className="lg:col-span-7" data-oz-avoid>
+        <div className="mx-auto max-w-[1280px] px-5 pb-16 pt-12 sm:px-6 lg:px-10 lg:pb-24 lg:pt-16">
+          <div className="max-w-[60rem]" data-oz-avoid>
             <h1 id="hero-title" className="font-display text-hero font-semibold">
               <span className="mb-4 block text-lg font-normal tracking-normal text-muted">{profile.name}.</span>
               <span className="block" data-split>{profile.tagline}</span>
@@ -131,69 +109,9 @@ export function PremiumHero() {
               <Link to="/fit" onClick={() => track("cta_click", { cta: "job_page" })} className="inline-flex min-h-11 items-center text-sm text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">Hiring? Make this page about your job</Link>
             </div>
           </div>
-          <div className="lg:col-span-5" data-hero-note>
-            <PaperNote marker label={NOTE_LABEL} foot={<Proved>{NOTE_FOOT}</Proved>}>{NOTE}</PaperNote>
-          </div>
-        </div>
-      </section>
-      <section aria-labelledby="hero-product" className="tone-dark" data-hero-product>
-        <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-16 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-10 lg:py-24">
-          <div className="lg:col-span-5">
-            <h2 id="hero-product" className="text-section">Then it became a product.</h2>
-            <p className="mt-4 max-w-[46ch] text-lg text-muted"><Proved>{`CareConnect: a working MVP with demo data. ${careconnectTotalShort}. No users yet.`}</Proved></p>
-            <Link to="/projects/careconnect" className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-lg bg-green px-5 text-sm font-semibold text-green-ink transition-[opacity,translate] duration-[120ms] hover:opacity-90 active:translate-y-px">See CareConnect</Link>
-          </div>
-          <div className="lg:col-span-7" data-hero-screen>
-            <ScreenFrame slug="careconnect" label="CareConnect · demo data" eager />
-          </div>
         </div>
       </section>
     </>
-  );
-}
-
-/* --------------------------------------------------------------- case file */
-
-const ROWS = [["Problem", "problem"], ["What I did", "did"], ["Result", "result"]] as const;
-
-export function CaseFile({ p, flip, i = 0 }: { p: Project; flip?: boolean; i?: number }) {
-  const to = `/projects/${p.slug}`;
-  const fr = FRAMES[p.slug];
-  return (
-    <article id={`cf-${p.slug}`} aria-labelledby={`cf-${p.slug}-t`} data-testid="featured-card" data-case-file style={{ "--i": i } as CSSProperties}
-      className="grid gap-8 py-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-14">
-      <Link to={to} viewTransition tabIndex={-1} aria-hidden="true" data-pointer-light style={{ viewTransitionName: `shot-${p.slug}` }} className={cx("block lg:col-span-7", flip && "lg:order-2", !fr && "max-sm:!hidden")}>
-        {fr ? <ScreenFrame slug={p.slug} label={`${p.slug} · ${fr.from.includes("demo") ? "demo data" : "repository"}`} /> : <TextCover slug={p.slug} />}
-      </Link>
-      <div className="lg:col-span-5">
-        <p className="mono-label text-muted">{statusText(p.status)} · {p.period}<ProofMark id={`project:${p.slug}`} /></p>
-        <h3 id={`cf-${p.slug}-t`} className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
-          <Link to={to} viewTransition className="hover:underline decoration-1 underline-offset-[6px]">{p.name}</Link>
-        </h3>
-        <p className="mt-2 text-lg text-muted"><Proved>{p.subtitle}</Proved></p>
-        {!fr && <NoShotLine slug={p.slug} />}
-        {/* phones: Result first, Problem and What I did one tap away (nothing removed); wider screens: all three rows */}
-        <dl className="mt-6 divide-y divide-line-soft border-y border-line-soft">
-          {ROWS.map(([label, k]) => (
-            <div key={k} className={cx("grid gap-1 py-3 sm:grid-cols-[7.5rem_1fr] sm:gap-6 sm:py-4", k !== "result" && "max-sm:hidden")}>
-              <dt className="mono-label pt-1 text-muted">{label}</dt>
-              <dd className="text-sm leading-relaxed text-ink-soft"><Proved>{p.brief![k]}</Proved></dd>
-            </div>
-          ))}
-        </dl>
-        <details className="group mt-3 sm:hidden" data-testid="case-file-more">
-          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
-            Problem and what I did <Icon name="down" size={16} className="transition-transform group-open:rotate-180" />
-          </summary>
-          <dl className="mt-1 grid gap-3">
-            {ROWS.filter(([, k]) => k !== "result").map(([label, k]) => (
-              <div key={k}><dt className="mono-label text-muted">{label}</dt><dd className="mt-1 text-sm leading-relaxed text-ink-soft"><Proved>{p.brief![k]}</Proved></dd></div>
-            ))}
-          </dl>
-        </details>
-        <Link to={to} className="link-draw mt-6 inline-flex items-center gap-2 text-sm font-semibold text-ink">Read the case study<span className="sr-only">: {p.name}</span> <Icon name="arrow" size={16} /></Link>
-      </div>
-    </article>
   );
 }
 
@@ -377,26 +295,5 @@ function Row({ w }: { w: Item }) {
       <p className="text-sm leading-relaxed text-muted"><Proved>{sub(w)}</Proved>{!isProject(w) && w.linkNote && <span className="block text-sm">{w.linkNote}</span>}</p>
       <p className="mono-label text-muted sm:col-start-2 lg:col-start-auto lg:text-right">{metaLine(w)}<ProofMark id={`project:${w.slug}`} /></p>
     </li>
-  );
-}
-
-/** Homepage strip: the seven groups and their counts, each opening the Work page on that group. */
-export function GroupStrip() {
-  return (
-    <nav aria-label="All work by group">
-      <ul className="grid border-t border-line-soft sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-        {PROJECT_GROUPS.map((g) => {
-          const n = ALL.filter((w) => w.group === g.id).length;
-          return (
-            <li key={g.id} className="border-b border-line-soft sm:border-r sm:[&:nth-child(2n)]:border-r-0 lg:[&:nth-child(2n)]:border-r lg:[&:nth-child(4n)]:border-r-0 xl:[&:nth-child(4n)]:border-r xl:last:border-r-0">
-              <Link to={`/projects?group=${g.id}`} className="group flex h-full items-baseline justify-between gap-4 px-1 py-5 transition-colors hover:bg-raise sm:flex-col sm:items-start sm:px-5">
-                <span className="text-sm text-ink">{g.label}</span>
-                <span data-proof-skip className="font-display text-3xl font-bold text-muted transition-colors group-hover:text-ink">{n}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
   );
 }
