@@ -104,17 +104,17 @@ test("J17 the menu: every place in it works, at every size", async ({ page }) =>
   expect(fs.readFileSync((await dl.path())!).subarray(0, 4).toString()).toBe("%PDF");
 });
 
-// Stage 3.3: Oz never covers text or a button; on phones he hides while the visitor scrolls down.
+// Oz never covers text or a button; on phones he is in More, except on Home.
 const ozCovers = () => {
   const oz = document.querySelector<HTMLElement>("[data-testid=oz]");
   if (!oz || oz.hasAttribute("data-stepped-aside")) return false;
-  const b = oz.getBoundingClientRect();
-  for (const fx of [0.2, 0.5, 0.8]) for (const fy of [0.2, 0.5, 0.8]) {
-    for (const el of document.elementsFromPoint(b.left + b.width * fx, b.top + b.height * fy)) {
-      if (oz.contains(el)) continue;
-      const r = el.closest("p, h1, h2, h3, h4, li, a, button, label, img, input, td, th, dd, dt, figcaption, blockquote");
-      if (r && (r.tagName === "IMG" || (r.textContent ?? "").trim())) return `${r.tagName}: ${(r.textContent ?? "").trim().slice(0, 40)}`;
-    }
+  const b = oz.getBoundingClientRect(), hits = (r: DOMRect) => r.width > 1 && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom;
+  for (const e of document.querySelectorAll("main a, main button, main img, main input, footer a")) if (hits(e.getBoundingClientRect()) && getComputedStyle(e).visibility !== "hidden") return `${e.tagName}: ${e.textContent}`;
+  // the real lines of text, not their boxes: the empty end of a line is free
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), line = document.createRange();
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (!n.textContent!.trim() || !n.parentElement!.closest("main, footer") || n.parentElement!.closest(".sr-only, details:not([open])")) continue;
+    line.selectNodeContents(n); if ([...line.getClientRects()].some(hits)) return n.textContent!;
   }
   return false;
 };
@@ -133,13 +133,10 @@ test("Oz never covers text or a button while you scroll a long page", async ({ p
   }
 });
 
-test("on phones Oz hides while you scroll down and comes back when you scroll up", async ({ page }, info) => {
+test("on phones Oz is in More on every page except Home", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "phone behaviour");
-  await page.goto("/about");
-  await page.waitForTimeout(500);
-  const oz = page.getByTestId("oz");
-  await page.mouse.wheel(0, 600); await page.waitForTimeout(150); await page.mouse.wheel(0, 600);
-  await expect(oz).toHaveAttribute("data-aside-reason", "scroll");
-  await page.mouse.wheel(0, -300);
-  await expect(oz).not.toHaveAttribute("data-aside-reason", "scroll");
+  await page.goto("/about"); await page.waitForTimeout(500);
+  await expect(page.locator(".oz-launch")).toBeHidden();
+  await page.getByRole("button", { name: "More", exact: true }).tap(); await page.getByTestId("oz-tab").tap();
+  await expect(page.locator("#oz-panel")).toBeVisible();
 });

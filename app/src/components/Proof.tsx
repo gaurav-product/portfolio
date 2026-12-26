@@ -55,12 +55,6 @@ export function ProofLink({ href, className = "", children }: { href: string; cl
   );
 }
 
-/** One quiet line near the first mark on a page, so a visitor knows what the dots are. */
-export function ProofHint({ className = "" }: { className?: string }) {
-  return <p className={`flex items-center gap-2 text-sm text-muted ${className}`} data-proof-hint><ProofGlyph label="public" />{PROOF_HINT}</p>;
-}
-export const PROOF_HINT = "Tap a dot to see the proof.";
-
 /** Text with a mark right after the words each proof entry matches, plus any ids given at the end. */
 export function Proved({ children, ids = [] }: { children: string; ids?: string[] }): ReactNode {
   const places = markPlaces(children, ids);

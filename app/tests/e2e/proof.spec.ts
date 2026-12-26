@@ -86,8 +86,7 @@ test.describe("on a phone", () => {
 test("Home: the decision has its dot, and one quiet line says what the dots are", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.locator('#p-hero [data-proof="cc-pivot"]')).toBeVisible();
-  await expect(page.locator("[data-proof-hint]")).toHaveText("Tap a dot to see the proof.");
-  await expect(page.locator("[data-proof-hint]")).toHaveCount(1);
+  await expect(page.getByText("Tap a dot to see the proof.")).toHaveCount(0); // each mark says "Proof" itself
 });
 
 test("the IIT Roorkee programme slip opens the certificate picture and says iHUB can confirm the ID", async ({ page }) => {

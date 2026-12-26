@@ -112,7 +112,7 @@
   --card-sage: #D3E6D9; --card-lilac: #DFDAF0; --card-sand: #F1E4D0; --card-mist: #D2E0EC; --card-stone: #E2E6E0;
   /* glass: milky white, a thin dark edge and a bright line of light */
   --glass-1: rgba(255, 255, 255, .74); --glass-2: rgba(255, 255, 255, .6); --glass-edge: rgba(18, 22, 19, .17);
-  --glass-shine: rgba(255, 255, 255, .95); --glass-line: #FFFFFF; --glass-drop: rgba(255, 255, 255, .72); --glass-panel: rgba(250, 252, 249, .9);
+  --glass-shine: rgba(255, 255, 255, .95); --glass-line: #FFFFFF; --glass-drop: rgba(255, 255, 255, .72); --glass-panel: rgba(250, 252, 249, .97);
   --hair: rgba(18, 22, 19, .08); --image-edge: rgba(18, 22, 19, .1); --shade: rgba(18, 22, 19, .26); --scrim: rgba(18, 22, 19, .34);
   /* the soft colour field: three tints for each group of pages (lib/field.ts) */
   --tint-home-1: #CFE5D6; --tint-home-2: #CFDFEE; --tint-home-3: #F2E4CF;
@@ -129,7 +129,7 @@ html[data-theme="dark"] {
   --color-focus: #F1F4F0; --color-hover-line: #5A645D; --color-hover-bg: #1D2320;
   --card-sage: #1F3529; --card-lilac: #2A2641; --card-sand: #362C1E; --card-mist: #1D2E3D; --card-stone: #272C29;
   --glass-1: rgba(38, 45, 41, .8); --glass-2: rgba(26, 31, 28, .74); --glass-edge: rgba(0, 0, 0, .55);
-  --glass-shine: rgba(255, 255, 255, .2); --glass-line: rgba(255, 255, 255, .62); --glass-drop: rgba(255, 255, 255, .15); --glass-panel: rgba(24, 29, 26, .92);
+  --glass-shine: rgba(255, 255, 255, .2); --glass-line: rgba(255, 255, 255, .62); --glass-drop: rgba(255, 255, 255, .15); --glass-panel: rgba(24, 29, 26, .97);
   --hair: rgba(255, 255, 255, .09); --image-edge: rgba(255, 255, 255, .14); --shade: rgba(0, 0, 0, .7); --scrim: rgba(0, 0, 0, .55);
   --tint-home-1: #1C382A; --tint-home-2: #182C40; --tint-home-3: #33291A;
   --tint-work-1: #2B2648; --tint-work-2: #182C3D; --tint-work-3: #1C3327;
@@ -278,7 +278,9 @@ html[data-theme="dark"] {
 @keyframes drift { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.08) translate3d(-1.5%, -1%, 0); } }
 
 /* Oz on narrow screens: hidden until its first overlap check has run (it is in the prerendered HTML) */
-@media (max-width: 639px) { html:not([data-oz-checked]) .oz-launch { opacity: 0; pointer-events: none; } }
+.oz-root[data-still] .oz-launch svg * { animation-play-state: paused; }
+html:not([data-oz-checked]) .oz-launch { opacity: 0; pointer-events: none; }
+@media (max-width: 820px) { .oz-root:not([data-home]) > .oz-launch[aria-expanded="false"] { display: none; } } /* there he is in More */
 
 /* guided tour (/tour) */
 @keyframes tourprogress { from { width: 0%; } to { width: 100%; } }
@@ -418,9 +420,14 @@ html.gos-cursor .intro-gate button { cursor: pointer !important; }
    where the browser supports anchor positioning. */
 @layer components {
   .proof-mark {
-    display: inline-grid; place-items: center; width: 24px; height: 24px; margin: -6px 0 -6px 2px;
-    vertical-align: middle; color: var(--color-muted); border-radius: 999px; cursor: pointer; background: none;
+    position: relative; display: inline-flex; align-items: center; gap: 5px; height: 22px; margin: -4px 2px -4px 6px; padding: 0 8px 0 7px;
+    vertical-align: middle; border: 1px solid color-mix(in srgb, var(--color-muted) 55%, transparent); border-radius: 999px; background: none; color: var(--color-muted); cursor: pointer;
+    font: 500 13px/1 var(--font-sans); letter-spacing: 0; white-space: nowrap;
   }
+  /* the word is drawn here, so copied text and titles stay clean; screen readers hear the button's own name */
+  .proof-mark::after { content: "Proof"; }
+  /* the finger's target: 44 px, whatever the label's size */
+  .proof-mark::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
   .proof-mark:hover { color: var(--color-ink); }
   .proof-mark:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 1px; }
   .proof-glyph { display: inline-block; width: 8px; height: 8px; border-radius: 999px; border: 1.5px solid currentColor; flex: none; }

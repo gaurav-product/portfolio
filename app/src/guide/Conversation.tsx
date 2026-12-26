@@ -243,7 +243,7 @@ export function Conversation({ variant, stage, autoFocus = false }: {
     return () => { document.removeEventListener("visibilitychange", onHide); tts.stop(); ozSpeaking(false); stt.abort(); inflight.current?.abort(); if (settleTimer.current) clearTimeout(settleTimer.current); };
   }, [tts, stt, send]);
   const soundWas = useRef(sound);
-  useEffect(() => { if (soundWas.current && !sound) { tts.stop(); setSpeakingId(null); } soundWas.current = sound; }, [sound, tts]); // turned off mid-answer: stop
+  useEffect(() => { if (soundWas.current && !sound) { tts.stop(); ozSpeaking(false); setSpeakingId(null); } soundWas.current = sound; }, [sound, tts]); // turned off mid-answer: stop
   // follow the conversation, but a new reply is read from its first line: a tall one (a card, a list) opens at its top, never past the end
   useEffect(() => {
     const box = list.current;

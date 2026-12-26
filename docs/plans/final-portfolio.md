@@ -320,6 +320,26 @@ rules. `CLAUDE.md` still describes the old look (Brand section); Gaurav decides 
 - [ ] A7 **Checks.** Types, unit tests, build checks, all browser tests, axe in both modes at 390 and 1280, Lighthouse
   for Home. Then a recording at 390 and 1280 px in both modes. **STOP: wait for Gaurav's yes.**
 
+#### Stage A, Gaurav's fixes (26 Dec 2026). The direction is approved. Same branch, no merge yet.
+Test for F1 to F8: `app/tests/e2e/browsers-look.spec.ts`, in Chrome, Firefox and WebKit, light and dark, 390 and 1280 px.
+- [x] F1 **Lens.** It starts on real words, holds the same note in larger type, and leaves the paper before the fold.
+- [x] F2 **Fold.** Both sides go behind, then the paper turns once and the phone is on its other side. Paper or phone
+  is always there, never see-through, never empty.
+- [x] F3 **Captions.** The old one is gone before the new one appears.
+- [x] F4 **Header.** Page text fades into the page's own colour field before it reaches the menu.
+- [x] F5 **More.** Only the current page is marked; a focus ring only with the keyboard; every label on one line from 320 px.
+- [x] F6 **Pictures.** New screens from the live demos, one wide and one phone-size for each card; a light edge in the dark.
+- [x] F7 **Proof.** Each mark says "Proof", with a 44 px tap area. The line "Tap a dot" is gone.
+- [x] F8 **Oz.** He looks for words under him and steps aside; his bubble waits for a clear place; on small screens he
+  lives in More, except on Home.
+
+#### Stage A, soft click sounds. This replaces the "no sound" rule of the final-look prompt.
+Test: `app/tests/e2e/browsers-sound.spec.ts`, in the same browsers.
+- [x] S1 `app/src/lib/sound.ts`: off by default, remembered on the device, one sound for one action, silent while Oz
+  talks. `app/src/lib/soundbox.ts` makes the five sounds and is loaded only after sound is on. No files, no package.
+- [x] S2 A Sound switch in More, with keyboard and screen reader support. Oz uses the same sounds; his voice keeps its own button.
+- [ ] S3 The old 3D pages keep their own sound button until Stage D.
+
 ### Stage B: Work, Try my products, project pages
 - [ ] Work: names roll through the title, coloured cards arrive, glass filter row that never meets the menu.
 - [ ] Try my products: large cards that stack. Project pages: the card picture grows into the header.

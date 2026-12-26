@@ -48,7 +48,7 @@ test.describe("menu", () => {
     await more.focus(); await page.keyboard.press("Enter");
     const box = page.getByRole("dialog", { name: "Site menu" });
     await expect(box.getByRole("link", { name: "Home" })).toBeFocused();
-    await page.keyboard.press("Shift+Tab"); await expect(box.getByRole("button", { name: "Close menu" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab"); await expect(box.getByRole("switch", { name: "Sound" })).toBeFocused();
     for (const l of ["Try my products", "Experience", "Case studies", "Skills", "Proof", "Contact", "Recruiter Mode"]) await expect(box.getByRole("link", { name: l })).toBeVisible();
     await page.keyboard.press("Escape"); await expect(box).toHaveCount(0); await expect(more).toBeFocused();
   });
@@ -64,9 +64,9 @@ test.describe("Home's fold", () => {
   test("the lens finds the line, the note folds, the phone is left; and back again", async ({ page }) => {
     await page.goto("/"); await page.waitForTimeout(400);
     const m = () => page.locator(".fold-sheet").evaluate((e) => Number(getComputedStyle(e).getPropertyValue("--m")));
-    const phone = () => page.locator(".fold-phone").evaluate((e) => Number(getComputedStyle(e).opacity));
+    const phone = () => page.locator(".fold-phone").evaluate((e) => Number(getComputedStyle(e).visibility === "visible"));
     expect(await m()).toBe(0); expect(await phone()).toBe(0);
-    await fold(page, 0.33); await expect.poll(m).toBe(1); await expect(page.locator(".fold-caps [data-on]")).toContainText("One finding changes the plan");
+    await fold(page, 0.42); await expect.poll(m).toBe(1); await expect(page.locator(".fold-caps [data-on]")).toContainText("One finding changes the plan");
     await fold(page, 0.95); await expect.poll(phone).toBe(1); await expect(page.locator(".fold-caps [data-on]")).toContainText("product you can open");
     await fold(page, 0); await expect.poll(phone).toBe(0); await expect.poll(m).toBe(0);
   });

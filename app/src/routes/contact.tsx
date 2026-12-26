@@ -1,3 +1,4 @@
+import { play } from "~/lib/sound";
 import { newsletter } from "~/content/newsletter";
 import { SocialLinks } from "~/components/SocialLinks";
 import { useState } from "react";
@@ -30,7 +31,7 @@ export default function Contact() {
     setSent(true);
   };
   const copy = async () => {
-    try { await navigator.clipboard.writeText(profile.contact.email); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { setCopied(false); }
+    try { await navigator.clipboard.writeText(profile.contact.email); setCopied(true); play("done"); setTimeout(() => setCopied(false), 2500); } catch { setCopied(false); }
   };
 
   return (

@@ -7,6 +7,7 @@ import { cx } from "~/lib/cx";
 import { bend } from "~/lib/glass";
 import { asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
+import { play, setSound, soundOn } from "~/lib/sound";
 import { reducedMotion } from "~/motion/scroll";
 import { Icon } from "./Icon";
 import { useSearch } from "./Search";
@@ -27,10 +28,12 @@ export function Header() {
   const { pathname } = useLocation();
   const [panel, setPanel] = useState<"closed" | "open" | "closing">("closed");
   const more = useRef<HTMLButtonElement>(null);
+  const byKey = useRef(false); // opened with the keyboard: only then the first link shows a focus ring
   const top = useRef<HTMLElement>(null);
   const nav = useRef<HTMLElement>(null);
   const place = menuPlace(pathname);
 
+  const open = (e: React.MouseEvent) => { byKey.current = e.detail === 0; setPanel("open"); play("open"); };
   const close = useCallback(() => setPanel((p) => (p === "open" ? (reducedMotion() ? "closed" : "closing") : p)), []);
   useEffect(() => { if (panel !== "closing") return; const t = setTimeout(() => setPanel("closed"), 220); return () => clearTimeout(t); }, [panel]);
   // close on navigation, but not on first mount (that would cancel a tap made just as the page hydrated)
@@ -60,13 +63,13 @@ export function Header() {
           <Drop place={place} />
           {NAV.map((n) => <li key={n.to}><NavLink to={n.to} className="nav-item">{n.label}</NavLink></li>)}
           <li>
-            <button ref={more} type="button" data-menu-open data-here={place === NAV.length ? "" : undefined} onClick={() => setPanel("open")}
+            <button ref={more} type="button" data-menu-open data-here={place === NAV.length ? "" : undefined} onClick={open}
               aria-expanded={panel === "open"} aria-haspopup="dialog" className="nav-item">More</button>
           </li>
         </ul>
       </nav>
       {/* portalled to <body>, above Oz */}
-      {panel !== "closed" && createPortal(<MorePanel closing={panel === "closing"} close={close} back={more} />, document.body)}
+      {panel !== "closed" && createPortal(<MorePanel closing={panel === "closing"} close={close} back={more} byKey={byKey.current} />, document.body)}
     </>
   );
 }
@@ -89,18 +92,25 @@ function Drop({ place }: { place: number | null }) {
   return <li ref={ref} aria-hidden="true" role="presentation" className="nav-drop" style={{ "--at": place ?? 0, opacity: place === null ? 0 : 1 } as React.CSSProperties} />;
 }
 
-/** The other pages, Search, Oz and Recruiter Mode. It grows out of the menu and shrinks back into it. */
-function MorePanel({ closing, close, back }: { closing: boolean; close: () => void; back: React.RefObject<HTMLButtonElement | null> }) {
+/** Soft click sounds, off by default (lib/sound.ts). Oz's voice has its own button. */
+function SoundSwitch() {
+  const [on, setOn] = useState(soundOn);
+  return <button type="button" role="switch" aria-checked={on} onClick={() => { setSound(!on); setOn(!on); }} className="more-link more-switch" data-testid="sound-switch">Sound<i aria-hidden="true" /></button>;
+}
+
+/** The other pages, Search, Oz, Recruiter Mode and Sound. It grows out of the menu and shrinks back into it. */
+function MorePanel({ closing, close, back, byKey }: { closing: boolean; byKey: boolean; close: () => void; back: React.RefObject<HTMLButtonElement | null> }) {
   const { openSearch } = useSearch();
   const box = useRef<HTMLDivElement>(null);
+  const shut = () => { close(); play("close"); };
   useEffect(() => {
     const button = back.current;
-    box.current?.querySelector<HTMLElement>("a,button")?.focus({ preventScroll: true });
+    (byKey ? box.current?.querySelector<HTMLElement>("a,button") : box.current)?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") shut();
       if (e.key !== "Tab" || !box.current) return;
       const f = box.current.querySelectorAll<HTMLElement>("a,button"), first = f[0], end = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); end.focus(); }
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === box.current)) { e.preventDefault(); end.focus(); }
       else if (!e.shiftKey && document.activeElement === end) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener("keydown", onKey);
@@ -109,14 +119,15 @@ function MorePanel({ closing, close, back }: { closing: boolean; close: () => vo
       document.removeEventListener("keydown", onKey); document.body.style.overflow = "";
       if (!document.activeElement || document.activeElement === document.body) button?.focus({ preventScroll: true });
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [close, back]);
   const flag = closing ? { "data-closing": "" } : {};
   // opens another layer in place of this one: that layer takes the focus
   const instead = (f: () => void) => () => { close(); back.current?.focus({ preventScroll: true }); f(); };
   return (
     <div className="fixed inset-0 z-[55] print:hidden">
-      <button type="button" aria-label="Close menu" tabIndex={-1} className="more-scrim absolute inset-0 h-full w-full bg-[var(--scrim)]" onClick={close} {...flag} />
-      <div ref={box} id="nav-drawer" role="dialog" aria-modal="true" aria-label="Site menu" className="more-panel glass" {...flag}
+      <button type="button" aria-label="Close menu" tabIndex={-1} className="more-scrim absolute inset-0 h-full w-full bg-[var(--scrim)]" onClick={shut} {...flag} />
+      <div ref={box} id="nav-drawer" role="dialog" aria-modal="true" aria-label="Site menu" tabIndex={-1} onPointerMove={(e) => { e.currentTarget.dataset.moved = ""; }} className="more-panel glass outline-none" {...flag}
         onClick={(e) => { if ((e.target as HTMLElement).closest("a")) close(); /* also closes on the current page's link */ }}>
         <nav aria-label="More pages">
           <ul className="grid grid-cols-2 gap-x-2 gap-y-1">
@@ -127,7 +138,8 @@ function MorePanel({ closing, close, back }: { closing: boolean; close: () => vo
           <li><button type="button" onClick={instead(openSearch)} aria-keyshortcuts="Control+K /" className="more-link w-full"><Icon name="search" />Search</button></li>
           <li><button type="button" onClick={instead(() => dispatchEvent(new Event("gos:open-oz")))} data-testid="oz-tab" className="more-link w-full"><Icon name="ask" />Ask Oz</button></li>
           <li><Link to="/recruiter" onClick={() => track("recruiter_mode_opened")} className="more-link"><Icon name="recruiter" />Recruiter Mode</Link></li>
-          <li><button type="button" onClick={close} className="more-link w-full"><Icon name="close" />Close menu</button></li>
+          <li><button type="button" onClick={shut} className="more-link w-full"><Icon name="close" />Close menu</button></li>
+          <li className="col-span-2"><SoundSwitch /></li>
         </ul>
       </div>
     </div>

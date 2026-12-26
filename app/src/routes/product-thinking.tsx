@@ -19,7 +19,7 @@ export default function ProductThinking() {
       <PageHero eyebrow="Product Thinking" title="Discover → define → decide → measure → learn."
         intro="How the work gets done, with the evidence for each step — then tools you can use and challenges you can answer." />
       {/* section navigator: the page is long, so every part is one tap away (sticky under the header) */}
-      <nav aria-label="On this page" className="glass sticky top-[80px] z-20 mx-4 rounded-full sm:mx-6 lg:mx-10" data-testid="pt-nav">
+      <nav aria-label="On this page" data-filter-row="always" className="glass sticky top-[80px] z-20 mx-4 rounded-full sm:mx-6 lg:mx-10" data-testid="pt-nav">
         <Container wide>
           <ol className="-mx-4 flex gap-1 overflow-x-auto px-4 py-2 text-sm sm:mx-0 sm:px-0">
             {SECTIONS.map(([id, label]) => (

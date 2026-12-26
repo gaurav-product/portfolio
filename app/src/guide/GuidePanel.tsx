@@ -26,12 +26,12 @@ export default function GuidePanel({ anchorLeft }: { anchorLeft: boolean }) {
         "inset-x-2 bottom-2 max-h-[min(82dvh,640px)] sm:inset-x-auto sm:bottom-[calc(var(--oz-rest)+88px)] sm:w-[380px]", anchorLeft ? "sm:left-4" : "sm:right-4")}
       data-testid="oz-panel">
       {/* header */}
-      <div className="flex items-center gap-3 border-b border-line-soft px-4 py-3">
-        <Oz state={state} context={ozContext} size={54} />
+      <div className="flex items-center gap-2 border-b border-line-soft px-4 py-3">
+        <Oz state={state} context={ozContext} size={48} />
         <div className="min-w-0 flex-1">
           <p className="font-display text-lg font-bold leading-tight">Oz</p>
           <p className="truncate text-sm text-muted">Gaurav.OS AI Guide</p>
-          <p className="flex items-center gap-1.5 text-xs text-dim" role="status" aria-live="polite" data-testid="oz-status">
+          <p className="flex items-center gap-1.5 whitespace-nowrap text-xs text-dim" role="status" aria-live="polite" data-testid="oz-status">
             <span aria-hidden className={cx("size-1.5 rounded-full", state === "listening" ? "bg-red" : state === "speaking" ? "bg-muted" : state === "error" ? "bg-amber" : "bg-green")} />
             {STATE_LABEL[state]}
           </p>

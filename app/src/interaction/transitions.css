@@ -5,15 +5,16 @@
 .gos-ring { view-transition-name: gos-ring; }
 .gos-spot { view-transition-name: gos-spot; }
 /* the menu and the colour field stay put: the glass drop slides and the colours melt while the page changes */
-html[data-vt="page"] .soft-field { view-transition-name: soft-field; }
+html[data-vt="page"] .page-field { view-transition-name: soft-field; }
+html[data-vt="page"] .top-fade { view-transition-name: top-fade; }
 html[data-vt="page"] .page-body { view-transition-name: page-body; }
 html[data-vt="page"] .site-top { view-transition-name: site-top; }
 html[data-vt="page"] .site-nav { view-transition-name: site-nav; }
-::view-transition-group(site-top), ::view-transition-group(site-nav), ::view-transition-group(soft-field), ::view-transition-group(page-body), ::view-transition-group(oz-guide),
+::view-transition-group(site-top), ::view-transition-group(site-nav), ::view-transition-group(soft-field), ::view-transition-group(top-fade), ::view-transition-group(page-body), ::view-transition-group(oz-guide),
 ::view-transition-group(gos-dot), ::view-transition-group(gos-ring), ::view-transition-group(gos-spot) { animation: none; }
-::view-transition-old(site-top), ::view-transition-old(site-nav), ::view-transition-old(soft-field),
+::view-transition-old(site-top), ::view-transition-old(site-nav), ::view-transition-old(soft-field), ::view-transition-old(top-fade),
 ::view-transition-old(gos-dot), ::view-transition-old(gos-ring), ::view-transition-old(gos-spot) { display: none; }
-::view-transition-new(site-top), ::view-transition-new(site-nav), ::view-transition-new(soft-field),
+::view-transition-new(site-top), ::view-transition-new(site-nav), ::view-transition-new(soft-field), ::view-transition-new(top-fade),
 ::view-transition-new(gos-dot), ::view-transition-new(gos-ring), ::view-transition-new(gos-spot) { animation: none; }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { play } from "~/lib/sound";
 import { chooseTheme, currentTheme, followDevice, type Theme } from "~/lib/theme";
 
 /** Sun and moon. Shows the light that is on; a press opens the other one from here (lib/theme.ts). The icon is
@@ -8,7 +9,7 @@ export function ThemeButton() {
   useEffect(() => { setTheme(currentTheme()); return followDevice(setTheme); }, []);
   const press = (e: React.MouseEvent<HTMLButtonElement>) => {
     const next: Theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    chooseTheme(next, e.currentTarget); setTheme(next);
+    chooseTheme(next, e.currentTarget); setTheme(next); play("theme");
   };
   return (
     <button type="button" onClick={press} className="js-only glass glass-squeeze glass-pill glass-round" data-testid="theme-button"

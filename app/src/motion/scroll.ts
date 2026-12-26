@@ -15,6 +15,15 @@ export function onScrollFrame(f: Frame): () => void {
   };
 }
 
+/** The same, but only while this element is on or near the screen. Far away it measures nothing and costs nothing. */
+export function onScrollNear(el: Element, f: Frame): () => void {
+  let near = false;
+  const stop = onScrollFrame((y, h) => { if (near) f(y, h); });
+  const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) ask(); }, { rootMargin: "60% 0px" });
+  io.observe(el);
+  return () => { io.disconnect(); stop(); };
+}
+
 export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 /** How far p is through the part from a to b, from 0 to 1. */
 export const part = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));

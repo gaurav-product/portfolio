@@ -9,22 +9,20 @@ let defs: SVGSVGElement | null = null, count = 0;
 
 const wantsPlain = () => matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more)").matches;
 const flat = () => { try { return sessionStorage.getItem(FLAT) === "1"; } catch { return false; } };
-export const canBend = () => /Chrome\//.test(navigator.userAgent) && CSS.supports("backdrop-filter", "url(#x)") && !wantsPlain() && !flat();
+const canBend = () => /Chrome\//.test(navigator.userAgent) && CSS.supports("backdrop-filter", "url(#x)") && !wantsPlain() && !flat();
 
 /** Which way, and how much, each pixel of the glass pushes the light. Red is sideways, green is up and down. */
-function map(w: number, h: number, loupe: boolean) {
+function map(w: number, h: number) {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const x = c.getContext("2d"); if (!x) return null;
-  const d = x.createImageData(w, h), r = Math.min(w, h) / 2, edge = loupe ? w * 0.11 : 20, scale = loupe ? w * 0.62 : 52;
+  const d = x.createImageData(w, h), r = Math.min(w, h) / 2, edge = 20, scale = 52;
   for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
     const X = px + 0.5 - w / 2, Y = py + 0.5 - h / 2, qx = Math.abs(X) - (w / 2 - r), qy = Math.abs(Y) - (h / 2 - r);
     const ox = Math.max(qx, 0), oy = Math.max(qy, 0), l = Math.hypot(ox, oy), depth = r - l - Math.min(Math.max(qx, qy), 0);
     let nx = l > 0 ? ox / l : qx > qy ? 1 : 0, ny = l > 0 ? oy / l : qx > qy ? 0 : 1;
     nx *= Math.sign(X); ny *= Math.sign(Y);
     const t = clamp01(1 - depth / edge), m = t * t * (3 - 2 * t);
-    // the menu bends only at its edge; the reading lens also makes its middle larger
-    const dx = loupe ? (-X * 0.2) / (scale / 2) * (1 - m) - nx * m * 0.42 : -nx * m * 0.95;
-    const dy = loupe ? (-Y * 0.2) / (scale / 2) * (1 - m) - ny * m * 0.42 : -ny * m * 0.95;
+    const dx = -nx * m * 0.95, dy = -ny * m * 0.95; // only at the edge
     const o = (py * w + px) * 4;
     d.data[o] = 128 + dx * 127; d.data[o + 1] = 128 + dy * 127; d.data[o + 2] = 128; d.data[o + 3] = 255;
   }
@@ -34,13 +32,13 @@ function map(w: number, h: number, loupe: boolean) {
 
 /** Bend the light at the edge of one element, redrawn when its size changes. The filter is in the page before the
  *  element points at it, so the bar never flashes. Returns a stop function; elsewhere it does nothing. */
-export function bend(el: HTMLElement, loupe = false): () => void {
+export function bend(el: HTMLElement): () => void {
   if (!canBend()) return () => {};
   let g: SVGFilterElement | null = null, size = "", live = true;
   const draw = () => {
     const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
     if (!live || !w || !h || size === `${w}x${h}` || !canBend()) return;
-    const m = map(w, h, loupe); if (!m) return;
+    const m = map(w, h); if (!m) return;
     size = `${w}x${h}`;
     if (!defs) {
       defs = document.createElementNS(NS, "svg"); defs.setAttribute("aria-hidden", "true"); defs.setAttribute("width", "0"); defs.setAttribute("height", "0");
@@ -49,9 +47,9 @@ export function bend(el: HTMLElement, loupe = false): () => void {
     const id = `glass-${count++}`, f = document.createElementNS(NS, "filter");
     f.id = id;
     for (const [k, v] of Object.entries({ x: 0, y: 0, width: w, height: h, filterUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB" })) f.setAttribute(k, String(v));
-    f.innerHTML = `<feImage href="${m.url}" x="0" y="0" width="${w}" height="${h}" result="m"/><feGaussianBlur in="SourceGraphic" stdDeviation="${loupe ? 0.01 : 8}" result="b"/><feDisplacementMap in="b" in2="m" scale="${m.scale}" xChannelSelector="R" yChannelSelector="G"/>`;
+    f.innerHTML = `<feImage href="${m.url}" x="0" y="0" width="${w}" height="${h}" result="m"/><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feDisplacementMap in="b" in2="m" scale="${m.scale}" xChannelSelector="R" yChannelSelector="G"/>`;
     defs.append(f);
-    el.style.backdropFilter = `url(#${id}) saturate(${loupe ? 1.1 : 1.8}) brightness(${loupe ? 1 : 1.03})`;
+    el.style.backdropFilter = `url(#${id}) saturate(1.8) brightness(1.03)`;
     g?.remove(); g = f;
   };
   const off = () => { el.style.backdropFilter = ""; g?.remove(); g = null; size = ""; };
@@ -64,8 +62,14 @@ export function bend(el: HTMLElement, loupe = false): () => void {
 
 /** The moving light on every piece of glass, and the guard: under 50 frames a second, the bending turns off. */
 export function startGlassLight(): () => void {
-  const html = document.documentElement;
-  const stopTurn = reducedMotion() ? () => {} : onScrollFrame((y) => html.style.setProperty("--glass-turn", `${35 + y * 0.1}deg`));
+  // written on the few pieces of glass, never on the whole page: that would make the browser re-check every element
+  const pieces = [document.getElementsByClassName("glass"), document.getElementsByClassName("btn-glass")];
+  let turn = 0;
+  const stopTurn = reducedMotion() ? () => {} : onScrollFrame((y) => {
+    const now = Math.round(y / 40) * 4; if (now === turn) return;
+    turn = now;
+    for (const list of pieces) for (const g of list) (g as HTMLElement).style.setProperty("--glass-turn", `${35 + now}deg`);
+  });
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== "mouse") return;
     const g = (e.target as Element | null)?.closest?.<HTMLElement>(".glass"); if (!g) return;

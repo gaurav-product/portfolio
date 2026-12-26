@@ -83,13 +83,15 @@ test.describe("final corrections", () => {
   }
 
   test("a spot the visitor drags Oz to is respected (it does not step away from it)", async ({ browser }) => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
-    await page.addInitScript(() => localStorage.setItem("oz-pos", JSON.stringify({ x: 0, y: 260 }))); // placed by a previous drag
+    await page.addInitScript(() => localStorage.setItem("oz-pos", JSON.stringify({ x: 300, y: 0 }))); // placed by a previous drag
     await page.goto("/?nointro");
     await page.waitForTimeout(800);
     await expect(page.getByTestId("oz")).not.toHaveAttribute("data-stepped-aside");
-    await expect(page.getByTestId("oz").getByRole("button", { name: /Open Oz/ })).toBeVisible();
+    const oz = page.getByTestId("oz").getByRole("button", { name: /Open Oz/ });
+    await expect(oz).toBeVisible();
+    expect((await oz.boundingBox())!.x).toBeLessThan(1440 - 300);
     await ctx.close();
   });
 

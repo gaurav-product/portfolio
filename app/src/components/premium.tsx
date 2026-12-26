@@ -11,7 +11,7 @@ import { cx } from "~/components/ui";
 import { track } from "~/lib/analytics";
 import { sentenceLabel } from "~/lib/label";
 import { ROLE_VIEWS, lensById, lensScore } from "~/content/lenses";
-import { Proved, ProofMark, ProofHint } from "./Proof";
+import { Proved, ProofMark } from "./Proof";
 
 /** "OPEN SOURCE · v0.1.0 · NOT MEDICALLY VALIDATED" -> "Open source · v0.1.0 · Not medically validated" */
 export const statusText = sentenceLabel;
@@ -143,7 +143,7 @@ export function WorkIndex() {
         </div>
       </div>
 
-      <div onPointerEnter={preload} onFocusCapture={preload} className="glass z-20 sm:sticky sm:top-[80px] mx-4 rounded-3xl sm:mx-6 lg:mx-10">
+      <div onPointerEnter={preload} onFocusCapture={preload} data-filter-row="wide" className="glass z-20 sm:sticky sm:top-[80px] mx-4 rounded-3xl sm:mx-6 lg:mx-10">
         {/* one row from sm up: the chips scroll sideways in their own strip, so the sticky bar never grows taller and covers the work */}
         <div className="mx-auto flex max-w-[1280px] flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:px-6 lg:px-10">
           <div role="group" aria-label="Show one group" className="-mx-1 flex min-w-0 flex-1 flex-nowrap gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin] sm:pr-8 sm:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]">

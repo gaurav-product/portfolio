@@ -145,13 +145,13 @@ test("keyboard: open with Enter, Escape minimises and returns focus; arrows move
   expect(after!.x).toBeLessThan(before!.x);
 });
 
-test("drag repositions Oz and the position persists", async ({ page }) => {
-  await page.goto("/?nointro");
+test("drag repositions Oz and the position persists; dropped on words, he goes back to his corner", async ({ page }) => {
+  await page.goto("/?nointro"); await page.waitForFunction(() => (window as unknown as { __gosMenuReady?: boolean }).__gosMenuReady);
   const btn = page.locator(".oz-launch");
   const b = (await btn.boundingBox())!;
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();
-  await page.mouse.move(b.x - 200, b.y - 150, { steps: 8 });
+  await page.mouse.move(b.x - 200, b.y + 40, { steps: 8 });
   await page.mouse.up();
   await expect(page.getByTestId("oz-panel")).toHaveCount(0); // a drag is not a click
   const moved = (await btn.boundingBox())!;
@@ -159,6 +159,9 @@ test("drag repositions Oz and the position persists", async ({ page }) => {
   await page.reload();
   // the saved position is applied once the app has loaded, so wait for it rather than reading once
   await expect.poll(async () => Math.abs((await page.locator(".oz-launch").boundingBox())!.x - moved.x)).toBeLessThan(4);
+  const now = (await btn.boundingBox())!;
+  await page.mouse.move(now.x + 30, now.y + 30); await page.mouse.down(); await page.mouse.move(300, 300, { steps: 8 }); await page.mouse.up(); // the title
+  await expect.poll(async () => Math.abs((await btn.boundingBox())!.x - b.x)).toBeLessThan(4);
 });
 
 test("reduced motion: Oz does not animate", async ({ browser }) => {
