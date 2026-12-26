@@ -48,3 +48,11 @@ Source: the proof-pack prompt, sections 8, 9 and 10. One pull request.
 
 ## Rules kept
 Section 9: nothing invented; no grades or degree subjects; no health promises; no private data. Title: "Product Associate – Research & Analytics". Paper first, one green mark per screen. Simple English, no long dashes.
+
+## Status (26 Dec 2026)
+- Task 1 Home: done. 7,997 px at 390 px (from 12,337); goal 7,500 not met, see the QA report.
+- Tasks 2–3 Case studies and Playground only: done.
+- Task 4 CV: done, one A4 page.
+- Task 5 Oz: done, five answers with links, EN, Hinglish and HI.
+- Task 6 Proof coverage: done, unit test for every demo, AI proof, role and shown certificate.
+- Task 7 Final check: see `docs/qa/2026-12-26-step6-release-qa.md`.
