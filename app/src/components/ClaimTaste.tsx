@@ -9,7 +9,7 @@ export function ClaimTaste() {
   let at = 0;
   flags.forEach((f, i) => {
     if (f.start > at) parts.push(text.slice(at, f.start));
-    parts.push(<mark key={i} className="bg-marker px-0.5 text-ink">{f.text}</mark>);
+    parts.push(<mark key={i} className="hl">{f.text}</mark>);
     at = f.end;
   });
   parts.push(text.slice(at));

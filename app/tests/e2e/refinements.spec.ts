@@ -8,9 +8,9 @@ test("J12 hero: who, what, and the two actions — Try my products and the job l
   page.on("pageerror", (e) => errs.push(e.message));
   await page.goto("/");
   const hero = page.locator('section[aria-labelledby="hero-title"]');
-  await expect(hero.getByRole("heading", { level: 1 })).toContainText("Gaurav Singh.");
-  await expect(hero.getByRole("heading", { level: 1 })).toContainText("I turn research into products you can try.");
-  await expect(hero.getByRole("link", { name: "Hiring? Make this page about your job" })).toHaveAttribute("href", /\/fit$/);
+  await expect(hero.getByRole("heading", { level: 1 })).toHaveAccessibleName("I turn research into products you can try.");
+  await expect(hero).toContainText("Gaurav Singh.");
+  await expect(page.locator("main").getByRole("link", { name: "Make this page about your job" })).toHaveAttribute("href", /\/fit$/);
   await hero.getByRole("link", { name: "Try my products" }).click();
   await expect(page).toHaveURL(/\/demos$/);
   const cv = page.locator('header a[download="Gaurav-Kumar-Singh-CV.pdf"]').first();
@@ -18,22 +18,23 @@ test("J12 hero: who, what, and the two actions — Try my products and the job l
   expect(errs).toEqual([]);
 });
 
-test("J13 reduced motion: Home's headline is not split, and every section is fully visible", async ({ browser }) => {
+test("J13 reduced motion: nothing on Home moves or waits, and every section is fully visible", async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await page.goto("/?nointro");
   await page.waitForTimeout(600);
-  expect(await page.locator("[data-split] *").count()).toBe(0);
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && !(a.effect as KeyframeEffect).target?.closest("[data-testid=oz]")).length)).toBe(0);
+  await expect(page.locator("[data-wait]")).toHaveCount(0);
   expect(await page.locator("main section").evaluateAll((els) => els.every((e) => getComputedStyle(e).opacity === "1"))).toBe(true);
   await ctx.close();
 });
 
-test("J13b the decision's research note: the one green mark on paper, with the decision log linked", async ({ page }) => {
+test("J13b the research note: the one green mark on Home, and the CareConnect demo to open", async ({ page }) => {
   await page.goto("/?nointro");
-  const d = page.getByTestId("home-decision");
-  await expect(d.locator(".hl")).toHaveText("Proving the day's care happened");
-  await expect(page.locator("main .hl")).toHaveCount(1);
-  await expect(d.getByRole("link", { name: /Try the CareConnect demo/ })).toHaveAttribute("href", /\/live\/careconnect\//);
+  // the same note is drawn on the three parts of the sheet; it is one mark to look at
+  for (const t of await page.locator("main .hl").allTextContents()) expect(t).toBe("Proving the day's care happened");
+  await expect(page.locator("main .fold-sheet .hl")).toHaveCount(await page.locator("main .hl").count());
+  await expect(page.getByRole("link", { name: /Open the demo: CareConnect/ })).toHaveAttribute("href", /\/live\/careconnect\//);
 });
 
 test("J14 recruiter mode loads no film, 3D or diagram code", async ({ page }) => {
@@ -86,21 +87,20 @@ test("J16 Oz docked on the Ask page", async ({ page }) => {
   await expect(page.locator(".oz-launch")).toHaveCount(1);
 });
 
-test("J17 mobile menu — every drawer destination works", async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 1440) >= 1440, "Drawer is used below 1440px");
-  const targets = ["Home", "Work", "Experience", "Case studies", "About", "Contact", "Recruiter Mode", "Product Thinking tools", "Skills library", "Ask Gaurav"];
+test("J17 the menu: every place in it works, at every size", async ({ page }) => {
+  const targets = ["Home", "Try my products", "Experience", "Case studies", "Product Thinking", "Skills", "Proof", "Contact", "Recruiter Mode"];
   for (const name of targets) {
     await page.goto("/about");
-    await page.getByRole("button", { name: "Open menu" }).click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
     const drawer = page.getByRole("dialog", { name: "Site menu" });
     await drawer.getByRole("link", { name, exact: true }).click();
     await expect(drawer).toHaveCount(0);
     await expect(page.locator("h1").first()).toBeVisible();
   }
-  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Site menu" })).toHaveCount(0);
-  const [dl] = await Promise.all([page.waitForEvent("download"), (async () => { await page.getByRole("button", { name: "Open menu" }).click(); await page.getByRole("dialog", { name: "Site menu" }).getByRole("link", { name: "Download CV" }).click(); })()]);
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(".site-top").getByRole("link", { name: "Download CV" }).click()]);
   expect(fs.readFileSync((await dl.path())!).subarray(0, 4).toString()).toBe("%PDF");
 });
 

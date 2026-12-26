@@ -7,16 +7,16 @@ const TOUR_PROJECTS = projects.filter((p) => p.slug !== "90-day-case-studies").l
 const noErrors = (page: Page) => { const errs: string[] = []; page.on("pageerror", (e) => errs.push(e.message)); page.on("console", (m) => m.type() === "error" && errs.push(m.text())); return errs; };
 
 test.describe("home hero", () => {
-  test("one story: name, the first line, the line under it, two actions", async ({ page }) => {
+  test("one story: name, the first line, the line under it, one action", async ({ page }) => {
     const errs = noErrors(page);
     await page.goto("/");
     const hero = page.locator('section[aria-labelledby="hero-title"]');
-    await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Gaurav Singh.I turn research into products you can try.");
+    await expect(hero.getByRole("heading", { level: 1 })).toHaveAccessibleName("I turn research into products you can try.");
     // innerText leaves out the closed proof slips beside the words
-    expect((await hero.locator("p").filter({ hasText: "Available now" }).first().innerText()).replace(/\s*\n\s*/g, " ").replace(/ +·/g, " ·")).toBe("AI and product · 3+ years in research and product · New Delhi · Available now");
+    expect((await hero.locator("p").filter({ hasText: "Available now" }).first().innerText()).replace(/\u00A0|\s*\n\s*/g, " ").replace(/ +·/g, " ·")).toBe("Gaurav Singh. AI and product · New Delhi · Available now");
     await expect(hero.getByRole("link", { name: "Try my products" })).toHaveAttribute("href", /\/demos$/);
-    await expect(hero.getByRole("link", { name: "Hiring? Make this page about your job" })).toHaveAttribute("href", /\/fit$/);
-    await expect(hero.getByRole("link")).toHaveCount(2); // nothing else competes for the first click; the CV stays in the header
+    await expect(page.locator("main").getByRole("link", { name: "Make this page about your job" })).toHaveAttribute("href", /\/fit$/);
+    await expect(hero.getByRole("link").filter({ visible: true })).toHaveCount(1); // nothing else competes for the first click; the CV stays in the header
     expect(errs).toEqual([]);
   });
 
@@ -26,22 +26,21 @@ test.describe("home hero", () => {
     const media: string[] = [];
     page.on("request", (r) => { if (/\.(mp4|webm)$/.test(new URL(r.url()).pathname)) media.push(r.url()); });
     await page.goto("/");
-    await expect(page.locator("[data-split]")).toHaveText("I turn research into products you can try.");
-    expect(await page.locator("[data-split] *").count()).toBe(0); // never split into animated pieces
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("I turn research into products you can try."); // one sentence for screen readers
     await page.waitForTimeout(1500);
     expect(media).toEqual([]);
     await ctx.close();
   });
 
-  test("the three demos each say what to try and one limit, and the newsletter card leads to the case studies", async ({ page }) => {
+  test("the three products each open their demo, and link to how each was built", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByTestId("home-demo")).toHaveCount(3);
     for (const card of await page.getByTestId("home-demo").all()) {
-      await expect(card.getByRole("link", { name: /^Open / })).toHaveAttribute("href", /^https:\/\//);
-      await expect(card.locator("p")).toHaveCount(3); // kind, what to try, honest limit
+      const slug = await card.getAttribute("data-slug");
+      await expect(card.getByRole("link", { name: /^(Open the demo|Pick the unsafe answer)/ })).toHaveCount(1);
+      await expect(card.getByRole("link", { name: /^How I built/ })).toHaveAttribute("href", new RegExp(`/projects/${slug}$`));
+      await expect(card.locator("[data-proof]")).toHaveCount(1); // one dot, one proof
     }
-    await page.locator('section[aria-labelledby="newsletter-h"] a[href$="/case-studies"]').click();
-    await expect(page).toHaveURL(/\/case-studies$/);
   });
 });
 
@@ -54,7 +53,7 @@ test.describe("final corrections", () => {
       await page.goto("/");
       await page.waitForTimeout(2000); // past the word-by-word reveal
       expect(await page.evaluate(() => (window as unknown as { __ls: number[] }).__ls)).toEqual([]);
-      await expect(page.locator("[data-split]")).toHaveText("I turn research into products you can try.");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("I turn research into products you can try.");
       await ctx.close();
     });
   }
@@ -65,7 +64,7 @@ test.describe("final corrections", () => {
       const page = await ctx.newPage();
       await page.goto("/?nointro");
       const oz = page.getByTestId("oz");
-      const intro = page.locator("[data-oz-avoid]").last(); // the hero introduction
+      const intro = page.locator("#p-hero [data-oz-avoid]").first(); // the hero introduction
       const covered = () => page.evaluate(() => {
         const l = document.querySelector("[data-testid=oz] .oz-launch")!; const b = l.getBoundingClientRect();
         if (+getComputedStyle(l).opacity < 0.05 || b.left >= innerWidth) return false;
@@ -74,17 +73,10 @@ test.describe("final corrections", () => {
       });
       const bottom = await intro.evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
       for (let y = 0; y <= bottom; y += 60) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(80); expect(await covered(), `scrolled to ${y}`).toBe(false); }
-      // wherever the page is, Oz is one tap away: its own button, or the "Oz" button in the phone header
+      // wherever the page is, Oz is one tap away: its own button, or "Ask Oz" in More
       await page.evaluate((v) => scrollTo(0, v + 200), bottom);
-      const tabCoversText = await page.evaluate(() => {
-        // the phone "Oz" button lives in the sticky header, which content scrolls beneath by design
-        const t = document.querySelector("[data-testid=oz-tab]"); if (!t || t.closest("header")) return false; const b = t.getBoundingClientRect();
-        return [...document.querySelectorAll("main p, main a, main h1, main h2, main h3, main li, main button")].some((el) =>
-          [...el.getClientRects()].some((r) => r.right > b.left + 1 && r.left < b.right && r.bottom > b.top && r.top < b.bottom && (el.textContent ?? "").trim()));
-      });
-      expect(tabCoversText).toBe(false);
-      const tab = page.getByTestId("oz-tab");
-      await ((await tab.count()) ? tab : page.getByTestId("oz").getByRole("button", { name: /Open Oz/ })).tap();
+      await page.getByRole("button", { name: "More", exact: true }).tap();
+      await page.getByTestId("oz-tab").tap();
       await expect(page.locator("#oz-panel")).toBeVisible();
       await ctx.close();
     });
@@ -112,10 +104,10 @@ test.describe("final corrections", () => {
 
   test("wording stays factual: the decision, CareConnect summary, no certificate without proof", async ({ page }) => {
     await page.goto("/");
-    const d = page.getByTestId("home-decision");
-    await expect(d.getByRole("heading", { name: "One decision I changed" })).toBeVisible();
-    await expect(d).toContainText("No users yet.");
-    await expect(d.getByRole("link", { name: /Read decision D-01/ })).toHaveAttribute("href", /careconnect\/blob\/main\/docs\/05-decisions\/decision-log\.md$/);
+    await expect(page.locator("#p-hero")).toContainText("CareConnect, decision D-01");
+    await expect(page.locator("#p-hero")).toContainText("Demo data, no users yet");
+    await page.locator('#p-hero [data-proof="cc-pivot"]').click(); // the dot opens the decision log
+    await expect(page.locator("[data-proof-slip]:popover-open").getByRole("link").first()).toHaveAttribute("href", /careconnect\/blob\/main\/docs\/05-decisions\/decision-log\.md/);
     await expect(page.getByText("Products built, shipped and researched")).toHaveCount(0);
     await page.goto("/projects/careconnect");
     await expect(page.getByText("What was built", { exact: true })).toBeVisible();

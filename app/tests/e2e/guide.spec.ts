@@ -170,13 +170,12 @@ test("reduced motion: Oz does not animate", async ({ browser }) => {
   await ctx.close();
 });
 
-test("the panel is solid, so page text never shows through the answers", async ({ page }) => {
+test("the panel is glass, but nearly solid and blurred, so page text never shows through the answers", async ({ page }) => {
   await page.goto("/?nointro");
   await openOz(page);
   const look = await page.getByTestId("oz-panel").evaluate((el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, blur: s.backdropFilter }; });
-  // the surface follows the page tone (white on paper, near-black on black); either way it is opaque
-  expect(look.bg).toMatch(/^rgb\(\d+, \d+, \d+\)$/);
-  expect(look.blur).toBe("none");
+  expect(Number(look.bg.match(/[\d.]+(?=\)$)/)![0])).toBeGreaterThanOrEqual(0.9);
+  expect(look.blur).toContain("blur(");
 });
 
 test("quick paths, then a project card with a real screenshot, the evidence and three next questions", async ({ page }) => {
@@ -261,8 +260,8 @@ test.describe("mobile", () => {
     await page.goto("/?nointro");
     // on a phone, Oz steps aside while it would cover the homepage introduction (inert, not tappable) …
     await expect(page.getByTestId("oz")).toHaveAttribute("data-stepped-aside", "");
-    // … and the "Oz" button in the phone header keeps it one tap away
-    await expect(page.getByTestId("oz-tab")).toBeVisible();
+    // … and "Ask Oz" in More keeps it two taps away
+    await page.getByRole("button", { name: "More", exact: true }).tap();
     await page.getByTestId("oz-tab").tap();
     const panel = page.getByTestId("oz-panel");
     await expect(panel).toBeVisible();

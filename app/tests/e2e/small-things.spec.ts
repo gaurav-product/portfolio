@@ -30,11 +30,11 @@ for (const url of ["/projects/careconnect", "/fit"]) {
     await page.emulateMedia({ media: "print" });
     const r = await page.evaluate(() => ({
       bg: getComputedStyle(document.body).backgroundColor,
-      header: getComputedStyle(document.querySelector("body > div header, header.sticky")!).display,
+      header: getComputedStyle(document.querySelector(".site-top")!).display + getComputedStyle(document.querySelector(".site-nav")!).display,
       buttons: [...document.querySelectorAll("main button")].filter((b) => getComputedStyle(b).display !== "none").length,
       h1: getComputedStyle(document.querySelector("h1")!).color,
     }));
-    expect(r).toEqual({ bg: "rgb(255, 255, 255)", header: "none", buttons: 0, h1: "rgb(17, 17, 17)" });
+    expect(r).toEqual({ bg: "rgb(255, 255, 255)", header: "nonenone", buttons: 0, h1: "rgb(17, 17, 17)" });
     const pdf = await page.pdf({ format: "A4", preferCSSPageSize: true });
     expect(pdf.byteLength).toBeGreaterThan(10_000);
   });

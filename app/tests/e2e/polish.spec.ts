@@ -25,7 +25,7 @@ test("phone menu drawer sits above Oz and its backdrop covers the page", async (
   const ctx = await browser.newContext({ ...devices["Pixel 7"], reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/projects/evamastu");
-  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Site menu" })).toBeVisible();
   const hit = await page.evaluate(() => {
     const oz = document.querySelector("[data-testid=oz]")!.getBoundingClientRect();
@@ -37,7 +37,7 @@ test("phone menu drawer sits above Oz and its backdrop covers the page", async (
   expect(hit.backdrop).toBe("Close menu");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Site menu" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "More", exact: true })).toBeFocused();
   await ctx.close();
 });
 
@@ -95,7 +95,7 @@ test("without JavaScript: Home, Work and project pages show everything, and no c
   const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   // content is all there and visible: nothing waits for an animation to reveal it
-  for (const [url, h1] of [["/", /Gaurav Singh/], ["/projects", /^Work$/], ["/projects/careconnect", /^CareConnect$/]] as const) {
+  for (const [url, h1] of [["/", /^I turn research into products you\scan\stry\.$/], ["/projects", /^Work$/], ["/projects/careconnect", /^CareConnect$/]] as const) {
     await page.goto(url);
     await expect(page.locator("h1")).toHaveText(h1);
     const hidden = await page.evaluate(() => [...document.querySelectorAll("main h2, main h3, main p, main figure")].filter((e) => {
@@ -107,8 +107,10 @@ test("without JavaScript: Home, Work and project pages show everything, and no c
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), url).toBeLessThanOrEqual(0);
   }
   await page.goto("/");
-  await expect(page.getByTestId("copy-email")).toBeHidden(); // a button that cannot copy is not shown
   await expect(page.getByRole("link", { name: "Email me" })).toBeVisible();
+  await expect(page.getByTestId("theme-button")).toBeHidden(); // a button that cannot work is not shown
+  await page.goto("/contact");
+  await expect(page.getByTestId("copy-email")).toBeHidden();
   await page.goto("/fit");
   await expect(page.getByTestId("fit-nojs")).toBeVisible();
   await expect(page.getByTestId("fit-nojs").getByRole("link", { name: "skills library" })).toHaveAttribute("href", /\/skills$/);
@@ -128,7 +130,7 @@ test("with JavaScript: the no-JS stand-ins stay hidden", async ({ page }) => {
   await page.goto("/projects/sehatbench");
   await expect(page.getByTestId("try-sehatbench")).toBeVisible();
   await expect(page.getByTestId("sehat-nojs").first()).toBeHidden();
-  await page.goto("/?nointro");
+  await page.goto("/contact");
   await expect(page.getByTestId("copy-email")).toBeVisible();
 });
 

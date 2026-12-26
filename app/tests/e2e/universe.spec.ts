@@ -245,7 +245,7 @@ test("old addresses keep their query string and hash: with the app running and b
 test("the menu drawer links no 3D page: the city, worlds and solar system stay in Playground", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/about");
-  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   const drawer = page.getByRole("dialog", { name: "Site menu" });
   await expect(drawer.getByRole("link", { name: /Explore in 3D|Project Worlds|3D city|Solar system/ })).toHaveCount(0);
 });

@@ -59,7 +59,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
             <ul id="search-results" role="listbox" aria-label="Results">
               {hits.map((h, i) => (
                 <li key={h.id} id={`sr-${i}`} role="option" aria-selected={i === active}>
-                  <button type="button" onClick={() => go(h)} onMouseEnter={() => setActive(i)}
+                  <button type="button" onClick={() => go(h)} onMouseMove={() => setActive(i)}
                     className={cx("flex w-full gap-3 rounded-xl px-3 py-2.5 text-left", i === active && "bg-raise")}>
                     <span className="label mt-0.5 w-24 shrink-0 !text-green">{h.type}</span>
                     <span className="min-w-0">

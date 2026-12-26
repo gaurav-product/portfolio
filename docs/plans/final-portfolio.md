@@ -334,6 +334,39 @@ rules. `CLAUDE.md` still describes the old look (Brand section); Gaurav decides 
 - [ ] Move the shared parts out first (Oz's sound, the redirect helper, the study map data, the shared pictures).
 - [ ] Every old address opens the right page in one step.
 
+### Old 3D: what would be removed in Stage D (measured 26 Dec 2026; nothing is deleted yet)
+
+Found from the import graph and the built pages, not from names. **Waits for Gaurav's yes.**
+
+**1. Pages (11 routes).** Each old address opens a normal page through the site's own "moved" pages.
+
+| Address | Opens |
+|---|---|
+| `/explore`, `/explore/city`, `/playground`, `/worlds`, `/universe` | `/projects` |
+| `/universe/<slug>`, `/worlds/<slug>` | the project's page, or `/projects` |
+| `/tour` | `/` |
+| `/writing/the-teardown/3d` | `/writing/the-teardown` |
+| `/ventures/<slug>/world` | `/ventures/<slug>` |
+| `/districts/<id>` | `/projects`, `/ai-lab`, `/case-studies` or `/experience`, as in the prompt |
+
+**2. Code (about 280 KB of source).** `src/universe/` (16 files; `audio.ts` stays); `src/components/explore/` (1 file, 22 KB); routes `universe`, `universe-redirect`, `worlds`, `world`, `teardown-world`, `venture-world`, `explore`, `tour`, `playground`, `district` (97 KB); `src/content/districts.ts`, `src/content/solar.ts`, `src/lib/ambient.ts` (15 KB).
+
+**3. What visitors stop downloading.** The 3D library file is 896 KB before compression. Only the new AI scene will load it after Stage C.
+
+**4. Pictures (about 9 MB).** `public/universe/` (7 files, 1.0 MB, with its Earth credit on About). In `public/cinematic/`, 32 pictures in 10 sizes each (320 files, 7.8 MB) that no normal page shows: 5 district pictures, the world picture, 7 project brand pictures, 8 project renders and 11 page renders. Kept: the logo, `brand-the-teardown` and `how-i-think`.
+
+**5. Tests.** `universe`, `worlds`, `gpu` and `playground-only` browser tests and `universe.test.ts` (833 lines). New tests check every old address instead.
+
+**6. Package.** `@react-three/fiber` (nothing else uses it). `three` stays for the AI scene; `gsap` stays or goes when Stage B to E show if anything needs it.
+
+**7. Links and words.** The footer's Playground link, search entries, Oz's 3D answers and suggestions, and the 3D words on `/atlas`.
+
+**Moved out first, because normal pages use them:** `universe/audio.ts` (Oz), `withQuery` in `universe-redirect.tsx` (`moved.tsx`), `content/studyMap.ts` (`/atlas`), and the parts of `content/universe.ts` that Oz and About use.
+
+**Already unused before the 3D goes** (check once more, then remove): `src/motion/homeMotion.ts`, `src/components/CopyEmail.tsx`, `src/interaction/interaction.css`.
+
+**A question, not in the count:** `audit/UNIVERSE*` notes and `audit/screens/universe-90/` (15 MB) are history of the old 3D. They stay unless Gaurav says otherwise.
+
 ### Stage E: everything else
 - [ ] All other pages, pictures, the nine mistakes, browser icon, share pictures and the CV line.
 - [ ] Final check in Chrome, Firefox and WebKit, both modes; mobile Lighthouse 90 / 95 / 95 / 95; layout shift under
