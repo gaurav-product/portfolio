@@ -293,6 +293,54 @@ Rule: no proof, no claim. One step at a time, one draft PR each; ask before ever
 
 ---
 
+## Final look (26 Dec 2026): one design, light and dark
+Gaurav's newest prompt. It changes how every page looks and moves. The words, the facts and the proof system stay.
+Branch `feat/final-look`, one draft pull request for each stage. **Ask before every merge, publish or deletion.**
+
+**Rules this replaces:** "research on paper, products on black", "no glass", "one light theme", "paper has sharp
+corners only", "no colour except green". `scripts/check-design.mjs` and `tests/e2e/design.spec.ts` follow the new
+rules. `CLAUDE.md` still describes the old look (Brand section); Gaurav decides if that text changes.
+
+### Stage A: shared parts and Home
+- [ ] A1 **Colours.** Files: `app/src/app.css`, `app/src/lib/theme.ts`, `app/src/root.tsx`; `app/src/lib/tone.ts` goes.
+  Test first: `tests/unit/theme.test.ts` (contrast of every text and background pair in both modes, 4.5 for text and
+  3 for edges; the theme check runs before the stylesheet). Done when it passes and no page has its own dark code.
+- [ ] A2 **Theme button.** Follows the device, remembers a press, opens as a circle, changes at once with reduced
+  motion. Test: `tests/e2e/final-look.spec.ts`. Done when a dark page's first paint is dark (no white flash).
+- [ ] A3 **Colour field.** `app/src/components/SoftField.tsx`: three tints for each page group, moved only by scroll.
+- [ ] A4 **Glass and menu.** `app/src/lib/glass.ts`, `app/src/components/Header.tsx`: logo, menu with the glass drop,
+  theme button and CV; on phones the menu sits at the bottom (Work, AI, About, More). More grows into a panel with
+  the other pages, Search, Oz and Recruiter Mode. Done when it works by keyboard, before the scripts load, with
+  "reduce transparency", and in Chrome, Firefox and WebKit.
+- [ ] A5 **Six effects.** `app/src/motion/effects.tsx`: words rise, words fill, cards arrive, screens slide, numbers
+  count, page change. Done when the text is in the page before scripts and nothing moves with reduced motion.
+- [ ] A6 **Home.** The lens reads the CareConnect note, the finding turns green, the note folds into the phone; the
+  wide line; three products; one filling sentence; one ending. What leaves Home stays on its own page: AI abilities on
+  `/ai-lab`, decision D-01 on the CareConnect page, experience on `/experience`, the other demos on `/demos`.
+- [ ] A7 **Checks.** Types, unit tests, build checks, all browser tests, axe in both modes at 390 and 1280, Lighthouse
+  for Home. Then a recording at 390 and 1280 px in both modes. **STOP: wait for Gaurav's yes.**
+
+### Stage B: Work, Try my products, project pages
+- [ ] Work: names roll through the title, coloured cards arrive, glass filter row that never meets the menu.
+- [ ] Try my products: large cards that stack. Project pages: the card picture grows into the header.
+- [ ] Done when all three have light and dark pictures on the sheet with Home and look like one product.
+
+### Stage C: AI, Skills, Proof, About, Experience, Contact
+- [ ] AI: the one 3D scene, loaded only near it, with still pictures for reduced motion, no WebGL and slow phones.
+- [ ] One big moment on each other page, from the prompt's table. **STOP: show a recording of the scene.**
+
+### Stage D: remove the old 3D
+- [ ] List every page, folder, file size and package. **STOP: wait for Gaurav's yes before deleting anything.**
+- [ ] Move the shared parts out first (Oz's sound, the redirect helper, the study map data, the shared pictures).
+- [ ] Every old address opens the right page in one step.
+
+### Stage E: everything else
+- [ ] All other pages, pictures, the nine mistakes, browser icon, share pictures and the CV line.
+- [ ] Final check in Chrome, Firefox and WebKit, both modes; mobile Lighthouse 90 / 95 / 95 / 95; layout shift under
+  0.05; name the three weakest pages. Then the design is closed.
+
+---
+
 ## Carried over from the old plan
 - Old Phase 3 (product repositories) is Release 2, Stage 4 above. Its open question is Q-AAROH.
 - Old Phase 4 (demos in the portfolio) is Stage 5 above.
