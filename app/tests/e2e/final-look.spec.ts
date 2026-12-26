@@ -85,6 +85,12 @@ test.describe("Home's fold", () => {
       expect(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth).catch(() => 0)).toBeLessThanOrEqual(0);
       await c.close();
     });
+  test("the research note fits on its sheet at every width", async ({ page }) => {
+    for (const width of [320, 360, 390, 412, 768, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 844 }); await page.goto("/");
+      expect(await page.locator(".fold-note").first().evaluate((n) => n.scrollHeight - n.clientHeight), `${width} px`).toBeLessThanOrEqual(0);
+    }
+  });
   test("the keyboard never lands on a link that a later card covers", async ({ page }) => {
     await page.goto("/"); await page.waitForTimeout(500);
     for (const at of [1, 0.6]) for (const l of await page.locator(".stack-card a").filter({ visible: true }).all()) {

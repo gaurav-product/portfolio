@@ -61,7 +61,7 @@ export function HomeFold() {
       // the lens comes in, reads the finding along its lines, then leaves
       const W = scene.offsetWidth, H = scene.offsetHeight, w = sheet.offsetWidth, r = loupe.offsetWidth / 2, x0 = W / 2 - w / 2;
       const second = read >= 0.62, t = second ? (read - 0.62) / 0.38 : read / 0.62;
-      const X = x0 + (second ? 0.1 + 0.34 * t : 0.46 + 0.44 * t) * w, Y = H / 2 + (sm ? (second ? 6 : -22) : second ? -26 : -72);
+      const X = x0 + (second ? 0.1 + 0.34 * t : 0.46 + 0.44 * t) * w, Y = H / 2 + (sm ? (second ? -18 : -42) : second ? -26 : -72);
       const inn = ease(part(p, 0, 0.08)), out = ease(part(p, 0.3, 0.4));
       const x = (x0 + w * 0.9) * (1 - inn) + X * inn + out * W * 0.5, y = (H / 2 + (sm ? 92 : 150)) * (1 - inn) + Y * inn - out * H * 0.3;
       // on a phone it stays whole inside the screen until it leaves

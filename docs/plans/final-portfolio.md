@@ -302,19 +302,19 @@ corners only", "no colour except green". `scripts/check-design.mjs` and `tests/e
 rules. `CLAUDE.md` still describes the old look (Brand section); Gaurav decides if that text changes.
 
 ### Stage A: shared parts and Home
-- [ ] A1 **Colours.** Files: `app/src/app.css`, `app/src/lib/theme.ts`, `app/src/root.tsx`; `app/src/lib/tone.ts` goes.
+- [x] A1 **Colours.** Files: `app/src/app.css`, `app/src/lib/theme.ts`, `app/src/root.tsx`; `app/src/lib/tone.ts` goes.
   Test first: `tests/unit/theme.test.ts` (contrast of every text and background pair in both modes, 4.5 for text and
   3 for edges; the theme check runs before the stylesheet). Done when it passes and no page has its own dark code.
-- [ ] A2 **Theme button.** Follows the device, remembers a press, opens as a circle, changes at once with reduced
+- [x] A2 **Theme button.** Follows the device, remembers a press, opens as a circle, changes at once with reduced
   motion. Test: `tests/e2e/final-look.spec.ts`. Done when a dark page's first paint is dark (no white flash).
-- [ ] A3 **Colour field.** `app/src/components/SoftField.tsx`: three tints for each page group, moved only by scroll.
-- [ ] A4 **Glass and menu.** `app/src/lib/glass.ts`, `app/src/components/Header.tsx`: logo, menu with the glass drop,
+- [x] A3 **Colour field.** `app/src/components/Backdrop.tsx`: three tints for each page group, moved only by scroll.
+- [x] A4 **Glass and menu.** `app/src/lib/glass.ts`, `app/src/components/Header.tsx`: logo, menu with the glass drop,
   theme button and CV; on phones the menu sits at the bottom (Work, AI, About, More). More grows into a panel with
   the other pages, Search, Oz and Recruiter Mode. Done when it works by keyboard, before the scripts load, with
   "reduce transparency", and in Chrome, Firefox and WebKit.
-- [ ] A5 **Six effects.** `app/src/motion/effects.tsx`: words rise, words fill, cards arrive, screens slide, numbers
+- [x] A5 **Six effects.** `app/src/motion/effects.tsx`: words rise, words fill, cards arrive, screens slide, numbers
   count, page change. Done when the text is in the page before scripts and nothing moves with reduced motion.
-- [ ] A6 **Home.** The lens reads the CareConnect note, the finding turns green, the note folds into the phone; the
+- [x] A6 **Home.** The lens reads the CareConnect note, the finding turns green, the note folds into the phone; the
   wide line; three products; one filling sentence; one ending. What leaves Home stays on its own page: AI abilities on
   `/ai-lab`, decision D-01 on the CareConnect page, experience on `/experience`, the other demos on `/demos`.
 - [ ] A7 **Checks.** Types, unit tests, build checks, all browser tests, axe in both modes at 390 and 1280, Lighthouse
