@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { DEMOS, NEXT_DEMOS } from "~/content/demos";
+import { DEMOS } from "~/content/demos";
 import { FRAMES } from "~/content/frames";
 import { NAV, TRY_NAV } from "~/content/nav";
 import { answerLocally } from "~/guide/brain/local";
@@ -8,8 +8,8 @@ import { replyLang } from "~/guide/lang";
 const ask = (q: string) => answerLocally(q, replyLang(q, "auto"));
 
 describe("Try my products (/demos)", () => {
-  it("shows the ones that open without a login, in the owner's order: the five first, then CareConnect and GharGyaan", () =>
-    expect(DEMOS.map((d) => d.slug)).toEqual(["sehatbench", "proofflow", "oauth-setup-navigator", "composio-app-research", "vetready", "careconnect", "ghargyaan"]));
+  it("shows the ones that open without a login, in the owner's order: the five first, then CareConnect, GharGyaan and Nexus", () =>
+    expect(DEMOS.map((d) => d.slug)).toEqual(["sehatbench", "proofflow", "oauth-setup-navigator", "composio-app-research", "vetready", "careconnect", "ghargyaan", "nexus"]));
   it("each has a real picture, what to try, a time and one honest limit", () => {
     for (const d of DEMOS) {
       expect(FRAMES[d.slug], d.slug).toBeTruthy();
@@ -31,9 +31,11 @@ describe("Try my products (/demos)", () => {
     expect(by("ghargyaan").limit).toMatch(/112/);
     expect(by("ghargyaan").to).toBe("https://gaurav-product.github.io/portfolio/live/ghargyaan/");
   });
-  it("Nexus comes next, with real screens", () => {
-    expect([...NEXT_DEMOS]).toEqual(["nexus"]);
-    for (const s of NEXT_DEMOS) expect(FRAMES[s], s).toBeTruthy();
+  it("Nexus is live too, with an honest limit", () => {
+    const by = (slug: string) => DEMOS.find((d) => d.slug === slug)!;
+    expect(by("nexus").to).toBe("https://gaurav-product.github.io/portfolio/live/nexus/");
+    expect(by("nexus").limit).toMatch(/Fictional data/);
+    expect(by("nexus").limit).toMatch(/no AI/);
   });
   it("the menu entry and Oz open /demos; Oz no longer says only two can be tried", () => {
     expect(TRY_NAV.to).toBe("/demos");

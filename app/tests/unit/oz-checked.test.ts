@@ -62,7 +62,7 @@ describe("checked answers: questions found in a wider probe", () => {
     ["What did he do at LYBL?", "experience", /Research Expert, Live Your Best Life/],
     ["Does he know Python?", "tools", /Yes: Python is on his CV/],
     ["Is he a fresher?", "experience", /isn't a fresher/],
-    ["Show me a demo", "demo", /^7 things you can try today, without a login/],
+    ["Show me a demo", "demo", /^8 things you can try today, without a login/],
     ["What are his career goals?", "roles", /applying for/],
     ["What is his biggest achievement?", "strengths", /doesn't rank his achievements/],
     ["Has he led a team?", "team", /doesn't record him leading/],

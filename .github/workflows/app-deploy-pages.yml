@@ -53,6 +53,16 @@ jobs:
           npm run build
           mkdir -p ../app/build/client/live/ghargyaan
           cp -R dist/. ../app/build/client/live/ghargyaan/
+      # Nexus's demo mode (fictional data, no AI, no keys) is a static app with relative paths: built as-is into live/nexus/.
+      - uses: actions/checkout@v4
+        with: { repository: gaurav-product/nexus, ref: main, path: nexus }
+      - name: Build the Nexus demo into live/nexus/
+        working-directory: nexus
+        run: |
+          npm ci
+          npm run build
+          mkdir -p ../app/build/client/live/nexus
+          cp -R apps/web/dist/. ../app/build/client/live/nexus/
       - uses: actions/upload-pages-artifact@v3
         with: { path: app/build/client }
   deploy:
