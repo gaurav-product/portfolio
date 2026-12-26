@@ -201,6 +201,7 @@
   .hl { background: none !important; text-decoration: underline 2px #111; }
   main button, [data-testid="hero-scene"], [data-testid="hero-scene-phone"], video, canvas { display: none !important; }
   main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; word-break: break-all; }
+  #cv a[href^="http"]::after { content: none; } /* the CV's link text already is the address */
   h1, h2, h3 { break-after: avoid; } img, figure, table, pre, li { break-inside: avoid; }
 }
 
