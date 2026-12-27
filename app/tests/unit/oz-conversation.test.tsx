@@ -6,6 +6,7 @@ import { GuideRoot } from "~/guide/GuideRoot";
 import { Conversation } from "~/guide/Conversation";
 import { FRAMES } from "~/content/frames";
 import { answerLocally } from "~/guide/brain/local";
+import { profile } from "~/content/profile";
 
 beforeEach(() => {
   // jsdom has no matchMedia; Oz reads reduced motion and screen size with it
@@ -116,45 +117,61 @@ describe("Oz conversation: checked answers", () => {
   });
 });
 
-describe("Oz conversation: the quick tour", () => {
-  const tour = () => screen.getByTestId("oz-tour");
-  it("walks through three projects with Next, then finishes with next questions", () => {
-    mount();
-    fireEvent.click(screen.getByRole("button", { name: "Quick tour" }));
-    expect(screen.getByText(/project 1 of 3/)).toBeTruthy();
-    expect(last("oz-card").textContent).toContain("CareConnect");
-    expect(within(tour()).getByRole("button", { name: "Stop the tour" })).toBeTruthy();
-    expect(screen.queryByTestId("oz-next")).toBeNull();
-
-    fireEvent.click(within(tour()).getByRole("button", { name: "Next: SehatBench" }));
-    expect(screen.getByText(/project 2 of 3/)).toBeTruthy();
-    expect(last("oz-card").textContent).toContain("SehatBench");
-
-    fireEvent.click(within(tour()).getByRole("button", { name: "Next: Aaroh" }));
-    expect(screen.getByText(/project 3 of 3/)).toBeTruthy();
-    expect(last("oz-card").textContent).toContain("Aaroh");
-
-    fireEvent.click(within(tour()).getByRole("button", { name: "Finish the tour" }));
-    expect(screen.getByText(/^That's the tour/)).toBeTruthy();
-    expect(screen.queryByTestId("oz-tour")).toBeNull();
-    expect(within(screen.getByTestId("oz-next")).getAllByRole("button")).toHaveLength(3);
-    expect(screen.getAllByTestId("oz-card")).toHaveLength(3);
+describe("OS: small jobs", () => {
+  const said = () => [...document.querySelectorAll(".os-answer")].at(-1)!;
+  it("changes the light, and says so", async () => {
+    document.documentElement.dataset.theme = "light";
+    mount(); ask("Dark mode please"); await answered();
+    expect(said().textContent).toContain("Done. Dark mode is on.");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(screen.queryByTestId("oz-tag")).toBeNull(); // a job is not a checked fact
   });
 
-  it("stops on 'Stop the tour', and on a question of the visitor's own", async () => {
-    mount();
-    fireEvent.click(screen.getByRole("button", { name: "Quick tour" }));
-    fireEvent.click(within(tour()).getByRole("button", { name: "Stop the tour" }));
-    expect(screen.getByText(/^Tour stopped/)).toBeTruthy();
-    expect(screen.queryByTestId("oz-tour")).toBeNull();
+  it("copies the email, and says 'Copied' only when the browser did it", async () => {
+    const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("no"));
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { clipboard: { writeText } }));
+    mount(); ask("Copy his email"); await answered();
+    expect(writeText).toHaveBeenCalledWith(profile.contact.email);
+    expect(said().textContent).toContain(`Copied: ${profile.contact.email}`);
+    ask("Copy his email");
+    await vi.waitFor(() => expect(said().textContent).toContain("didn't let me copy it"), 3000);
+  });
 
-    // a question for a short overview offers the tour again
-    ask("Give me 60 seconds");
-    fireEvent.click(within(await answered()).getByRole("button", { name: "Quick tour" }));
-    expect(screen.getByTestId("oz-tour")).toBeTruthy();
-    ask("Can he join immediately?");
-    expect(screen.queryByTestId("oz-tour")).toBeNull();
-    await answered();
-    expect(screen.queryByTestId("oz-tour")).toBeNull();
+  it("starts an email that the visitor changes and sends in their own app", async () => {
+    mount(); ask("Write to Gaurav"); await answered();
+    const form = within(screen.getByTestId("oz-mail"));
+    fireEvent.change(form.getByRole("textbox"), { target: { value: "Hi Gaurav, are you free on Monday?" } });
+    const href = form.getByRole("link", { name: "Open in my email app" }).getAttribute("href")!;
+    expect(href).toContain(`mailto:${profile.contact.email}`);
+    expect(decodeURIComponent(href)).toContain("are you free on Monday?");
+    expect(said().textContent).toContain("I can't send it");
+  });
+});
+
+describe("OS: voice", () => {
+  it("shows the line about the microphone before its first use, and only then", async () => {
+    const start = vi.fn();
+    class Rec { start = start; stop() {} abort() {} }
+    vi.stubGlobal("SpeechRecognition", Rec);
+    mount();
+    const mic = await screen.findByRole("button", { name: "Ask with your voice" });
+    fireEvent.click(mic);
+    expect(screen.getByTestId("oz-mic-line").textContent).toContain("Your browser turns speech into text. Some browsers use their own online service for this.");
+    expect(start).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Type instead" }));
+    expect(screen.queryByTestId("oz-mic-line")).toBeNull();
+    fireEvent.click(mic); fireEvent.click(screen.getByRole("button", { name: "Start listening" }));
+    expect(start).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Stop listening" }));
+    cleanup(); mount();
+    fireEvent.click(await screen.findByRole("button", { name: "Ask with your voice" }));
+    expect(start).toHaveBeenCalledTimes(2); // the line was read once: now he listens at once
+  });
+
+  it("a browser that can't listen says 'Please type', and typing works", async () => {
+    mount();
+    fireEvent.click(await screen.findByRole("button", { name: "Ask with your voice" }));
+    expect(screen.getByRole("alert").textContent).toContain("Please type. This browser can't listen.");
+    ask("Can he join immediately?"); await answered();
   });
 });

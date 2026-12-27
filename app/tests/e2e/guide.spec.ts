@@ -116,9 +116,11 @@ test("microphone: one utterance per press, transcript is answered", async ({ pag
   await page.goto("/?nointro");
   await openOz(page);
   await page.getByRole("button", { name: "Ask with your voice" }).click();
+  await page.getByRole("button", { name: "Start listening" }).click();
   await expect(page.getByTestId("oz-log")).toContainText("What has Gaurav built?");
   await expect(page.getByTestId("oz-log")).toContainText("RupeeRadar");
   expect((await speech(page)).filter((s) => s.startsWith("listen"))).toEqual(["listen:en-IN"]);
+  expect((await speech(page)).filter((s) => s.startsWith("speak"))).toEqual([]); // his voice is off until it is turned on
 });
 
 test("microphone permission denied shows a recoverable message and text still works", async ({ page }) => {
@@ -126,6 +128,7 @@ test("microphone permission denied shows a recoverable message and text still wo
   await page.goto("/?nointro");
   await openOz(page);
   await page.getByRole("button", { name: "Ask with your voice" }).click();
+  await page.getByRole("button", { name: "Start listening" }).click();
   await expect(page.getByRole("alert")).toContainText(/microphone/i);
   await page.locator("#oz-input").fill("I'm a recruiter");
   await page.keyboard.press("Enter");
@@ -223,22 +226,6 @@ test("'Check my fit' opens the tool, and 'Show me a demo' offers the demos that 
   await expect(page).toHaveURL(/\/fit\/?$/);
 });
 
-test("the quick tour walks through three projects with Next and Stop", async ({ page }) => {
-  await page.goto("/?nointro");
-  await openOz(page);
-  await page.getByRole("button", { name: "Quick tour" }).click();
-  const log = page.getByTestId("oz-log"), tour = page.getByTestId("oz-tour");
-  await expect(log).toContainText("project 1 of 3");
-  await expect(page.getByTestId("oz-card").last()).toContainText("CareConnect");
-  await tour.getByRole("button", { name: "Next: SehatBench" }).click();
-  await expect(page.getByTestId("oz-card").last()).toContainText("SehatBench");
-  await expect(page.getByTestId("oz-card").last().getByRole("link", { name: /Try it/ })).toBeVisible();
-  await tour.getByRole("button", { name: "Stop the tour" }).click();
-  await expect(log).toContainText("Tour stopped");
-  await expect(tour).toHaveCount(0);
-  await expect(page.getByTestId("oz-next").getByRole("button")).toHaveCount(3);
-});
-
 test("the Ask page says no AI model is connected, because this build has no AI endpoint", async ({ page }) => {
   await page.goto("/ask");
   await expect(page.getByText("No AI model is connected", { exact: false })).toBeVisible();
@@ -319,6 +306,7 @@ test.describe("OS: body, states and panel", () => {
     await page.waitForTimeout(900); // he has reached the panel
     const top = async () => Math.round((await page.getByTestId("oz-panel").boundingBox())!.y), before = await top();
     await page.getByRole("button", { name: "Talk to OS" }).click();
+    await page.getByRole("button", { name: "Start listening" }).click();
     await expect(page.getByTestId("oz-hearing")).toContainText("Your browser turns speech into text");
     expect(await top()).toBe(before); // the panel keeps its height, so he stays on its edge
     await expect(page.getByTestId("oz-log")).toContainText("What has Gaurav built?");

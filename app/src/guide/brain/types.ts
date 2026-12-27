@@ -34,6 +34,8 @@ export interface GuideReply {
   compare?: Compare;
   /** Something for the visitor to fill in: which two products, or a job to match. */
   tool?: "compare" | "job";
+  /** The start of an email to Gaurav, for the visitor to change and send. */
+  mail?: boolean;
   /** The result of matching a job. It is worked out in the browser and stays there. */
   job?: Match[];
 }

@@ -6,7 +6,13 @@ import { chooseTheme, currentTheme, followDevice, type Theme } from "~/lib/theme
  *  chosen by CSS from html[data-theme], so it is right before React wakes up. */
 export function ThemeButton() {
   const [theme, setTheme] = useState<Theme | null>(null);
-  useEffect(() => { setTheme(currentTheme()); return followDevice(setTheme); }, []);
+  useEffect(() => {
+    setTheme(currentTheme());
+    const on = (e: Event) => setTheme((e as CustomEvent<Theme>).detail); // OS can change it too
+    addEventListener("gos:theme", on);
+    const stop = followDevice(setTheme);
+    return () => { removeEventListener("gos:theme", on); stop(); };
+  }, []);
   const press = (e: React.MouseEvent<HTMLButtonElement>) => {
     const next: Theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     chooseTheme(next, e.currentTarget); setTheme(next); play("theme");

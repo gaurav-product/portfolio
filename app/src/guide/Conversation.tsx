@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useNavigate } from "react-router";
 import { useGuide, type ChatTurn } from "./GuideRoot";
 import { replyLang, SPEECH_TAG, LISTEN_TAG } from "./lang";
-import { localBrain, GREETING, answerLocally } from "./brain/local";
+import { localBrain, GREETING } from "./brain/local";
 import { defaultNext } from "./brain/checked";
 import { L } from "./brain/words";
 import { remoteBrain, GUIDE_API_URL } from "./brain/remote";
@@ -10,13 +10,16 @@ import type { AiChoice, GuideLink, GuideReply, Turn } from "./brain/types";
 import { browserTTS } from "./voice/tts";
 import { browserSTT } from "./voice/stt";
 import { NO_HINDI_FONT } from "./select-font";
-import type { LangPref } from "./lang";
+import type { LangPref, Reply } from "./lang";
 import { splitReply, ProjectCardView, Evidence, LinkChip } from "./ReplyParts";
-import { ProofCard, CompareTable, ComparePick, JobForm, JobResult } from "./Things";
+import { ProofCard, CompareTable, ComparePick, JobForm, JobResult, MailForm } from "./Things";
+import { ASKS_TOUR } from "./tour";
+import { smallJob, type Job } from "./jobs";
+import { chooseTheme } from "~/lib/theme";
 import { jobReply } from "./brain/job";
 import { tagOf } from "./brain/tag";
 import type { Match } from "~/lib/fit";
-import { projects } from "~/content/projects";
+import { profile } from "~/content/profile";
 import { Icon } from "~/components/Icon";
 import { cx } from "~/components/ui";
 import { track } from "~/lib/analytics";
@@ -30,28 +33,47 @@ import { track } from "~/lib/analytics";
 
 /** Quick paths: what most visitors come for, after the quick tour. */
 const QUICK = ["I'm a recruiter", "Match a job", "Compare two products", "Show me a demo"];
-const ASKS_TOUR = /\b(quick|60[- ]second) tour\b|\btake the tour\b/i;
-/** The quick tour: three products he built himself, the working MVP first, then the one you can try, then his main product. */
-const TOUR = ["careconnect", "sehatbench", "aaroh"].map((slug) => projects.find((p) => p.slug === slug)!);
 const CHIP = "os-chip";
 const PRIMARY = "os-chip font-semibold";
+/** Set once the visitor has read the line about the microphone. */
+const MIC_KEY = "oz-mic";
+const readMicLine = () => { try { return localStorage.getItem(MIC_KEY) === "1"; } catch { return false; } };
 const RATES = [{ v: 0.85, label: "Slow" }, { v: 1, label: "Normal" }, { v: 1.15, label: "Fast" }];
 const MAX = 500;
 const MIC_NOTE = "Your browser turns speech into text. Some browsers use their own online service for this.";
+/** the panel keeps its height while the short line about the microphone stands in it, so the ball does not jump */
+const holdHeight = (on: boolean) => { const p = document.getElementById("oz-panel"); if (p) p.style.minHeight = on ? `${p.offsetHeight}px` : ""; };
 const voiceCount = () => (typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis.getVoices().length : 0);
+
+/** Does a small job and says what happened. He says "Copied" only when the browser says so. */
+async function doJob(job: Job, r: Reply, copied: Promise<boolean> | null): Promise<GuideReply> {
+  const email = profile.contact.email;
+  const done = (text: string, more: Partial<GuideReply> = {}): GuideReply => ({ text, speech: text, lang: r, kind: "answer", links: [], source: "local", topic: "job", next: defaultNext("answer", r), ...more });
+  if (job.do === "mail") return done(L(
+    "Here is a start. Change what you like. I can't send it: it opens in your own email app, and you press Send.",
+    "Yeh ek shuruaat hai. Jo chahein badal lijiye. Main ise bhej nahi sakta: yeh aapke email app mein khulega, aur Send aap dabayenge.",
+    "यह एक शुरुआत है। जो चाहें बदल लीजिए। मैं इसे भेज नहीं सकता: यह आपके ईमेल ऐप में खुलेगा, और Send आप दबाएँगे।", r), { mail: true });
+  if (job.do === "copy") return (await copied)
+    ? done(L(`Copied: ${email}`, `Copy ho gaya: ${email}`, `कॉपी हो गया: ${email}`, r))
+    : done(L(`Your browser didn't let me copy it. The address is ${email}`, `Aapke browser ne copy nahi karne diya. Address hai ${email}`, `आपके ब्राउज़र ने कॉपी नहीं करने दिया। पता है ${email}`, r));
+  const now = document.documentElement.dataset.theme === "dark" ? "dark" : "light", to = job.to === "other" ? (now === "dark" ? "light" : "dark") : job.to;
+  if (to === now) return done(to === "dark" ? L("Dark mode is already on.", "Dark mode pehle se on hai.", "डार्क मोड पहले से चालू है।", r) : L("Light mode is already on.", "Light mode pehle se on hai.", "लाइट मोड पहले से चालू है।", r));
+  chooseTheme(to, document.querySelector(".oz-launch .os, .os") ?? document.body);
+  return done(to === "dark" ? L("Done. Dark mode is on.", "Ho gaya. Dark mode on hai.", "हो गया। डार्क मोड चालू है।", r) : L("Done. Light mode is on.", "Ho gaya. Light mode on hai.", "हो गया। लाइट मोड चालू है।", r));
+}
+
 export function Conversation({ variant, autoFocus = false }: { variant: "panel" | "page"; autoFocus?: boolean }) {
-  const { state, send, turns, setTurns, lang, setLang, sound, setSound, ai, setAi, picked, setPicked } = useGuide();
+  const { state, send, turns, setTurns, lang, setLang, sound, setSound, rate, setRate, ai, setAi, picked, setPicked, startTour } = useGuide();
   const navigate = useNavigate();
   const tts = useMemo(() => browserTTS(), []);
   const stt = useMemo(() => browserSTT(), []);
   const brain = useMemo(() => (GUIDE_API_URL ? remoteBrain() : localBrain), []);
   const [draft, setDraft] = useState("");
-  const [rate, setRate] = useState(1);
   const [error, setError] = useState("");
   const [speakingId, setSpeakingId] = useState<number | null>(null);
   const [listening, setListening] = useState(false);
-  /** the tour step on screen, or null */
-  const [tour, setTour] = useState<number | null>(null);
+  /** the line about the microphone, shown before its first use */
+  const [micLine, setMicLine] = useState(false);
   /** turn ids keep increasing even when two turns are made in the same millisecond (a reply takes id + 1) */
   const lastId = useRef(0);
   const newId = () => (lastId.current = Math.max(Date.now(), lastId.current + 2));
@@ -102,12 +124,12 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
   }, [tts, rate, send, settleSoon, setSound]);
 
   /** Show a reply: add it, change his look, open a page if asked, speak it if voice is on. */
-  const deliver = useCallback((reply: GuideReply, id: number, opts: { voice?: boolean; tour?: ChatTurn["tour"] } = {}) => {
-    setTurns((t) => [...t, { id, role: "guide", text: reply.text, reply, tour: opts.tour }]);
+  const deliver = useCallback((reply: GuideReply, id: number) => {
+    setTurns((t) => [...t, { id, role: "guide", text: reply.text, reply }]);
     send({ type: "ANSWER", kind: reply.kind });
     if (reply.navigate) { track("guide_navigate"); setTimeout(() => { navigate(reply.navigate!); send({ type: "OPENED" }); }, 600); }
     clearTimeout(later.current);
-    if (!(sound || opts.voice)) settleSoon();
+    if (!sound) settleSoon(); // he speaks only when the visitor has turned his voice on
     else if (reply.kind !== "answer" && reply.kind !== "related") later.current = setTimeout(() => speak(id, reply), 1000);
     else speak(id, reply);
   }, [setTurns, send, navigate, sound, speak, settleSoon]);
@@ -118,8 +140,11 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
     if (!text) { setError("Type or say a question first."); input.current?.focus(); return; }
     if (text.length > MAX) { setError(`Please keep questions under ${MAX} characters.`); return; }
     setError(""); if (!again) setDraft("");
-    if (ASKS_TOUR.test(text)) { startTour.current(); return; }
-    setTour(null); // a question of the visitor's own ends the tour
+    setMicLine(false);
+    if (ASKS_TOUR.test(text)) { startTour(); return; }
+    const job = smallJob(text);
+    // the copy starts at once: a browser allows it only right after a press
+    const copied = job?.do === "copy" ? navigator.clipboard?.writeText(profile.contact.email).then(() => true, () => false) ?? Promise.resolve(false) : null;
     clearTimeout(later.current); tts.stop(); stt.abort(); inflight.current?.abort();
     send({ type: "ASK" });
     track(via === "voice" ? "guide_voice" : via === "prompt" ? "guide_prompt" : "guide_text");
@@ -133,9 +158,9 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
     if (!again) setTurns((t) => [...t, { id, role: "visitor", text }]);
     const ctl = new AbortController(); inflight.current = ctl;
     try {
-      const [reply] = await Promise.all([brain.answer({ text, reply: r, history, topic, ai: again?.ai ?? ai }, ctl.signal), new Promise((res) => setTimeout(res, 450))]);
+      const [reply] = await Promise.all([job ? doJob(job, r, copied) : brain.answer({ text, reply: r, history, topic, ai: again?.ai ?? ai }, ctl.signal), new Promise((res) => setTimeout(res, 450))]);
       if (ctl.signal.aborted) return;
-      deliver(reply, id + 1, { voice: via === "voice" }); // a spoken question gets a spoken answer
+      deliver(reply, id + 1);
     } catch {
       if (ctl.signal.aborted) return;
       send({ type: "FAIL" }); setError("I couldn't get an answer just now. Please try again."); settleSoon(3000);
@@ -144,7 +169,7 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
 
   /** A short stop to think, then an answer that needs no brain: a matched job, or the proof behind a sentence. */
   const deliverSoon = (reply: GuideReply) => {
-    setError(""); setTour(null); clearTimeout(later.current); tts.stop(); stt.abort(); inflight.current?.abort();
+    setError(""); setMicLine(false); clearTimeout(later.current); tts.stop(); stt.abort(); inflight.current?.abort();
     send({ type: "ASK" });
     const ctl = new AbortController(), id = newId(); inflight.current = ctl;
     setTimeout(() => { if (!ctl.signal.aborted) deliver(reply, id); }, 450);
@@ -162,26 +187,6 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [picked]);
 
-  /* the quick tour: he shows three projects, one at a time, with Next and Stop. Only checked answers, never the AI. */
-  const tourStep = (i: number) => {
-    setError(""); tts.stop(); stt.abort(); inflight.current?.abort();
-    send({ type: "ASK" });
-    if (i === 0) track("guide_tour");
-    setTour(i);
-    deliver(answerLocally(`Tell me about ${TOUR[i].name}`, replyLang("", lang)), newId(), { tour: { step: i + 1, of: TOUR.length } });
-  };
-  const startTour = useRef(() => {});
-  startTour.current = () => tourStep(0);
-  const endTour = (finished: boolean) => {
-    tts.stop(); setTour(null);
-    send({ type: "ASK" });
-    const r = replyLang("", lang);
-    const text = finished
-      ? L("That's the tour: three projects, each with its real status. Ask me anything, or pick a question below.", "Tour khatam: teen projects, har ek apne asli status ke saath. Kuch bhi poochiye, ya neeche se ek sawaal chuniye.", "टूर पूरा हुआ: तीन प्रोजेक्ट, हर एक अपने असली स्टेटस के साथ। कुछ भी पूछिए, या नीचे से एक सवाल चुनिए।", r)
-      : L("Tour stopped. Ask me anything, or pick a question below.", "Tour band. Kuch bhi poochiye, ya neeche se ek sawaal chuniye.", "टूर रोक दिया। कुछ भी पूछिए, या नीचे से एक सवाल चुनिए।", r);
-    deliver({ text, speech: text, lang: r, kind: "answer", links: [], source: "local", next: defaultNext("answer", r) }, newId());
-  };
-
   /* the visitor agreed: the question that had no checked answer goes to Google's AI */
   const askAi = (turnId: number) => {
     const i = turns.findIndex((t) => t.id === turnId);
@@ -195,8 +200,11 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
   /* microphone: one utterance per press, only after the visitor asks for it */
   const mic = () => {
     setError("");
-    if (!canListen) { setError("Voice input isn't supported in this browser (Chrome, Edge and Safari support it). Please type instead."); return; }
+    if (!canListen) { setError("Please type. This browser can't listen."); input.current?.focus(); return; }
     if (listening) { stt.stop(); return; }
+    if (!micLine && !readMicLine()) { stopSpeech(); holdHeight(true); setMicLine(true); return; }
+    try { localStorage.setItem(MIC_KEY, "1"); } catch { /* private mode: he says it again next time */ }
+    setMicLine(false);
     if (state === "speaking") stopSpeech();
     clearTimeout(later.current); tts.stop();
     send({ type: "LISTEN" }); setListening(true); setDraft("");
@@ -212,7 +220,7 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
           denied: "Microphone access was blocked. Allow it in your browser's site settings, or type your question instead.",
           "no-mic": "No microphone was found. You can type your question instead.",
           network: "The browser's speech service couldn't be reached. Please type instead, or try again.",
-          unsupported: "Voice input isn't supported in this browser. Please type instead.",
+          unsupported: "Please type. This browser can't listen.",
           other: "Voice input stopped unexpectedly. Please try again or type instead.",
         }[why]);
       },
@@ -290,28 +298,29 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
     </div>
   );
 
-  const quick = turns.length === 0 && (
-    <ul className="os-chips" aria-label="Quick paths" data-testid="oz-quick">
-      <li className="contents"><button type="button" onClick={() => tourStep(0)} className={CHIP}>Quick tour</button></li>
-      {QUICK.map((q) => <li key={q} className="contents"><button type="button" onClick={() => void askOz(q, "prompt")} className={CHIP}>{q}</button></li>)}
-    </ul>
-  );
-  const next = latest && tour === null && state !== "thinking" && !!latest.reply?.next?.length && (
-    <ul className="os-chips os-next" aria-label="Ask next" data-testid="oz-next">
-      {latest.reply.next.map((q) => <li key={q} className="contents"><button type="button" onClick={() => void askOz(q, "prompt")} className={CHIP}>{q}</button></li>)}
-      {latest.reply.topic === "sixty" && <li className="contents"><button type="button" onClick={() => tourStep(0)} className={PRIMARY}>Quick tour</button></li>}
-    </ul>
-  );
-  /* the tour's Next and Stop stay in reach however long the step is */
-  const tourBar = latest?.tour && tour !== null && (
-    <div className="os-chips" role="group" aria-label="Quick tour" data-testid="oz-tour">
-      {tour + 1 < TOUR.length
-        ? <button type="button" onClick={() => tourStep(tour + 1)} className={PRIMARY}>Next: {TOUR[tour + 1].name}</button>
-        : <button type="button" onClick={() => endTour(true)} className={PRIMARY}>Finish the tour</button>}
-      <button type="button" onClick={() => endTour(false)} className={CHIP}>Stop the tour</button>
+  /* before the first use of the microphone: one line, then the visitor decides */
+  const beforeMic = (
+    <div className="os-log flex flex-col justify-center text-center" data-testid="oz-mic-line" role="group" aria-labelledby="oz-mic-says">
+      <p id="oz-mic-says" className="text-lead text-ink">{MIC_NOTE}</p>
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
+        <button type="button" autoFocus onClick={mic} className="os-chip os-main">Start listening</button>
+        <button type="button" onClick={() => { holdHeight(false); setMicLine(false); input.current?.focus(); }} className={CHIP}>Type instead</button>
+      </div>
     </div>
   );
 
+  const quick = turns.length === 0 && (
+    <ul className="os-chips" aria-label="Quick paths" data-testid="oz-quick">
+      <li className="contents"><button type="button" onClick={startTour} className={CHIP}>Quick tour</button></li>
+      {QUICK.map((q) => <li key={q} className="contents"><button type="button" onClick={() => void askOz(q, "prompt")} className={CHIP}>{q}</button></li>)}
+    </ul>
+  );
+  const next = latest && state !== "thinking" && !!latest.reply?.next?.length && (
+    <ul className="os-chips os-next" aria-label="Ask next" data-testid="oz-next">
+      {latest.reply.next.map((q) => <li key={q} className="contents"><button type="button" onClick={() => void askOz(q, "prompt")} className={CHIP}>{q}</button></li>)}
+      {latest.reply.topic === "sixty" && <li className="contents"><button type="button" onClick={startTour} className={PRIMARY}>Quick tour</button></li>}
+    </ul>
+  );
   const composer = (
     <form className="os-ask" onSubmit={(e) => { e.preventDefault(); void askOz(draft, "text"); }}>
       <div className="flex items-end gap-2">
@@ -326,7 +335,7 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
             : <button type="submit" aria-label="Send" className="os-round m-[5px] size-11 text-ink hover:bg-raise"><Icon name="send" size={21} /></button>}
         </div>
         <button type="button" onClick={mic} aria-pressed={listening} aria-label={listening ? "Stop listening" : "Ask with your voice"}
-          title={canListen ? (listening ? "Stop listening" : "Ask with your voice") : "Voice input isn't supported in this browser"}
+          title={canListen ? (listening ? "Stop listening" : "Ask with your voice") : "This browser can't listen"}
           className={cx("os-round size-[54px]", listening ? "bg-red text-bg" : "bg-ink text-bg")}>
           <MicIcon on={listening} />
         </button>
@@ -350,14 +359,14 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
               Checked answers only
             </label>
           )}
-          <p className="w-full">{canListen ? `The microphone is on only after you press it. ${MIC_NOTE}` : "Voice input isn't available in this browser. Typing works everywhere."}</p>
+          <p className="w-full">{canListen ? `The microphone is on only after you press it. ${MIC_NOTE}` : "This browser can't listen. Typing works everywhere."}</p>
         </div>
       </details>
       {brain.name === "remote" && ai === "on" && <p className="mt-1 px-2 text-center text-small text-muted">Some answers use Google's AI. Don't type personal details.</p>}
     </form>
   );
 
-  return <>{listening ? hearing : log}{!listening && (tourBar || quick || next)}{composer}</>;
+  return <>{listening ? hearing : micLine ? beforeMic : log}{!listening && !micLine && (quick || next)}{composer}</>;
 }
 
 /**
@@ -368,12 +377,12 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
 function ReplyBody({ t, onAsk, onMatch }: { t: ChatTurn; onAsk: (q: string) => void; onMatch: (m: Match[]) => void }) {
   const r = t.reply;
   if (!r) return <Text text={t.text} />;
-  const tourLine = t.tour && <span className="mb-1 block text-small text-muted">Quick tour: project {t.tour.step} of {t.tour.of}</span>;
   const chips = (links: GuideLink[]) => !!links.length && <span className="mt-3 flex flex-wrap gap-2">{links.map((l) => <LinkChip key={l.to} link={l} primary />)}</span>;
   if (r.tool) return <><Text text={r.text} />{r.tool === "compare" ? <ComparePick onAsk={onAsk} /> : <JobForm onMatch={onMatch} />}</>;
+  if (r.mail) return <><Text text={r.text} /><MailForm /></>;
   if (r.compare) return <><Text text={splitReply(r).short} /><CompareTable c={r.compare} />{chips(r.links)}</>;
   if (r.job?.length) return <><Text text={r.text} /><JobResult job={r.job} />{chips(r.links)}</>;
-  if (r.kind !== "answer") return <>{tourLine}<Text text={r.text} />{chips(r.links)}</>;
+  if (r.kind !== "answer") return <><Text text={r.text} />{chips(r.links)}</>;
   const { short, more } = splitReply(r);
   const onCard = new Set([r.card?.to, r.card?.tryIt?.to]);
   const links = r.links.filter((l) => !onCard.has(l.to));
@@ -382,7 +391,7 @@ function ReplyBody({ t, onAsk, onMatch }: { t: ChatTurn; onAsk: (q: string) => v
   const cards = r.proof?.map((id) => <ProofCard key={id} id={id} />);
   return (
     <>
-      {tourLine}<Text text={short} />
+      <Text text={short} />
       {r.card ? <ProjectCardView card={r.card} /> : cards}
       {chips(direct)}
       <Evidence more={more} links={links.filter((l) => !direct.includes(l))} proof={r.card && cards}>{(text) => <Text text={text} />}</Evidence>

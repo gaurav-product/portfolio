@@ -9,6 +9,10 @@ import { EXAMPLE_JOB, LEVELS } from "./brain/job";
 import { useGuide } from "./GuideRoot";
 import { LinkChip } from "./ReplyParts";
 import type { Compare } from "./brain/types";
+import { MAIL_BODY, MAIL_SUBJECT, mailLink } from "./jobs";
+import { CopyEmail } from "~/components/CopyEmail";
+import { profile } from "~/content/profile";
+import { track } from "~/lib/analytics";
 
 const CARD = "mt-3 overflow-hidden rounded-2xl border border-line bg-surface text-body";
 const MAIN = "os-chip os-main";
@@ -62,6 +66,21 @@ export function ComparePick({ onAsk }: { onAsk: (q: string) => void }) {
       {pick("First product", a, setA, b)}{pick("Second product", b, setB, a)}
       <button type="submit" className={MAIN}>Compare</button>
     </form>
+  );
+}
+
+/** The start of an email. It stays in this box until the visitor opens it in their own email app. */
+export function MailForm() {
+  const [body, setBody] = useState(MAIL_BODY), id = useId();
+  return (
+    <div className="mt-3" data-testid="oz-mail">
+      <label htmlFor={id} className="text-small text-muted">Your email to {profile.contact.email}</label>
+      <textarea id={id} value={body} rows={9} onChange={(e) => setBody(e.target.value)} className="field mt-1 block w-full resize-y rounded-[14px] py-2.5 text-body" />
+      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+        <a className={`${MAIN} inline-flex items-center`} href={mailLink(profile.contact.email, MAIL_SUBJECT, body)} onClick={() => track("contact_click", { via: "os" })}>Open in my email app</a>
+        <CopyEmail />
+      </div>
+    </div>
   );
 }
 

@@ -46,11 +46,14 @@ export function sentenceOf(mark: Element, claim = ""): Range | null {
   return sentencesBefore(mark).reduce<Range | null>((best, r) => (best && score(best) > score(r) ? best : r), null);
 }
 
+/** Only dates, such as "Apr 2025 – Feb 2026" */
+const DATES = /^(?:[\s\d–-]|\b[A-Z][a-z]{2}\b|\bpresent\b)+$/;
+
 /** Where a claim is said best on the page: the mark and its sentence. A mark beside a date or a tag stands for the heading of its card. */
 export function findClaim(id: string, claim: string): { mark: HTMLElement; range: Range } | null {
   let best: { mark: HTMLElement; range: Range; score: number } | null = null;
   for (const mark of document.querySelectorAll<HTMLElement>(`main button[data-proof="${id}"]`)) {
-    let range = sentenceOf(mark, claim), score = range ? match(range.toString(), claim) : 0;
+    let range = sentenceOf(mark, claim), score = range && !DATES.test(range.toString()) ? match(range.toString(), claim) : 0;
     for (let card = mark.parentElement; !score && card && card.tagName !== "MAIN"; card = card.parentElement) {
       const head = card.querySelector("h1,h2,h3,h4");
       if (!head) continue;
