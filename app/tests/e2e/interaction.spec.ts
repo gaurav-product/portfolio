@@ -44,23 +44,6 @@ test.describe("Phase 2 — page transitions", () => {
     await page.goto("/research/12"); await expect(page.locator("h1").first()).toBeVisible(); // direct URL
   });
 
-  test("entering the Universe uses the circular reveal", async ({ page }) => {
-    // CPU_THROTTLE=6 reproduces a slow CI runner (CDP CPU throttling)
-    await maybeSlow(page);
-    if (process.env.CPU_THROTTLE) { const cdp = await page.context().newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.CPU_THROTTLE) }); }
-    await page.addInitScript(countTransitions);
-    await page.goto("/playground"); await ready(page);
-    await page.getByTestId("playground-list").getByRole("link", { name: /Solar system/ }).click();
-    await expect(page).toHaveURL(/\/universe$/);
-    // 1. the reveal flag was applied (recorded when set, so the check cannot be too late)
-    await expect.poll(() => page.evaluate(() => (window as unknown as { __vtFlags: string[] }).__vtFlags)).toContain("reveal");
-    // 2. the browser's own transition started and finished
-    await expect.poll(() => vtCount(page)).toBe(1);
-    await expect.poll(() => page.evaluate(() => (window as unknown as { __vtDone: number }).__vtDone), { timeout: 10_000 }).toBeGreaterThanOrEqual(1);
-    // 3. only then is the flag cleared
-    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.vt ?? null)).toBeNull();
-  });
-
   test("leaves new-tab clicks, same-page anchors and downloads alone", async ({ page, context }) => {
     await page.addInitScript(countTransitions);
     await page.goto("/"); await ready(page);
@@ -113,9 +96,6 @@ test.describe("Phase 2 — page transitions", () => {
     expect(await page.evaluate(() => document.documentElement.dataset.vt ?? null)).toBeNull();
     await page.locator("footer").getByRole("link", { name: "Playground" }).click();
     await expect(page).toHaveURL(/\/playground$/);
-    await page.getByTestId("playground-list").getByRole("link", { name: /Solar system/ }).click(); // no reveal either
-    await expect(page).toHaveURL(/\/universe$/);
-    expect(await page.evaluate(() => document.documentElement.dataset.vt ?? null)).toBeNull();
     expect(errs).toEqual([]);
   });
 
@@ -144,9 +124,9 @@ test.describe("Phase 2 — page transitions", () => {
       const orig = d.startViewTransition?.bind(d);
       if (orig) d.startViewTransition = (cb: () => unknown) => { const t = orig(cb); t.skipTransition(); return t; };
     });
-    await page.goto("/playground"); await ready(page);
-    await page.getByTestId("playground-list").getByRole("link", { name: /Solar system/ }).click();
-    await expect(page).toHaveURL(/\/universe$/);
+    await page.goto("/about"); await ready(page);
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Work" }).click();
+    await expect(page).toHaveURL(/\/projects$/);
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset.vt ?? null)).toBeNull();
   });
 
@@ -160,10 +140,10 @@ test.describe("Phase 2 — page transitions", () => {
         return { finished: never, ready: never, updateCallbackDone: Promise.resolve(), skipTransition() {}, types: new Set() };
       };
     });
-    await page.goto("/playground"); await ready(page);
-    await page.getByTestId("playground-list").getByRole("link", { name: /Solar system/ }).click();
-    await expect(page).toHaveURL(/\/universe$/);
-    expect(await page.evaluate(() => document.documentElement.dataset.vt ?? null)).toBe("reveal"); // still set: no finish signal yet
+    await page.goto("/about"); await ready(page);
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Work" }).click();
+    await expect(page).toHaveURL(/\/projects$/);
+    expect(await page.evaluate(() => document.documentElement.dataset.vt ?? null)).toBe("page"); // still set: no finish signal yet
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset.vt ?? null), { timeout: 7_000, intervals: [250] }).toBeNull();
   });
 

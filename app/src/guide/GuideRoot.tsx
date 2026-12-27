@@ -1,4 +1,3 @@
-import { isImmersive } from "~/lib/immersive";
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useReducer, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useLocation } from "react-router";
@@ -138,8 +137,6 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   // hidden on the CV page, where the paper sheet is the content
   const hidden = ozHiddenOn(loc.pathname);
 
-  const cinematic = isImmersive(loc.pathname);
-
   /* OS never covers text. While the page moves he leaves before text reaches him; when it stops he comes back only to a
      clear place. On small screens he is in More, except on Home. Measured on his layout box, which the slide does not move.
      Why he stepped aside: "text" (something to read is there) or "menu" (a small screen: he is in More). */
@@ -187,16 +184,18 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
     const mo = new MutationObserver(later); mo.observe(document.body, { childList: true, subtree: true }); // content that opens without a scroll
     return () => { on = false; mo.disconnect(); cancelAnimationFrame(raf); clearTimeout(quiet); clearTimeout(late); removeEventListener("scroll", onScroll); removeEventListener("resize", later); };
   }, [hidden, open, closing, point, loc.pathname, home, pos]);
+  /* the old tour's address opens Home with him, and his tour is the first button */
+  useEffect(() => { if (home && loc.hash === "#tour") setOpen(true); }, [home, loc.hash, setOpen]);
   /* one quiet label, on a first visit with a mouse and a wide screen, only where it covers nothing */
   useEffect(() => {
-    if (open || docked || hidden || cinematic || avoid || point || store.get(KEY.seen) || matchMedia(`${SMALL}, (hover: none)`).matches) return;
+    if (open || docked || hidden || avoid || point || store.get(KEY.seen) || matchMedia(`${SMALL}, (hover: none)`).matches) return;
     let t = setTimeout(function show() {
       const b = host.current?.getBoundingClientRect();
       if (document.hidden || document.documentElement.hasAttribute("data-intro") || (b && textIn({ left: b.left - 260, right: b.left, top: b.top, bottom: b.bottom }, host.current))) { t = setTimeout(show, 2000); return; }
       setLabel(true); store.set(KEY.seen, "1");
     }, 5000);
     return () => clearTimeout(t);
-  }, [open, docked, hidden, cinematic, avoid, point]);
+  }, [open, docked, hidden, avoid, point]);
   useEffect(() => { if (!label) return; const t = setTimeout(() => setLabel(false), 9000); return () => clearTimeout(t); }, [label]);
 
   /* while he is open the page behind does not scroll; when he closes, the focus goes back to the ball, or to "More" on a phone */

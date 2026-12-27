@@ -14,7 +14,6 @@ import { projects } from "~/content/projects";
 import { experience, education, tools } from "~/content/experience";
 import { newsletter } from "~/content/newsletter";
 import { ventures, VENTURES_NOTE, MODEL_NOTE } from "~/content/ventures";
-import { worlds, type Cluster } from "~/content/universe";
 import type { Block } from "~/content/types";
 import type { Reply } from "../lang";
 import type { Brain, GuideLink, GuideReply } from "./types";
@@ -46,7 +45,6 @@ export { toSpeech };
 
 const PAGES: { keys: RegExp; to: string; label: string; also?: GuideLink }[] = [
   ...projects.map((p) => ({ keys: new RegExp(`\\b${p.name.toLowerCase().replace(/[^a-z0-9 ]/g, "").split(" ").slice(0, 2).join(" ")}\\b|${p.slug.replace(/-/g, "[ -]?")}`, "i"), to: `/projects/${p.slug}`, label: p.name })),
-  { keys: /\b(project )?worlds?\b|\bbuildings?\b/i, to: "/worlds", label: "the project worlds" },
   { keys: /\b(projects?|work|portfolio)\b|प्रोजेक्ट/i, to: "/projects", label: "Explore my work" },
   { keys: /\bcase stud(y|ies)\b/i, to: "/case-studies", label: "Case studies" },
   { keys: /\b(experience|career|jobs?)\b|अनुभव/i, to: "/experience", label: "Experience" },
@@ -56,16 +54,14 @@ const PAGES: { keys: RegExp; to: string; label: string; also?: GuideLink }[] = [
   { keys: /\brecruiter\b/i, to: "/recruiter", label: "Recruiter Mode" },
   { keys: /\bresearch\b/i, to: "/case-studies", label: "Case studies" },
   { keys: /\b(ai lab|lab)\b/i, to: "/ai-lab", label: "AI Lab" },
-  ...ventures.map((v) => ({ keys: new RegExp(v.name.replace(/ /g, "[ -]?"), "i"), to: `/ventures/${v.slug}`, label: `${v.name} (concept)`, also: { label: `Visit ${v.name} in 3D`, to: `/ventures/${v.slug}/world`, action: true } })),
+  ...ventures.map((v) => ({ keys: new RegExp(v.name.replace(/ /g, "[ -]?"), "i"), to: `/ventures/${v.slug}`, label: `${v.name} (concept)` })),
   { keys: /\b(emerging ventures?|ventures?|concepts? in development)\b/i, to: "/ventures", label: "Emerging Ventures" },
-  { keys: /\b(earth|globe)\b|पृथ्वी|अर्थ/i, to: "/universe?at=earth", label: "the 90 case studies on the 3D Earth" },
-  { keys: /\b(universe|solar system|planets?)\b|सौर/i, to: "/universe", label: "the Gaurav.OS solar system" },
-  { keys: /\bexplore( mode)?\b|\b3d\b|\bcity\b/i, to: "/explore", label: "Explore Mode" },
+  { keys: /\b(explore( mode)?|3d|city|universe|solar system|planets?|(project )?worlds?|buildings?)\b|सौर/i, to: "/playground", label: "the solar system" },
   { keys: /\bskills?\b/i, to: "/skills", label: "Skills library" },
   { keys: /\bproduct thinking\b|\btools?\b/i, to: "/product-thinking", label: "Product Thinking" },
-  { keys: /\b(newsletter|teardown)\b.*\b3d\b|\b3d\b.*\b(newsletter|teardown)\b/i, to: "/writing/the-teardown/3d", label: `${newsletter.name} in 3D` },
-  { keys: /\bnewsletter\b|\bteardown\b/i, to: "/writing/the-teardown", label: newsletter.name, also: { label: "See it in 3D", to: "/writing/the-teardown/3d", action: true } },
+  { keys: /\bnewsletter\b|\bteardown\b/i, to: "/writing/the-teardown", label: newsletter.name },
 ];
+const FINTECH = ["phonepe-smart-spend-coach", "rupee-radar"];
 const NAV_VERB = /\b(open|go to|goto|take me|show me|navigate|le chalo|le chaliye|kholo|khol do|dikhao|dikhaiye)\b|खोलो|दिखाओ|ले चलो/i;
 
 const has = (t: string, re: RegExp) => re.test(t);
@@ -83,16 +79,14 @@ function intent(q: string, r: Reply): GuideReply | null {
     return reply(r, "answer", L("Sure, I'll reply in English.", "Theek hai, ab main Hinglish mein jawab dunga.", "ठीक है, अब मैं हिंदी में जवाब दूँगा।", r));
 
   // Product Universe clusters: "show me Gaurav's healthcare projects", "explore the AI projects"
-  const CL: [RegExp, Cluster][] = [[/\bhealth ?(care|tech)?\b|हेल्थ/i, "Healthcare"], [/\b(ai|artificial intelligence)\b/i, "AI"], [/\b(fintech|finance|money|payments?)\b/i, "Fintech"]];
+  const CL: [RegExp, "Healthcare" | "AI" | "Fintech"][] = [[/\bhealth ?(care|tech)?\b|हेल्थ/i, "Healthcare"], [/\b(ai|artificial intelligence)\b/i, "AI"], [/\b(fintech|finance|money|payments?)\b/i, "Fintech"]];
   const cl = /\b(projects?|work|builds?|products?)\b|प्रोजेक्ट/i.test(q) ? CL.find(([re]) => re.test(q)) : undefined;
   if (cl && !/\b(experience|skills?)\b/i.test(q)) {
-    // the projects' own categories, so no project is left out; fintech has no category of its own, so its worlds stand in
-    const cat = cl[1] === "Fintech" ? null : (cl[1] as string);
-    const items = cat
-      ? projects.filter((p) => (p.categories as readonly string[]).includes(cat)).map((p) => ({ name: p.name, what: "", st: p.status, to: `/projects/${p.slug}` }))
-      : worlds.filter((d) => d.cluster === cl[1]).map((d) => ({ name: d.name, what: `: ${lc(d.category)}`, st: d.status, to: d.worldPath }));
+    // the projects' own categories, so no project is left out; fintech has no category of its own, so the two are named
+        const items = projects.filter((p) => (cl[1] === "Fintech" ? FINTECH.includes(p.slug) : (p.categories as readonly string[]).includes(cl[1])))
+      .map((p) => ({ name: p.name, what: cl[1] === "Fintech" ? `: ${lc(p.subtitle)}` : "", st: p.status, to: `/projects/${p.slug}` }));
     const lines = items.map((d) => `• ${d.name}${d.what} (${status(d.st, r)})`).join("\n");
-    const name = { Healthcare: ["healthcare", "healthcare", "हेल्थकेयर"], AI: ["AI", "AI", "AI"], Fintech: ["fintech", "fintech", "फ़िनटेक"] }[cl[1] as "Healthcare" | "AI" | "Fintech"];
+    const name = { Healthcare: ["healthcare", "healthcare", "हेल्थकेयर"], AI: ["AI", "AI", "AI"], Fintech: ["fintech", "fintech", "फ़िनटेक"] }[cl[1]];
     const built = YES_NO.test(q) && /\b(built|build|made|make|created)\b/i.test(q) && items.length ? `${yes(r)} ` : "";
     return reply(r, "answer", built + L(`His ${name[0]} work, each with its real status:\n${lines}`, `Unka ${name[1]} kaam, asli status ke saath:\n${lines}`, `उनका ${name[2]} काम, हर एक अपने असली स्टेटस के साथ:\n${lines}`, r),
       items.map((d) => ({ label: d.name, to: d.to })).slice(0, 4));
@@ -105,7 +99,7 @@ function intent(q: string, r: Reply): GuideReply | null {
       `${vt.name} is a ${vt.status.toLowerCase()} (${vt.category}): “${vt.vision}” ${vt.solution} ${VENTURES_NOTE} Business-model ideas are ${MODEL_NOTE.toLowerCase()}`,
       `${vt.name} abhi sirf ek idea hai (${vt.category}): “${vt.vision}” Yeh bana nahi hai, aur iske koi users nahi hain.`,
       `${vt.name} एक शुरुआती कॉन्सेप्ट है (${vt.category}): “${vt.vision}” यह अभी बना नहीं है, लॉन्च नहीं हुआ और वैलिडेट नहीं हुआ है।`, r),
-      [{ label: "Read the concept", to: `/ventures/${vt.slug}` }, { label: `Visit ${vt.name} in 3D`, to: `/ventures/${vt.slug}/world`, action: true }]);
+      [{ label: "Read the concept", to: `/ventures/${vt.slug}` }]);
   }
   if (/\b(emerging ventures?|ventures?|startup (ideas?|concepts?)|concepts?|what('?s| is) next|next chapter)\b/i.test(q) && !NAV_VERB.test(q)) {
     const lines = ventures.map((v) => `• ${v.name}: ${v.category} — “${v.vision}”`).join("\n");

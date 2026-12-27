@@ -1,14 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { destinations, destinationBySlug, worlds, ventureWorlds, teardownWorld, UNIVERSE_REDIRECTS, CLUSTERS, EARTH_CREDIT } from "~/content/universe";
+import { destinations, destinationBySlug, worlds, ventureWorlds, teardownWorld, CLUSTERS, EARTH_CREDIT } from "~/content/universe";
 import { studyLayout, angleBetween, categoriesOf, matches, filterFromParams, isFiltered, SPACING, CAT_COLOR, LEVEL_R } from "~/content/studyMap";
 import { corpus } from "~/content/corpus";
 import { projects } from "~/content/projects";
 import { ventures, VENTURES_NOTE } from "~/content/ventures";
 import { answerLocally } from "~/guide/brain/local";
 import { buildKnowledgePack } from "~/guide/knowledge";
-import { staticPaths } from "~/content/routes-manifest";
 import { isImmersive } from "~/lib/immersive";
-import { withQuery } from "~/routes/universe-redirect";
+import { withQuery } from "~/lib/with-query";
 import shots from "~/data/screenshots.json";
 
 const studies = corpus.studies;
@@ -97,20 +96,6 @@ describe("3D worlds", () => {
 });
 
 describe("routes and redirects", () => {
-  const paths = staticPaths();
-  it("prerenders the Earth, the hub, every world and every concept", () => {
-    for (const p of ["/universe", "/worlds", "/writing/the-teardown", "/writing/the-teardown/3d", "/ventures", "/atlas", "/explore/city"]) expect(paths).toContain(p);
-    for (const d of destinations) expect(paths).toContain(d.worldPath);
-    for (const v of ventures) expect(paths).toContain(`/ventures/${v.slug}`);
-  });
-  it("every old /universe/<slug> address is prerendered and points at its new home", () => {
-    expect(Object.keys(UNIVERSE_REDIRECTS).sort()).toEqual([...destinations.map((d) => d.slug), "90-day-case-studies"].sort());
-    for (const [slug, to] of Object.entries(UNIVERSE_REDIRECTS)) { expect(paths).toContain(`/universe/${slug}`); expect(paths.includes(to.split(/[#?]/)[0])).toBe(true); }
-    expect(UNIVERSE_REDIRECTS["careconnect"]).toBe("/worlds/careconnect");
-    expect(UNIVERSE_REDIRECTS["the-teardown"]).toBe("/writing/the-teardown/3d");
-    expect(UNIVERSE_REDIRECTS["repass"]).toBe("/ventures/repass/world");
-    expect(UNIVERSE_REDIRECTS["90-day-case-studies"]).toBe("/universe?at=earth");
-  });
   it("redirects carry the query string and hash", () => {
     expect(withQuery("/worlds/nexus", "?tier=laptop", "#x")).toBe("/worlds/nexus?tier=laptop#x");
     expect(withQuery("/universe", "?study=4", "")).toBe("/universe?study=4");
@@ -147,24 +132,19 @@ describe("Oz and the 3D pages", () => {
     const ai = answerLocally("Show me his AI work", "en").text;
     for (const p of projects.filter((p) => (p.categories as readonly string[]).includes("AI"))) expect(ai).toContain(p.name);
   });
-  it("opens a concept's page and offers its 3D world", () => {
-    const ir = answerLocally("Take me to Interview Radar", "en");
-    expect(ir.navigate).toBe("/ventures/interview-radar");
-    expect(ir.links.map((l) => l.to)).toContain("/ventures/interview-radar/world");
+  it("opens a concept's page", () => {
+    expect(answerLocally("Take me to Interview Radar", "en").navigate).toBe("/ventures/interview-radar");
     expect(answerLocally("Show me Repass", "en").navigate).toBe("/ventures/repass");
-    expect(answerLocally("Take me back to Earth", "en").navigate).toBe("/universe?at=earth");
-    expect(answerLocally("Show me the solar system", "en").navigate).toBe("/universe");
-    expect(answerLocally("Take me to the project worlds", "en").navigate).toBe("/worlds");
   });
   it("describes a concept as not built, and refuses its revenue", () => {
     const r = answerLocally("What is Repass?", "en");
     expect(r.text).toMatch(/not built|concept/i); expect(r.text).not.toMatch(/\b\d+ users\b/);
     expect(answerLocally("How much revenue does Repass make?", "en").kind).toBe("refused");
   });
-  it("the AI endpoint's knowledge pack carries the concepts, their status and the new 3D addresses", () => {
+  it("the AI endpoint's knowledge pack carries the concepts and their status", () => {
     const k = buildKnowledgePack();
     expect(k).toContain("Interview Radar"); expect(k).toContain("never describe them as built");
-    expect(k).toContain("/ventures/repass/world"); expect(k).not.toContain("/universe/repass");
+    expect(k).toContain("/ventures/repass"); expect(k).toContain("/playground");
   });
 });
 

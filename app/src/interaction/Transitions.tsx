@@ -1,4 +1,3 @@
-import { isImmersive } from "~/lib/immersive";
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import "./transitions.css";
@@ -18,7 +17,6 @@ import "./transitions.css";
  * A new click while a transition runs simply starts a new navigation; the
  * browser skips the unfinished transition, so nothing can get stuck.
  * Opening a project from its card: the card's picture grows into the page's header.
- * Entering a full-screen 3D page (the study Earth or a 3D world) uses a circular reveal from the click point.
  * The `data-vt` flag that selects the animation is removed when the browser's
  * own transition finishes (ViewTransition.finished), with a 5 s safety
  * fallback — never on a fixed timer, which a slow device could outlast.
@@ -66,8 +64,7 @@ export function Transitions() {
       const here = location.pathname.replace(BASE, "") || "/";
       if (path === here && url.search === location.search) return; // same page (incl. #hash): let the browser scroll
       e.preventDefault(); // the Link's own handler sees this and stands down; its onClick (analytics) has still run
-      const reveal = isImmersive(path) && !isImmersive(here);
-      html.dataset.vt = reveal ? "reveal" : "page";
+      html.dataset.vt = "page";
       still();
       const shot = /^\/projects\/./.test(path) && a.closest("li")?.querySelector<HTMLElement>("[data-shot]");
       if (shot) { grown = shot; shot.style.viewTransitionName = "shot"; html.dataset.grow = ""; }

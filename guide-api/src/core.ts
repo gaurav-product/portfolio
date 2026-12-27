@@ -99,7 +99,7 @@ const PAGE = /^\/[a-z0-9/#?=&-]*$/i;
 const LABELS: Record<string, string> = {
   "/contact": "Contact", "/cv": "CV", "/projects": "Projects", "/experience": "Experience", "/about": "About", "/recruiter": "Recruiter view",
   "/fit": "Check my fit", "/case-studies": "Case studies", "/research": "Research", "/ai-lab": "AI lab", "/skills": "Skills",
-  "/product-thinking": "Product thinking", "/explore": "Explore", "/writing/the-teardown": "The Teardown",
+  "/product-thinking": "Product thinking", "/playground": "Playground", "/writing/the-teardown": "The Teardown",
 };
 
 /** Split off the LINKS line, keep only internal site paths, detect a refusal. */

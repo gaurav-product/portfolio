@@ -8,7 +8,8 @@ import { profile, highlights } from "~/content/profile";
 import { SOURCES } from "~/content/sources";
 import { kb } from "~/content/kb";
 import { districts } from "~/content/districts";
-import { staticPaths, NAV, TOOLS } from "~/content/routes-manifest";
+import { staticPaths, NAV, STATIC_PAGES, TOOLS } from "~/content/routes-manifest";
+import { MOVED } from "~/content/moved";
 import { legacy } from "~/content/data";
 import { corpus } from "~/content/corpus";
 
@@ -86,9 +87,9 @@ describe("referential integrity", () => {
     expect(corpus.studies.filter((s) => !s.summary).length).toBe(corpus.counts.empty);
     expect(new Set(corpus.studies.map((s) => s.day)).size).toBe(90);
   });
-  it("prerenders one route per project, role, skill, tool, study, note, venture, world and old universe address", () => {
-    // 30 static pages (/demos added) (STATIC_PAGES, /proof, Playground and the Teardown 3D workshop included; /research, /now and the old ShopLedger address are counted as moved pages)
-    expect(paths.size).toBe(30 + ventures.length + worlds.length + ventureWorlds.length + Object.keys(UNIVERSE_REDIRECTS).length + projects.length + experience.length + Object.keys(OLD_ROLE_REDIRECTS).length + capabilities.length + TOOLS.length + corpus.studies.length + legacy.lab_notes.length + districts.length);
+  it("prerenders one route per page, project, role, skill, tool, study, note, venture and moved address", () => {
+    expect(paths.size).toBe(STATIC_PAGES.length + Object.keys(MOVED).length + ventures.length + projects.length + experience.length + Object.keys(OLD_ROLE_REDIRECTS).length + capabilities.length + TOOLS.length + corpus.studies.length + legacy.lab_notes.length);
+    expect(STATIC_PAGES.length).toBe(21);
   });
 });
 
@@ -173,7 +174,6 @@ describe("asset manifest", () => {
 import cinematicManifest from "../../src/data/generated/cinematic.json";
 import screenshotList from "../../src/data/screenshots.json";
 import { ventures } from "~/content/ventures";
-import { worlds, ventureWorlds, UNIVERSE_REDIRECTS } from "~/content/universe";
 describe("cinematic images", () => {
   const pub = path.resolve(__dirname, "../../public");
   it("every generated size exists on disk and is labelled as an illustration", () => {

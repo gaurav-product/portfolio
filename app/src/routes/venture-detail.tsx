@@ -19,8 +19,7 @@ export default function VentureDetail() {
       <nav aria-label="Breadcrumb" className="mb-6 text-small text-dim"><Link to="/ventures" className="hover:text-ink">Emerging Ventures</Link> / {v.name}</nav>
       <VentureBody v={v} headingLevel={1} />
       <div className="mt-10 flex flex-wrap gap-3">
-        <ButtonLink to={`/ventures/${v.slug}/world`} variant="primary" icon="explore">Visit in 3D</ButtonLink>
-        <ButtonLink to="/contact" icon="mail">Talk to Gaurav about it</ButtonLink>
+        <ButtonLink to="/contact" variant="primary" icon="mail">Talk to Gaurav about it</ButtonLink>
       </div>
     </Container>
   );

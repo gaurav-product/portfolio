@@ -2,9 +2,8 @@ import { Link, useParams } from "react-router";
 import { worldBySlug } from "~/content/universe";
 import { seo } from "~/lib/meta";
 import { WorldPage } from "~/universe/WorldPage";
-import type { Route } from "./+types/world";
 
-export const meta = ({ params }: Route.MetaArgs) => {
+export const meta = ({ params }: { params: { slug: string } }) => {
   const d = worldBySlug(params.slug);
   return d ? seo(`${d.name} · 3D project world`, `${d.name} (${d.statusLabel}). ${d.oneLine}`, `/worlds/${d.slug}`, `/og/${d.slug}.png`) : seo("Project world not found", "No project world at this address.", "/worlds");
 };

@@ -16,11 +16,11 @@ const blockText = (b: Block): string =>
 
 const PAGES: Doc[] = [
   ["/", "Home", "Gaurav.OS overview"], ["/about", "About", "background education certifications writing now currently working on"],
-  ["/recruiter", "Recruiter Mode", "30-second overview CV skills experience"], ["/explore", "Explore Mode", "3D districts city map"], ["/universe", "Solar system in 3D", "3D solar system planets projects earth globe product universe research 90 case studies map"], ["/worlds", "Project worlds", "3D buildings project worlds universe screenshots"], ["/writing/the-teardown", "The Teardown", "newsletter writing latest edition subscribe linkedin"], ["/writing/the-teardown/3d", "The Teardown in 3D", "newsletter writing workshop 3D"], ["/ventures", "Emerging Ventures", "concepts interview radar repass startup ideas"],
+  ["/recruiter", "Recruiter Mode", "30-second overview CV skills experience"],
   ["/case-studies", "Case studies", "case studies research library 90 daily studies evidence"], ["/product-thinking", "Product Thinking", "operating loop principles challenge tools"],
   ["/skills", "Skills library", "product management capabilities evidence"], ["/atlas", "Product Atlas", "90 studies constellation evolution filters"],
   ["/ai-lab", "AI Lab", "AI safety evaluation guardrails experiments"], ["/ask", "Ask Gaurav", "questions grounded answers"],
-  ["/contact", "Contact", "email linkedin github cv"], ["/playground", "Playground", "3D solar system city worlds districts tour fun"], ["/cv", "CV", "curriculum vitae resume download"], ["/proof", "Proof", "every claim evidence label public on request my word not proven"],
+  ["/contact", "Contact", "email linkedin github cv"], ["/playground", "Playground: the solar system", "solar system in 3D planets earth globe projects worlds explore city districts tour universe fun"], ["/cv", "CV", "curriculum vitae resume download"], ["/proof", "Proof", "every claim evidence label public on request my word not proven"],
 ].map(([to, title, text]) => ({ id: "page:" + to, type: "Page" as const, title, text, tags: [], to }));
 
 export function buildIndex(): Doc[] {

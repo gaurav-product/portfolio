@@ -173,29 +173,6 @@ test("J8b OS follows up on the last topic and answers in Hinglish", async ({ pag
   await expect(log).toContainText("turant join");
 });
 
-test("J9 explore → select district → open content → reset camera", async ({ page }) => {
-  const errs = noErrors(page);
-  await page.goto("/explore");
-  const district = page.getByRole("navigation", { name: "Districts" }).getByRole("button", { name: /AI & Safety Lab/ });
-  await district.click();
-  await expect(page).toHaveURL(/d=ai-safety-lab/);
-  const panel = page.getByTestId("district-panel");
-  await expect(panel).toContainText("GharGyaan");
-  if (!isMobile(page)) {
-    await expect(page.getByTestId("scene").locator("canvas")).toBeVisible();
-    await page.getByRole("button", { name: "Reset camera" }).click();
-    await expect(page).not.toHaveURL(/d=/);
-    await district.click();
-  }
-  await expect(panel).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(panel).toHaveCount(0);
-  await district.click();
-  await panel.getByRole("link", { name: /GharGyaan/ }).click();
-  await expect(page).toHaveURL(/\/projects\/ghargyaan$/);
-  expect(errs.filter((e) => !/WebGL|GPU|context/i.test(e))).toEqual([]);
-});
-
 test("J10 menu → project → back → contact", async ({ page }) => {
   await page.goto("/");
   await openNav(page, "Work");
@@ -242,16 +219,14 @@ test("merged pages: /research and /now move on, keeping filters; every study kee
   expect(nav.join("|")).not.toMatch(/\bNow\b/);
 });
 
-test("footer: one Playground link holds the 3D pages; Lab Notes drafts are out of the menus", async ({ page }) => {
+test("footer: one Playground link opens the solar system; Lab Notes drafts are out of the menus", async ({ page }) => {
   await page.goto("/");
   const footer = page.getByRole("navigation", { name: "Footer" });
   await expect(footer.getByRole("link", { name: "Playground" })).toBeVisible();
   await expect(footer.getByRole("link", { name: /Lab Notes|Explore in 3D/ })).toHaveCount(0);
   await footer.getByRole("link", { name: "Playground" }).click();
   await expect(page).toHaveURL(/\/playground$/);
-  const list = page.getByTestId("playground-list");
-  for (const href of ["/universe", "/worlds", "/explore", "/tour"]) await expect(list.locator(`a[href$="${href}"]`)).toHaveCount(1);
-  await expect(page.locator('a[href*="/districts/"]')).toHaveCount(6);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Every project is a world.");
   await page.goto("/lab-notes");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.getByText("Draft", { exact: false }).first()).toBeVisible();
