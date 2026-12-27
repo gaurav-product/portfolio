@@ -16,7 +16,9 @@ export function splitReply(r: GuideReply): { short: string; more: string } {
   if (r.compare) return { short: r.text.split("\n")[0], more: "" };
   if (r.kind !== "answer" || !r.card) return { short: r.text, more: "" };
   const [first, ...rest] = r.text.split("\n");
-  return { short: first, more: rest.join("\n").trim() };
+  // the card under it says the status: once is enough
+  const at = first.search(/ (Status|स्थिति): /);
+  return at < 0 ? { short: first, more: rest.join("\n").trim() } : { short: first.slice(0, at), more: [first.slice(at + 1), ...rest].join("\n").trim() };
 }
 
 const CHIP = "os-chip inline-flex items-center gap-1.5";
@@ -38,7 +40,7 @@ export function ProjectCardView({ card }: { card: ProjectCard }) {
       {f
         ? <img src={asset(f.small)} alt={f.alt} width={800} height={500} decoding="async" className="os-card-shot block w-full object-cover object-top" />
         : <p className="border-b border-line-soft px-4 py-2 text-small text-muted">No public screenshot</p>}
-      <div className="p-4">
+      <div className="os-card-words p-4">
         <p className="text-card text-ink">{card.name}</p>
         <p className="mt-0.5 text-small text-muted">{card.status.replace(/^./, (c) => c.toUpperCase())}</p>
         <div className="mt-3 flex flex-wrap gap-2">

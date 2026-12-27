@@ -697,13 +697,15 @@ function projectFacts(it: Item, q: Q | null, r: Reply, depth: Depth = "overview"
       : L(`That's what the site records for ${it.name}.`, `${it.name} ke baare mein site par itna hi record hai.`, `${it.name} के बारे में साइट पर इतना ही दर्ज है।`, r));
   }
   // overview
-  const head = `${it.name} (${it.period}${it.kind ? `, ${it.kind}` : ""}): ${st}.`;
+  // what it is, then where it stands; the full line and the details come after
+  const what = it.oneLine.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? it.oneLine;
+  const head = `${it.name}: “${what}” ${L("Status", "Status", "स्थिति", r)}: ${st} (${it.period}${it.kind ? `, ${it.kind}` : ""}).`;
   if (it.brief) {
     const lines = [
       it.brief.problem ? `${L("Problem", "Problem", "समस्या", r)}: ${it.brief.problem}` : "",
       it.brief.did ? `${part}: ${it.brief.did}` : "",
       it.brief.decision ? `${L("Key decision, in his words", "Ahem faisla, unke shabdon mein", "अहम फ़ैसला, उनके शब्दों में", r)}: “${it.brief.decision}”` : "",
-      it.brief.result ? `${L("Result", "Result", "नतीजा", r)}: ${it.brief.result}` : `“${it.oneLine}”`,
+      it.brief.result ? `${L("Result", "Result", "नतीजा", r)}: ${it.brief.result}` : it.oneLine === what ? "" : `“${it.oneLine}”`,
       ...(it.brief.result ? [] : it.highlights.slice(0, 2).map((h) => `• ${h}`)),
     ];
     return done(`${head}\n${lines.filter(Boolean).join("\n")}${english}`);
@@ -711,7 +713,7 @@ function projectFacts(it: Item, q: Q | null, r: Reply, depth: Depth = "overview"
   const hl = it.highlights.slice(0, 2).map((h) => `• ${h}`);
   // The capstone line always shows, so nobody reads it as work for PhonePe.
   const notes = it.highlights.filter((h) => /didn't work at/i.test(h) && !it.highlights.slice(0, 2).includes(h)).map((h) => `• ${h}`);
-  return done([head, `“${it.oneLine}”`, it.role ? `${part}: ${it.role}.` : "", ...hl, ...notes, it.linkNote ?? ""].filter(Boolean).join("\n") + english);
+  return done([head, it.oneLine === what ? "" : `“${it.oneLine}”`, it.role ? `${part}: ${it.role}.` : "", ...hl, ...notes, it.linkNote ?? ""].filter(Boolean).join("\n") + english);
 }
 
 /** The same facts for any project, so two can stand side by side. What the site does not hold is said, not left out. */

@@ -270,12 +270,12 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
                 </span>
               </span>
             )}
-            <span className="mt-3 flex flex-wrap items-center gap-3 text-small text-muted">
+            {!t.reply?.tool && <span className="mt-3 flex flex-wrap items-center gap-3 text-small text-muted">
               {tts.supported && (speakingId === t.id
                 ? <button type="button" onClick={stopSpeech} className="inline-flex min-h-8 items-center gap-1.5 text-ink underline-offset-4 hover:underline"><Icon name="mute" size={15} />Stop</button>
                 : <button type="button" onClick={() => t.reply && speak(t.id, t.reply)} aria-label="Replay this answer aloud" className="inline-flex min-h-8 items-center gap-1.5 text-ink underline-offset-4 hover:underline"><Icon name="sound" size={15} />Replay</button>)}
-              <span data-testid="oz-tag">{t.reply?.source === "remote" ? "AI answer" : t.reply?.fellBack ? "Checked answer (the AI didn't answer)" : "Checked answer"}</span>
-            </span>
+              <span data-testid="oz-tag">{t.reply?.source === "remote" ? "AI answer" : t.reply?.job ? "Matched by fixed rules" : t.reply?.fellBack ? "Checked answer (the AI didn't answer)" : "Checked answer"}</span>
+            </span>}
           </div>)}
       {error && <p role="alert" className="mt-4 rounded-2xl bg-raise px-4 py-3 text-small text-ink">{error}</p>}
     </div>

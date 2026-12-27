@@ -120,7 +120,7 @@ export function HomeFold() {
       stop(); stop = () => {};
       if (still.matches) { reset(); return; }
       const step = (y: number, win: number) => { if (y < start0 + run + win) draw(clamp01((y - start0) / run)); };
-      const again = () => { size(); step(scrollY, innerHeight); };
+      const again = () => { if (!sheet.offsetWidth) return; /* the visitor has just left Home */ size(); step(scrollY, innerHeight); };
       size();
       const ro = new ResizeObserver(again); ro.observe(scene); ro.observe(top);
       document.fonts?.ready.then(() => { if (!still.matches) again(); });

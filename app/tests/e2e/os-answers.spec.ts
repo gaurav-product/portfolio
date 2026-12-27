@@ -30,8 +30,9 @@ test("a yes/no question is answered first, then its proof card", async ({ page }
   await expect(card.getByRole("link", { name: /Open the proof/ })).toHaveAttribute("href", /github\.com\/gaurav-product\/sehatbench/);
 });
 
-test("the CareConnect card shows both buttons without scrolling, on a small laptop and on a phone", async ({ page }) => {
-  if ((page.viewportSize()?.width ?? 0) > 820) await page.setViewportSize({ width: 1280, height: 720 });
+for (const short of [false, true]) test(`the CareConnect card shows both buttons without scrolling, on a small laptop and on a ${short ? "short " : ""}phone`, async ({ page }) => {
+  const wide = (page.viewportSize()?.width ?? 0) > 820;
+  if (wide || short) await page.setViewportSize(wide ? { width: 1280, height: 720 } : { width: 390, height: 664 });
   await open(page, "/about");
   await ask(page, "What is CareConnect?");
   await expect(page.getByTestId("oz-next")).toBeVisible();
@@ -42,6 +43,17 @@ test("the CareConnect card shows both buttons without scrolling, on a small lapt
     expect(b.y, String(name)).toBeGreaterThanOrEqual(log.y);
     expect(b.y + b.height, String(name)).toBeLessThanOrEqual(log.y + log.height - 16);
   }
+});
+
+test("OS opens a proof page from Home without an error in the browser", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await open(page, "/?nointro");
+  await ask(page, "Has he tested AI in a real product?");
+  await page.getByRole("button", { name: "Show me on the page" }).click();
+  await expect(page).toHaveURL(/\/ai-lab\/?$/);
+  await expect(page.locator(".os-green").first()).toBeVisible({ timeout: 8000 });
+  expect(errors).toEqual([]);
 });
 
 test("shows the proof on the page: opens it, draws the line under the sentence and stands beside it, never on words", async ({ page }) => {

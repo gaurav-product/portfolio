@@ -132,3 +132,11 @@ describe("matching a job", () => {
     for (const l of checkFit("- Write PRDs\n- Test LLM features before launch\n- Build dashboards for the team").flatMap((x) => x.links)) expect(["public", "request", "word", "unproven"]).toContain(l.proof);
   });
 });
+
+describe("\"What is …?\" says what it is before where it stands", () => {
+  it.each([
+    ["What is CareConnect?", /^CareConnect: “A shared care record for the first 30 days after hospital\.” Status: MVP, no users yet/],
+    ["What is SehatBench?", /^SehatBench: “An open safety test for wellness AI/],
+    ["What is Aaroh?", /^Aaroh: “A wellness guide that explains why, and never diagnoses\.” Status: /],
+  ])("%s", (q, first) => expect(opening(q)).toMatch(first));
+});
