@@ -175,6 +175,9 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
       later(); setLabel(false);
       // on a phone he leaves the moment the page moves, before the new place is drawn: there is no room for a slow exit
       if (small.matches) { if (!gone.current && !drag.current) flushSync(() => setAside("text")); return; }
+      // over the solar system there is only sky in his corner: look once, when the scroll stops
+      const sky = document.querySelector("[data-oz-free]");
+      if (sky && sky.getBoundingClientRect().bottom > innerHeight + 90) return;
       if (!raf && performance.now() - looked > 90) raf = requestAnimationFrame(() => { raf = 0; looked = performance.now(); if (!drag.current && covers(90)) setAside((w) => w || "text"); });
     };
     settle();

@@ -6,7 +6,9 @@ import { PROOF } from "~/content/proof";
 import { DEMOS } from "~/content/demos";
 import { sentenceLabel } from "~/lib/label";
 import { PLANETS, TOPIC, EARTH_STOP } from "~/system/planets";
-import { clearance } from "~/system/camera";
+import { PerspectiveCamera, Vector3 } from "three";
+import { clearance, makeRoute, newPose, poseAt } from "~/system/camera";
+import { placeOf } from "~/system/math";
 import { makeLights } from "~/system/lights";
 import { studyLights } from "~/content/study-lights";
 import { EMERGENCY_RULES } from "~/content/emergency-rules";
@@ -74,4 +76,22 @@ describe("the camera", () => {
     it(`never flies through a planet on ${name}`, () => {
       for (const c of clearance(aspect, fov)) expect(c.near, `between stop ${c.stop} and ${c.stop + 1}, near ${c.body}`).toBeGreaterThan(1.15);
     });
+  it("no moon and no rock passes behind the words, wherever it is on its path", () => {
+    for (const [w, h] of [[1024, 768], [1280, 800], [1440, 900], [1920, 1080], [844, 390]]) {
+      const camera = new PerspectiveCamera(30, w / h, 0.1, 900), route = makeRoute(w / h, 30), pose = newPose();
+      // the words' right edge, as solar.css sets it
+      const words = Math.max(24, w / 2 - 600) + (h <= 520 ? 0.4 * w : Math.min(410, 0.33 * w));
+      PLANETS.forEach((p, i) => {
+        const paths = [...(p.moons ?? []).map((m) => [m.far * p.size, m.size]), ...(p.rocks ? [[p.size * 1.88, 0.1]] : [])];
+        if (!paths.length) return;
+        poseAt(route, i + 1, pose);
+        camera.position.copy(pose.from); camera.lookAt(pose.to); camera.updateMatrixWorld();
+        const at = placeOf(p), side = new Vector3(1, 0, 0).applyQuaternion(camera.quaternion).negate();
+        for (const [far, size] of paths) for (let a = 0; a < 6.3; a += 0.05) {
+          const here = new Vector3(Math.cos(a) * far, 0, Math.sin(a) * far).add(at).addScaledVector(side, size).project(camera);
+          expect((0.5 + here.x / 2 + pose.x) * w, `${p.id} at ${w} × ${h}`).toBeGreaterThan(words);
+        }
+      });
+    }
+  });
 });

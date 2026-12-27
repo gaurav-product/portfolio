@@ -58,6 +58,14 @@ test.describe("the words come first", () => {
     await page.locator("#careconnect").evaluate((e) => e.scrollIntoView({ block: "start", behavior: "instant" }));
     await expect(page.getByRole("heading", { name: "CareConnect" })).toBeInViewport();
   });
+  test("3D drawn by the processor instead of a graphics card: the still pictures stay, and the page never freezes", async ({ playwright }, info) => {
+    const slow = await playwright.chromium.launch({ ...info.project.use.launchOptions, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+    const page = await slow.newPage({ baseURL: info.project.use.baseURL });
+    await page.goto("/playground");
+    await expect(page.locator(".space[data-flat]")).toBeAttached();
+    await expect(page.locator(".space[data-live]")).toHaveCount(0);
+    await slow.close();
+  });
   test("Home and AI load nothing of it", async ({ page }) => {
     const got: string[] = []; page.on("request", (r) => got.push(r.url()));
     for (const p of ["/", "/ai-lab"]) { await page.goto(p, { waitUntil: "networkidle" }); await page.mouse.wheel(0, 4000); await page.waitForTimeout(500); }

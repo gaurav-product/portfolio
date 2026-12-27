@@ -6,7 +6,8 @@ import { makeRoute, newPose, poseAt } from "./camera";
 import { makeDust } from "./dust";
 import { addHands } from "./hands";
 import { clamp } from "./math";
-import { EARTH, EARTH_STOP, PLANETS, type Light } from "./planets";
+import { EARTH, EARTH_STOP, PLANETS, SUN_SIZE, type Light } from "./planets";
+import { drawnBySoftware, makePace } from "./pace";
 import { makeSky, makeSun } from "./sky";
 import { Textures } from "./textures";
 
@@ -28,11 +29,14 @@ export const PHONE = 820;
 export const fovOf = (aspect: number) => (aspect < 1 ? 36 : 30);
 /** Nobody has touched it for this long: stop drawing. */
 const REST = 40_000;
-/** Slower than this for a while: draw fewer pixels. The planets stay as they are. */
-const SLOW = 1000 / 45, SHARP_MIN = 0.75;
+/** The fewest pixels a slow device draws: three quarters as sharp. The planets stay as they are. */
+const SHARP_MIN = 0.75;
 
 export function createSpace(canvas: HTMLCanvasElement, o: SpaceOptions) {
   const gl = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !o.force });
+  const info = gl.getContext().getExtension("WEBGL_debug_renderer_info");
+  const drawer = String(gl.getContext().getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.getContext().RENDERER));
+  if (!o.force && drawnBySoftware(drawer)) { gl.dispose(); gl.forceContextLoss(); throw new Error("no graphics card"); }
   gl.outputColorSpace = LinearSRGBColorSpace; gl.setClearColor("#000000");
   const scene = new Scene(), cam = new PerspectiveCamera(30, 1, 0.05, 2000);
   const phone = () => canvas.clientWidth < PHONE || canvas.clientHeight < 520;
@@ -44,7 +48,8 @@ export function createSpace(canvas: HTMLCanvasElement, o: SpaceOptions) {
   let width = 1, height = 1, route = makeRoute(1.6, 30);
   let want = 0, now = 0, turnTo = 0, turn = 0, hot = -1, clock = 0;
   const lean = { x: 0, y: 0, toX: 0, toY: 0 }, pose = newPose(), v = new Vector3(), n = new Vector3(), eye = new Vector3();
-  let raf = 0, last = 0, seen = true, touched = 0, sharp = 1, slow = 0, dead = false;
+  let raf = 0, last = 0, seen = true, touched = 0, rested = true, dead = false;
+  const pace = makePace(1, SHARP_MIN);
 
   /** This planet, then the next one, then the one before. */
   function fetchAround(t: number) { const i = Math.round(t) - 1; [i, i + 1, i - 1].forEach((k) => textures.planet(k)); }
@@ -78,17 +83,16 @@ export function createSpace(canvas: HTMLCanvasElement, o: SpaceOptions) {
     milky.position.copy(cam.position); stars.position.copy(cam.position);
     gl.render(scene, cam);
     o.onFrame(now);
-    keepUp(gap);
+    if (!o.still && !rested) keepUp(gap); // with less motion nothing moves, so nothing can be slow
+    rested = false;
     const resting = ms - touched > REST;
-    if (seen && !document.hidden && ((!o.still && !resting) || now !== want || Math.abs(turnTo - turn) > 0.001)) wake();
+    if (seen && !document.hidden && ((!o.still && !resting) || now !== want || Math.abs(turnTo - turn) > 0.001)) wake(); else rested = true;
   }
-  /** Too slow for half a second or so: a little less sharp. Gaps after a rest don't count. */
+  /** Too slow for a while: a little less sharp. Still far too slow: the still pictures come back. */
   function keepUp(gap: number) {
-    if (o.still) return; // nothing moves, so nothing can be slow
-    slow = gap > 250 ? slow : clamp(slow + (gap > SLOW ? 1 : -1), 0, 24);
-    if (slow < 24 || sharp <= SHARP_MIN) return;
-    slow = 0; sharp = Math.max(SHARP_MIN, sharp * 0.8);
-    size();
+    const then = pace.frame(gap);
+    if (then === "softer") size();
+    if (then === "stop" && !o.force) { dead = true; o.onLost(); }
   }
   const wake = () => { if (!raf && !dead) raf = requestAnimationFrame(draw); };
   const alive = () => { touched = performance.now(); wake(); };
@@ -97,7 +101,7 @@ export function createSpace(canvas: HTMLCanvasElement, o: SpaceOptions) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     width = w; height = h;
-    const ratio = Math.min(devicePixelRatio, phone() ? 1.75 : 2, 2600 / w) * sharp;
+    const ratio = Math.min(devicePixelRatio, phone() ? 1.75 : 2, 2600 / w) * pace.sharp;
     gl.setPixelRatio(ratio); gl.setSize(w, h, false);
     cam.fov = fovOf(w / h); cam.aspect = w / h; cam.updateProjectionMatrix();
     for (const p of [stars, ...clouds]) p.material.uniforms.px.value = ratio;
@@ -131,7 +135,7 @@ export function createSpace(canvas: HTMLCanvasElement, o: SpaceOptions) {
   const letGo = addHands(canvas, { find, point, hot: () => hot, open: o.onOpen, touched: alive, turn: (dx) => { turnTo += dx; }, look: (x, y) => { lean.toX = o.still ? 0 : x; lean.toY = o.still ? 0 : y; } });
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) alive(); });
   const ro = new ResizeObserver(size);
-  const shown = () => { if (!document.hidden) alive(); };
+  const shown = () => { rested = true; if (!document.hidden) alive(); };
   const lost = (e: Event) => { e.preventDefault(); dead = true; o.onLost(); };
   io.observe(canvas); ro.observe(canvas);
   document.addEventListener("visibilitychange", shown);
@@ -150,15 +154,20 @@ export function createSpace(canvas: HTMLCanvasElement, o: SpaceOptions) {
       fetchAround(want); alive();
     },
     /** Where a planet's name goes, in canvas pixels. */
-    spot(i: number) {
+    spot(i: number, half = 0) {
       const p = PLANETS[i];
       v.copy(bodies[i].at); v.y -= p.size * (p.ring ? 1.5 : 1.25);
       v.project(cam);
-      return { x: ((v.x + 1) / 2) * width, y: ((1 - v.y) / 2) * height };
+      const x = ((v.x + 1) / 2) * width, y = ((1 - v.y) / 2) * height;
+      // on a short screen a name can land on the sun: it then stands beside it
+      v.set(0, 0, 0).project(cam);
+      const sunX = ((v.x + 1) / 2) * width, sunY = ((1 - v.y) / 2) * height, sun = (SUN_SIZE / cam.position.length() / Math.tan((cam.fov * Math.PI) / 360)) * (height / 2);
+      const beside = y > sunY - sun - 24 && y < sunY + sun && x > sunX - 4 && x < sunX + sun + half;
+      return { x: beside ? sunX + sun + half : x, y };
     },
     /** For the tests: what the scene holds, and what it is doing. */
     look: () => ({ planets: bodies.length, lights: lights.geometry.attributes.position.count, rocks: bodies.reduce((k, b) => k + (b.rocks?.mesh.count ?? 0), 0),
-      moons: bodies.map((b) => b.moons.length), now, turn, drawing: raf !== 0, sharp, memory: { ...gl.info.memory } }),
+      moons: bodies.map((b) => b.moons.length), now, turn, drawing: raf !== 0, sharp: pace.sharp, memory: { ...gl.info.memory } }),
     /** Where a study's light is, in canvas pixels, and whether it faces the visitor. */
     light(i: number) {
       lights.updateWorldMatrix(true, false);

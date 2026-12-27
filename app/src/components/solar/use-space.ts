@@ -25,6 +25,7 @@ export function useSpace(root: RefObject<HTMLDivElement | null>) {
     const dots = [...el.querySelectorAll<HTMLElement>("[data-dots] a")], tags = [...names.children] as HTMLElement[];
     const still = reducedMotion();
     let space: Space | null = null, gone = false, middles: number[] = [], half: number[] = [], wide = 0, bottom = 0, current = -1, raf = 0, fade = 0;
+    const shown: string[] = [];
 
     const measure = () => {
       const top = scrollY;
@@ -54,7 +55,9 @@ export function useSpace(root: RefObject<HTMLDivElement | null>) {
       }
       words.forEach((w, i) => {
         const o = live ? Math.max(0, 1 - Math.max(0, Math.abs(t - i) - 0.12) * 3.4) : 1;
-        w.style.opacity = o === 1 ? "" : o.toFixed(3); w.toggleAttribute("data-off", o < 0.3);
+        const next = o === 1 ? "" : o.toFixed(2);
+        if (next === shown[i]) return; // most words are far away: leave them alone
+        shown[i] = next; w.style.opacity = next; w.toggleAttribute("data-off", o < 0.3);
       });
       // the menu's soft fade is for text that passes under it; over space there is none
       el.toggleAttribute("data-past-top", bottom - scrollY < 120);
@@ -86,8 +89,8 @@ export function useSpace(root: RefObject<HTMLDivElement | null>) {
           onOpen: (i) => navigate(`/research/${studyLights[i].day}`),
           onFrame: (now) => {
             const o = Math.max(0, 1 - Math.min(now, LAST - now) * 4);
-            names.style.opacity = o.toFixed(3); names.toggleAttribute("data-off", o < 0.3);
-            if (o && space) tags.forEach((tag, i) => { const s = space!.spot(i), x = Math.min(Math.max(s.x, half[i]), wide - half[i] - 22); tag.style.transform = `translate(${x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, 0)`; });
+            if (o || names.style.opacity !== "0") { names.style.opacity = o ? o.toFixed(2) : "0"; names.toggleAttribute("data-off", o < 0.3); }
+            if (o && space) tags.forEach((tag, i) => { const s = space!.spot(i, half[i]), x = Math.min(Math.max(s.x, half[i]), wide - half[i] - 22); tag.style.transform = `translate(${x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, 0)`; });
           },
         });
         (window as Window & { __space?: Space }).__space = space;

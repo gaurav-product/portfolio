@@ -9,18 +9,19 @@ export const newPose = (): Pose => ({ from: new Vector3(), to: new Vector3(), x:
 
 const reach = (p: Planet) => p.size * (p.ring?.outer ?? 1);
 /** How much room a planet needs around it: more for a ring, moons or rocks. */
-const room = (p: Planet) => (p.ring ? (p.ring.outer > 2.2 ? 1.75 : 1.45) : p.moons ? 1.66 : p.rocks ? 1.4 : 1.12);
+const room = (p: Planet) => (p.ring ? (p.ring.outer > 2.2 ? 1.75 : 1.45) : p.moons ? 1.66 : p.rocks ? 1.5 : 1.12);
 const rise = (p: Planet) => (p.ring ? (p.ring.outer > 2.2 ? 0.3 : 0.44) : 0.13);
 const swing = (v: Vector3, a: number) => v.applyAxisAngle(UP, a);
 
-/** The eleven stops. On a wide screen the planet is on the right; on a tall one it is above the words. The sun always
+/** The eleven stops. On a squarer wide screen the camera stands further back, so nothing reaches the words.
+ *  On a wide screen the planet is on the right; on a tall one it is above the words. The sun always
  *  lights the side that faces the words. */
 export function makeRoute(aspect: number, fov: number): Stop[] {
   const tall = aspect < 1, half = Math.tan((fov * Math.PI) / 360);
   const start: Stop = { from: tall ? new Vector3(-52, 66, 168) : new Vector3(-4, 22, 96), to: new Vector3(0, tall ? -4 : -1, 0), x: tall ? 0 : 0.17, y: tall ? 0.1 : 0 };
   const planets = PLANETS.map((p): Stop => {
     const to = placeOf(p), way = swing(to.clone().normalize().negate(), tall ? 0.8 : 1.02).add(new Vector3(0, rise(p), 0)).normalize();
-    return { from: to.clone().addScaledVector(way, (p.size * room(p)) / (tall ? half * aspect * 0.92 : half * 0.8)), to, x: tall ? 0 : 0.21, y: tall ? 0.21 : 0 };
+    return { from: to.clone().addScaledVector(way, (p.size * room(p)) / (tall ? half * aspect * 0.92 : half * 0.8 * Math.min(1, (aspect / 1.6) ** 1.5))), to, x: tall ? 0 : 0.21, y: tall ? 0.21 : 0 };
   });
   const ideas: Stop = {
     from: DUST.clone().add(swing(DUST.clone().normalize(), 0.5).multiplyScalar(tall ? 18 : 10)).add(new Vector3(0, tall ? 6.5 : 4.2, 0)),

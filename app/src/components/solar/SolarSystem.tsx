@@ -13,7 +13,7 @@ export function SolarSystem() {
     e.preventDefault(); goToStop(id); history.replaceState(history.state, "", `#${id}`);
   };
   return (
-    <div ref={root} className="space" data-testid="space">
+    <div ref={root} className="space" data-testid="space" data-oz-free="">
       <div className="space-words">
         {STOPS.map((s, i) => (
           <section key={s.id} aria-labelledby={`${s.id}-title`}>
