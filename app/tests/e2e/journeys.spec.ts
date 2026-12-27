@@ -141,7 +141,7 @@ test("J7 research → filter → article → back to library", async ({ page }) 
   await expect(page).toHaveURL(/\/case-studies$/);
 });
 
-test("J8 Ask Gaurav → Oz gives a checked answer, refuses an unsupported ask, asks for a question", async ({ page }) => {
+test("J8 Ask Gaurav → OS gives a checked answer, refuses an unsupported ask, asks for a question", async ({ page }) => {
   await page.goto("/ask");
   const log = page.getByTestId("oz-log");
   const input = page.locator("#oz-input");
@@ -152,12 +152,12 @@ test("J8 Ask Gaurav → Oz gives a checked answer, refuses an unsupported ask, a
   await input.fill("What is Aaroh's revenue?");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(log).toContainText("I don't have checked information on that");
-  await expect(page.getByTestId("oz-ask").locator("svg.oz")).toHaveAttribute("data-expr", "sorry");
+  await expect(page.getByTestId("oz-ask").locator(".os")).toHaveAttribute("data-look", "sorry");
   await input.press("Enter");
   await expect(page.getByRole("alert")).toHaveText("Type or say a question first.");
 });
 
-test("J8b Oz follows up on the last topic and answers in Hinglish", async ({ page }) => {
+test("J8b OS follows up on the last topic and answers in Hinglish", async ({ page }) => {
   await page.goto("/ask");
   const log = page.getByTestId("oz-log");
   const input = page.locator("#oz-input");

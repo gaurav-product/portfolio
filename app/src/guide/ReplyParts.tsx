@@ -1,4 +1,4 @@
-/** The parts of one Oz reply: the project card, the evidence, and the link buttons. */
+/** The parts of one reply: the project card, the evidence, and the link buttons. */
 import { Link } from "react-router";
 import { FRAMES } from "~/content/frames";
 import { asset } from "~/lib/meta";
@@ -18,10 +18,10 @@ export function splitReply(r: GuideReply): { short: string; more: string } {
   return { short: first, more: rest.join("\n").trim() };
 }
 
-const CHIP = "inline-flex min-h-8 items-center gap-1 rounded-lg border px-3 text-small";
+const CHIP = "os-chip inline-flex items-center gap-1.5";
 
 export function LinkChip({ link, primary, children }: { link: GuideLink; primary?: boolean; children?: React.ReactNode }) {
-  const cls = cx(CHIP, primary ? "border-green/50 text-green hover:bg-green/10" : "border-line text-ink hover:bg-surface");
+  const cls = cx(CHIP, primary && "font-semibold");
   const label = children ?? link.label;
   return /^https?:/.test(link.to)
     ? <a data-turn-link href={link.to} target="_blank" rel="noopener noreferrer" onClick={() => track("guide_navigate")} className={cls}>{label}<Icon name="external" size={12} /><span className="sr-only"> (opens in a new tab)</span></a>
@@ -32,7 +32,7 @@ export function LinkChip({ link, primary, children }: { link: GuideLink; primary
 export function ProjectCardView({ card }: { card: ProjectCard }) {
   const f = FRAMES[card.slug];
   return (
-    <div className="mt-2.5 max-w-[340px] overflow-hidden rounded-xl border border-line bg-surface" data-testid="oz-card">
+    <div className="mt-2.5 max-w-[420px] overflow-hidden rounded-2xl border border-line bg-surface" data-testid="oz-card">
       {f
         ? <img src={asset(f.small)} alt={f.alt} width={800} height={500} loading="lazy" decoding="async" className="block aspect-[16/10] w-full object-cover object-top" />
         : <p className="border-b border-line-soft px-3 py-2 text-small text-dim">No public screenshot</p>}
@@ -53,7 +53,7 @@ export function Evidence({ more, links, children }: { more: string; links: Guide
   if (!more && !links.length) return null;
   return (
     <details className="group mt-2.5" data-testid="oz-evidence">
-      <summary data-turn-link className={cx(CHIP, "w-fit cursor-pointer list-none border-line text-ink hover:bg-surface [&::-webkit-details-marker]:hidden")}>
+      <summary data-turn-link className={cx(CHIP, "w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
         <Icon name="evidence" size={13} />
         <span className="group-open:hidden">Show me the evidence</span>
         <span className="hidden group-open:inline">Hide the evidence</span>

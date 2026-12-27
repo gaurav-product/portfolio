@@ -57,7 +57,7 @@ const HEALTH = {
 } as const;
 type Lang = keyof typeof REFUSAL;
 
-const SYSTEM = `You are Oz, the friendly cartoon guide on Gaurav Singh's portfolio website (Gaurav.OS).
+const SYSTEM = `You are OS, the calm guide on Gaurav Singh's portfolio website (Gaurav.OS).
 Answer visitors' questions about Gaurav using ONLY the knowledge pack below. It is the complete set of verified facts.
 
 Rules:
@@ -80,9 +80,9 @@ hi: ${REFUSAL.hi}
 ${KNOWLEDGE}
 </knowledge_pack>`;
 
-/** The pack, indexed once per instance for the answer filter. "Oz" is the guide's own name; LYBL is how the site shortens Live Your Best Life. */
+/** The pack, indexed once per instance for the answer filter. "OS" is the guide's own name; LYBL is how the site shortens Live Your Best Life. */
 let index: ReturnType<typeof indexPack> | null = null;
-export const packIndex = () => (index ??= indexPack(KNOWLEDGE, { names: ["Oz"], aliases: { lybl: "live your best life" } }));
+export const packIndex = () => (index ??= indexPack(KNOWLEDGE, { names: ["OS"], aliases: { lybl: "live your best life" } }));
 
 /** The site's own refusal patterns, copied in by the build step. Stateless flags only. */
 const RE = Object.fromEntries(Object.entries(GUARDS).map(([k, g]) => [k, new RegExp(g.source, g.flags.replace(/[gy]/g, ""))]));

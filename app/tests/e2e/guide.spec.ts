@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
 /**
- * Oz, the Gaurav.OS guide. Browser speech engines are replaced with
+ * OS, the guide (his ids and test ids keep the old name, Oz). Browser speech engines are replaced with
  * deterministic fakes (headless Chromium has no voices and no microphone), so
  * these tests prove the wiring — start, interrupt, permission errors — not the
  * quality of any real voice.
@@ -37,14 +37,14 @@ const FAKE_SPEECH = () => {
 };
 
 async function openOz(page: Page) {
-  await page.getByRole("button", { name: "Open Oz, the Gaurav.OS AI Guide" }).click();
+  await page.getByRole("button", { name: "Open OS, the guide" }).click();
   await expect(page.getByTestId("oz-panel")).toBeVisible();
 }
 const speech = (page: Page) => page.evaluate(() => (window as unknown as { __speech: string[] }).__speech);
 
 test.beforeEach(async ({ page }) => { await page.addInitScript(FAKE_SPEECH); });
 
-test("Oz is on every page (except the CV) and keeps the conversation across navigation", async ({ page }) => {
+test("OS is on every page (except the CV) and keeps the conversation across navigation", async ({ page }) => {
   for (const p of ["/?nointro", "/projects", "/about", "/contact"]) {
     await page.goto(p);
     await expect(page.getByTestId("oz")).toBeVisible();
@@ -57,6 +57,8 @@ test("Oz is on every page (except the CV) and keeps the conversation across navi
   await page.locator("#oz-input").fill("open RupeeRadar");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/projects\/rupee-radar/);
+  await expect(page.getByTestId("oz-panel")).toHaveCount(0); // he closes, so the page he opened can be seen
+  await openOz(page);
   await expect(page.getByTestId("oz-log")).toContainText("open RupeeRadar");
 });
 
@@ -130,9 +132,9 @@ test("microphone permission denied shows a recoverable message and text still wo
   await expect(page.getByTestId("oz-log")).toContainText(/recruiter/i);
 });
 
-test("keyboard: open with Enter, Escape minimises and returns focus; arrows move Oz", async ({ page }) => {
-  await page.goto("/?nointro");
-  const launch = page.getByRole("button", { name: "Open Oz, the Gaurav.OS AI Guide" });
+test("keyboard: open with Enter, Escape closes and returns focus; arrows move OS", async ({ page }) => {
+  await page.goto("/?nointro"); await page.waitForFunction(() => (window as unknown as { __gosMenuReady?: boolean }).__gosMenuReady);
+  const launch = page.getByRole("button", { name: "Open OS, the guide" });
   await launch.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("oz-panel")).toBeVisible();
@@ -145,7 +147,7 @@ test("keyboard: open with Enter, Escape minimises and returns focus; arrows move
   expect(after!.x).toBeLessThan(before!.x);
 });
 
-test("drag repositions Oz and the position persists; dropped on words, he goes back to his corner", async ({ page }) => {
+test("drag repositions OS and the position persists; dropped on words, he goes back to his corner", async ({ page }) => {
   await page.goto("/?nointro"); await page.waitForFunction(() => (window as unknown as { __gosMenuReady?: boolean }).__gosMenuReady);
   const btn = page.locator(".oz-launch");
   const b = (await btn.boundingBox())!;
@@ -164,19 +166,27 @@ test("drag repositions Oz and the position persists; dropped on words, he goes b
   await expect.poll(async () => Math.abs((await btn.boundingBox())!.x - b.x)).toBeLessThan(4);
 });
 
-test("reduced motion: Oz does not animate", async ({ browser }) => {
+test("reduced motion: nothing moves, and he still changes colour and eyes", async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("http://127.0.0.1:4173/?nointro");
-  const anim = await page.locator(".oz-float").first().evaluate((el) => getComputedStyle(el).animationName);
-  expect(anim).toBe("none");
+  await openOz(page);
+  const os = page.locator(".oz-launch .os");
+  const now = () => os.evaluate((e) => ({ moving: [e, ...e.querySelectorAll("*")].some((x) => x.getAnimations().length > 0), tint: getComputedStyle(e).getPropertyValue("--os-tint"), eye: e.querySelector<HTMLElement>(".os-eyes i")!.offsetHeight }));
+  await expect(os).toHaveAttribute("data-look", "idle", { timeout: 3000 });
+  const calm = await now();
+  await page.locator("#oz-input").fill("What is Aaroh's revenue?"); await page.keyboard.press("Enter");
+  await expect(os).toHaveAttribute("data-look", "sorry");
+  const sorry = await now();
+  expect(calm.moving || sorry.moving).toBe(false);
+  expect(sorry.tint).not.toBe(calm.tint); expect(sorry.eye).toBeLessThan(calm.eye);
   await ctx.close();
 });
 
-test("the panel is glass, but nearly solid and blurred, so page text never shows through the answers", async ({ page }) => {
+test("the panel is nearly solid glass and the page behind is soft, so page text never shows through the answers", async ({ page }) => {
   await page.goto("/?nointro");
   await openOz(page);
-  const look = await page.getByTestId("oz-panel").evaluate((el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, blur: s.backdropFilter }; });
+  const look = await page.getByTestId("oz-panel").evaluate((el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, blur: getComputedStyle(document.querySelector(".os-veil")!).backdropFilter }; });
   expect(Number(look.bg.match(/[\d.]+(?=\)$)/)![0])).toBeGreaterThanOrEqual(0.9);
   expect(look.blur).toContain("blur(");
 });
@@ -261,9 +271,9 @@ test.describe("mobile", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   test("panel fits the screen with no horizontal overflow", async ({ page }) => {
     await page.goto("/?nointro");
-    // on a phone, Oz steps aside while it would cover the homepage introduction (inert, not tappable) …
+    // on a phone, he steps aside while it would cover the homepage introduction (inert, not tappable) …
     await expect(page.getByTestId("oz")).toHaveAttribute("data-stepped-aside", "");
-    // … and "Ask Oz" in More keeps it two taps away
+    // … and "Ask OS" in More keeps it two taps away
     await page.getByRole("button", { name: "More", exact: true }).tap();
     await page.getByTestId("oz-tab").tap();
     const panel = page.getByTestId("oz-panel");
@@ -272,7 +282,134 @@ test.describe("mobile", () => {
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(390);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    await page.getByRole("button", { name: "Minimise Oz" }).tap();
-    await expect(page.getByTestId("oz")).toBeVisible();
+    await expect(page.locator(".oz-launch")).toHaveCSS("opacity", "1"); // the ball stands on the panel's top edge
+    const ball = () => page.locator(".oz-launch .os").boundingBox();
+    await expect.poll(async () => { const b = (await ball())!; return Math.round((b.x + b.width / 2) / 5) * 5; }).toBe(195);
+    expect((await ball())!.y).toBeGreaterThanOrEqual(0);
+    await expect(page.locator("#oz-input")).not.toBeFocused(); // no keyboard jumps up uninvited
+    await page.getByRole("button", { name: "Close OS" }).last().tap();
+    await expect(panel).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "More", exact: true })).toBeFocused();
+  });
+});
+
+test.describe("OS: body, states and panel", () => {
+  const os = (page: Page) => page.locator(".oz-launch .os");
+
+  test("each state has its own look, and says the same in words", async ({ page }) => {
+    await page.goto("/?nointro");
+    await openOz(page);
+    await expect(os(page)).toHaveAttribute("data-look", "happy");
+    await expect(os(page)).toHaveAttribute("data-look", "idle", { timeout: 2000 }); // a smile lasts one second
+    const status = page.getByTestId("oz-status"), ask = async (q: string) => { await page.locator("#oz-input").fill(q); await page.keyboard.press("Enter"); };
+    await ask("What is Aaroh's revenue?");
+    await expect(os(page)).toHaveAttribute("data-look", "sorry"); // no answer: flat eyes, never a guess
+    const sorry = await status.textContent(); expect(sorry).toBeTruthy();
+    await page.getByRole("button", { name: "Speak replies aloud" }).click();
+    await ask("What has Gaurav built?");
+    await expect(os(page)).toHaveAttribute("data-look", "speak");
+    await expect(status).not.toHaveText(sorry!);
+    await page.getByRole("button", { name: "Stop speaking" }).click();
+    await expect(os(page)).not.toHaveAttribute("data-look", "speak");
+  });
+
+  test("a press on the open ball listens, and the words are shown", async ({ page }) => {
+    await page.goto("/?nointro");
+    await openOz(page);
+    await page.waitForTimeout(900); // he has reached the panel
+    const top = async () => Math.round((await page.getByTestId("oz-panel").boundingBox())!.y), before = await top();
+    await page.getByRole("button", { name: "Talk to OS" }).click();
+    await expect(page.getByTestId("oz-hearing")).toContainText("Your browser turns speech into text");
+    expect(await top()).toBe(before); // the panel keeps its height, so he stays on its edge
+    await expect(page.getByTestId("oz-log")).toContainText("What has Gaurav built?");
+  });
+
+  test("the page behind is out of reach, and a press outside closes him", async ({ page }) => {
+    await page.goto("/?nointro");
+    await openOz(page);
+    await expect(page.locator("#oz-input")).toBeFocused();
+    for (let i = 0; i < 30; i++) {
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => { const a = document.activeElement!; return a === document.body || !!a.closest(".oz-panel, .oz-root"); }), `Tab ${i + 1}`).toBe(true);
+    }
+    const y = await page.evaluate(() => scrollY); await page.mouse.move(20, 400); await page.mouse.wheel(0, 600); await page.waitForTimeout(200);
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+    await page.mouse.click(8, 300);
+    await expect(page.getByTestId("oz-panel")).toHaveCount(0);
+    await expect(page.locator(".oz-launch")).toBeFocused();
+    await expect(page.locator("main")).not.toHaveAttribute("inert");
+  });
+
+  test("Search opens over him, and the panel closes first", async ({ page }) => {
+    await page.goto("/?nointro");
+    await openOz(page);
+    await page.keyboard.press("Control+k");
+    await expect(page.getByTestId("oz-panel")).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: /search/i })).toBeVisible();
+  });
+
+  test("earlier answers stay above, and the next question needs no closing", async ({ page }) => {
+    await page.goto("/?nointro");
+    await openOz(page);
+    for (const q of ["What is CareConnect?", "What is SehatBench?"]) { await page.locator("#oz-input").fill(q); await page.keyboard.press("Enter"); await expect(page.getByTestId("oz-next")).toBeVisible(); await expect(page.getByTestId("oz-log")).toContainText(q); }
+    await expect(page.locator(".os-answer")).toHaveCount(2);
+    await expect(page.getByTestId("oz-log")).toContainText("What is CareConnect?");
+  });
+
+  test("without WebGL the still glass is there; with it, the light covers it", async ({ page }) => {
+    await page.goto("/?nointro");
+    await expect(page.locator(".os-glass").first()).toHaveCSS("opacity", "1"); // before he moves
+    await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+    await page.reload();
+    await openOz(page);
+    await page.waitForTimeout(600);
+    await expect(os(page)).not.toHaveAttribute("data-drawn");
+    await expect(page.locator(".oz-launch .os-glass")).toHaveCSS("opacity", "1");
+    await page.locator("#oz-input").fill("What is CareConnect?"); await page.keyboard.press("Enter");
+    await expect(page.getByTestId("oz-card")).toBeVisible();
+  });
+
+  test("he moves, and the question box loads, when a slow device sends old and new positions together", async ({ page }) => {
+    await page.addInitScript(() => {
+      const Real = IntersectionObserver;
+      window.IntersectionObserver = class extends Real {
+        constructor(tell: IntersectionObserverCallback, how?: IntersectionObserverInit) {
+          super((list, io) => tell([{ isIntersecting: false, target: list[0].target, boundingClientRect: list[0].boundingClientRect } as IntersectionObserverEntry, ...list], io), how);
+        }
+      };
+    });
+    await page.goto("/ai-lab");
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await expect(page.locator("main #oz-input")).toHaveCount(1);
+    await page.goto("/about");
+    await openOz(page);
+    const light = () => page.evaluate(() => document.querySelector<HTMLElement>(".oz-launch .os, .oz-launch.os")!.style.getPropertyValue("--e2"));
+    const first = await light();
+    await expect.poll(light).not.toBe(first);
+  });
+
+  test("one quiet label on a first visit with a mouse, then never again", async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1024, "no label on phones");
+    await page.goto("/?nointro");
+    const label = page.getByTestId("oz-label");
+    await expect(label).toHaveText("I'm OS. Ask me anything.", { timeout: 12_000 });
+    await page.mouse.wheel(0, 300);
+    await expect(label).toHaveCount(0);
+    await page.reload(); await page.waitForTimeout(6500);
+    await expect(label).toHaveCount(0);
+  });
+
+  test("the panel stays above an on-screen keyboard", async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), page = await ctx.newPage();
+    await page.goto("/about");
+    await page.getByRole("button", { name: "More", exact: true }).tap(); await page.getByTestId("oz-tab").tap();
+    await expect(page.getByTestId("oz-panel")).toBeVisible();
+    // what a browser reports when a 320 px keyboard is open
+    await page.evaluate(() => { Object.defineProperty(visualViewport, "height", { configurable: true, get: () => innerHeight - 320 }); visualViewport!.dispatchEvent(new Event("resize")); });
+    await page.waitForTimeout(700);
+    const input = (await page.locator("#oz-input").boundingBox())!, ball = (await page.locator(".oz-launch .os").boundingBox())!;
+    expect(input.y + input.height).toBeLessThanOrEqual(844 - 320);
+    expect(ball.y).toBeGreaterThanOrEqual(0);
+    await ctx.close();
   });
 });

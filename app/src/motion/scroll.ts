@@ -19,7 +19,7 @@ export function onScrollFrame(f: Frame): () => void {
 export function onScrollNear(el: Element, f: Frame): () => void {
   let near = false;
   const stop = onScrollFrame((y, h) => { if (near) f(y, h); });
-  const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) ask(); }, { rootMargin: "60% 0px" });
+  const io = new IntersectionObserver((list) => { near = list.at(-1)!.isIntersecting; if (near) ask(); }, { rootMargin: "60% 0px" });
   io.observe(el);
   return () => { io.disconnect(); stop(); };
 }

@@ -33,7 +33,7 @@ describe("answer filter", () => {
     "Woh New Delhi mein rehte hain aur turant join kar sakte hain.",
     "He took part in two challenges, RupeeRadar and ProofFlow. No win is recorded.",
     "The Teardown has 852 subscribers.",
-    "Oz here! Gaurav's latest edition is \"1% of What? The Problem With ChatGPT's New Shared Limit\".",
+    "OS here! Gaurav's latest edition is \"1% of What? The Problem With ChatGPT's New Shared Limit\".",
     "Gaurav has 3+ years across research and product, internship included.",
     "At LYBL he ran 30+ structured user interviews and tracked engagement for 500+ users.",
     "His M.Sc. is from S-VYASA University, Bengaluru (2020 – 2022).",

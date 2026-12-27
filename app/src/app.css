@@ -282,8 +282,7 @@ html[data-theme="dark"] {
 @keyframes caretborder { 50% { border-color: transparent; } }
 @keyframes drift { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.08) translate3d(-1.5%, -1%, 0); } }
 
-/* Oz on narrow screens: hidden until its first overlap check has run (it is in the prerendered HTML) */
-.oz-root[data-still] .oz-launch svg * { animation-play-state: paused; }
+/* OS on narrow screens: hidden until its first overlap check has run (it is in the prerendered HTML) */
 html:not([data-oz-checked]) .oz-launch { opacity: 0; pointer-events: none; }
 @media (max-width: 820px) { .oz-root:not([data-home]) > .oz-launch[aria-expanded="false"] { display: none; } } /* there he is in More */
 
@@ -365,8 +364,8 @@ html.gos-cursor .intro-gate button { cursor: pointer !important; }
 }
 @media (prefers-reduced-motion: reduce) { html[data-intro] .intro-gate { transition: none; } }
 
-/* Oz rests at the bottom-right corner. Scrollable panels that can sit under it end with an Oz-sized spacer, so
-   their last lines can always be scrolled clear of it (Oz stays draggable; nothing is hidden behind it). */
+/* OS rests at the bottom-right corner. Scrollable panels that can sit under it end with a spacer of his size, so
+   their last lines can always be scrolled clear of it (he stays draggable; nothing is hidden behind it). */
 .oz-clear::after { content: ""; display: block; height: 92px; flex-shrink: 0; }
 /* the error message adds a line or two to the bar: the film gives up that height so nothing is pushed off-screen */
 .intro-gate[data-phase="error"] .intro-gate__video {

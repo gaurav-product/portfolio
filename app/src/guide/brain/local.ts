@@ -28,9 +28,9 @@ export const REFUSAL: Record<Reply, string> = {
 };
 
 export const GREETING: Record<Reply, string> = {
-  en: "Hi, I'm Oz. I can tell you about Gaurav's products, his experience and what isn't proven yet. What would you like to know?",
-  hinglish: "Namaste, main Oz hoon. Gaurav ke products, experience aur jo abhi sabit nahi hua, main sab bata sakta hoon. Kya jaanna chahenge?",
-  hi: "नमस्ते, मैं Oz हूँ। मैं गौरव के प्रोडक्ट, अनुभव और जो अभी साबित नहीं हुआ, सब बता सकता हूँ। आप क्या जानना चाहेंगे?",
+  en: "Hi, I'm OS.\nI know Gaurav's work, and I show the proof. English, Hindi and Hinglish.",
+  hinglish: "Namaste, main OS hoon.\nMain Gaurav ka kaam jaanta hoon, aur proof dikhata hoon. English, Hindi aur Hinglish.",
+  hi: "नमस्ते, मैं OS हूँ।\nमैं गौरव का काम जानता हूँ, और सबूत दिखाता हूँ। अंग्रेज़ी, हिंदी और हिंग्लिश।",
 };
 
 /** Plain text for display and speech from the portfolio's content blocks. */
@@ -117,13 +117,13 @@ function intent(q: string, r: Reply): GuideReply | null {
   }
 
   // greetings and identity
-  if (/^(hi|hii+|hello|hey|hey there|yo|namaste|namaskar|hola)\b[!. ]*$/i.test(q.trim()) || /^(नमस्ते|नमस्कार)/.test(q.trim()))
+  if (/^(hi|hii+|hello|hey|hey there|yo|namaste|namaskar|hola)\b,?( (oz|os|o s))?[!. ]*$/i.test(q.trim()) || /^(नमस्ते|नमस्कार)/.test(q.trim()))
     return reply(r, "answer", GREETING[r]);
-  if (/\b(who are you|what are you|your name|are you gaurav|are you (a )?(bot|ai|human))\b|tum kaun|aap kaun|kaun ho|तुम कौन|आप कौन/i.test(q))
+  if (/\b(who (are you|is (oz|os))|what are you|your name|are you gaurav|are you (a )?(bot|ai|human))\b|tum kaun|aap kaun|kaun ho|तुम कौन|आप कौन/i.test(q))
     return reply(r, "answer", L(
-      `I'm Oz, the guide on this site. I'm not Gaurav. I only share answers he has checked. Ask me about his products, his experience or how to reach him.`,
-      `Main Oz hoon, is site ka guide. Main Gaurav nahi hoon. Main sirf wahi batata hoon jo unhone check kiya hai. Products, experience ya contact ke baare mein poochiye.`,
-      `मैं Oz हूँ, इस साइट का गाइड। मैं गौरव नहीं हूँ। मैं सिर्फ़ वही बताता हूँ जो उन्होंने जाँचा है। प्रोडक्ट, अनुभव या संपर्क के बारे में पूछिए।`, r));
+      `I'm OS, the guide on this site. I'm not Gaurav. I only share answers he has checked. Ask me about his products, his experience or how to reach him.`,
+      `Main OS hoon, is site ka guide. Main Gaurav nahi hoon. Main sirf wahi batata hoon jo unhone check kiya hai. Products, experience ya contact ke baare mein poochiye.`,
+      `मैं OS हूँ, इस साइट का गाइड। मैं गौरव नहीं हूँ। मैं सिर्फ़ वही बताता हूँ जो उन्होंने जाँचा है। प्रोडक्ट, अनुभव या संपर्क के बारे में पूछिए।`, r));
 
   // recruiter
   if (/\b(i'?m|i am|as) an? (recruiter|hiring manager|hr)\b|\brecruiter\b|\bhiring\b|recruiter hoon|हायरिंग|रिक्रूटर/i.test(q))

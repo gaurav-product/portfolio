@@ -7,7 +7,7 @@ export default function Ask() {
   return (
     <>
       <PageHero title="Ask about my work" intro={ASK_COPY.intro} />
-      <Container className="grid gap-10 py-12">
+      <Container wide className="grid gap-10 pb-12 pt-2">
         <AskOz />
         <figure className="card mx-auto w-full max-w-3xl p-4">
           <img src={asset("/brand/sections/section-ask-gaurav-pipeline.svg")} alt="Diagram: a question comes in, the guide looks for a checked answer and its source, and says so when there is none." width={1600} height={900} className="w-full rounded-lg" loading="lazy" />

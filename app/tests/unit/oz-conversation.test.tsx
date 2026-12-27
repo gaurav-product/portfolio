@@ -22,7 +22,7 @@ const mount = () => {
   return render(<Stub initialEntries={["/"]} />);
 };
 const ask = (text: string) => {
-  fireEvent.change(screen.getByPlaceholderText(/Ask in English or Hindi/), { target: { value: text } });
+  fireEvent.change(screen.getByPlaceholderText("Ask me anything"), { target: { value: text } });
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
 };
 /** the next questions under the newest answer, once it has arrived */

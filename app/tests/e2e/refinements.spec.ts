@@ -68,19 +68,19 @@ test("J15 research reading page — full text, contents, assumptions, next study
   expect(await text.textContent()).not.toMatch(/8127|\+91 ?8/); // owner's phone is redacted
 });
 
-test("J16 Oz docked on the Ask page", async ({ page }) => {
-  // one character everywhere: the Ask page shows a large Oz beside the conversation and the floating launcher steps away
+test("J16 OS docked on the Ask page", async ({ page }) => {
+  // one character everywhere: the Ask page shows a larger OS above the conversation and the ball in the corner steps away
   await page.goto("/ask");
   const ask = page.getByTestId("oz-ask");
-  const oz = ask.locator("svg.oz");
+  const oz = ask.locator(".os");
   await expect(oz).toHaveAttribute("aria-hidden", "true");
   expect((await oz.boundingBox())!.width).toBeGreaterThan(100);
   await expect(page.locator(".oz-launch")).toHaveCount(0);
   await expect(page.getByTestId("robo-guide")).toHaveCount(0);
-  // every expression comes from a state: typing makes him curious, an empty box lets him relax
+  // every look comes from a state
   await expect(oz).toHaveAttribute("data-state", /greeting|idle/);
   await page.locator("#oz-input").fill("Can he join");
-  await expect(oz).toHaveAttribute("data-expr", "curious");
+  await expect(oz).toHaveAttribute("data-state", "curious");
   await page.locator("#oz-input").fill("");
   await expect(oz).toHaveAttribute("data-state", "idle");
   // leaving the page brings the launcher back

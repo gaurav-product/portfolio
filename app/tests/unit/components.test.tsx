@@ -21,7 +21,7 @@ describe("<RiceTool />", () => {
   });
 });
 
-describe("<Oz />", () => {
+describe("<Oz />, the old drawing (it stays in the code until Gaurav says it can go)", () => {
   it("two Oz on one page keep their SVG ids unique, and the blink lid is shut without CSS", async () => {
     const { Oz } = await import("~/guide/Oz");
     const { container } = render(<><Oz state="idle" size={56} /><Oz state="thinking" size={200} /></>);

@@ -8,7 +8,7 @@ type W = Window & { __notes: number[]; __made: number };
 async function fake(page: Page, broken = false) {
   await page.addInitScript((broken) => {
     const w = window as unknown as W & { AudioContext: unknown }; w.__notes = []; w.__made = 0;
-    sessionStorage.setItem("oz-nudged", "1");
+    localStorage.setItem("oz-seen", "1");
     const param = () => ({ value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} });
     w.AudioContext = class {
       state = "running"; currentTime = 0; destination = {}; fresh = false;
@@ -49,10 +49,10 @@ for (const [w, h] of [[1280, 800], [390, 844]]) test.describe(`sound, ${w} px`, 
     await more(page).click(); await heard(page);
     await page.getByRole("dialog", { name: "Site menu" }).getByRole("link", { name: "Contact" }).click();
     await expect(page).toHaveURL(/\/contact/); expect(await heard(page)).toEqual(["tap"]);
-    // Oz opens and closes like the menu
+    // OS opens and closes like the menu
     await more(page).click(); await heard(page); await page.getByTestId("oz-tab").click(); await expect(page.getByTestId("oz-panel")).toBeVisible();
     expect(await heard(page)).toEqual(["open"]);
-    await page.getByTestId("oz-panel").getByRole("button", { name: "Minimise Oz" }).click(); expect(await heard(page)).toEqual(["close"]);
+    await page.getByTestId("oz-panel").getByRole("button", { name: "Close OS" }).click(); expect(await heard(page)).toEqual(["close"]);
     // a main button; the CV
     await page.goto("/"); await page.waitForTimeout(600); expect(await heard(page)).toEqual([]);
     await page.locator("#p-hero").getByRole("link", { name: "Try my products" }).click(); await expect(page).toHaveURL(/\/demos/); expect(await heard(page)).toEqual(["tap"]);
@@ -80,7 +80,7 @@ for (const [w, h] of [[1280, 800], [390, 844]]) test.describe(`sound, ${w} px`, 
   });
 });
 
-test("copying the email says done, and Oz's voice is never covered", async ({ page }) => {
+test("copying the email says done, and OS's voice is never covered", async ({ page }) => {
   await fake(page);
   await page.addInitScript(() => { localStorage.setItem("gos-sound", "on"); Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.resolve() }, configurable: true }); });
   await page.goto("/contact"); await page.waitForTimeout(500);

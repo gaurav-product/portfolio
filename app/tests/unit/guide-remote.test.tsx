@@ -105,7 +105,7 @@ describe("Oz conversation with the AI configured", () => {
     return render(<Stub initialEntries={["/"]} />);
   };
   const askQuestion = (text: string) => {
-    fireEvent.change(screen.getByPlaceholderText(/Ask in English or Hindi/), { target: { value: text } });
+    fireEvent.change(screen.getByPlaceholderText("Ask me anything"), { target: { value: text } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
   };
 

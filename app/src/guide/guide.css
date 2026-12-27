@@ -1,133 +1,103 @@
-/* Oz, the Gaurav.OS guide: all motion lives here and is keyed off data-state
-   (one expression per state, see Oz.tsx). viewBox 0 0 200 240: feet at y≈208.
-   transform-box: view-box keeps transforms in SVG units; a few small parts use
-   their own box (fill-box). Nothing moves when reduced motion is asked for. */
-.oz { --ex: 0; --ey: 0; --mouth: .35; overflow: visible; }
-.oz * { transform-box: view-box; }
-.oz-float, .oz-body { transform-origin: 100px 208px; }
-.oz-shadow { transform-origin: 100px 220px; }
-.oz-antenna { transform-origin: 100px 56px; }
-.oz-leg-l { transform-origin: 85px 166px; } .oz-leg-r { transform-origin: 115px 166px; }
-.oz-lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); }
-.oz-talk { transform-box: fill-box; transform-origin: 50% 20%; transform: scaleY(calc(.3 + var(--mouth) * .85)); transition: transform 70ms linear; }
-.oz-glow { transform-box: fill-box; transform-origin: center; }
-.oz-x { transform-box: fill-box; transform-origin: center; }
+/* OS, the guide: a ball of clear glass, two eyes, and the glass panel that opens under him.
+   He is drawn for a 160 px ball; --u is one of those pixels at his own size. */
+.os { --u: calc(var(--os, 160px) / 160); position: relative; display: block; width: var(--os, 160px); height: var(--os, 160px); border-radius: 50%; }
+.os canvas { position: absolute; inset: -12.5%; width: 125%; height: 125%; max-width: none; opacity: 0; pointer-events: none; }
+.os[data-drawn] canvas { opacity: 1; }
+.os[data-drawn] .os-glass { opacity: 0; }
 
-/* pointing: the arm turns towards the button he is talking about (set once per answer from Conversation.tsx) */
-.oz[data-expr="presenting"] .oz-arm-r, .oz[data-expr="talking"] .oz-arm-r { rotate: var(--aim, 0deg); transition: rotate .35s cubic-bezier(.3,1.4,.5,1); }
+/* the still glass: what a visitor sees before he moves, and always without WebGL */
+@property --os-tint { syntax: "<color>"; inherits: true; initial-value: #B3E680; }
+.os { --os-tint: #B3E680; transition: --os-tint .5s; }
+.os[data-look="listen"] { --os-tint: #80C2FF; } .os[data-look="think"] { --os-tint: #BDA3FF; } .os[data-look="speak"] { --os-tint: #B3F26B; }
+.os[data-look="happy"] { --os-tint: #B8FF59; } .os[data-look="sorry"] { --os-tint: #FFCC85; }
+.os-glass { position: absolute; inset: 5%; border-radius: 50%;
+  background:
+    radial-gradient(18% 7% at 33% 21%, #FFFFFF 55%, transparent) no-repeat,
+    radial-gradient(4% 4% at 77% 26%, #FFFFFF 45%, transparent),
+    radial-gradient(closest-side, transparent 78%, rgb(255 255 255 / .75) 91%, transparent 97%),
+    radial-gradient(48% 40% at 50% 86%, var(--os-tint) 12%, transparent),
+    radial-gradient(46% 46% at 82% 42%, #A9D5F7, transparent),
+    radial-gradient(44% 44% at 20% 62%, #D3C6FA, transparent),
+    radial-gradient(40% 36% at 76% 72%, #FBE3BF, transparent),
+    linear-gradient(#FCFEFC, #DDEAE4);
+  box-shadow: inset 0 0 0 calc(1.5 * var(--u)) rgb(31 51 41 / .3), 0 0 calc(12 * var(--u)) calc(1 * var(--u)) color-mix(in srgb, var(--os-tint) 45%, transparent); }
+[data-theme="dark"] .os-glass { box-shadow: inset 0 0 0 calc(1.5 * var(--u)) rgb(255 255 255 / .35), 0 0 calc(16 * var(--u)) calc(2 * var(--u)) color-mix(in srgb, var(--os-tint) 60%, transparent); }
 
-/* eyes follow the pointer, except while he reads, apologises or sleeps */
-.oz-pupil { transform: translate(calc(var(--ex) * 3.6px), calc(var(--ey) * 3px)); transition: transform 160ms ease-out; }
-.oz[data-expr="thinking"] .oz-pupil, .oz[data-expr="sorry"] .oz-pupil, .oz[data-expr="sleepy"] .oz-pupil { transform: none; }
+/* the eyes. At rest they look at the pointer and blink; nothing else moves */
+.os-eyes { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: calc(15 * var(--u)); transform: translate(calc(var(--ex, 0) * 13 * var(--u)), calc(var(--ey, 0) * 13 * var(--u))); }
+.os-eyes i, .os-eyes b { display: block; width: calc(14 * var(--u)); height: calc(32 * var(--u)); border-radius: 999px; background: #121613; }
+.os-eyes i { box-shadow: inset calc(3 * var(--u)) calc(5 * var(--u)) 0 calc(-2 * var(--u)) rgb(255 255 255 / .55); }
+.os-eyes b { display: none; width: calc(7 * var(--u)); }
+.os[data-look="listen"] .os-eyes { gap: calc(7 * var(--u)); transform: none; }
+.os[data-look="listen"] .os-eyes i { width: calc(7 * var(--u)); height: calc((14 + 44 * var(--e, .5)) * var(--u)); box-shadow: none; }
+.os[data-look="listen"] .os-eyes b { display: block; height: calc((10 + 34 * var(--e2, .4)) * var(--u)); }
+.os[data-look="think"] .os-eyes { transform: translateY(calc(-13 * var(--u))); }
+.os[data-look="think"] .os-eyes i { height: calc(14 * var(--u)); }
+.os[data-look="speak"] .os-eyes i { height: calc((24 + 12 * var(--e, .5)) * var(--u)); }
+.os[data-look="happy"] .os-eyes i { width: calc(27 * var(--u)); height: calc(15 * var(--u)); border: calc(7 * var(--u)) solid #121613; border-bottom: 0; border-radius: calc(14 * var(--u)) calc(14 * var(--u)) 0 0; box-shadow: none; background: none; }
+.os[data-look="sorry"] .os-eyes i { width: calc(20 * var(--u)); height: calc(8 * var(--u)); box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .os-eyes { transition: transform .25s; }
+  .os-eyes i { transition: height .3s var(--settle), width .3s var(--settle); }
+  .os[data-look="listen"] .os-eyes i, .os[data-look="speak"] .os-eyes i { transition: none; }
+  .os[data-look="idle"] .os-eyes i, .os[data-look="speak"] .os-eyes i { animation: os-blink 4.2s infinite; }
+  .os[data-look="think"] .os-eyes i { animation: os-think 1s ease-in-out infinite alternate; }
+  .os[data-look="think"] .os-eyes i:last-of-type { animation-delay: -.5s; }
+}
+@keyframes os-blink { 0%, 95.4%, 100% { transform: none; } 97.6% { transform: scaleY(.08); } }
+@keyframes os-think { to { transform: translateY(calc(-10 * var(--u))); } }
+
+/* where he stands: a 72 px ball in the corner, or on the top edge of the open panel (--bx, --by and --bs come from GuidePanel) */
+.oz-launch { width: 72px; height: 72px; }
+.oz-launch .os { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.45); }
+.oz-root[data-open] .oz-launch { transform: translate(var(--bx, 0), var(--by, 0)) scale(var(--bs, 1)); }
+.os-label { position: absolute; top: 50%; right: calc(100% + 10px); width: max-content; padding: 10px 16px; border-radius: 28px; pointer-events: none; transform: translateY(-50%); }
+.os-label[data-left] { right: auto; left: calc(100% + 10px); }
+
+/* the panel, and the page behind it: soft, and out of reach */
+.os-veil { background: var(--veil); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.os-panel { -webkit-backdrop-filter: none; backdrop-filter: none; /* nearly solid, on a page that is already soft */ left: 16px; right: 16px; bottom: calc(26px + var(--keys, 0px)); width: min(720px, calc(100vw - 32px)); max-height: min(74vh, 720px); margin-inline: auto; border-radius: 32px; }
+@media (max-width: 700px) {
+  .os-panel { left: 10px; right: 10px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + var(--keys, 0px)); width: auto; max-height: min(80svh, 700px, calc(var(--seen, 100svh) - 76px)); }
+}
+.os-top { display: flex; min-height: 96px; flex: none; align-items: flex-start; justify-content: space-between; padding: 12px 12px 0; }
+.os-state { position: absolute; top: 72px; left: 0; right: 0; text-align: center; pointer-events: none; }
+.os-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 26px 22px; scrollbar-width: thin; -webkit-mask: linear-gradient(transparent, #000 18px calc(100% - 22px), transparent); mask: linear-gradient(transparent, #000 18px calc(100% - 22px), transparent); }
+.os-chips { display: flex; flex: none; flex-wrap: wrap; gap: 8px; padding: 10px 26px 2px; }
+.os-chip { min-height: 44px; padding: 8px 17px; border-radius: 28px; background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-line); color: var(--color-ink); font-size: var(--text-small); line-height: 1.35; text-align: left; }
+.os-chip:hover { box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+.os-ask { padding: 12px 14px 14px; flex: none; }
+.os-box { display: flex; min-width: 0; min-height: 54px; flex: 1; align-items: flex-end; border-radius: 28px; background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-hover-line); }
+.os-box:focus-within { box-shadow: inset 0 0 0 2px var(--color-ink); }
+.os-box textarea { min-width: 0; max-height: 7.5rem; flex: 1; resize: none; padding: 14px 4px 13px 22px; background: none; color: var(--color-ink); font-size: max(16px, var(--text-body)); line-height: 1.5; outline: none; field-sizing: content; }
+.os-box textarea::placeholder { color: var(--color-muted); opacity: 1; }
+.os-round { display: inline-flex; flex: none; align-items: center; justify-content: center; border-radius: 50%; }
+@media (max-width: 700px) {
+  .os-log { padding-inline: 18px; }
+  .os-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 10px 18px 2px; }
+  .os-chip { flex: none; }
+  .os-ask { padding: 10px 10px 10px; }
+}
+
+/* the Ask page: the same ball and panel, larger, in the page itself */
+.os-page { --os: 200px; width: min(100%, 860px); margin-inline: auto; }
+.os-page .os { margin: 0 auto -100px; z-index: 1; }
+.os-page .os-top { min-height: 136px; } .os-page .os-state { top: 108px; }
+.os-page[data-compact] { --os: 150px; } .os-page[data-compact] .os { margin-bottom: -75px; }
+.os-page[data-compact] .os-top { min-height: 110px; } .os-page[data-compact] .os-state { top: 82px; }
+.os-page .os-log { max-height: 60dvh; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .oz-float { animation: oz-float 3.2s ease-in-out infinite; }
-  .oz-shadow { animation: oz-shadow 3.2s ease-in-out infinite; }
-  .oz-lid { animation: oz-blink 5.2s infinite; }
-  .oz-glow { animation: oz-glow 2.6s ease-in-out infinite; }
-  .oz-antenna { animation: oz-sway 4s ease-in-out infinite; }
-
-  /* sleeping: slow breathing, drifting z's */
-  .oz[data-state="sleeping"] .oz-float { animation: oz-float 5.5s ease-in-out infinite; }
-  .oz[data-state="sleeping"] .oz-antenna { animation: none; }
-  .oz[data-state="sleeping"] .oz-zzz { animation: oz-zzz 2.4s ease-in-out infinite; }
-  /* greeting: walks in to the panel edge, then waves */
-  .oz[data-state="greeting"] .oz-float { animation: oz-walkin .8s ease-out both; }
-  .oz[data-state="greeting"] .oz-leg-l { animation: oz-step .2s ease-in-out 4 alternate; }
-  .oz[data-state="greeting"] .oz-leg-r { animation: oz-step .2s ease-in-out 4 alternate-reverse; }
-  .oz[data-state="greeting"] .oz-arm-r, .oz[data-state="leaving"] .oz-arm-r { animation: oz-wave .32s ease-in-out .5s 6 alternate; }
-  /* happy (answered): a hop and a cheer */
-  .oz[data-state="happy"] .oz-body { animation: oz-hop .55s cubic-bezier(.3,1.6,.5,1) 2; }
-  .oz[data-state="happy"] .oz-shadow { animation: oz-shadow-hop .55s cubic-bezier(.3,1.6,.5,1) 2; }
-  .oz[data-expr="happy"][data-state="happy"] .oz-arm-l { animation: oz-cheer-l .4s ease-in-out 4 alternate; }
-  .oz[data-expr="happy"][data-state="happy"] .oz-arm-r { animation: oz-cheer-r .4s ease-in-out 4 alternate; }
-  .oz[data-expr="presenting"] .oz-arm-r { animation: oz-point .9s ease-in-out 3 alternate; }
-  .oz-sparkles { animation: oz-twinkle .7s ease-in-out infinite alternate; }
-  /* listening: perked sprout, pulsing sound waves */
-  .oz[data-state="listening"] .oz-waves { animation: oz-pulse 1s ease-in-out infinite; }
-  .oz[data-state="listening"] .oz-antenna { animation: oz-perk .5s ease-in-out infinite alternate; }
-  /* thinking: reads his notebook, sways, dots rise */
-  .oz[data-state="thinking"] .oz-body { animation: oz-ponder 1.6s ease-in-out infinite alternate; }
-  .oz-dots circle { animation: oz-dot 1s ease-in-out infinite; }
-  .oz-dots circle:nth-child(2) { animation-delay: .15s; } .oz-dots circle:nth-child(3) { animation-delay: .3s; }
-  /* curious: leans in with the magnifying glass */
-  .oz[data-state="curious"] .oz-arm-r { animation: oz-peer 1.4s ease-in-out infinite alternate; }
-  /* speaking: nods and points at what he talks about */
-  .oz[data-state="speaking"] .oz-body { animation: oz-nod .45s ease-in-out infinite alternate; }
-  .oz[data-state="speaking"] .oz-arm-r { animation: oz-point .9s ease-in-out infinite alternate; }
-  .oz[data-state="speaking"][data-lipsync="loop"] .oz-talk { animation: oz-talk .22s ease-in-out infinite alternate; }
-  /* proud: the flag flutters, he puffs up once */
-  .oz[data-state="proud"] .oz-body { animation: oz-puff .7s ease-out 1; }
-  .oz-flag { animation: oz-flutter .5s ease-in-out infinite alternate; }
-  /* confused, sorry, error */
-  .oz[data-state="confused"] .oz-body { animation: oz-tilt .9s ease-in-out 2 alternate; }
-  .oz-q { animation: oz-bob 1s ease-in-out infinite alternate; }
-  .oz[data-state="sorry"] .oz-body, .oz[data-state="error"] .oz-body { animation: oz-shrink .6s ease-out 1 both; }
-  .oz-sweat { animation: oz-drip 1.6s ease-in infinite; }
-  /* reactions to a direct poke or a celebration */
-  .oz[data-mood="dance"] .oz-body { animation: oz-dance 1.6s ease-in-out; }
-  .oz[data-mood="dance"] .oz-arm-l { animation: oz-cheer-l .2s ease-in-out 8 alternate; }
-  .oz[data-mood="dance"] .oz-arm-r { animation: oz-cheer-r .2s ease-in-out 8 alternate; }
-  .oz[data-mood="poke"] .oz-body { animation: oz-squish .5s cubic-bezier(.3,1.6,.5,1); }
-  /* the large Oz on the Ask page: a short entrance */
-  .oz-enter { animation: oz-enter .7s cubic-bezier(.2,1.2,.4,1) both; }
+  .oz-launch { transition: transform .7s var(--settle), translate .16s, opacity .16s; }
+  .os-veil { animation: os-in .3s both; } .os-veil[data-closing] { animation: os-out .2s both; }
+  .os-panel { transform-origin: 50% 100%; animation: os-open .5s var(--settle) both; }
+  .os-panel[data-closing] { animation: os-shut .2s ease-in both; }
+  .os-label { animation: os-in .4s both; }
+  .os-answer { animation: os-up .5s var(--settle) both; }
 }
-@keyframes oz-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@keyframes oz-shadow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.88); opacity: .75; } }
-@keyframes oz-shadow-hop { 0%, 100% { transform: scale(1); opacity: 1; } 60% { transform: scale(.7); opacity: .5; } }
-@keyframes oz-blink { 0%, 93%, 100% { transform: scaleY(0); } 95.5% { transform: scaleY(1); } }
-@keyframes oz-glow { 0%, 100% { opacity: .55; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.12); } }
-@keyframes oz-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
-@keyframes oz-perk { from { transform: rotate(-8deg) translateY(-1px); } to { transform: rotate(8deg) translateY(-3px); } }
-@keyframes oz-zzz { 0%, 100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(-5px); opacity: 1; } }
-@keyframes oz-walkin { from { transform: translateX(26px); } to { transform: translateX(0); } }
-@keyframes oz-step { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
-@keyframes oz-wave { from { transform: rotate(0); } to { transform: rotate(-16deg); } }
-@keyframes oz-cheer-l { from { transform: rotate(0); } to { transform: rotate(14deg); } }
-@keyframes oz-cheer-r { from { transform: rotate(0); } to { transform: rotate(-14deg); } }
-@keyframes oz-hop { 0%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(2px) scale(1.05, .93); } 60% { transform: translateY(-12px) scale(.97, 1.04); } }
-@keyframes oz-twinkle { from { opacity: .35; transform: scale(.85); } to { opacity: 1; transform: scale(1.1); } }
-@keyframes oz-pulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
-@keyframes oz-ponder { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
-@keyframes oz-dot { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@keyframes oz-peer { from { transform: rotate(0); } to { transform: rotate(-6deg); } }
-@keyframes oz-nod { from { transform: translateY(0) rotate(-1.2deg); } to { transform: translateY(-2px) rotate(1.2deg); } }
-@keyframes oz-point { from { transform: rotate(0); } to { transform: rotate(-7deg); } }
-@keyframes oz-talk { from { transform: scaleY(.3); } to { transform: scaleY(1.1); } }
-@keyframes oz-puff { 0% { transform: scale(1); } 40% { transform: scale(1.05, .97) translateY(-3px); } 100% { transform: scale(1); } }
-@keyframes oz-flutter { from { transform: skewY(-6deg) scaleX(1); } to { transform: skewY(5deg) scaleX(.92); } }
-@keyframes oz-tilt { from { transform: rotate(0); } to { transform: rotate(-6deg); } }
-@keyframes oz-bob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
-@keyframes oz-shrink { 0% { transform: scale(1); } 35% { transform: translateX(-3px) scale(.97); } 65% { transform: translateX(3px) scale(.97); } 100% { transform: scale(.98); } }
-@keyframes oz-drip { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(9px); opacity: 0; } }
-@keyframes oz-dance { 0%, 100% { transform: rotate(0) translateY(0); } 15% { transform: rotate(-12deg) translateY(-6px); } 30% { transform: rotate(10deg) translateY(0); } 45% { transform: rotate(-10deg) translateY(-8px); } 60% { transform: rotate(8deg) translateY(0); } 80% { transform: rotate(-3deg) scale(1.05, .95); } }
-@keyframes oz-squish { 0% { transform: scale(1); } 25% { transform: scale(1.15, .82); } 55% { transform: scale(.92, 1.1) translateY(-6px); } 100% { transform: scale(1); } }
-@keyframes oz-enter { from { opacity: 0; transform: translateY(24px) scale(.94); } to { opacity: 1; transform: none; } }
-
-/* Oz docked on a page (AskOz). Phones: the conversation, then Oz, then the question box; Oz shrinks while
-   the on-screen keyboard is open. Wide screens: a large Oz in a column beside the conversation. */
-.oz-convo { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "log" "stage" "composer"; }
-.oz-convo-log { grid-area: log; min-height: 260px; max-height: 56dvh; }
-.oz-convo-stage { grid-area: stage; border-top: 1px solid var(--color-line-soft); }
-.oz-convo-composer { grid-area: composer; }
-.oz-stage { display: flex; align-items: center; gap: 14px; padding: 10px 16px 0; }
-.oz-stage-oz { width: 112px; height: 134px; transition: width .25s ease, height .25s ease; }
-.oz-convo[data-keyboard] .oz-stage-oz { width: 52px; height: 62px; }
-.oz-convo[data-keyboard] .oz-stage-meta .mt-2 { display: none; }
-@media (min-width: 1024px) {
-  .oz-convo { grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "stage log" "stage composer"; min-height: 600px; }
-  .oz-convo-log { max-height: 560px; }
-  .oz-convo-stage { border-top: 0; border-right: 1px solid var(--color-line-soft); background: radial-gradient(120% 70% at 50% 72%, rgb(183 255 53 / .06), transparent 70%); }
-  .oz-stage { flex-direction: column; justify-content: center; height: 100%; padding: 28px 20px; text-align: center; }
-  .oz-stage-meta { display: flex; flex-direction: column; align-items: center; }
-  .oz-stage-oz { width: 250px; height: 300px; }
-  .oz-ask-compact .oz-convo { grid-template-columns: 220px minmax(0, 1fr); min-height: 440px; }
-  .oz-ask-compact .oz-convo-log { max-height: 400px; }
-  .oz-ask-compact .oz-stage-oz { width: 170px; height: 204px; }
-}
-
-/* speech bubble beside the launcher */
-.oz-bubble { animation: oz-bubble .45s cubic-bezier(.3,1.5,.5,1) both; }
-@keyframes oz-bubble { from { opacity: 0; transform: translateY(8px) scale(.9); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .oz-bubble { animation: none; } }
-@media print { .oz-root { display: none !important; } }
+@keyframes os-in { from { opacity: 0; } }
+@keyframes os-out { to { opacity: 0; } }
+@keyframes os-open { from { opacity: 0; transform: translateY(40px) scale(.92); } }
+@keyframes os-shut { to { opacity: 0; transform: translateY(30px) scale(.95); } }
+@keyframes os-up { from { opacity: 0; transform: translateY(14px); } }
+@media print { .oz-root, .os-veil, .os-panel { display: none !important; } }
