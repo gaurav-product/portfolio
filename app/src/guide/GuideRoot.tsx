@@ -8,6 +8,8 @@ import type { AiChoice, GuideReply } from "./brain/types";
 import type { LangPref } from "./lang";
 import { track } from "~/lib/analytics";
 import { play } from "~/lib/sound";
+import { textIn } from "./textIn";
+import type { Picked } from "./AskLine";
 import "./guide.css";
 
 /* ---------------------------------------------------------------------------
@@ -20,8 +22,10 @@ import "./guide.css";
    loads the first time a visitor opens him.
 --------------------------------------------------------------------------- */
 const GuidePanel = lazy(() => import("./GuidePanel"));
+const Point = lazy(() => import("./Point"));
+const AskLine = lazy(() => import("./AskLine"));
 
-export interface ChatTurn extends Turn { id: number; reply?: GuideReply; /** a step of the 60-second tour */ tour?: { step: number; of: number } }
+export interface ChatTurn extends Turn { id: number; reply?: GuideReply; /** a step of the quick tour */ tour?: { step: number; of: number } }
 interface Ctx {
   state: GuideState; send: (e: GuideEvent) => void;
   open: boolean; setOpen: (v: boolean) => void;
@@ -33,6 +37,10 @@ interface Ctx {
   ai: AiChoice; setAi: (v: AiChoice) => void;
   /** a page is showing OS and the conversation itself (the Ask page) */
   docked: boolean; setDocked: (v: boolean) => void;
+  /** OS opens the page a proof is written on and stands beside the sentence */
+  showProof: (id: string) => void;
+  /** words a visitor selected on a page and asked about; the conversation answers them once */
+  picked: Picked | null; setPicked: (p: Picked | null) => void;
 }
 const GuideCtx = createContext<Ctx | null>(null);
 export const useGuide = () => useContext(GuideCtx)!;
@@ -46,40 +54,6 @@ const store = {
   set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
 };
 
-interface Area { left: number; right: number; top: number; bottom: number }
-const meets = (r: Area, a: Area) => r.right > a.left && r.left < a.right && r.bottom > a.top && r.top < a.bottom;
-const THING = "img,picture,video,canvas,a,button,input,select,textarea,label,summary";
-
-/** Points from one edge to the other, both edges included. */
-const across = (from: number, to: number, step: number) => [...Array.from({ length: Math.ceil((to - from) / step) }, (_, i) => from + i * step), to];
-
-/** True when text, a picture, a link or a control lies in this area, or anything a page marks [data-oz-avoid].
- *  It looks at the real lines of text, not at their boxes, so the empty end of a line does not count.
- *  Some environments (jsdom in tests) have no elementsFromPoint: then nothing is found. */
-export function textIn(area: Area, self: HTMLElement | null) {
-  if (typeof document === "undefined" || typeof document.elementsFromPoint !== "function") return false;
-  for (const el of document.querySelectorAll("[data-oz-avoid]")) { const r = el.getBoundingClientRect(); if (r.width > 0 && meets(r, area)) return true; }
-  const seen = new Set<Element>(), line = document.createRange();
-  for (const y of across(area.top, area.bottom, 16)) for (const x of across(area.left, area.right, 20)) {
-    if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
-    for (const el of document.elementsFromPoint(x, y)) {
-      if (seen.has(el) || self?.contains(el)) continue;
-      seen.add(el);
-      if (el.closest(THING)) return true;
-      if (el.matches("html,body")) continue;
-      // its own words, and those of its children: a single digit can lie between two points
-      for (const box of [el, ...el.children]) {
-        if (box !== el && (seen.has(box) || self?.contains(box) || !meets(box.getBoundingClientRect(), area))) continue;
-        for (const n of box.childNodes) {
-          if (n.nodeType !== Node.TEXT_NODE || !n.textContent!.trim()) continue;
-          line.selectNodeContents(n);
-          if ([...line.getClientRects()].some((r) => meets(r, area))) return true;
-        }
-      }
-    }
-  }
-  return false;
-}
 /** Phones and small tablets: OS lives in More, and stands on the page only on Home. */
 const SMALL = "(max-width: 820px)";
 
@@ -95,6 +69,9 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   const [sound, setSoundRaw] = useState(false);
   const [ai, setAiRaw] = useState<AiChoice>("ask");
   const [docked, setDockedRaw] = useState(false);
+  const [point, setPoint] = useState<string | null>(null);
+  const [picked, setPicked] = useState<Picked | null>(null);
+  const [selects, setSelects] = useState(false);
   const host = useRef<HTMLDivElement | null>(null);
   /** what had the focus when he opened: the ball, or "More" on a phone */
   const from = useRef<HTMLElement | null>(null);
@@ -114,9 +91,19 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
 
   const setOpen = useCallback((v: boolean) => {
     setOpenRaw(v); setLabel(false);
+    if (v) setPoint(null);
     if (v) { from.current = document.activeElement as HTMLElement | null; setClosing(false); dispatch({ type: "OPEN" }); track("guide_opened"); store.set(KEY.seen, "1"); play("open"); }
     else { setClosing(true); dispatch({ type: "CLOSE" }); play("close"); }
   }, []);
+  const showProof = useCallback((id: string) => { shows.current = true; setOpenRaw((o) => { if (o) setClosing(true); return false; }); setPoint(id); track("guide_navigate"); }, []);
+  const donePointing = useCallback(() => { setPoint(null); dispatch({ type: "CLOSE" }); }, []);
+  const askLine = (p: Picked) => { setPicked(p); if (docked) document.getElementById("oz-input")?.scrollIntoView({ block: "center" }); else setOpen(true); };
+  // the button for selected words loads at the first selection
+  useEffect(() => {
+    if (selects) return;
+    const on = () => { if (!getSelection()?.isCollapsed) setSelects(true); };
+    document.addEventListener("selectionchange", on); return () => document.removeEventListener("selectionchange", on);
+  }, [selects]);
   // the panel fades out before it goes
   useEffect(() => { if (!closing) return; const t = setTimeout(() => setClosing(false), 200); return () => clearTimeout(t); }, [closing]);
   /* docked on a page: the floating panel closes and OS stands there */
@@ -142,18 +129,33 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
      Why he stepped aside: "text" (something to read is there) or "menu" (a small screen: he is in More). */
   const home = loc.pathname === "/";
   const [aside, setAside] = useState<"" | "text" | "menu">("");
+  /** on a phone's Home he stands where there is room: this far from his corner */
+  const [room, setRoom] = useState({ x: 0, y: 0 }), stood = useRef(room);
+  stood.current = room;
   const avoid = aside !== "";
   useEffect(() => {
     const done = (why: "" | "text" | "menu") => { setAside(why); document.documentElement.dataset.ozChecked = ""; };
-    if (hidden || open || closing) { done(""); return; }
+    if (hidden || open || closing || point) { done(""); return; }
     const small = matchMedia(SMALL);
     let on = true, raf = 0, looked = 0, quiet: ReturnType<typeof setTimeout> | undefined;
     // `lead`: how much free space he needs above and below, so a line that ends a part of a pixel inside him counts too
-    const covers = (lead: number) => {
-      const b = host.current?.getBoundingClientRect();
-      return !!b && b.width > 0 && textIn({ left: b.left, right: b.right, top: b.top - lead, bottom: b.bottom + lead }, host.current);
+    const covers = (lead: number, to = stood.current) => {
+      const b = host.current?.getBoundingClientRect(), dx = stood.current.x - to.x, dy = stood.current.y - to.y;
+      return !!b && b.width > 0 && textIn({ left: b.left + dx, right: b.right + dx, top: b.top + dy - lead, bottom: b.bottom + dy + lead }, host.current);
     };
-    const settle = () => { if (!drag.current) done(small.matches && !home ? "menu" : covers(4) ? "text" : ""); };
+    // a phone has little free space: he looks up the right edge, then the left one
+    const places = () => {
+      const w = innerWidth - 32 - (host.current?.offsetWidth ?? 56), up = Array.from({ length: 11 }, (_, i) => i * 40).filter((y) => y < innerHeight * 0.55);
+      return [stood.current, ...up.map((y) => ({ x: 0, y })), ...up.map((y) => ({ x: w, y }))];
+    };
+    const settle = () => {
+      if (drag.current) return;
+      if (!small.matches) { if (stood.current.x || stood.current.y) setRoom({ x: 0, y: 0 }); return done(covers(4) ? "text" : ""); }
+      if (!home) return done("menu");
+      const free = places().find((p) => !covers(6, p));
+      if (free) setRoom(free);
+      done(free ? "" : "text");
+    };
     const later = () => { clearTimeout(quiet); quiet = setTimeout(settle, 160); };
     const onScroll = () => {
       later(); setLabel(false);
@@ -165,21 +167,21 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
     addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", later);
     const mo = new MutationObserver(later); mo.observe(document.body, { childList: true, subtree: true }); // content that opens without a scroll
     return () => { on = false; mo.disconnect(); cancelAnimationFrame(raf); clearTimeout(quiet); clearTimeout(late); removeEventListener("scroll", onScroll); removeEventListener("resize", later); };
-  }, [hidden, open, closing, loc.pathname, home, pos]);
+  }, [hidden, open, closing, point, loc.pathname, home, pos]);
   /* one quiet label, on a first visit with a mouse and a wide screen, only where it covers nothing */
   useEffect(() => {
-    if (open || docked || hidden || cinematic || avoid || store.get(KEY.seen) || matchMedia(`${SMALL}, (hover: none)`).matches) return;
+    if (open || docked || hidden || cinematic || avoid || point || store.get(KEY.seen) || matchMedia(`${SMALL}, (hover: none)`).matches) return;
     let t = setTimeout(function show() {
       const b = host.current?.getBoundingClientRect();
       if (document.hidden || document.documentElement.hasAttribute("data-intro") || (b && textIn({ left: b.left - 260, right: b.left, top: b.top, bottom: b.bottom }, host.current))) { t = setTimeout(show, 2000); return; }
       setLabel(true); store.set(KEY.seen, "1");
     }, 5000);
     return () => clearTimeout(t);
-  }, [open, docked, hidden, cinematic, avoid]);
+  }, [open, docked, hidden, cinematic, avoid, point]);
   useEffect(() => { if (!label) return; const t = setTimeout(() => setLabel(false), 9000); return () => clearTimeout(t); }, [label]);
 
   /* while he is open the page behind does not scroll; when he closes, the focus goes back to the ball, or to "More" on a phone */
-  const page = useRef(loc.key), now = useRef(loc.key), back = useRef(false);
+  const page = useRef(loc.key), now = useRef(loc.key), back = useRef(false), shows = useRef(false);
   now.current = loc.key;
   useEffect(() => {
     if (!open) return;
@@ -187,7 +189,8 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = "";
-      back.current = page.current === now.current; // when he opened a page, the visitor reads on there
+      back.current = page.current === now.current && !shows.current; // when he opened a page or shows a proof, the visitor reads on there
+      shows.current = false;
     };
   }, [open]);
   useEffect(() => {
@@ -225,7 +228,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
 
   /* drag to reposition; a press without movement is a click */
   const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (open) return;
+    if (open || point) return;
     const cur = pos ?? { x: 0, y: 0 };
     drag.current = { sx: e.clientX, sy: e.clientY, ox: cur.x, oy: cur.y, moved: false };
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -271,7 +274,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   const off = pos ?? { x: 0, y: 0 };
   const onLeft = typeof window !== "undefined" && off.x > window.innerWidth / 2 - 60;
   return (
-    <GuideCtx.Provider value={{ state, send, open, setOpen, turns, setTurns, lang, setLang, sound, setSound, ai, setAi, docked, setDocked }}>
+    <GuideCtx.Provider value={{ state, send, open, setOpen, turns, setTurns, lang, setLang, sound, setSound, ai, setAi, docked, setDocked, showProof, picked, setPicked }}>
       <div className="contents" inert={open || undefined}>{children}</div>
       <div className="contents print:hidden" onKeyDown={(e) => {
         if (!open) return;
@@ -280,17 +283,19 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
       }}>
         {(open || closing) && <button type="button" tabIndex={-1} aria-label="Close OS" onClick={() => setOpen(false)} className="os-veil fixed inset-0 z-[56] h-full w-full" data-closing={open ? undefined : ""} data-testid="oz-veil" />}
         {/* on a phone, OS also opens from More (Header.tsx), so nothing floats over the text */}
-        {!hidden && !docked && <div ref={host} className={`oz-root fixed ${open || closing ? "z-[58]" : "z-[45]"}`} style={{ right: `calc(16px + ${off.x}px)`, bottom: `calc(var(--oz-rest, 16px) + ${off.y}px + env(safe-area-inset-bottom, 0px))` }} data-testid="oz" data-home={home ? "" : undefined}
-          data-open={open ? "" : undefined} data-stepped-aside={avoid ? "" : undefined} data-aside-reason={aside || undefined} inert={avoid || undefined}
+        {!hidden && !docked && <div ref={host} className={`oz-root fixed ${open || closing ? "z-[58]" : "z-[45]"}`} style={{ right: `calc(16px + ${off.x + room.x}px)`, bottom: `calc(var(--oz-rest, 16px) + ${off.y + room.y}px + env(safe-area-inset-bottom, 0px))` }} data-testid="oz" data-home={home ? "" : undefined}
+          data-open={open ? "" : undefined} data-point={point ? "" : undefined} data-stepped-aside={avoid ? "" : undefined} data-aside-reason={aside || undefined} inert={avoid || undefined}
           onPointerEnter={() => setNear(true)} onPointerLeave={() => setNear(false)}>
           {label && !open && !avoid && <p role="status" className="os-label glass text-small text-ink" data-left={onLeft ? "" : undefined} data-testid="oz-label">I'm OS. Ask me anything.</p>}
           <button type="button" aria-label={open ? "Talk to OS" : "Open OS, the guide"} aria-expanded={open} aria-controls={open ? "oz-panel" : undefined}
             aria-keyshortcuts={open ? undefined : "ArrowLeft ArrowRight ArrowUp ArrowDown"}
             onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onClick={onClick} onKeyDown={onKeyDown}
             className={`oz-launch relative block touch-none select-none rounded-full outline-offset-2 [-webkit-tap-highlight-color:transparent] ${avoid ? "pointer-events-none translate-x-[calc(100%+24px)] opacity-0" : ""}`}>
-            <Os state={open ? state : "idle"} live={open || near || label} />
+            <Os state={open ? state : point ? "proud" : "idle"} live={open || near || label || !!point} />
           </button>
         </div>}
+        {point && !open && <Suspense fallback={null}><Point key={point} id={point} host={host} onDone={donePointing} /></Suspense>}
+        {selects && !open && !hidden && <Suspense fallback={null}><AskLine onAsk={askLine} /></Suspense>}
         {(open || closing) && !docked && (
           <Suspense fallback={<p role="status" className="os-panel glass oz-panel fixed z-[57] px-6 pb-8 pt-24 text-center text-muted">Opening OS…</p>}>
             <GuidePanel host={host} closing={!open} />

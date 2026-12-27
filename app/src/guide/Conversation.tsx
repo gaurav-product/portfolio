@@ -6,12 +6,15 @@ import { localBrain, GREETING, answerLocally } from "./brain/local";
 import { defaultNext } from "./brain/checked";
 import { L } from "./brain/words";
 import { remoteBrain, GUIDE_API_URL } from "./brain/remote";
-import type { AiChoice, GuideReply, Turn } from "./brain/types";
+import type { AiChoice, GuideLink, GuideReply, Turn } from "./brain/types";
 import { browserTTS } from "./voice/tts";
 import { browserSTT } from "./voice/stt";
 import { NO_HINDI_FONT } from "./select-font";
 import type { LangPref } from "./lang";
 import { splitReply, ProjectCardView, Evidence, LinkChip } from "./ReplyParts";
+import { ProofCard, CompareTable, ComparePick, JobForm, JobResult } from "./Things";
+import { jobReply } from "./brain/job";
+import type { Match } from "~/lib/fit";
 import { projects } from "~/content/projects";
 import { Icon } from "~/components/Icon";
 import { cx } from "~/components/ui";
@@ -24,9 +27,10 @@ import { track } from "~/lib/analytics";
    the guide state machine here (TYPING, ASK, ANSWER, SPEECH_*, OPENED, ...).
 --------------------------------------------------------------------------- */
 
-/** Quick paths: what most visitors come for. "Check my fit" opens the tool. */
-const QUICK = ["I'm a recruiter", "Give me 60 seconds", "Show me a demo", "Check my fit"];
-/** The 60-second tour: three products he built himself, the working MVP first, then the one you can try, then his main product. */
+/** Quick paths: what most visitors come for, after the quick tour. */
+const QUICK = ["I'm a recruiter", "Match a job", "Compare two products", "Show me a demo"];
+const ASKS_TOUR = /\b(quick|60[- ]second) tour\b|\btake the tour\b/i;
+/** The quick tour: three products he built himself, the working MVP first, then the one you can try, then his main product. */
 const TOUR = ["careconnect", "sehatbench", "aaroh"].map((slug) => projects.find((p) => p.slug === slug)!);
 const CHIP = "os-chip";
 const PRIMARY = "os-chip font-semibold";
@@ -35,7 +39,7 @@ const MAX = 500;
 const MIC_NOTE = "Your browser turns speech into text. Some browsers use their own online service for this.";
 const voiceCount = () => (typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis.getVoices().length : 0);
 export function Conversation({ variant, autoFocus = false }: { variant: "panel" | "page"; autoFocus?: boolean }) {
-  const { state, send, turns, setTurns, lang, setLang, sound, setSound, ai, setAi } = useGuide();
+  const { state, send, turns, setTurns, lang, setLang, sound, setSound, ai, setAi, picked, setPicked } = useGuide();
   const navigate = useNavigate();
   const tts = useMemo(() => browserTTS(), []);
   const stt = useMemo(() => browserSTT(), []);
@@ -113,6 +117,7 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
     if (!text) { setError("Type or say a question first."); input.current?.focus(); return; }
     if (text.length > MAX) { setError(`Please keep questions under ${MAX} characters.`); return; }
     setError(""); if (!again) setDraft("");
+    if (ASKS_TOUR.test(text)) { startTour.current(); return; }
     setTour(null); // a question of the visitor's own ends the tour
     clearTimeout(later.current); tts.stop(); stt.abort(); inflight.current?.abort();
     send({ type: "ASK" });
@@ -136,7 +141,27 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
     }
   }, [lang, turns, setTurns, brain, send, settleSoon, tts, stt, ai, deliver]);
 
-  /* the 60-second tour: he shows three projects, one at a time, with Next and Stop. Only checked answers, never the AI. */
+  /** A short stop to think, then an answer that needs no brain: a matched job, or the proof behind a sentence. */
+  const deliverSoon = (reply: GuideReply) => {
+    setError(""); setTour(null); clearTimeout(later.current); tts.stop(); stt.abort(); inflight.current?.abort();
+    send({ type: "ASK" });
+    const ctl = new AbortController(), id = newId(); inflight.current = ctl;
+    setTimeout(() => { if (!ctl.signal.aborted) deliver(reply, id); }, 450);
+  };
+  const onMatch = (m: Match[]) => deliverSoon(jobReply(m, replyLang("", lang)));
+
+  /* words selected on a page: the proof behind them if they have one, else the brain answers */
+  useEffect(() => {
+    if (!picked) return;
+    setPicked(null);
+    if (!picked.proof.length) { void askOz(picked.text, "text"); return; }
+    const r = replyLang("", lang), text = L("Here is what stands behind that line.", "Us line ke peeche yeh hai.", "उस लाइन के पीछे यह है।", r);
+    setTurns((t) => [...t, { id: newId(), role: "visitor", text: `“${picked.text}”` }]);
+    deliverSoon({ text, speech: text, lang: r, kind: "answer", links: [], source: "local", proof: picked.proof, next: defaultNext("answer", r) });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picked]);
+
+  /* the quick tour: he shows three projects, one at a time, with Next and Stop. Only checked answers, never the AI. */
   const tourStep = (i: number) => {
     setError(""); tts.stop(); stt.abort(); inflight.current?.abort();
     send({ type: "ASK" });
@@ -144,6 +169,8 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
     setTour(i);
     deliver(answerLocally(`Tell me about ${TOUR[i].name}`, replyLang("", lang)), newId(), { tour: { step: i + 1, of: TOUR.length } });
   };
+  const startTour = useRef(() => {});
+  startTour.current = () => tourStep(0);
   const endTour = (finished: boolean) => {
     tts.stop(); setTour(null);
     send({ type: "ASK" });
@@ -232,7 +259,7 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
         ? <p key={t.id} className="mb-2 mt-7 text-small text-muted" data-turn={t.id}><span className="sr-only">You said: </span>{t.text}</p>
         : <div key={t.id} className="os-answer text-lead text-ink" data-turn={t.id}>
             <span className="sr-only">OS said: </span>
-            <ReplyBody t={t} />
+            <ReplyBody t={t} onAsk={(q) => void askOz(q, "prompt")} onMatch={onMatch} />
             {t.reply?.aiOffer && ai === "ask" && t.id === lastGuideId && (
               <span className="mt-3 block rounded-2xl border border-line p-4 text-small" role="group" aria-label="Ask Google's AI" data-testid="oz-ai-offer">
                 <span className="block text-ink">Google's AI can try this, using only what this site says.</span>
@@ -264,19 +291,19 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
 
   const quick = turns.length === 0 && (
     <ul className="os-chips" aria-label="Quick paths" data-testid="oz-quick">
+      <li className="contents"><button type="button" onClick={() => tourStep(0)} className={CHIP}>Quick tour</button></li>
       {QUICK.map((q) => <li key={q} className="contents"><button type="button" onClick={() => void askOz(q, "prompt")} className={CHIP}>{q}</button></li>)}
-      <li className="contents"><button type="button" onClick={() => tourStep(0)} className={CHIP}>Take the 60-second tour</button></li>
     </ul>
   );
   const next = latest && tour === null && state !== "thinking" && !!latest.reply?.next?.length && (
-    <ul className="os-chips" aria-label="Ask next" data-testid="oz-next">
+    <ul className="os-chips os-next" aria-label="Ask next" data-testid="oz-next">
       {latest.reply.next.map((q) => <li key={q} className="contents"><button type="button" onClick={() => void askOz(q, "prompt")} className={CHIP}>{q}</button></li>)}
-      {latest.reply.topic === "sixty" && <li className="contents"><button type="button" onClick={() => tourStep(0)} className={PRIMARY}>Take the 60-second tour</button></li>}
+      {latest.reply.topic === "sixty" && <li className="contents"><button type="button" onClick={() => tourStep(0)} className={PRIMARY}>Quick tour</button></li>}
     </ul>
   );
   /* the tour's Next and Stop stay in reach however long the step is */
   const tourBar = latest?.tour && tour !== null && (
-    <div className="os-chips" role="group" aria-label="60-second tour" data-testid="oz-tour">
+    <div className="os-chips" role="group" aria-label="Quick tour" data-testid="oz-tour">
       {tour + 1 < TOUR.length
         ? <button type="button" onClick={() => tourStep(tour + 1)} className={PRIMARY}>Next: {TOUR[tour + 1].name}</button>
         : <button type="button" onClick={() => endTour(true)} className={PRIMARY}>Finish the tour</button>}
@@ -337,27 +364,27 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
  * "Show me the evidence". A refusal, an "I don't know" or a list of related pages shows its links
  * straight away, because the links are the answer.
  */
-function ReplyBody({ t }: { t: ChatTurn }) {
+function ReplyBody({ t, onAsk, onMatch }: { t: ChatTurn; onAsk: (q: string) => void; onMatch: (m: Match[]) => void }) {
   const r = t.reply;
   if (!r) return <Text text={t.text} />;
-  const tourLine = t.tour && <span className="mb-1 block text-small text-dim">60-second tour · project {t.tour.step} of {t.tour.of}</span>;
-  if (r.kind !== "answer") return (
-    <>
-      {tourLine}<Text text={r.text} />
-      {!!r.links.length && <span className="mt-2 flex flex-wrap gap-2 pt-1">{r.links.map((l) => <LinkChip key={l.to} link={l} primary />)}</span>}
-    </>
-  );
+  const tourLine = t.tour && <span className="mb-1 block text-small text-muted">Quick tour: project {t.tour.step} of {t.tour.of}</span>;
+  const chips = (links: GuideLink[]) => !!links.length && <span className="mt-3 flex flex-wrap gap-2">{links.map((l) => <LinkChip key={l.to} link={l} primary />)}</span>;
+  if (r.tool) return <><Text text={r.text} />{r.tool === "compare" ? <ComparePick onAsk={onAsk} /> : <JobForm onMatch={onMatch} />}</>;
+  if (r.compare) return <><Text text={splitReply(r).short} /><CompareTable c={r.compare} />{chips(r.links)}</>;
+  if (r.job?.length) return <><Text text={r.text} /><JobResult job={r.job} />{chips(r.links)}</>;
+  if (r.kind !== "answer") return <>{tourLine}<Text text={r.text} />{chips(r.links)}</>;
   const { short, more } = splitReply(r);
   const onCard = new Set([r.card?.to, r.card?.tryIt?.to]);
   const links = r.links.filter((l) => !onCard.has(l.to));
   // a way to try something stays a button; after he opens a page, its links are next steps, not evidence
   const direct = links.filter((l) => l.action || r.navigate);
+  const cards = r.proof?.map((id) => <ProofCard key={id} id={id} />);
   return (
     <>
       {tourLine}<Text text={short} />
-      {r.card && <ProjectCardView card={r.card} />}
-      {!!direct.length && <span className="mt-2 flex flex-wrap gap-1.5">{direct.map((l) => <LinkChip key={l.to} link={l} primary />)}</span>}
-      <Evidence more={more} links={links.filter((l) => !direct.includes(l))}>{(text) => <Text text={text} />}</Evidence>
+      {r.card ? <ProjectCardView card={r.card} /> : cards}
+      {chips(direct)}
+      <Evidence more={more} links={links.filter((l) => !direct.includes(l))} proof={r.card && cards}>{(text) => <Text text={text} />}</Evidence>
     </>
   );
 }

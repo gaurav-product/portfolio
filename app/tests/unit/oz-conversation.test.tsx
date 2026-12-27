@@ -1,4 +1,4 @@
-/** Oz with checked answers only (no AI endpoint): quick paths, short answers with their evidence, project cards, next questions, the 60-second tour and the answer tags. */
+/** Oz with checked answers only (no AI endpoint): quick paths, short answers with their evidence, project cards, next questions, the quick tour and the answer tags. */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup, within } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
@@ -31,15 +31,15 @@ const last = <T extends HTMLElement>(id: string) => screen.getAllByTestId(id).at
 const first = (q: string) => answerLocally(q, "en").text.split("\n")[0];
 
 describe("Oz conversation: checked answers", () => {
-  it("starts with the four quick paths and the 60-second tour", () => {
+  it("starts with one quick tour and four quick paths", () => {
     mount();
     expect(within(screen.getByTestId("oz-quick")).getAllByRole("button").map((b) => b.textContent))
-      .toEqual(["I'm a recruiter", "Give me 60 seconds", "Show me a demo", "Check my fit", "Take the 60-second tour"]);
+      .toEqual(["Quick tour", "I'm a recruiter", "Match a job", "Compare two products", "Show me a demo"]);
   });
 
   it("'Check my fit' opens the existing tool", async () => {
     mount();
-    fireEvent.click(screen.getByRole("button", { name: "Check my fit" }));
+    ask("Check my fit");
     expect(await screen.findByText("Check my fit tool", {}, { timeout: 3000 })).toBeTruthy();
   });
 
@@ -116,11 +116,11 @@ describe("Oz conversation: checked answers", () => {
   });
 });
 
-describe("Oz conversation: the 60-second tour", () => {
+describe("Oz conversation: the quick tour", () => {
   const tour = () => screen.getByTestId("oz-tour");
   it("walks through three projects with Next, then finishes with next questions", () => {
     mount();
-    fireEvent.click(screen.getByRole("button", { name: "Take the 60-second tour" }));
+    fireEvent.click(screen.getByRole("button", { name: "Quick tour" }));
     expect(screen.getByText(/project 1 of 3/)).toBeTruthy();
     expect(last("oz-card").textContent).toContain("CareConnect");
     expect(within(tour()).getByRole("button", { name: "Stop the tour" })).toBeTruthy();
@@ -143,14 +143,14 @@ describe("Oz conversation: the 60-second tour", () => {
 
   it("stops on 'Stop the tour', and on a question of the visitor's own", async () => {
     mount();
-    fireEvent.click(screen.getByRole("button", { name: "Take the 60-second tour" }));
+    fireEvent.click(screen.getByRole("button", { name: "Quick tour" }));
     fireEvent.click(within(tour()).getByRole("button", { name: "Stop the tour" }));
     expect(screen.getByText(/^Tour stopped/)).toBeTruthy();
     expect(screen.queryByTestId("oz-tour")).toBeNull();
 
-    // "Give me 60 seconds" offers the tour again
+    // a question for a short overview offers the tour again
     ask("Give me 60 seconds");
-    fireEvent.click(within(await answered()).getByRole("button", { name: "Take the 60-second tour" }));
+    fireEvent.click(within(await answered()).getByRole("button", { name: "Quick tour" }));
     expect(screen.getByTestId("oz-tour")).toBeTruthy();
     ask("Can he join immediately?");
     expect(screen.queryByTestId("oz-tour")).toBeNull();

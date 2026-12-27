@@ -123,8 +123,10 @@ sound like a person, with the proof one tap away; the same product as the page b
 ### Step 5: OS, the new guide. Branch `feat/os-guide`
 - [x] 5.1 Name, glass body, states and panel. At most 15 KB more on first load. The first load did not grow; the moving light is
   2 KB and loads when he opens. Also fixed: scroll watchers read the newest position, so nothing freezes on a slow phone.
-- [ ] **STOP: recording.** The old drawing (`Oz.tsx`, `oz-old.css`) is unused and goes only after a yes.
-- [ ] 5.2 Answers as cards, proof on the page, ask about a sentence, compare, job match (`lib/fit.ts`). One brain, no second one.
+- [x] **STOP: recording.** Approved and live since 27 Dec 2026. The old drawing (`Oz.tsx`, `oz-old.css`) is unused and goes only after a yes.
+- [x] 5.2 Answers as cards, proof on the page, ask about a sentence, compare, job match (`lib/fit.ts`). One brain, no second one.
+  Branch `feat/os-answers`. A yes/no question is answered in its first sentence (`guide/brain/direct.ts`).
+- [ ] **STOP: recording of 5.2.** Ask before the push.
 - [ ] 5.3 Four-stop tour on real pages, small jobs, voice.
 - [ ] 5.4 Forty questions in three languages, with his answers, weak ones marked. **STOP.**
 

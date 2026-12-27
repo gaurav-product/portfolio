@@ -7,6 +7,8 @@
 import { capabilities, type Capability } from "~/content/capabilities";
 import { projects } from "~/content/projects";
 import { experience } from "~/content/experience";
+import { proof, type ProofLabel } from "~/content/proof";
+import { ASK_ROLE_ID, LYBL_ROLE_ID } from "~/content/roles";
 
 /** Common job-description wording for capabilities whose names a posting rarely uses. */
 const ALIASES: Record<string, string[]> = {
@@ -68,14 +70,17 @@ export function requirements(text: string): string[] {
     .slice(0, 60);
 }
 
-export interface Link { label: string; to: string; note: string }
+/** `proof` is how well the match can be shown: only "public" can be opened now, and "word" has no document yet. */
+export interface Link { label: string; to: string; note: string; proof: ProofLabel }
 export interface Match { requirement: string; level: "work" | "case-studies" | "none"; skills: { id: string; name: string }[]; links: Link[] }
+
+const roleProof = (id: string) => proof(id === ASK_ROLE_ID ? "role-ask" : id === LYBL_ROLE_ID ? "role-lybl" : "role-intern").label;
 
 function linkFor(ref: string, note: string): Link | null {
   const [kind, id] = ref.split(":");
-  if (kind === "project") { const p = projects.find((x) => x.slug === id); return p ? { label: p.name, to: id === "90-day-case-studies" ? "/case-studies" : `/projects/${id}`, note } : null; }
-  if (kind === "role") { const r = experience.find((x) => x.id === id); return r ? { label: `${r.role}, ${r.employer}`, to: `/experience/${id}`, note } : null; }
-  if (kind === "corpus") return { label: "90 product case studies", to: "/case-studies", note };
+  if (kind === "project") { const p = projects.find((x) => x.slug === id); return p ? { label: p.name, to: id === "90-day-case-studies" ? "/case-studies" : `/projects/${id}`, note, proof: proof(`project:${id}`).label } : null; }
+  if (kind === "role") { const r = experience.find((x) => x.id === id); return r ? { label: `${r.role}, ${r.employer}`, to: `/experience/${id}`, note, proof: roleProof(id) } : null; }
+  if (kind === "corpus") return { label: "90 product case studies", to: "/case-studies", note, proof: "public" };
   return null;
 }
 

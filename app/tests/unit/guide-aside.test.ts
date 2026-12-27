@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from "vitest";
-import { textIn } from "~/guide/GuideRoot";
+import { textIn } from "~/guide/textIn";
 
 const box = { left: 10, top: 10, width: 80, height: 80, right: 90, bottom: 90, x: 10, y: 10, toJSON: () => ({}) } as DOMRect;
 const original = document.elementsFromPoint;
