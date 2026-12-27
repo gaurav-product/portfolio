@@ -37,7 +37,7 @@ export function ProofMark({ id }: { id: string }) {
         <span className="proof-muted mt-3 block">What it does not show: {p.limit}</span>
         <span className="proof-muted mt-2 flex flex-wrap items-center justify-between gap-2">
           <span>Checked {p.checked}</span>
-          <Link to={`/proof#${anchorOf(p.id)}`} className="underline underline-offset-4">Every claim and its proof</Link>
+          <Link to={`/proof#${anchorOf(p.id)}`} className="underline underline-offset-4">Check my claims</Link>
         </span>
       </span>
     </>

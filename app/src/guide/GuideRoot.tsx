@@ -51,11 +51,10 @@ const store = {
 
 /** Cheeky one-liners. At most one per visit, never with sound, never while busy. */
 export const NUDGES = [
-  "Hey! Don't ignore me 😂",
-  "Need help exploring Gaurav's work?",
-  "Psst… I've got some cool projects to show you!",
-  "Recruiter? I can do the 30-second version 😉",
-  "Ask me in Hindi too — main samajh jaata hoon!",
+  "Looking for something in Gaurav's work?",
+  "Want to see something you can try?",
+  "Hiring? I can give you the 30-second version.",
+  "You can ask in Hindi too. Main samajh jaata hoon.",
 ];
 
 interface Area { left: number; right: number; top: number; bottom: number }
@@ -181,7 +180,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
       // his words must not cover the page's words either: wait until the place above him is clear
       const b = host.current?.getBoundingClientRect();
       if (document.documentElement.hasAttribute("data-intro") || (b && textIn({ left: b.right - 250, right: b.right, top: b.top - 120, bottom: b.top }, host.current))) { t = setTimeout(fire, 2000); return; }
-      setBubble(firstVisit ? "Hi! I'm Oz 👋 Ask me about Gaurav's work — in English or Hindi!" : NUDGES[Math.floor(Math.random() * NUDGES.length)]);
+      setBubble(firstVisit ? "Hi, I'm Oz. Ask me about Gaurav's work, in English or Hindi." : NUDGES[Math.floor(Math.random() * NUDGES.length)]);
       store.sset(KEY.nudged, "1");
     };
     let t = setTimeout(fire, firstVisit ? 5000 : 45000);
@@ -298,7 +297,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
           </div>
         )}
         <button type="button" aria-label={open ? "Minimise Oz, the Gaurav.OS AI Guide" : "Open Oz, the Gaurav.OS AI Guide"} aria-expanded={open} aria-controls="oz-panel"
-          title="Drag me anywhere · click to chat" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+          title="Drag me anywhere, or click to chat" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onClick={onClick} onKeyDown={onKeyDown}
           className={`oz-launch relative block touch-none select-none rounded-full p-1 outline-offset-4 transition-[translate,opacity] duration-[160ms] motion-reduce:transition-none [-webkit-tap-highlight-color:transparent] ${open ? "max-sm:hidden" : ""} ${avoid ? "pointer-events-none translate-x-[calc(100%+24px)] opacity-0" : ""}`}>
           <Oz state={state === "leaving" ? "leaving" : open ? state : drowsy && !bubble ? "sleeping" : "idle"} context={open ? ozContext : null} mood={mood} size={68} />

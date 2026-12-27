@@ -34,8 +34,8 @@ export default function ProofPage() {
 
   return (
     <>
-      <PageHero eyebrow="Proof" title="Every claim and its proof"
-        intro="Open the proof next to any claim. If I can't prove it, the label says so. My CV is not proof: a claim needs something you can open, or it says it is my word." />
+      <PageHero eyebrow="Proof" title="Check my claims"
+        intro="Every claim on this site has a label. Where I can't prove something, I say so. My CV doesn't count as proof." />
       <Container wide className="pb-20">
         <section aria-labelledby="count-h" data-proof-skip>
           <h2 id="count-h" className="sr-only">How many claims have each label</h2>
@@ -67,13 +67,13 @@ export default function ProofPage() {
 
           <div className="mt-3 overflow-x-auto border border-line-soft bg-surface">
             <table className="w-full min-w-[44rem] border-collapse text-left text-small" data-testid="proof-table">
-              <caption className="sr-only">Every claim, its label, its proof and what the proof does not show</caption>
+              <caption className="sr-only">Every claim, its label, its proof and what this doesn't prove</caption>
               <thead>
                 <tr className="border-b border-line-soft">
                   <th scope="col" className="w-[34%] p-3 font-semibold">Claim</th>
                   <th scope="col" className="w-[14%] p-3 font-semibold">Label</th>
                   <th scope="col" className="w-[20%] p-3 font-semibold">Proof</th>
-                  <th scope="col" className="p-3 font-semibold">What it does not show</th>
+                  <th scope="col" className="p-3 font-semibold">What this doesn't prove</th>
                 </tr>
               </thead>
               <tbody>

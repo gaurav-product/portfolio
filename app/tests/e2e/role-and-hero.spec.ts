@@ -4,15 +4,14 @@ import { test, expect } from "@playwright/test";
 const TITLE = "Product Associate – Research & Analytics";
 const NEW = "/experience/product-associate-adhyatm-sadhna-kendra";
 
-test("the role has its own address, with the five duties in the owner's order", async ({ page }) => {
+test("the role has its own address, with the four duties in the owner's order", async ({ page }) => {
   await page.goto(NEW);
   await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
   await expect(page.locator('section[aria-labelledby="work"] li')).toHaveText([
     "Wrote the PRD for Evamastu, a digital wellness platform built by a team.",
-    "Turned research into features, assessment parts and measurable outcomes.",
+    "Turned research into features, assessments and measurable outcomes.",
     "Designed learning and wellness modules, and gave input on the UI.",
-    "Worked on programme structure and documentation.",
-    "Worked on research methods and evidence.",
+    "Supported programme structure, documentation, research methods and evidence.",
   ]);
 });
 

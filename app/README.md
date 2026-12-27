@@ -1,14 +1,10 @@
-# Gaurav.OS — app
+# Gaurav.OS: the app
 
-The rebuilt portfolio: React 19 · TypeScript · Vite 7 · React Router 7 (static prerender) ·
-Tailwind CSS 4 · three.js + React Three Fiber · GSAP. Every route is prerendered to static
-HTML, so it runs on any static host with no server and no Lovable dependency.
+React 19, TypeScript, Vite 7, React Router 7, Tailwind CSS 4, three.js and GSAP. Every page is built to plain HTML, so the site runs on any static host with no server.
 
-**Cinematic world:** `audit/CINEMATIC-REPORT.md`.
+Live: https://gaurav-product.github.io/portfolio/
 
-**Status: built and tested on branch `claude/beautiful-goldberg-radrlu`. Not deployed.** Full results: `audit/PHASE-2-9-REPORT.md`.
-
-**Preview without deploying:** PR → Checks → *app-ci* → Artifacts → `site-preview`, or build locally (below).
+To look at a change before it goes live, open the pull request, then Checks, *app-ci*, Artifacts, `site-preview`. Or build it yourself, as below.
 
 ## Run it
 
@@ -27,7 +23,7 @@ npm run build && npm run preview   # production build, served at http://127.0.0.
 ```bash
 npm run typecheck
 npm test               # unit, content-validation and component tests (Vitest)
-npm run test:e2e       # 23 user journeys + zero-dead-control crawler (Playwright; needs a build)
+npm run test:e2e       # user journeys and a crawl of every control (Playwright; needs a build)
 node scripts/inventory-report.mjs   # -> reports/interaction-inventory.md
 npm run lighthouse     # -> reports/lighthouse/summary.md (needs a build)
 ```
@@ -37,7 +33,7 @@ npm run lighthouse     # -> reports/lighthouse/summary.md (needs a build)
 ```
 app/
 ├── src/
-│   ├── content/        every fact on the site — typed, sourced, status-labelled
+│   ├── content/        every fact on the site: typed, with its source and label
 │   │   ├── profile.ts  experience.ts  projects.ts  capabilities.ts  kb.ts  districts.ts
 │   │   ├── sources.ts  types.ts  nav.ts  routes-manifest.ts  data.ts  corpus.ts
 │   ├── data/generated/ built from site/content.js + site/corpus.js (never edited by hand)
@@ -50,8 +46,8 @@ app/
 └── tests/              unit/ (Vitest)  e2e/ (Playwright)
 ```
 
-- **Changing a fact** means editing `src/content/*`. No component holds content.
-- **The 90-day corpus** stays generated: `scripts/prepare-data.mjs` reads `site/corpus.js`
+- **To change a fact,** edit `src/content/*`.
+- **The 90 case studies** are generated: `scripts/prepare-data.mjs` reads `site/corpus.js`
   (itself generated from the case-study repository) and `site/content.js`, applies the
   documented corrections in `CORRECTIONS`, and fails the build if a superseded claim
   (old MCA institution, a phone number, "validated the MVP", "SHIPPED" for GharGyaan) reappears.
@@ -65,14 +61,13 @@ app/
 
 | Task | How |
 |---|---|
-| **Add or replace a cinematic image** | Put the original in `../brand/cinematic/source/`, register it in `../brand/tools/build_cinematic.py`, run `python3 ../brand/tools/build_cinematic.py` (AVIF + WebP at 1600/1200/960/768/480 px), then reference its id (e.g. `image` on a district in `src/content/districts.ts`). Images are atmospheric illustrations — never captioned as screenshots or data. |
+| **Add or replace a cinematic image** | Put the original in `../brand/cinematic/source/`, register it in `../brand/tools/build_cinematic.py`, run `python3 ../brand/tools/build_cinematic.py` (AVIF + WebP at 1600/1200/960/768/480 px), then reference its id (e.g. `image` on a district in `src/content/districts.ts`). These pictures are illustrations. Never caption one as a screenshot or data. |
 | **Social share image** | `node scripts/build-og.mjs` renders `../brand/preview/og-default-1200x630.png` from the world illustration and the name/tagline in `src/content/profile.ts`; the build copies it to `public/og-default.png`. |
 | **Public name** | `profile.name` ("Gaurav Singh") is used everywhere public; `profile.legalName` only on the formal CV (`/cv` and its PDF). A unit test enforces this. |
 | **Replace the portrait** | Put the photo in `public/media/portrait/`, set `profile.portrait.src` (and `provenance`) in `src/content/profile.ts`. Set `src: null` to show the brand mark. |
 | **Approve a screenshot** | In `brand/screenshot-review/approvals.json` set `"approved": true` (optional `caption`), then `node scripts/screenshot-review.mjs`. Approved screens appear on that project's case study, labelled “Demo data”. Review sheet: `brand/screenshot-review/index.html`. |
 | **Update the research text** | Change the commit in `case-studies.lock.json`, then build. `scripts/build-studies.mjs` renders README + ASSUMPTIONS for all 90 studies, redacts the owner's phone number, and fails if text is lost. |
-| **Replace the intro film** | The site serves one film, `public/media/gaurav-os-intro-45s.mp4`, with the owner-supplied poster `public/media/gaurav-os-intro-45s-poster.jpg`. Both the full-screen introduction (`IntroGate`) and the inline player use them, through `FILM` in `src/components/IntroFilm.tsx`. To replace the film, keep the master outside the repo and remux it without re-encoding: `ffmpeg -i master.mp4 -map 0 -c copy -movflags +faststart public/media/gaurav-os-intro-45s.mp4`. That keeps the streams identical and moves the index to the front for streaming; check with `-f streamhash`. The unit tests check that only this film ships, that it streams, and that the poster is a 1080 × 1920 JPEG. |
-| **Measure** | `npm run lighthouse`, `node scripts/film-cost.mjs`, `node scripts/mermaid-audit.mjs` (each after a build). |
+| **Measure** | `npm run lighthouse`, `node scripts/mermaid-audit.mjs` (each after a build). |
 
 ## Environment variables
 
@@ -87,25 +82,8 @@ The site itself needs no secrets. The optional live-AI endpoint for Oz keeps its
 
 ## Oz, the AI guide
 
-`src/guide/` — site-wide mascot and voice/text guide. Grounded local brain by default; optional server brain in `../guide-api`. Handover, limits and checklist: `../audit/AI-GUIDE.md`. Regenerate the server knowledge pack after content edits: `node scripts/build-guide-knowledge.mjs`.
+`src/guide/` holds the guide that answers by text or voice. By default it only picks from checked answers. An optional server is in `../guide-api`, and it is switched off. Limits and checklist: `../audit/AI-GUIDE.md`. Regenerate the server knowledge pack after content edits: `node scripts/build-guide-knowledge.mjs`.
 
-## Deploying (requires approval — nothing deploys automatically)
+## How it goes live
 
-**Option A — GitHub Pages (`.github/workflows/app-deploy-pages.yml`, manual).**
-1. Repository Settings → Pages → Source: **GitHub Actions** (today it is "deploy from branch `main` `/docs`").
-2. Actions → *app-deploy-pages* → Run workflow. Defaults build for `https://gaurav-product.github.io/portfolio` with `BASE_PATH=/portfolio/`.
-3. Switching the Pages source replaces the current `/docs` site at that URL.
-
-**Option B — Cloudflare Pages / Netlify / Vercel (static).** Root `app`, build `npm ci && npm run build`,
-output `app/build/client`, env `VITE_SITE_URL=https://<domain>`. Unknown paths should serve `404.html`.
-
-**Custom domain** (e.g. moving `gaurav-os.lovable.app` traffic): point the domain at the chosen host,
-build with `VITE_SITE_URL=https://<domain>` and `BASE_PATH=/`.
-
-## Rollback
-
-- Nothing on `main` or on Lovable was changed. The current GitHub Pages site (`/docs` on `main`) and
-  `gaurav-os.lovable.app` keep working untouched.
-- To discard the rebuild: delete the branch, or `git revert` its commits.
-- After a Pages cut-over: Settings → Pages → Source back to "Deploy from a branch → `main` → `/docs`".
-- After a custom-domain cut-over: point DNS back at Lovable.
+Nothing goes live by itself. After the tests pass, run the *app-deploy-pages* workflow by hand in GitHub Actions. Its defaults build for the live address.

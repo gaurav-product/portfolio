@@ -33,7 +33,7 @@ test("a question typed on /ask before hydration is kept and answered", async ({ 
   await expect(page.getByTestId("oz-status")).toHaveText(/Ready|Reading along|Saying hello/, { timeout: 15_000 }); // hydrated: Oz is awake
   await expect(page.locator("#oz-input")).toHaveValue("Tell me about Evamastu.");
   await page.locator("#oz-input").press("Enter");
-  await expect(page.getByTestId("oz-log")).toContainText("Wrote the PRD");
+  await expect(page.getByTestId("oz-log")).toContainText("wrote the PRD");
 });
 
 /* N2: with storage blocked (some private modes, blocked site data), no uncaught errors, and the site works. */

@@ -50,7 +50,7 @@ describe("Ask Gaurav", () => {
   });
   it("never implies PhonePe employment", () => {
     const r = ask("Did he work at PhonePe?"); expect(r.kind).toBe("answer");
-    if (r.kind === "answer") { expect(r.entry.id).toBe("phonepe"); expect(JSON.stringify(r.entry.answer)).toMatch(/not employment/); }
+    if (r.kind === "answer") { expect(r.entry.id).toBe("phonepe"); expect(JSON.stringify(r.entry.answer)).toMatch(/didn't work at, or for, PhonePe/); }
   });
 });
 

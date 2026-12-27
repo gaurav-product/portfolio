@@ -11,10 +11,10 @@ export const CAT_COLOR: Record<string, string> = { Healthcare: "#B7FF35", AI: "#
 export const LEVEL_R: Record<string, number> = { VERIFIED: 9, DOCUMENTED: 7, SOURCED: 5.5, NARRATIVE: 4 };
 export const LEVELS = ["VERIFIED", "DOCUMENTED", "SOURCED", "NARRATIVE"] as const;
 export const LEVEL_NOTE: Record<string, string> = {
-  VERIFIED: "Executed checks recorded in the study (programmatic verification).",
-  DOCUMENTED: "Assumptions and method written down; no executed checks.",
-  SOURCED: "References cited; method not separately documented.",
-  NARRATIVE: "Written analysis with few or no references.",
+  VERIFIED: "The numbers were re-checked by a script, and the study shows the checks.",
+  DOCUMENTED: "The assumptions and method are written down. The numbers weren't re-checked by a script.",
+  SOURCED: "It cites its sources. The method isn't written down separately.",
+  NARRATIVE: "A written analysis with few or no sources.",
 };
 export const HAS = { prd: "has PRD", experiment: "has experiment", assumptions: "has ASSUMPTIONS file", checks: "executed checks" } as const;
 export type HasKey = keyof typeof HAS;

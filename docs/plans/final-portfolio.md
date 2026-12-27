@@ -82,12 +82,12 @@ sound like a person, with the proof one tap away; the same product as the page b
 - [x] 2.1 List all visible text: pages, page descriptions, share texts, picture descriptions, form messages, the guide's answers
   in three languages, README, CV wording. Mark each: keep, given text, needs a rewrite.
 - [x] 2.2 Check every new sentence against `proof.ts`. A mismatch goes to Gaurav, never a guess.
-- [ ] 2.3 **STOP: one table (page, old text, new text). Wait for his yes before any change.**
-- [ ] 2.4 Add the text. Home gets its two new parts (AI in check, the brief I rejected) and its three products.
-- [ ] 2.5 The content mistakes: Aaroh "in production"; every false alarm "fixed"; "Not recorded" for GharGyaan and Evamastu;
+- [x] 2.3 **STOP: one table (page, old text, new text). Wait for his yes before any change.** Approved 27 Dec.
+- [x] 2.4 Add the text. Home gets its two new parts (AI in check, the brief I rejected) and its three products.
+- [x] 2.5 The content mistakes: Aaroh "in production"; every false alarm "fixed"; "Not recorded" for GharGyaan and Evamastu;
   Nexus and GharGyaan problems; "Verified" becomes the four proof labels; six studies labelled Sourced with 0 references
   (days 8, 10, 15, 16, 59, 83); British spelling; skills with proof first.
-- [ ] 2.6 Build check: no sentence over 25 words outside case studies, no word from the "don't use" list, no long dash
+- [x] 2.6 Build check (`scripts/check-writing.mjs`): no sentence over 25 words outside case studies, no word from the "don't use" list, no long dash
   outside quotes. Tests about proof, health and privacy stay as strict as they are.
 - [ ] **STOP: the pull request, and the five weakest sentences with a better version of each.**
 

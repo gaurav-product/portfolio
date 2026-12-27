@@ -90,7 +90,22 @@ def count_sources(text):
     n = len(re.findall(r"^\s*(?:[-*]|\d+[\.\)])\s+\S", seg, re.M))
     if not n:
         n = len(set(re.findall(r"https?://[^\s)\]]+", seg)))
+    if not n:
+        n = count_last_references(text)
+        m = m or n
     return n, bool(m)
+
+def count_last_references(text):
+    """The first pass misses a heading with an emoji, sub-headings inside the section, and sources in running text.
+    Reads the last References heading up to the next heading of the same level."""
+    heads = list(re.finditer(r"^(#{1,4})\s[^\n]*\bReferences?\b[^\n]*$", text, re.M | re.I))
+    if not heads:
+        return 0
+    h = heads[-1]
+    end = re.search(r"^#{1,%d}\s" % len(h.group(1)), text[h.end():], re.M)
+    seg = text[h.end():][:end.start()] if end else text[h.end():]
+    items = re.findall(r"^\s*(?:[-*]|\d+[\.\)])\s+\S", seg, re.M)
+    return len(items) or len([x for x in re.split(r";\s", seg) if len(x.strip()) > 12])
 
 INDUSTRY_RULES = [
     ("Healthcare", ["health", "medical", "clinic", "hospital", "pharma", "diagnost", "patient",
@@ -143,6 +158,10 @@ def title_of(text, day, company):
         t = re.sub(r"[#*`]", "", m.group(1)).strip()
         t = re.sub(r"^[^\w]*", "", t)
         t = re.sub(r"^Day\s*0?%d\s*[—\-–:]\s*" % day, "", t, flags=re.I).strip()
+        # a numbered section ("1. Cover") is not a title: take the next heading that names the study
+        if re.match(r"^\d+\.\s*Cover$", t, re.I):
+            named = next((h for h in re.findall(r"^#{1,3}\s+(.+)$", text, re.M) if company.split()[0].lower() in h.lower()), company)
+            t = re.sub(r"[#*`]", "", named).strip()
         if t:
             return t
     return company
@@ -262,7 +281,7 @@ for r in rows:
     r["evidence_score"] = score
     r["evidence_level"] = ("VERIFIED" if score >= 6 else
                            "DOCUMENTED" if score >= 4 else
-                           "SOURCED" if score >= 2 else "NARRATIVE")
+                           "SOURCED" if score >= 2 and r["sources"] else "NARRATIVE")  # no sources, never "sourced"
 
 out = pathlib.Path("/home/claude/corpus.json")
 out.write_text(json.dumps(rows, indent=1))

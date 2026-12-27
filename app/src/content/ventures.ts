@@ -19,7 +19,7 @@ export interface Venture {
   look: string;
 }
 
-export const VENTURES_NOTE = "Early-stage concept. Not built, not launched and not validated: no users, revenue or results exist.";
+export const VENTURES_NOTE = "This is an idea on paper. It isn't built or tested, so there are no users or results.";
 export const MODEL_NOTE = "Hypotheses, not validated revenue streams.";
 
 export const ventures: Venture[] = [
@@ -30,10 +30,10 @@ export const ventures: Venture[] = [
     status: "Concept, not built",
     vision: "Never miss an interview opportunity happening around you.",
     problem: [
-      "Job seekers often do not know which companies nearby are organising walk-in interviews, when they are happening or how to apply.",
-      "Companies and recruiters struggle to reach suitable candidates for urgent hiring requirements and walk-in drives.",
+      "Job seekers often don't know who is holding walk-in interviews nearby, when, or how to apply.",
+      "Recruiters with urgent openings struggle to reach the right people nearby.",
     ],
-    solution: "A centralised platform that helps job seekers discover relevant hiring drives and interview opportunities in real time.",
+    solution: "One place to find walk-in interviews and hiring drives near you.",
     market: [
       { label: "Proposed launch market", items: ["Delhi", "Noida", "Ghaziabad", "Gurgaon"] },
       { label: "Target users", items: ["Freshers", "Graduates", "Experienced professionals", "Recruiters", "Companies"] },
@@ -64,10 +64,10 @@ export const ventures: Venture[] = [
     vision: "Your Booking, Someone Else's Plan.",
     problem: [
       "A person buys a movie, concert, sports or experience booking and later cannot attend.",
-      "The booking becomes unusable, a refund may be unavailable, and the purchase amount is lost.",
+      "There may be no refund, so the money is lost.",
     ],
-    solution: "A proposed verified resale marketplace where people sell eligible unused bookings to other people — sellers recover some of the value, buyers find more affordable plans.",
-    market: [{ label: "Proposed categories", items: ["Movies", "Concerts", "Sports", "Events and shows", "Experiences", "Travel bookings — only where transfer is legally and contractually permitted"] }],
+    solution: "A marketplace for bookings you can't use. Sellers get some money back, and buyers pay less.",
+    market: [{ label: "Proposed categories", items: ["Movies", "Concerts", "Sports", "Events and shows", "Experiences", "Travel bookings, only where the law and the provider allow a transfer"] }],
     features: [
       { name: "Sell your booking", detail: "List an eligible unused booking." },
       { name: "Smart resale price suggestions", detail: "A suggested price for a quick sale." },
@@ -80,14 +80,14 @@ export const ventures: Venture[] = [
     ],
     model: ["Transaction fee", "Buyer convenience fee", "Featured listings", "Partnerships with ticketing providers and event organisers"],
     example: {
-      label: "Illustrative example — not transaction data",
+      label: "An example, not real sales",
       rows: [["Original ticket price", "₹2,000"], ["Illustrative resale price", "₹1,000"], ["Illustrative buyer saving", "50%"], ["Illustrative seller recovery", "₹1,000"]],
       note: "Numbers chosen to explain the idea. No booking has been resold.",
     },
     trust: [
-      "Not every ticket or booking can legally be resold or transferred. Repass would only support bookings where the original provider's terms and the applicable rules permit transfer or resale.",
-      "Indian Railways tickets and other restricted bookings are excluded — they cannot be freely resold.",
-      "Verification, official transfer and payment protection are core product challenges, not solved problems.",
+      "Not every booking can legally be resold. Repass would support only those where the provider and the rules allow it.",
+      "Indian Railways tickets and other restricted bookings are left out, because they can't be resold freely.",
+      "Three hard problems are still open: checking a booking, transferring it officially and protecting the payment.",
     ],
     openQuestions: [
       "Which providers permit transfer, and through which official mechanism?",

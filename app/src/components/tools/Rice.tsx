@@ -11,7 +11,7 @@ const SAMPLE: RiceRow[] = [
   { id: "s2", name: "Weekly progress email", reach: 6000, impact: 1, confidence: 50, effort: 1 },
   { id: "s3", name: "Practitioner chat", reach: 800, impact: 3, confidence: 50, effort: 8 },
 ];
-const IMPACT_LABEL: Record<number, string> = { 3: "3 — massive", 2: "2 — high", 1: "1 — medium", 0.5: "0.5 — low", 0.25: "0.25 — minimal" };
+const IMPACT_LABEL: Record<number, string> = { 3: "3, massive", 2: "2, high", 1: "1, medium", 0.5: "0.5, low", 0.25: "0.25, minimal" };
 
 export function RiceTool() {
   const [rows, setRows] = useSessionState<RiceRow[]>("rice", SAMPLE);
@@ -35,7 +35,7 @@ export function RiceTool() {
     </>}>
       <div className="card mb-6 p-5">
         <p className="tabular-nums text-green">RICE = Reach × Impact × (Confidence ÷ 100) ÷ Effort</p>
-        <p className="mt-2 text-small text-muted">Reach: people affected per period. Impact: 3 / 2 / 1 / 0.5 / 0.25. Confidence: 0–100%. Effort: person-months (must be above 0). Invalid inputs show “—” instead of a score.</p>
+        <p className="mt-2 text-small text-muted">Reach: people affected per period. Impact: 3 / 2 / 1 / 0.5 / 0.25. Confidence: 0–100%. Effort: person-months, above 0. If a number isn't valid, you see “n/a” in place of a score.</p>
         {isSample && <div className="mt-3"><SampleBadge /></div>}
       </div>
       <div className="mb-3 flex items-center gap-3">

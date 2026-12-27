@@ -99,7 +99,7 @@ test.describe("Phase 2 — page transitions", () => {
     await nav.getByRole("link", { name: "AI" }).click();
     await expect(page).toHaveURL(/\/ai-lab$/);
     await expect(page.locator("h1").first()).toBeVisible();
-    await page.getByRole("link", { name: "Gaurav.OS — home" }).click(); // still interactive afterwards
+    await page.getByRole("link", { name: "Gaurav.OS, home" }).click(); // still interactive afterwards
     await expect(page).toHaveURL(/\/$/);
   });
 
@@ -132,7 +132,7 @@ test.describe("Phase 2 — page transitions", () => {
     // interrupted transitions are skipped by the router; skipped ones still settle, so done catches up with started
     await expect.poll(() => page.evaluate(() => (window as unknown as { __vtDone: number }).__vtDone), { timeout: 10_000 }).toBe(started);
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset.vt ?? null)).toBeNull();
-    await page.getByRole("link", { name: "Gaurav.OS — home" }).click(); // the page is still fully interactive
+    await page.getByRole("link", { name: "Gaurav.OS, home" }).click(); // the page is still fully interactive
     await expect(page).toHaveURL(/\/$/);
   });
 

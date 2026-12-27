@@ -133,7 +133,7 @@ describe("routes and redirects", () => {
 describe("ventures copy guards", () => {
   it("Repass keeps the legal limits and labels its example as illustrative", () => {
     const r = ventures.find((v) => v.slug === "repass")!;
-    expect(r.example!.label).toMatch(/illustrative/i);
+    expect(r.example!.label).toMatch(/not real/i);
     expect(r.trust!.join(" ")).toMatch(/Indian Railways/);
   });
 });
@@ -183,7 +183,7 @@ describe("the Gaurav.OS solar system", () => {
       expect(p.meta).toMatch(/ · /);
     }
     const earth = planetBySlug(EARTH_SLUG)!;
-    expect(earth.oneLine).toMatch(/not products I launched/);
+    expect(earth.oneLine).toMatch(/I didn't launch these products/);
   });
   it("lays the orbits out from the inside out: neighbouring planets (with their atmospheres) can never touch", async () => {
     const { ATMOSPHERE } = await import("~/content/solar");

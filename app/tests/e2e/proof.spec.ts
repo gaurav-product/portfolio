@@ -20,7 +20,7 @@ test("keyboard: Enter opens the slip, Tab reaches its link, Esc closes it and fo
   await page.keyboard.press("Tab");
   await expect(page.locator(":focus")).toHaveAttribute("aria-label", "Close");
   await page.keyboard.press("Tab");
-  await expect(page.locator(":focus")).toHaveText("Every claim and its proof");
+  await expect(page.locator(":focus")).toHaveText("Check my claims");
   await page.keyboard.press("Escape");
   await expect(page.locator("[data-proof-slip]:popover-open")).toHaveCount(0);
   await expect(mark).toBeFocused();
@@ -32,7 +32,7 @@ test("a public proof slip links to the proof and to its row on /proof", async ({
   await page.locator('[data-proof="gg-tests"]').first().click();
   const slip = page.locator("[data-proof-slip]:popover-open");
   await expect(slip.locator('a[href*="ghargyaan"]')).toHaveAttribute("target", "_blank");
-  await slip.getByRole("link", { name: "Every claim and its proof" }).click();
+  await slip.getByRole("link", { name: "Check my claims" }).click();
   await expect(page).toHaveURL(/\/proof#p-gg-tests$/);
   await expect(page.locator("#p-gg-tests")).toBeVisible();
 });

@@ -28,7 +28,7 @@ export function ToolShell({ slug, children, actions }: { slug: string; children:
   );
 }
 
-export const SampleBadge = ({ label = "Illustrative sample — not project data" }: { label?: string }) => <Pill tone="amber">{label}</Pill>;
+export const SampleBadge = ({ label = "This is a sample, not project data." }: { label?: string }) => <Pill tone="amber">{label}</Pill>;
 
 export function Field({ id, label, children, hint }: { id: string; label: string; children: ReactNode; hint?: string }) {
   return (

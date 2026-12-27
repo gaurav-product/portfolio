@@ -31,15 +31,21 @@ export const profile = {
   tagline: "I turn research into products you can try.",
   /** One supporting sentence under the hero line. */
   heroSupport: "AI and product · 3+ years in research and product · New Delhi · Available now",
-  seoDescription: "Gaurav Singh — product, research and analysis. I turn research into products you can try: PRDs, prototypes and studies in wellness and AI. New Delhi.",
+  seoDescription: "I'm Gaurav. I study the problem, test the idea, and build what holds up. Products you can open, in wellness and AI. New Delhi.",
   headline: "Product research · Product analysis · Prototyping · Wellness and AI",
   cvHeadline: "Product research and analysis",
   intro:
     "I build digital products by combining product discovery, user research, analytical thinking, technology and responsible AI.",
   summary:
-    "Product, research and analysis, with 3+ years across research and product (internship included). At Live Your Best Life (USA) I ran 30+ structured user interviews and the product research behind three feature iterations. At Adhyatm Sadhna Kendra I wrote the PRD for Evamastu, a digital wellness platform built by a team, and turned research into program features and assessments. Since March 2026 I have been learning product by building: Aaroh (a pre-launch health prototype), SehatBench (an open safety test for wellness AI) and CareConnect (a working MVP with no users).",
+    "I began in yoga and breathing practice, where I learned to watch what people do, and not only listen to what they say. That led me to user research, and then to product.",
+  /** Recruiter Mode's summary: the work, not the story. */
+  recruiterSummary:
+    "I bring 3+ years across research and product, internship included. At Live Your Best Life I ran 30+ user interviews that fed three feature iterations. At Adhyatm Sadhna Kendra I wrote the PRD for a wellness platform built by a team. Since March 2026 I've been building and testing my own products in public.",
+  /** The CV's summary: the same facts, with the full employer name and the product's name. */
+  cvSummary:
+    "I bring 3+ years across research and product, internship included. At Live Your Best Life (USA) I ran 30+ structured user interviews that fed three feature iterations. At Adhyatm Sadhna Kendra I wrote the PRD for Evamastu, a wellness platform built by a team.",
   location: "New Delhi, India",
-  availability: "Available to interview immediately",
+  availability: "Available to interview now",
   /** Roles Gaurav is applying for (not roles held). */
   roles: [
     // one list, used everywhere (proof pack, section 3)
@@ -63,6 +69,9 @@ export const profile = {
     width: 480, height: 480,
   },
 } as const;
+
+/** One line, the same words on every page that says what I am learning. */
+export const LEARNING_NOW = "Learning now: agentic AI and generative AI.";
 
 /** Answers recruiters ask for, confirmed by Gaurav on 25 Dec 2026. Salary and phone are never shown: "Email me". */
 export const recruiterFacts = {

@@ -20,8 +20,8 @@ export default function NotFound() {
     <Container className="py-24">
       <div className="paper max-w-2xl p-8 sm:p-12">
         <p className="label">Page not found</p>
-        <h1 className="paper-text mt-3 text-sheet">This sheet isn't in the drawer.</h1>
-        <p className="mt-4 text-muted">The link may be old or mistyped. Search for it, or start from one of these.</p>
+        <h1 className="paper-text mt-3 text-sheet">This page has moved or never existed. Here's the work instead.</h1>
+        <p className="mt-4 text-muted">Search for it, or start with one of these.</p>
         <Form method="get" action="/search" role="search" className="mt-8 flex gap-2">
           <label htmlFor="nf-q" className="sr-only">Search the site</label>
           <input id="nf-q" name="q" type="search" required placeholder="A project, a company, a skill" className="field h-12" />

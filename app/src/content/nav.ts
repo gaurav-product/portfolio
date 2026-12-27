@@ -33,7 +33,7 @@ export function menuPlace(pathname: string): number | null {
 /** The three shown first on Product Thinking (master prompt, Stage 3); the rest follow as a list. */
 export const TOP_TOOLS = ["rice", "funnel", "experiment"] as const;
 export const TOOLS = [
-  { slug: "rice", question: "Which feature should we build first?", name: "RICE calculator", blurb: "Score features by Reach × Impact × Confidence ÷ Effort, sort and export CSV." },
+  { slug: "rice", question: "Which feature should we build first?", name: "RICE calculator", blurb: "Score features by reach, impact, confidence and effort. Then sort them, or save the list." },
   { slug: "moscow", question: "What is in this release, and what waits?", name: "MoSCoW board", blurb: "Sort scope into Must, Should, Could and Won't; move, reorder and reset." },
   { slug: "north-star", question: "What one number shows customers getting value?", name: "North Star builder", blurb: "Define an objective, a North Star, inputs and guardrails; export Markdown." },
   { slug: "funnel", question: "Where do people drop off, and how many?", name: "Funnel explorer", blurb: "Edit steps and counts; see step and overall conversion. Sample or capstone case data." },

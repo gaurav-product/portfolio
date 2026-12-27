@@ -12,7 +12,7 @@ import { Icon } from "~/components/Icon";
 import { seo, asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
 
-export const meta = () => seo("Explore my work — guided tour", `A guided tour of ${profile.name}'s work in eight stages: experience, how I think, projects, skills, research and learning. Plays on its own or step by step.`, "/tour");
+export const meta = () => seo("Guided tour of my work", "A guided tour of my work in eight steps. Let it play, or move at your own pace.", "/tour");
 
 /**
  * "Explore my work": a guided, cinematic tour of the portfolio.
@@ -40,7 +40,7 @@ const STAGES: Stage[] = [
       <p className="mt-6 inline-flex items-center gap-2 text-sm text-muted"><span aria-hidden className="size-1.5 rounded-full bg-green" />{profile.availability} · {profile.location}</p>
     </>
   ) },
-  { id: "experience", title: "Research first, then product ownership", kicker: "Experience", art: "professional-experience", dwell: 10000, body: () => (
+  { id: "experience", title: "Research first, then product", kicker: "Experience", art: "professional-experience", dwell: 10000, body: () => (
     <ol className="grid gap-3 lg:grid-cols-3">
       {experience.map((r) => (
         <li key={r.id}><Link to={`/experience/${r.id}`} className="tour-card block h-full">
@@ -78,10 +78,10 @@ const STAGES: Stage[] = [
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-sm text-dim">Each card carries its real status — employment, independent builds and academic work are labelled differently.</p>
+      <p className="mt-4 text-sm text-dim">Each card shows what it was: a job, my own product or academic work.</p>
     </>
   ) },
-  { id: "skills", title: "Capabilities, mapped to evidence", kicker: "Skills", art: "render-skills", dwell: 9000, body: () => (
+  { id: "skills", title: "What I can do, and where I did it", kicker: "Skills", art: "render-skills", dwell: 9000, body: () => (
     <>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         {CAPABILITY_CATEGORIES.map((c) => (
@@ -101,7 +101,7 @@ const STAGES: Stage[] = [
           <div key={String(l)} className="border-l border-line pl-3"><dt className="sr-only">{l}</dt><dd className="font-display text-3xl font-bold">{v}</dd><dd className="text-xs text-dim">{l}</dd></div>
         ))}
       </dl>
-      <p className="mt-4 max-w-2xl text-muted">Research and analysis of real companies’ products — not products I launched. Every study shows its evidence level.</p>
+      <p className="mt-4 max-w-2xl text-muted">I studied real companies' products. I didn't launch them. Every study shows how much evidence it carries.</p>
       <p className="mt-4 flex flex-wrap gap-3 text-sm"><Link to="/case-studies" className="tour-link">Case studies</Link><Link to="/universe?at=earth" className="tour-link">All 90 on the 3D Earth</Link><Link to="/atlas" className="tour-link">Atlas</Link></p>
     </>
   ) },

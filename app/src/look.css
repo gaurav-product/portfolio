@@ -158,7 +158,7 @@
     .stack-shot { padding: 0 20px 20px; }
     .stack-card img { position: static; width: 100%; max-height: none; }
     /* taller than the screen: then the cards simply follow each other */
-    @media (max-height: 780px) { .stack-card { position: relative; top: 0; } }
+    @media (max-height: 780px), (prefers-reduced-motion: reduce) { .stack-card { position: relative; top: 0; } }
   }
 
   /* ----------------------------------------------- Home: the note that folds */
@@ -214,6 +214,7 @@
     .fold-scene { min-height: 0; }
     .fold-sheet { --w: min(342px, 100vw - 40px); --h: 290px; }
     .fold-note { padding: 20px 22px; --text-body: var(--text-small); --text-body--line-height: 1.45; }
+    @media (min-width: 480px) { .fold-sheet { --h: 340px; } } /* larger type here, so a taller sheet */
     @media (max-width: 370px) { .fold-sheet { --h: 310px; } .fold-note { padding: 16px; } }
   }
   @media (max-width: 820px) and (prefers-reduced-motion: no-preference) and (min-height: 35em) {

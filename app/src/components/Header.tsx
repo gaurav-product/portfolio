@@ -53,7 +53,7 @@ export function Header() {
   return (
     <>
       <header ref={top} className="site-top print:hidden">
-        <Link to="/" aria-label={`${profile.brand} — home`} className="glass glass-squeeze glass-pill"><Wordmark /></Link>
+        <Link to="/" aria-label={`${profile.brand}, home`} className="glass glass-squeeze glass-pill"><Wordmark /></Link>
         <div className="flex gap-2.5">
           <ThemeButton />
           <a href={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" onClick={() => track("cv_downloaded")} aria-label="Download CV" className="glass glass-squeeze glass-pill"><span>CV</span></a>

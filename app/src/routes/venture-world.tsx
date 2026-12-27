@@ -7,7 +7,7 @@ import type { Route } from "./+types/venture-world";
 const bySlug = (s: string) => ventureWorlds.find((d) => d.slug === s);
 export const meta = ({ params }: Route.MetaArgs) => {
   const d = bySlug(params.slug);
-  return d ? seo(`${d.name} in 3D — concept in development`, `${d.name} (${d.statusLabel}): concept visuals in 3D, not a product. ${d.oneLine}`, `/ventures/${d.slug}/world`) : seo("Concept not found", "No concept at this address.", "/ventures");
+  return d ? seo(`${d.name} in 3D, an idea not built`, `${d.name} (${d.statusLabel}): concept visuals in 3D, not a product. ${d.oneLine}`, `/ventures/${d.slug}/world`) : seo("Concept not found", "No concept at this address.", "/ventures");
 };
 
 /** /ventures/<slug>/world: a concept's 3D hall, reached from its concept page. */

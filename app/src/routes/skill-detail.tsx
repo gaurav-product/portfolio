@@ -11,15 +11,15 @@ import type { Route } from "./+types/skill-detail";
 
 export const meta = ({ params }: Route.MetaArgs) => {
   const c = capabilities.find((x) => x.id === params.id);
-  return c ? seo(`${c.name} — skill`, `${c.name}: ${c.definition} Evidence: ${c.status}.`, `/skills/${c.id}`) : seo("Not found", "Skill not found", "/skills");
+  return c ? seo(`${c.name} · Skill`, `${c.name}: ${c.definition} Evidence: ${c.status}.`, `/skills/${c.id}`) : seo("Not found", "Skill not found", "/skills");
 };
 
 function resolve(ref: string) {
   const [kind, id] = ref.split(":");
   if (kind === "project") { const p = projects.find((x) => x.slug === id); return p && { label: p.name, kind: p.kindLabel, to: `/projects/${id}` }; }
-  if (kind === "role") { const r = experience.find((x) => x.id === id); return r && { label: `${r.role} — ${r.employer}`, kind: "Employment", to: `/experience/${id}` }; }
+  if (kind === "role") { const r = experience.find((x) => x.id === id); return r && { label: `${r.role} · ${r.employer}`, kind: "Employment", to: `/experience/${id}` }; }
   const st = corpusSummary.stages.find((s) => s.id === id) ?? corpusSummary.capabilities.find((s) => s.id === id);
-  return { label: `90-day case studies${st ? ` — ${st.count} of ${corpusSummary.counts.directories} studies` : ""}`, kind: "Case-study corpus", to: "/case-studies" };
+  return { label: "90 case studies", kind: st ? `${st.count} of ${corpusSummary.counts.directories} use this skill` : "My studies of other companies' products", to: "/case-studies" };
 }
 
 export default function SkillDetail() {

@@ -89,16 +89,16 @@ window.GOS_CONTENT = {
       ],
       outer: [
         { label: "BUILD",   blurb: "Ship the smallest thing that can be judged." },
-        { label: "MEASURE", blurb: "Instrument it before it ships, or the result is an opinion." },
-        { label: "LEARN",   blurb: "Write down what changed — including what did not work." }
+        { label: "MEASURE", blurb: "Decide how to measure it before it ships. Otherwise the result is only an opinion." },
+        { label: "LEARN",   blurb: "Write down what changed, and what didn't work." }
       ]
     },
     featured_project: "aaroh",
     current_experiment: "exp-001",
     product_question: {
-      text: "What should an AI product actually automate, and what should remain human?",
+      text: "What should AI do, and what should stay with people?",
       status: "PORTFOLIO FRAMING",
-      note: "This is the question I use to frame my own work — not a documented research project. The closest thing I have to an answer in production is Aaroh's hard constraint: understand, explain, recommend, support — never diagnose."
+      note: "This question guides my work. My clearest answer so far is a rule in Aaroh: understand, explain, recommend, support. Never diagnose."
     }
   },
 
@@ -197,7 +197,7 @@ window.GOS_CONTENT = {
           changed: "Effort moved from building to positioning — which is what produced the strategy reset.",
           next: "A narrower product validated with real users beats a broad prototype nobody has used." },
         { id: "d4", decision: "Run a strategy reset on positioning and scope",
-          why: "The scope — a full personal health operating system — outgrew the evidence supporting it.",
+          why: "The scope was a full personal health system. It had grown beyond the evidence.",
           evidence: "Zero live users against a large, frozen prototype and an extensive product definition.",
           tradeoff: "Resets narrative momentum and makes the project harder to describe in one line, for now.",
           changed: "In progress. Positioning and scope are both open.",
@@ -240,7 +240,7 @@ window.GOS_CONTENT = {
       name: "PhonePe Smart Spend Coach", subtitle: "Feature Design & Growth Case",
       domain: "Fintech / Product Analytics", role: "Academic capstone",
       period: "Aug 2026", status: "COMPLETED", status_tone: "jade",
-      headline: "A 7.14% funnel is not a conversion problem. It is a map of where value fails to transfer.",
+      headline: "A 7.14% funnel shows more than a low number. It shows where people stop getting value.",
       funnel: [
         { label: "Pilot cohort", width: 100, value: "40,000 users" },
         { label: "Insight → action", width: 30, value: "70% drop-off" },
@@ -299,7 +299,7 @@ window.GOS_CONTENT = {
       related_project: "aaroh", sources: [],
       status: "DRAFT", featured: true, published: false, cover_image: null,
       excerpt: "The most important interface decision in Aaroh was a refusal.",
-      content: "<p>Every AI health product faces the same fork in the first week of design: do you let the model name the thing, or not?</p><h4>The constraint</h4><p>Aaroh's answer is written into the product as an invariant — understand, explain, recommend, support, and never diagnose. It is not a disclaimer at the bottom of a screen. It is a rule that decides whether a user story passes review.</p><h4>What that does to the UX</h4><p>Once the product cannot hand over a label, the entire interface has to earn trust another way. Intake stops being a form and becomes a conversation that structures what the person already knows about themselves. The output stops being a verdict and becomes a map of contributing factors a person can read, disagree with, and take to a practitioner.</p><h4>The uncomfortable part</h4><p>This is a worse demo. A product that says \"here is what you likely have\" lands harder in thirty seconds than one that says \"here is what seems to be contributing, and here is who to talk to.\"</p><p>My bet is that the second one survives contact with a real user's second week. That bet is currently unvalidated — Aaroh has no live users — and I would rather say so than dress a design principle up as a proven result.</p>"
+      content: "<p>Every AI health product meets the same choice early: do you let the model name the condition?</p><h4>The constraint</h4><p>Aaroh's answer is a rule: understand, explain, recommend, support. Never diagnose. A user story that breaks it doesn't pass review.</p><h4>What that does to the UX</h4><p>Without a label to give, the product has to earn trust in another way. The first questions become a conversation about what the person already knows. The answer becomes a map of what may be contributing. They can read it, disagree with it, and take it to a practitioner.</p><h4>The uncomfortable part</h4><p>It makes a weaker demo. \"Here is what you likely have\" sounds stronger than \"here is what may be contributing, and who to talk to\".</p><p>I think people will still trust the second one after two weeks. I can't prove it yet, because Aaroh has no live users.</p>"
     },
     {
       id: "ln-002", slug: "why-i-changed-careconnect-hypothesis", week: "WEEK 02",
@@ -307,8 +307,8 @@ window.GOS_CONTENT = {
       date: "Sep 2026", date_note: "Draft", category: "Product Strategy",
       tags: ["CareConnect", "Pivots", "Decision records"], reading_time: "3 min",
       status: "DRAFT", featured: true, published: false, cover_image: null,
-      excerpt: "I wrote the brief. Discovery contradicted it. Rejecting it was the deliverable.",
-      content: "<p>CareConnect began as a caregiver marketplace: families discover, evaluate, book and manage home caregivers. I wrote that brief myself, and I attached a rule to it — if the evidence contradicted it, reject it, and document the rejection as a product decision.</p><h4>What changed</h4><p>Discovery did not support the marketplace framing. The product became a post-discharge care accountability layer: the care record that stays with the patient, not the agency. The beachhead narrowed to one person in one window — the adult child living away, supervising the first 30 days after a parent's discharge.</p><h4>Why the documentation matters more than the pivot</h4><p>Pivots are common. Pivots you can audit are not. The rejection is written as a decision record, and every conclusion the project reached sits in a claim register graded by evidence strength, so a reader can see which parts are proven and which are still assumptions.</p><h4>The rule I took from it</h4><p>A brief is a hypothesis wearing a confident voice. Give it a way to die before you start building, or it will find a way to survive the evidence.</p>"
+      excerpt: "I wrote the brief. My research went against it, so I rejected it.",
+      content: "<p>CareConnect began as a marketplace where families could find and book home caregivers. I wrote that brief, and I added a rule. If the evidence went against it, I would reject it and write down why.</p><h4>What changed</h4><p>The research didn't support a marketplace. So the product became a care record that stays with the patient, not the agency. I narrowed it to one person: the adult child who lives away, in the first 30 days after a parent comes home from hospital.</p><h4>Why writing it down matters more than changing direction</h4><p>Many teams change direction. Few write down why. My reasons are in a decision record, and every conclusion is graded by how strong its evidence is. A reader can see what is proven and what is still an assumption.</p><h4>The rule I took from it</h4><p>A brief is a guess that sounds sure of itself. Before you build, write down what would prove it wrong.</p>"
     },
     {
       id: "ln-003", slug: "what-discovery-interviews-changed-about-aaroh", week: "WEEK 03",
@@ -317,7 +317,7 @@ window.GOS_CONTENT = {
       tags: ["Discovery", "Aaroh", "Evidence"], reading_time: "3 min",
       status: "DRAFT", featured: false, published: false, cover_image: null,
       excerpt: "Twenty-plus conversations, and the biggest change was to what the product refuses to do.",
-      content: "<p>I ran 20+ customer discovery interviews for Aaroh before there was a prioritized roadmap. The output was a RICE/MoSCoW-prioritized roadmap and an end-to-end product vision.</p><h4>What I will and won't claim</h4><p>I am not going to quote interview findings as statistics here. The synthesis is not published, and twenty conversations is a qualitative instrument — it tells you what to build next, not what percentage of a market believes something. Turning that into a number is the most common dishonesty in product portfolios.</p><h4>What the interviews actually moved</h4><p>They moved the boundary rather than the feature list. The strongest signal was about authority: people want to understand their situation, and they want a human professional to stay in charge of it. That produced the constraint the product is now built around.</p><h4>What is still owed</h4><p>Validation with live users. There are none yet. The interviews shaped the product's definition; they did not prove the product works, and those are different claims.</p>"
+      content: "<p>I ran 20+ discovery interviews for Aaroh before there was a roadmap. They gave me a product vision, and a roadmap ordered with RICE and MoSCoW.</p><h4>What I will and won't claim</h4><p>I won't quote the interviews as statistics. Twenty conversations can tell you what to build next. They can't tell you what share of a market believes something.</p><h4>What the interviews actually moved</h4><p>They changed the limits more than the features. People want to understand their situation, and they want a professional to stay in charge. That became the rule Aaroh is built around.</p><h4>What is still owed</h4><p>Testing with live users. There are none yet. The interviews shaped the product. They didn't prove that it works.</p>"
     },
     {
       id: "ln-004", slug: "what-i-learned-from-funnel-analysis", week: "WEEK 04",
@@ -326,7 +326,7 @@ window.GOS_CONTENT = {
       tags: ["PhonePe", "Funnels", "Experiments"], reading_time: "4 min",
       status: "DRAFT", featured: false, published: false, cover_image: null,
       excerpt: "A 7.14% funnel is not a conversion problem. It is a map of where value fails to transfer.",
-      content: "<p>In the PhonePe Smart Spend Coach case, the pilot funnel across 40,000 users converted at 7.14% end to end. The instinct is to attack the biggest number at the top.</p><h4>The step that mattered</h4><p>70% of the loss sat at a single transition: users saw a spending insight and did not act on it. The product was doing the hard technical work — surfacing something true about a person's money — and failing at the easy-sounding part, turning that into a decision.</p><h4>Why that reframes the work</h4><p>An insight-to-action gap is not fixed with more acquisition, more insights, or a better model. It is fixed at the moment of delivery: timing, specificity, and whether the next step is small enough to take immediately.</p><h4>The same pattern elsewhere</h4><p>The discipline carries over to any product: find the step where value stops transferring, then change that step only.</p><h4>And the guardrails</h4><p>The 21-day A/B test carried guardrail metrics from the start. Any experiment that can only report its win is not an experiment.</p>"
+      content: "<p>In the PhonePe course case, 7.14% of 40,000 pilot users finished the funnel. It's tempting to work on the biggest number at the top.</p><h4>The step that mattered</h4><p>But one step lost 70% of the people who reached it. They saw a spending insight and didn't act on it. The product did the hard technical work, then failed to help people decide.</p><h4>Why that reframes the work</h4><p>More users, more insights or a better model won't fix that. The fix is in the moment itself: good timing, a clear message and a next step small enough to take now.</p><h4>The same pattern elsewhere</h4><p>It works for any product. Find the step where people stop getting value, and change only that.</p><h4>And the guardrails</h4><p>The 21-day A/B test had guardrail metrics, the numbers that must not get worse. A test that can only report a win isn't a test.</p>"
     },
     {
       id: "ln-005", slug: "ai-features-start-with-user-problems", week: "WEEK 05",
@@ -334,45 +334,45 @@ window.GOS_CONTENT = {
       date: "Sep 2026", date_note: "Draft", category: "Healthcare",
       tags: ["AI features", "PRDs", "Boundaries"], reading_time: "3 min",
       status: "DRAFT", featured: false, published: false, cover_image: null,
-      excerpt: "The model is the cheapest part of the decision now. The boundary is the expensive part.",
-      content: "<p>Building Aaroh's MVP with the Claude API, Lovable and Cursor made something obvious: capability is no longer the constraint. I can put a competent model behind almost any feature in an afternoon.</p><h4>What actually constrains the product</h4><p>The question that costs real thought is the boundary — what should this product automate, and what should stay human? In health, getting that wrong is not a UX problem.</p><h4>How that changes the PRD</h4><p>The AI features in Aaroh — conversational intake, contributing-factor map, personalized recommendations — are each defined by a user problem and then bounded by what the product is not allowed to do. Acceptance criteria are written against the invariant, so a technically achievable feature can still fail review.</p><h4>The test I apply</h4><p>If a feature only makes sense because the model can do it, it is a capability demo. If it makes sense as a description of the user's problem before any model is named, it is a product feature. Only the second kind survives the first real user.</p>"
+      excerpt: "Choosing a model is now the easy part. Deciding its limits is the hard part.",
+      content: "<p>I built Aaroh's prototype with the Claude API, Lovable and Cursor. I can put a good model behind almost any feature in an afternoon.</p><h4>What actually constrains the product</h4><p>The hard question is the limit: what should the product do, and what should stay with people? In health, a wrong answer can hurt someone.</p><h4>How that changes the PRD</h4><p>Aaroh has three AI features: first questions as a conversation, a map of contributing factors, and personal recommendations. Each starts from a user problem and has a clear limit. A feature we can build may still fail review.</p><h4>The test I apply</h4><p>If a feature exists only because the model can do it, it's a demo. If it solves a problem you can describe without naming a model, it's a product feature.</p>"
     }
   ],
 
   lab_config: {
-    subtitle: "A living record of what I'm learning, building and questioning.",
+    subtitle: "Short drafts on what I'm learning and building.",
     categories: ["AI Product", "Product Strategy", "Product Analytics", "Healthcare", "Research", "UX", "Building in Public"],
-    publishing_note: "All five notes are written but unpublished — they have not appeared anywhere. The queue below is the intended order; no publication dates are committed.",
+    publishing_note: "Five drafts, in the order I plan to publish them. None has a date yet.",
     open_slots: [{ week: "WEEK 06", label: "Open slot" }]
   },
 
   /* ----------------------------------------------------------- experiments */
   experiments: [
     { id: "exp-001", num: "001", name: "AI Portfolio Copilot", status: "RUNNING", tone: "jade",
-      question: "Can a portfolio answer questions about itself without ever fabricating an answer?",
+      question: "Can a portfolio answer questions about itself and never make up an answer?",
       method: "A deterministic index over hand-written portfolio facts, wrapped in the interface shape of a real retrieval pipeline: question → intent → evidence → grounded answer → sources.",
-      evidence: "Running live in the Ask Gaurav module on this page. Every answer carries its source sections; unmatched questions return a refusal rather than a guess.",
-      next: "Replace the response engine with real retrieval over the same portfolio corpus — the interface should not have to change." },
+      evidence: "It's live on this page. Every answer links to its source. If nothing matches, it says so and doesn't guess.",
+      next: "Search the site's text for real, and keep the same screen." },
     { id: "exp-002", num: "002", name: "AI-assisted PRD workflow", status: "IN PROGRESS", tone: "gold",
-      question: "How much of the distance from discovery notes to a reviewable PRD can AI tooling actually carry?",
+      question: "How much of the work from interview notes to a first PRD can AI do?",
       method: "Using the Claude API, Cursor and Lovable on Aaroh's PRDs and user stories, with acceptance criteria written against the product invariant.",
-      evidence: "In active use on Aaroh. Not yet written up as a repeatable method, and no measured comparison against writing them unaided.",
-      next: "Document the workflow as a repeatable method before claiming anything about its speed or quality." },
+      evidence: "I use it on Aaroh. I haven't written it up, or compared it with writing a PRD alone.",
+      next: "Write the method down first. Only then say anything about speed or quality." },
     { id: "exp-003", num: "003", name: "Prompt evaluation for product research synthesis", status: "CONCEPT", tone: "dim",
-      question: "Does prompt design change the quality of interview synthesis in a way that can be measured, or only in a way that feels better?",
+      question: "Does a better prompt give a better interview summary, and can I measure it?",
       method: "Planned: fixed interview set, several synthesis prompts, blind comparison against a rubric.",
       evidence: "None. Nothing has been run.",
-      next: "Define the rubric first — without it this becomes preference dressed up as evaluation." },
+      next: "Write the scoring guide first. Without it, I'd only be measuring taste." },
     { id: "exp-004", num: "004", name: "RAG vs generic LLM portfolio answers", status: "CONCEPT", tone: "dim",
-      question: "On the same portfolio questions, how much does grounded retrieval reduce fabrication compared with an unconstrained model?",
+      question: "If an AI answers only from this site's text, how much less does it make up?",
       method: "Planned: same question set through both, scored for claims that cannot be traced to a source document.",
       evidence: "None. This is the intended successor to Experiment 001.",
-      next: "Build the retrieval layer for Experiment 001 first; this experiment needs it to exist." },
+      next: "Build the search for Experiment 001 first. This one needs it." },
     { id: "exp-005", num: "005", name: "AI UX patterns for healthcare products", status: "CONCEPT", tone: "dim",
-      question: "Which interface patterns let an AI health product explain without drifting into diagnosis?",
+      question: "Which screens help an AI health product explain something without sliding into a diagnosis?",
       method: "Planned: catalogue the patterns already used in Aaroh's intake and recommendation flows, then test them against the invariant.",
-      evidence: "Drawn from Aaroh's design constraint. Not a formal study, and no user testing behind it.",
-      next: "Run it after the strategy reset, once the scope it applies to is settled." }
+      evidence: "The idea comes from Aaroh's rule. It isn't a formal study, and no users have tested it.",
+      next: "Run it once Aaroh's new scope is settled." }
   ],
 
   /* ------------------------------------------------------------ experience */
@@ -380,7 +380,7 @@ window.GOS_CONTENT = {
     { id: "ex1", role: "Product Associate – Research & Analytics", org: "Adhyatm Sadhna Kendra", where: "New Delhi", period: "Apr 2025 – Feb 2026",
       bullets: [
         "Wrote the PRD for Evamastu, a digital wellness platform.",
-        "Turned research insights into program features, assessment components and measurable outcomes.",
+        "Turned research into features, assessments and measurable outcomes.",
         "Designed structured learning and wellness modules, and gave input on the UI.",
         "Contributed to program architecture, documentation and standardization.",
         "Collaborated on research methodology, evidence development and program improvement."
@@ -438,13 +438,13 @@ window.GOS_CONTENT = {
 
   /* ----------------------------------------------------------- how i think */
   loop: [
-    { id: "lp1", k: "OBSERVE", d: "Watch behaviour before forming an opinion. This is the habit the rest of the loop depends on — everything downstream is only as good as what was actually seen.",
+    { id: "lp1", k: "OBSERVE", d: "Watch what people do before forming an opinion. Every later step is only as good as what I saw.",
       e: [["30+", "structured user interviews at Live Your Best Life"], ["500+", "users tracked for engagement"], ["Parent & facilitator", "interviews for the first Evamastu brief"]] },
     { id: "lp2", k: "FRAME", d: "Turn what I saw into a problem statement someone can disagree with. A framing nobody can argue with is usually too vague to build against.",
       e: [["3", "major feature iterations shaped by the synthesis"], ["1st", "Evamastu product brief built from interview problem statements"]] },
     { id: "lp3", k: "RESEARCH", d: "Go deeper where the framing is weakest, not where it is most comfortable.",
       e: [["20+", "customer discovery interviews on Aaroh before a roadmap existed"]] },
-    { id: "lp4", k: "HYPOTHESIZE", d: "Write the hypothesis down so it can be killed. CareConnect's brief was written with an explicit rejection condition attached — and the condition fired.",
+    { id: "lp4", k: "HYPOTHESISE", d: "Write the hypothesis down so it can be killed. CareConnect's brief was written with an explicit rejection condition attached — and the condition fired.",
       e: [["13", "conclusions graded by evidence strength in the claim register"], ["1", "brief rejected on its own terms"]] },
     { id: "lp5", k: "BUILD", d: "The smallest thing that can be judged. Prototype before instrumenting, so the analysis interprets a decision rather than guessing at one.",
       e: [["5-screen", "Figma prototype tested with 7 users"], ["MVP", "Aaroh, built with Claude API, Lovable and Cursor"], ["65 / 30", "tests and end-to-end journeys on CareConnect"]] },
@@ -478,13 +478,13 @@ window.GOS_CONTENT = {
   },
 
   principles: [
-    ["Evidence over assumptions", "Every conclusion gets graded by the strength of the evidence behind it — 13 of them in CareConnect's claim register."],
-    ["User problems before features", "A feature that only makes sense because the technology can do it is a capability demo, not a product decision."],
-    ["Explicit hypotheses", "Written down, with a way to be proven wrong. A brief with no rejection condition will always survive the evidence."],
+    ["Evidence over assumptions", "I grade each conclusion by how strong its evidence is. CareConnect has 13 graded this way."],
+    ["User problems before features", "If a feature exists only because the technology can do it, it's a demo and no product decision."],
+    ["Explicit hypotheses", "I write down what would prove me wrong. A brief that can't fail will survive any evidence."],
     ["Measurable outcomes", "A number with a definition is a result. \"Users love it\" is a feeling."],
-    ["Prioritization with constraints", "RICE and MoSCoW against real engineering capacity — 5 candidate features scored before one was designed on the PhonePe case."],
-    ["Continuous learning", "The Future-Ready Product Management with Applied AI Program, and Anthropic credentials on the platform I build with."],
-    ["Responsible AI", "Aaroh's hard constraint: understand, explain, recommend, support. Never diagnose, never guarantee outcomes."]
+    ["Prioritisation with limits", "I score options before I design. In the PhonePe case, I scored five features and designed one."],
+    ["Continuous learning", "I finished the Future-Ready Product Management with Applied AI Program, and Anthropic's courses on the tools I build with."],
+    ["Responsible AI", "Aaroh's rule: understand, explain, recommend, support. Never diagnose, and never promise a result."]
   ],
 
   /* -------------------------------------------- ask gaurav: knowledge base */
@@ -560,7 +560,7 @@ window.GOS_CONTENT = {
       ask: "What would you investigate or decide first?",
       options: ["Ship a push-notification streak system to pull users back",
                 "Find where in the first session users stop, and who they were",
-                "Run a pricing experiment — low intent usually means low commitment",
+                "Run a pricing test, because low intent usually means low commitment",
                 "Add more content so there is a reason to return"],
       approach: [
         ["FRAME", "Retention is an outcome, not a problem. The real question is which behaviour failed to form, and when — and with limited engineering I need a diagnosis before I spend a sprint."],
@@ -573,9 +573,9 @@ window.GOS_CONTENT = {
     { id: "ch2", num: "02", tag: "AI SCOPE · CLINICAL BOUNDARY",
       scenario: "Your AI health product could tell users what condition they likely have. Users are asking for it. Clinicians on your panel are uneasy.",
       ask: "What would you decide first?",
-      options: ["Ship it with a disclaimer — users are explicitly asking for it",
+      options: ["Ship it with a disclaimer, because users are asking for it",
                 "Ship it to a small cohort and measure satisfaction",
-                "Set the boundary as a product invariant before the demand grows",
+                "Set a fixed rule for the product before demand grows",
                 "Delay the decision until there is more usage data"],
       approach: [
         ["FRAME", "This is a boundary decision, not a feature decision. Boundaries decided under demand pressure are decided badly, so they get set once, in writing, before the demand arrives."],
@@ -588,7 +588,7 @@ window.GOS_CONTENT = {
     { id: "ch3", num: "03", tag: "EVIDENCE · SELF-CORRECTION",
       scenario: "Two weeks into a build, discovery evidence contradicts the hypothesis the whole project was scoped around. The ship date is fixed.",
       ask: "What would you decide first?",
-      options: ["Ship the original scope — the date is a commitment, learnings can come after",
+      options: ["Ship the original plan, because the date is a promise and learning can come later",
                 "Stop, reposition the product, and document the contradiction as a decision",
                 "Keep the build and reframe the messaging around the new evidence",
                 "Split the difference and build both directions"],

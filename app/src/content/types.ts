@@ -90,7 +90,7 @@ export interface Project {
   sections: CaseSection[];
   featured: boolean;
   /** The first screen of a project page and its homepage card: every line drawn from the case study. */
-  brief?: { problem: string; did: string; decision: string; result: string };
+  brief?: { problem: string; did?: string; decision?: string; result?: string };
   /** Work-page line for competition entries: event, date and result (never a rank unless Gaurav gave one). */
   workLine?: string;
 }
@@ -98,11 +98,11 @@ export interface Project {
 /** The seven groups of the Work page. Each piece of work sits in exactly one. */
 export const PROJECT_GROUPS = [
   { id: "professional", label: "Professional work" },
-  { id: "building", label: "Products I'm building" },
-  { id: "challenges", label: "Competitions and challenges" },
+  { id: "building", label: "My products" },
+  { id: "challenges", label: "Challenges" },
   { id: "take-home", label: "Take-home assignments" },
   { id: "academic", label: "Academic" },
-  { id: "tools", label: "Tools I built for myself" },
+  { id: "tools", label: "Tools for myself" },
   { id: "writing", label: "Research and writing" },
 ] as const;
 export type ProjectGroup = (typeof PROJECT_GROUPS)[number]["id"];

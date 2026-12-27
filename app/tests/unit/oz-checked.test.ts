@@ -8,7 +8,7 @@ const ask = (q: string, topic?: string): GuideReply => answerLocally(q, replyLan
 
 describe("checked answers: the recruiter questions that used to fail", () => {
   it.each([
-    ["Tell me about CareConnect", ["CareConnect", "MVP, no users", "D-01"]],
+    ["Tell me about CareConnect", ["CareConnect", "MVP, no users", "marketplace brief"]],
     ["What is SehatBench?", ["SehatBench", "not medically validated", "160"]],
     ["Can he join immediately?", ["join immediately", "New Delhi"]],
     ["Did he win any competition?", ["No win", "ProofFlow", "Participant", "RupeeRadar"]],
@@ -65,7 +65,7 @@ describe("checked answers: questions found in a wider probe", () => {
     ["Show me a demo", "demo", /^8 things you can try today, without a login/],
     ["What are his career goals?", "roles", /applying for/],
     ["What is his biggest achievement?", "strengths", /doesn't rank his achievements/],
-    ["Has he led a team?", "team", /doesn't record him leading/],
+    ["Has he led a team?", "team", /doesn't show him leading/],
     ["Does he speak Tamil?", "languages", /Tamil isn't one he lists/],
     ["How can I reach him?", "contact", /@/],
   ])("%s", (q, topic, re) => {
@@ -84,7 +84,7 @@ describe("checked answers: questions found in a wider probe", () => {
 describe("checked answers: judgement questions use only evidence on the site", () => {
   it("fit for a role points to Check my fit", () => {
     const a = ask("Is he right for this role?");
-    expect(a.text).toMatch(/can't judge fit/i);
+    expect(a.text).toMatch(/can't judge the fit/i);
     expect(a.links.map((l) => l.to)).toContain("/fit");
   });
   it("strengths cite work", () => expect(ask("What are his strengths?").text).toMatch(/interviews/));
@@ -96,7 +96,7 @@ describe("checked answers: judgement questions use only evidence on the site", (
   it("the hardest decision does not invent a ranking", () => {
     const a = ask("What was the hardest decision he made?");
     expect(a.text).toMatch(/doesn't rank/);
-    expect(a.text).toMatch(/D-01/);
+    expect(a.text).toMatch(/marketplace/);
   });
   it("compares two projects side by side", () => {
     const a = ask("Compare CareConnect and SehatBench");
@@ -118,7 +118,7 @@ describe("checked answers: projects by name or nickname, with typos", () => {
     ["What is VetReady?", "vetready"],
   ])("%s → %s", (q, slug) => expect(ask(q).topic).toBe(`project:${slug}`));
 
-  it("says plainly that the PhonePe capstone is not work for PhonePe", () => expect(ask("Did he work at PhonePe?").text).toMatch(/not employment at, or work for, PhonePe/));
+  it("says plainly that the PhonePe capstone is not work for PhonePe", () => expect(ask("Did he work at PhonePe?").text).toMatch(/didn't work at, or for, PhonePe/));
   it("a live demo is offered when one exists", () => {
     expect(ask("Is there a demo of VetReady?").links.map((l) => l.to)).toContain("https://vet-ready-handover.lovable.app");
     expect(ask("Can I try SehatBench?").links.map((l) => l.to)).toContain("/projects/sehatbench#try");

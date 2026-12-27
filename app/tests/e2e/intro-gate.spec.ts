@@ -136,7 +136,7 @@ test.describe("full-screen introduction", () => {
     await asVisitor(page);
     await page.goto("/projects");
     await expect(page.locator("main h1").first()).toBeVisible();
-    await page.getByRole("link", { name: "Gaurav.OS — home" }).click();
+    await page.getByRole("link", { name: "Gaurav.OS, home" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Gaurav Singh" })).toBeVisible();
     expect(await state(page)).toBeNull();
   });

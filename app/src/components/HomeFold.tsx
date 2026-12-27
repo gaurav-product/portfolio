@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { HOME_LINE, NOTE, STORY } from "~/content/home";
+import { HOME_INTRO, HOME_LINE, NOTE, STORY } from "~/content/home";
 import { profile } from "~/content/profile";
 import { track } from "~/lib/analytics";
 import { asset } from "~/lib/meta";
@@ -139,7 +139,7 @@ export function HomeFold() {
           <div data-oz-avoid className="fold-words">
             <div className="fold-top">
               <Rise as="h1" first id="hero-title" className="text-hero max-w-[9.6em]">{profile.tagline}</Rise>
-              <p className="text-lead pt-3 pb-4 text-muted min-[821px]:pt-5 min-[821px]:pb-7"><span className="font-semibold text-ink">{profile.name}.</span> {HOME_LINE[0]} <span className="block">{HOME_LINE[1]}</span></p>
+              <p className="text-lead pt-3 pb-4 text-muted min-[821px]:pt-5 min-[821px]:pb-7"><span className="block text-ink">{HOME_INTRO}</span><span className="mt-1.5 block text-body">{HOME_LINE}</span></p>
             </div>
             <ButtonLink to="/demos" variant="primary" onClick={() => track("cta_click", { cta: "try_products" })}>Try my products</ButtonLink>
             <div className="fold-caps">

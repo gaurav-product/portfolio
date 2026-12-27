@@ -81,7 +81,7 @@ test.describe("CareConnect bespoke world (R2 pilot)", () => {
     await page.goto("/worlds/careconnect?tier=laptop&gldebug=1");
     const plaque = page.getByTestId("arrival-plaque");
     await expect(plaque).toContainText("MVP · no users");
-    await expect(plaque).toContainText("No users, no revenue, no traction — stated by the repository itself");
+    await expect(plaque).toContainText("No users and no revenue. The repository says so too.");
     await expect(page.getByTestId("skip-arrival")).toBeVisible({ timeout: 15_000 });
     // Skip ends the flight; on a slow renderer the 7 s guard may end it first — either way it must end
     await page.getByTestId("skip-arrival").click({ timeout: 3_000 }).catch(() => {});

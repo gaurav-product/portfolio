@@ -24,7 +24,7 @@ export interface PublicSkill {
   text: string;
 }
 
-export const SKILL_INTRO = "A Claude skill is a written instruction that makes Claude follow the same method every time.";
+export const SKILL_INTRO = "A Claude skill is a written method. Claude follows it the same way every time.";
 export const SKILL_MADE = "I made these five with Claude, October to December 2026.";
 
 export const PUBLIC_SKILLS: PublicSkill[] = [
@@ -36,8 +36,8 @@ export const PUBLIC_SKILLS: PublicSkill[] = [
     resultHref: `${GH}/portfolio/blob/main/docs/qa/2026-12-24-release-qa.md`, resultSource: "Release check on GitHub" },
   { id: "decision-brief", name: "Decision brief", file: "research-to-decision-brief", text: brief,
     does: "Starts from the decision, then researches only what could change it.",
-    rule: "Set the criteria and their weights before research, so the evidence cannot quietly reshape them.",
-    produces: "A brief that leads with the recommendation, then confidence, kill criteria and the cheapest next test.",
+    rule: "Set the criteria and their weights before the research, so the results can't change them later.",
+    produces: "A brief that starts with the recommendation. Then how sure I am, what would stop it, and the cheapest next test.",
     result: "No public example yet." },
   { id: "build-plan", name: "Build plan", file: "gauravos-build-plan", text: plan,
     does: "No code before a plan with a test for each task.",

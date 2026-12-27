@@ -199,7 +199,8 @@ describe("public identity", () => {
   it("uses Gaurav Singh publicly and keeps the legal name for the formal CV only", () => {
     expect(profile.name).toBe("Gaurav Singh");
     expect(profile.legalName).toBe("Gaurav Kumar Singh");
-    expect(profile.seoDescription.startsWith("Gaurav Singh —")).toBe(true);
+    expect(profile.seoDescription.startsWith("I'm Gaurav.")).toBe(true);
+    expect(profile.seoDescription).not.toContain("Kumar");
     expect(profile.portrait.alt).toBe("Photo of Gaurav Singh"); // a real photo since 25 Dec 2026
     const src = path.resolve(__dirname, "../../src");
     // readdirSync returns OS-native separators (content\profile.ts on Windows): compare as POSIX paths
@@ -293,6 +294,6 @@ describe("VetReady (master prompt §2.5)", () => {
     expect(v.href).toBe("https://vet-ready-handover.lovable.app");
     expect("linkNote" in v ? v.linkNote : undefined).toBeUndefined();
     expect(v.status).toBe("TAKE-HOME ASSIGNMENT");
-    expect(v.oneLine).toMatch(/Fictional demo data/);
+    expect(v.oneLine).toMatch(/Fictional data\. It gives no diagnosis/);
   });
 });

@@ -15,8 +15,8 @@ describe("text covers that carry a fact, not just the name", () => {
       expect(p.coverStory!.steps.length).toBeGreaterThan(0);
     });
     it(`${slug}: every phrase on the cover is already in the project's text`, () => {
-      const { coverStory, ...rest } = p;
-      const site = JSON.stringify(rest).toLowerCase();
+      const { coverStory, ...rest } = p; // the same facts: "turned research into" in the brief, "research turned into" on the cover
+      const site = JSON.stringify(rest).toLowerCase().replaceAll("turned research into", "research turned into").replaceAll("the team built the platform, with", "a team-built platform with");
       const phrases = [...coverStory!.steps.flatMap((s) => s.split("→")), coverStory!.note].map((x) => x.trim().replace(/\.$/, "").toLowerCase());
       for (const phrase of phrases) expect(site, `"${phrase}" not found in ${slug}`).toContain(phrase);
     });

@@ -3,14 +3,14 @@ import { ventures, VENTURES_NOTE } from "~/content/ventures";
 import { PageHero, Container, Pill, ButtonLink } from "~/components/ui";
 import { seo } from "~/lib/meta";
 
-export const meta = () => seo("Emerging Ventures", "Two early-stage product concepts in development: Interview Radar (HRTech) and Repass (recommerce). Not built, launched or validated.", "/ventures");
+export const meta = () => seo("Emerging Ventures", "Two product ideas on paper: Interview Radar for walk-in interviews, and Repass for unused bookings. Neither is built.", "/ventures");
 
 /** Concepts in development — kept apart from built projects and case studies. */
 export default function Ventures() {
   return (
     <>
       <PageHero eyebrow="Emerging Ventures · concepts, not built" title="The next chapter"
-        intro={<>Two startup concepts I am developing. {VENTURES_NOTE}</>} />
+        intro={"Two ideas I'm working on. Neither is built or tested, so there are no users or results."} />
       <Container>
         <ul className="grid gap-6 pb-20 pt-12 md:grid-cols-2">
           {ventures.map((v) => (

@@ -24,10 +24,9 @@ describe("Stage 1: the role at Adhyatm Sadhna Kendra", () => {
     expect(role.role).toBe(ASK_TITLE);
     expect(role.work).toEqual([
       "Wrote the PRD for Evamastu, a digital wellness platform built by a team.",
-      "Turned research into features, assessment parts and measurable outcomes.",
+      "Turned research into features, assessments and measurable outcomes.",
       "Designed learning and wellness modules, and gave input on the UI.",
-      "Worked on programme structure and documentation.",
-      "Worked on research methods and evidence.",
+      "Supported programme structure, documentation, research methods and evidence.",
     ]);
     expect(experience.map((r) => r.role)).toEqual([ASK_TITLE, "Product Management Intern", "Research Expert"]);
   });
@@ -58,9 +57,10 @@ describe("Stage 1: the words", () => {
     expect(NAV[1].to).toBe("/ai-lab");
   });
 
-  it("Evamastu's key decision and SehatBench's release say it plainly", () => {
+  it("Evamastu names no decision, because that belongs to the employer; SehatBench's release says it plainly", () => {
     const eva = projects.find((p) => p.slug === "evamastu")!;
-    expect(eva.brief?.decision).toBe("Internal details stay with my former employer.");
+    expect(eva.brief?.decision).toBeUndefined();
+    expect(eva.brief?.did).toBeTruthy();
     const sb = projects.find((p) => p.slug === "sehatbench")!;
     expect(JSON.stringify(sb)).not.toMatch(/in development/i);
     expect(sb.status).toMatch(/v0\.1\.0/);

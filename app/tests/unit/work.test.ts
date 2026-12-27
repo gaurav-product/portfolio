@@ -39,10 +39,10 @@ describe("the Work page: seven groups", () => {
   it("take-homes and the challenge say plainly whose work it was", () => {
     for (const p of projects.filter((x) => x.group === "take-home")) expect(p.role, p.slug).toMatch(/not employment/);
     const pf = projects.find((p) => p.slug === "proofflow")!;
-    expect(pf.oneLine).toMatch(/^One shared record of what was agreed, what changed and what was delivered, for small service teams\./);
-    expect(pf.oneLine).toMatch(/Built alone with Codex/);
+    expect(pf.oneLine).toMatch(/^One shared record of what was agreed, changed and delivered\./);
+    expect(JSON.stringify(pf)).toMatch(/alone with Codex/);
     expect(pf.limits).toContain("No interviews and no users yet.");
-    expect(workNotes.find((w) => w.slug === "vetready")!.oneLine).toMatch(/Take-home assignment/);
+    expect(workNotes.find((w) => w.slug === "vetready")!.oneLine).toMatch(/take-home assignment/);
   });
   it("no competition claims a rank or award", () => expect(JSON.stringify(all.filter((w) => w.group === "challenges"))).not.toMatch(/winner|finalist|runner-up|\brank(ed)?\b|1st|2nd|3rd/i));
   it("ShopLedger is gone and none of its facts moved to ProofFlow (owner, 25 Dec 2026)", () => {

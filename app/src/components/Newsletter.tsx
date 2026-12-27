@@ -40,7 +40,7 @@ export function NewsletterFeature({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
         </dl>
         <p className="mt-3 flex flex-wrap items-center gap-2 text-small text-dim" data-testid="newsletter-source">
           <Pill tone="amber">{s.verification}</Pill>
-          <span>Snapshot as of {s.asOf}, read from my LinkedIn newsletter page. Updated by hand — not a live feed.</span>
+          <span>I read these numbers from my LinkedIn newsletter page on {s.asOf}. They don't update on their own.</span>
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <ButtonLink to={href} external variant="primary" icon="linkedin" onClick={() => track("cta_click", { cta: "newsletter_subscribe" })}

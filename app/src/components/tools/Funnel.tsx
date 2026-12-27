@@ -34,12 +34,12 @@ export function FunnelTool() {
       <div role="group" aria-label="Dataset" className="mb-4 flex flex-wrap items-center gap-2">
         <span className="label mr-1">Dataset</span>
         <button type="button" aria-pressed={state.source === "sample"} onClick={() => setState({ source: "sample", steps: SAMPLE })} className="min-h-10 rounded-lg border border-line px-3.5 text-small aria-pressed:border-green aria-pressed:text-green">Illustrative sample</button>
-        <button type="button" aria-pressed={state.source !== "sample"} onClick={() => setState({ source: "capstone", steps: CAPSTONE })} className="min-h-10 rounded-lg border border-line px-3.5 text-small aria-pressed:border-green aria-pressed:text-green">PhonePe capstone — case data</button>
+        <button type="button" aria-pressed={state.source !== "sample"} onClick={() => setState({ source: "capstone", steps: CAPSTONE })} className="min-h-10 rounded-lg border border-line px-3.5 text-small aria-pressed:border-green aria-pressed:text-green">PhonePe case data</button>
       </div>
       <div className="mb-6" role="status">
         {state.source === "sample" && <SampleBadge />}
-        {state.source === "capstone" && <p className="flex flex-wrap items-center gap-2 text-small text-muted"><Pill tone="violet">Case data</Pill>Supplied by the Masai School × IIT Roorkee capstone, used exactly as given — not PhonePe production data. <Link to="/projects/phonepe-smart-spend-coach" className="underline underline-offset-4">Case study</Link></p>}
-        {state.source === "edited" && <p className="flex flex-wrap items-center gap-2 text-small text-muted"><Pill tone="amber">Edited</Pill>You changed the capstone figures, so this is no longer case data.</p>}
+        {state.source === "capstone" && <p className="flex flex-wrap items-center gap-2 text-small text-muted"><Pill tone="violet">Case data</Pill>The capstone supplied these numbers, and I used them as given. They aren't PhonePe's own data. <Link to="/projects/phonepe-smart-spend-coach" className="underline underline-offset-4">Case study</Link></p>}
+        {state.source === "edited" && <p className="flex flex-wrap items-center gap-2 text-small text-muted"><Pill tone="amber">Edited</Pill>You changed the numbers, so this is no longer the capstone's data.</p>}
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.1fr_1fr]">
@@ -62,7 +62,7 @@ export function FunnelTool() {
           </table>
         </div>
         <figure className="card p-5">
-          <figcaption className="label mb-4">Funnel — bar width is users relative to the first step</figcaption>
+          <figcaption className="label mb-4">Funnel: each bar shows users compared with the first step</figcaption>
           <ol className="grid gap-2.5" aria-hidden>
             {rows.map((r) => (
               <li key={r.id}>

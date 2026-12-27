@@ -81,7 +81,7 @@ test("typed question gets a grounded answer; unsupported question gets the refus
   await expect(log.getByTestId("oz-tag").first()).toHaveText("Checked answer");
   await page.locator("#oz-input").fill("What is Aaroh's revenue?");
   await page.keyboard.press("Enter");
-  await expect(log).toContainText("I don't have verified information about that. No user, revenue or funding figures are recorded for Aaroh");
+  await expect(log).toContainText("I don't have checked information on that. No user, revenue or funding figures are recorded for Aaroh");
 });
 
 test("Hindi and Hinglish replies", async ({ page }) => {
@@ -229,10 +229,10 @@ test("the 60-second tour walks through three projects with Next and Stop", async
   await expect(page.getByTestId("oz-next").getByRole("button")).toHaveCount(3);
 });
 
-test("the Ask page says no language model is connected, because this build has no AI endpoint", async ({ page }) => {
+test("the Ask page says no AI model is connected, because this build has no AI endpoint", async ({ page }) => {
   await page.goto("/ask");
-  await expect(page.getByText("No language model is connected.", { exact: false })).toBeVisible();
-  expect(await page.locator('meta[name="description"]').getAttribute("content")).toContain("No live AI model");
+  await expect(page.getByText("No AI model is connected", { exact: false })).toBeVisible();
+  expect(await page.locator('meta[name="description"]').getAttribute("content")).toContain("Every answer is checked");
   await expect(page.getByText("Checked answers only")).toHaveCount(0); // the AI switch exists only with the endpoint
 });
 

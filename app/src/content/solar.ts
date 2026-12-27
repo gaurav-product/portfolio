@@ -74,7 +74,7 @@ export const planets: Planet[] = ORDER.map((slug, i) => {
     return {
       ...common, slug, kind: "earth" as const, name: "Earth", subtitle: `${corpusSummary.counts.written} product case studies`,
       statusLabel: "Research · published", tone: "green" as const,
-      oneLine: `${corpusSummary.counts.written} daily product-management case studies of real companies, published in a public repository — each marker on this Earth is one study. Research and analysis, not products I launched.`,
+      oneLine: `90 studies of real companies' products. Each light on this Earth is one study. I didn't launch these products.`,
       href: "/case-studies", look: { style: "earth", base: "#0B2A4A", second: "#2F6B45", accent: "#3FB8FF", glow: "#3FB8FF" },
     };
   }

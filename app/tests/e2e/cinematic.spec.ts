@@ -11,8 +11,8 @@ test("J18 home first screen: the title, Try my products, the job link further do
   const hero = page.locator('section[aria-labelledby="hero-title"]');
   await expect(hero.getByRole("heading", { level: 1 })).toHaveAccessibleName("I turn research into products you can try.");
   await expect(hero.getByRole("link", { name: "Try my products" })).toBeVisible();
-  await expect(page.locator("main").getByRole("link", { name: "Make this page about your job" })).toBeVisible();
-  await expect(page).toHaveTitle("Gaurav Singh — I turn research into products you can try");
+  await expect(page.locator("main").getByRole("link", { name: "Match my work to your role" })).toBeVisible();
+  await expect(page).toHaveTitle("Gaurav Singh: I turn research into products you can try");
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   // sameAs: every public account, from the one list in content/profile.ts (LinkedIn and GitHub first)
   expect(ld["@graph"][0]).toMatchObject({ "@type": "Person", name: "Gaurav Singh", sameAs: profile.social.map((s) => s.href) });
@@ -20,11 +20,11 @@ test("J18 home first screen: the title, Try my products, the job link further do
   expect(JSON.stringify(ld)).not.toMatch(/8127|\+91/); // no phone number
   expect(await page.locator("body").innerText()).not.toContain("Gaurav Kumar Singh"); // legal name is for the formal CV only
   expect(await page.locator('meta[property="og:title"]').getAttribute("content")).toMatch(/^Gaurav Singh/);
-  expect(await page.locator('meta[name="description"]').getAttribute("content")).toMatch(/^Gaurav Singh — product, research and analysis\. I turn research into products you can try/);
-  // Home (final look): the fold, three products, one sentence, one ending; everything else is on its own page
-  expect(await page.locator("main section h2").evaluateAll((hs) => hs.map((h) => h.id))).toEqual(["try-h", "contact-h"]);
-  await expect(page.getByTestId("home-demo").locator("h3")).toHaveText(["CareConnect", "Nexus", "SehatBench"]);
-  await expect(page.locator("#p-hero")).toContainText("D-01");
+  expect(await page.locator('meta[name="description"]').getAttribute("content")).toMatch(/^I'm Gaurav\. I study the problem, test the idea, and build what holds up\./);
+  // Home: the fold, three products, AI in check, the brief he rejected, one sentence, one ending
+  expect(await page.locator("main section h2").evaluateAll((hs) => hs.map((h) => h.id))).toEqual(["try-h", "ai-h", "brief-h", "contact-h"]);
+  await expect(page.getByTestId("home-demo").locator("h3")).toHaveText(["ProofFlow", "Nexus", "VetReady"]);
+  await expect(page.locator("#p-hero")).toContainText("CareConnect, my first decision");
   // the 3D city, worlds and tour live in Playground only
   await expect(page.locator('main a[href$="/universe"], main a[href$="/explore"], main a[href$="/tour"], main a[href$="/worlds"]')).toHaveCount(0);
   await page.getByRole("link", { name: "Recruiter Mode" }).first().click();
@@ -120,13 +120,13 @@ test("J23 About → How I Think: illustration and interactive loop", async ({ pa
 test("J24 Work — seven groups; every piece has a status, and a link or a note saying why not; filters, search and role view stay in the URL", async ({ page }) => {
   const errs = noErrors(page);
   await page.goto("/projects");
-  await expect(page.getByRole("heading", { level: 1, name: "Work" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Work you can open" })).toBeVisible();
   const groups = page.locator("#p-work section[aria-labelledby^='g-']");
   await expect(groups).toHaveCount(7);
   // every project page is reachable from Work
   for (const p of projects) await expect(page.locator(p.slug === "90-day-case-studies" ? `#p-work a[href$="/case-studies"]` : `#p-work a[href$="/projects/${p.slug}"]`).first()).toBeAttached();
   // group filter (Flip-animated), kept in the URL and restored by All
-  await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /Competitions and challenges/ }).click();
+  await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /^Challenges/ }).click();
   await expect(page).toHaveURL(/group=challenges/);
   await expect(groups).toHaveCount(1);
   await expect(groups.first()).toContainText("RupeeRadar");

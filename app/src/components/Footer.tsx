@@ -29,7 +29,7 @@ export function Footer() {
         <div>
           <p className="text-section" aria-hidden="true"><Wordmark /></p>
           <p className="sr-only">{profile.brand}: {profile.brandLine}</p>
-          <p className="mt-4 max-w-sm text-small text-muted">Open the proof next to any claim. If I can't prove it, the label says so. <Link to="/proof" className="text-ink underline underline-offset-4">Every claim and its proof</Link></p>
+          <p className="mt-4 max-w-sm text-small text-muted">Every claim has a label. Where I can't prove something, I say so. <Link to="/proof" className="text-ink underline underline-offset-4">See every claim and its proof</Link></p>
         </div>
         <nav aria-label="Footer">
           <p className="label mb-3">Site</p>
@@ -50,8 +50,8 @@ export function Footer() {
         </div>
       </Container>
       <Container wide className="flex flex-wrap justify-between gap-2 border-t border-line-soft py-5 text-small text-dim">
-        <span>© {new Date().getFullYear()} {profile.name}. Content © the author; code MIT.</span>
-        <span>Screenshots come from each project's repository or from running it with sample data, and say which. Other images are labelled covers or 3D renders.</span>
+        <span>© {new Date().getFullYear()} {profile.name}. Text and case studies are mine; the code is MIT.</span>
+        <span>Screenshots come from each project's own files, or from running it with sample data. Other pictures are covers or 3D renders, and say so.</span>
       </Container>
     </footer>
   );

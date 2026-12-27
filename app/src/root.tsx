@@ -88,7 +88,7 @@ export function HydrateFallback() {
       <title>Gaurav.OS</title>
       <p className="eyebrow mb-3">Gaurav.OS</p>
       <p className="text-card">Loading…</p>
-      <p className="mt-4 text-muted">If this page does not load, the link may be out of date.</p>
+      <p className="mt-4 text-muted">If this page doesn't load, the link may be out of date.</p>
       <a href={asset("/")} className="mt-8 inline-block underline underline-offset-4">Go to the homepage</a>
     </Container>
   );
@@ -96,7 +96,7 @@ export function HydrateFallback() {
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   let title = "Something went wrong";
-  let detail = "An unexpected error occurred. The page has been left as it was.";
+  let detail = "This page had a problem. Load it again, or go to the homepage.";
   if (isRouteErrorResponse(error)) {
     title = error.status === 404 ? "Page not found" : `Error ${error.status}`;
     detail = error.status === 404 ? "That page does not exist." : error.statusText || detail;

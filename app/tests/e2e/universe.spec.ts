@@ -59,7 +59,7 @@ test("select a study: panel, URL, Previous/Next, Back/Forward, close; the full s
   const panel = page.getByTestId("study-panel");
   await expect(panel).toContainText("Day 12");
   await expect(panel).toContainText("Netflix");
-  await expect(panel).toContainText("Case study (research) — not a launched product");
+  await expect(panel).toContainText("A case study, not a product I launched");
   await expect(panel).toContainText(/SOURCED|DOCUMENTED|VERIFIED|NARRATIVE/i);
   await expect(panel.getByRole("link", { name: "Read the full study" })).toHaveAttribute("href", "/research/12");
   await panel.getByTestId("next-study").click();
@@ -182,7 +182,7 @@ test("project worlds: the hub holds exactly 7 projects; a world keeps its buildi
   await page.getByRole("link", { name: "Enter the world: CareConnect" }).click();
   await expect(page).toHaveURL(/\/worlds\/careconnect$/);
   const panel = page.getByTestId("case-panel");
-  await expect(panel).toContainText("MVP · NO USERS");
+  await expect(panel).toContainText("MVP · no users");
   await panel.getByRole("tab", { name: "Case study" }).click();
   await expect(panel.locator("section h3").first()).toBeVisible();
   await panel.getByRole("tab", { name: /Gallery/ }).click();
@@ -210,12 +210,12 @@ test("The Teardown and the concepts keep their 3D worlds at their own routes, la
     await page.goto(`/ventures/${slug}/world`);
     const panel = page.getByTestId("case-panel");
     await expect(panel).toContainText("Concept, not built");
-    await expect(panel).toContainText(/Not built, not launched and not validated/);
+    await expect(panel).toContainText(/It isn't built or tested, so there are no users or results/);
     await expect(panel.getByRole("heading", { level: 1 })).toHaveText(name);
     await expect(page.getByTestId("world-back")).toHaveAttribute("href", `/ventures/${slug}`);
   }
   await page.goto("/ventures/repass");
-  await expect(page.getByText("Illustrative example — not transaction data")).toBeVisible();
+  await expect(page.getByText("An example, not real sales")).toBeVisible();
   await page.getByRole("link", { name: "Visit in 3D" }).click();
   await expect(page).toHaveURL(/\/ventures\/repass\/world$/);
   await page.goto("/playground"); // the workshop is reached from Playground only

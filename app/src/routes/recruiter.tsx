@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useHydratedSearchParams } from "~/lib/useHydratedSearchParams";
-import { profile, highlights } from "~/content/profile";
+import { profile, highlights, LEARNING_NOW } from "~/content/profile";
 import { experience, education, certifications, writing, tools, topCertificates, certificationCount } from "~/content/experience";
 import { projects } from "~/content/projects";
 import { capabilities } from "~/content/capabilities";
@@ -11,7 +11,7 @@ import { Icon } from "~/components/Icon";
 import { seo, asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
 
-export const meta = () => seo("Recruiter Mode", `${profile.name} in 30 seconds: summary, experience, projects, skills, education and CV.`, "/recruiter");
+export const meta = () => seo("Recruiter Mode", `${profile.name} in 30 seconds: experience, three products to look at, skills and CV.`, "/recruiter");
 
 export default function Recruiter() {
   const [params, setParams] = useHydratedSearchParams();
@@ -35,25 +35,26 @@ export default function Recruiter() {
           <ButtonLink to={cv} download="Gaurav-Kumar-Singh-CV.pdf" variant="primary" icon="download" onClick={() => track("cv_downloaded", { from: "recruiter" })}>Download CV</ButtonLink>
           <ButtonLink to={`mailto:${profile.contact.email}`} icon="mail" onClick={() => track("contact_click", { via: "email" })}>Email</ButtonLink>
           <ButtonLink to={profile.contact.linkedin} external icon="linkedin">LinkedIn</ButtonLink>
-          <ButtonLink to="/fit" icon="arrow">Make this page about your job</ButtonLink>
+          <ButtonLink to="/fit" icon="arrow">Match my work to your role</ButtonLink>
         </div>
       </header>
 
       <div role="group" aria-label="Emphasise for a role" className="mt-6 flex flex-wrap items-center gap-2">
-        <span className="label mr-1">Emphasise for</span>
+        <span className="label mr-1">Show the work that fits:</span>
         {LENSES.map((l) => (
           <button key={l.id} type="button" aria-pressed={lens.id === l.id} onClick={() => { const n = new URLSearchParams(params); l.id === "all" ? n.delete("role") : n.set("role", l.id); setParams(n, { replace: true, preventScrollReset: true }); }}
             className={cx("min-h-10 rounded-lg border px-3.5 text-small", lens.id === l.id ? "border-green bg-green font-semibold text-green-ink" : "border-line text-muted hover:text-ink")}>{l.label}</button>
         ))}
       </div>
-      <p className="mt-2 text-small text-dim" role="status">{lens.why} Content is the same for every role; only the order changes.</p>
+      <p className="mt-2 text-small text-dim" role="status">{lens.id === "all" ? "" : `${lens.why} `}The content is the same for every role. Only the order changes.</p>
 
       {/* 30-second view */}
       <section aria-labelledby="summary-h" className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="card p-6">
           <h2 id="summary-h" className="label mb-3">Summary</h2>
-          <p className="text-body text-ink-soft">{profile.summary}</p>
-          <h3 className="label mb-2 mt-5">Positioning</h3>
+          <p className="text-body text-ink-soft">{profile.recruiterSummary}</p>
+          <p className="mt-3 text-body text-ink-soft">{LEARNING_NOW}</p>
+          <h3 className="label mb-2 mt-5">What I do</h3>
           <p className="text-muted">{profile.headline}</p>
         </div>
         <ul className="grid grid-cols-2 gap-3" aria-label="Key figures">
@@ -62,7 +63,7 @@ export default function Recruiter() {
       </section>
 
       <section aria-labelledby="timeline-h" className="mt-10">
-        <h2 id="timeline-h" className="label mb-4">Career timeline (employment, newest first)</h2>
+        <h2 id="timeline-h" className="label mb-4">Jobs, newest first</h2>
         {/* facts, so a thin-line list (design add-on): period, then role and employer */}
         <ol className="divide-y divide-line border-y border-line" data-testid="recruiter-timeline">
           {experience.map((r) => (
@@ -80,12 +81,12 @@ export default function Recruiter() {
       </section>
 
       <section aria-labelledby="proj-h" className="mt-10">
-        <h2 id="proj-h" className="label mb-4">Three proofs — ordered for “{lens.label}”</h2>
+        <h2 id="proj-h" className="label mb-4">Three to look at first</h2>
         <ol className="grid gap-3">
           {ordered.slice(0, 3).map((p, i) => (
             <li key={p.slug}><Link to={`/projects/${p.slug}`} className="card card-link grid gap-2 p-5 sm:grid-cols-[32px_1fr_auto] sm:items-center">
               <span className="tabular-nums text-small text-dim">{String(i + 1).padStart(2, "0")}</span>
-              <span><span className="font-semibold">{p.name}</span> <span className="text-muted">— {p.subtitle}</span><span className="block text-small text-dim">{p.kindLabel} · {p.role} · {p.period}</span>{detail && <span className="mt-1 block text-small text-ink-soft">{p.oneLine}</span>}</span>
+              <span><span className="font-semibold">{p.name}</span> <span className="text-muted">· {p.subtitle}</span><span className="block text-small text-dim">{p.kindLabel} · {p.role} · {p.period}</span>{detail && <span className="mt-1 block text-small text-ink-soft">{p.oneLine}</span>}</span>
               <Pill tone={statusTone(p.status)}>{p.status}</Pill>
             </Link></li>
           ))}
@@ -96,7 +97,7 @@ export default function Recruiter() {
             {ordered.slice(3).map((p, i) => (
               <li key={p.slug}><Link to={`/projects/${p.slug}`} className="card card-link grid gap-2 p-5 sm:grid-cols-[32px_1fr_auto] sm:items-center">
                 <span className="tabular-nums text-small text-dim">{String(i + 4).padStart(2, "0")}</span>
-                <span><span className="font-semibold">{p.name}</span> <span className="text-muted">— {p.subtitle}</span><span className="block text-small text-dim">{p.kindLabel} · {p.role} · {p.period}</span>{detail && <span className="mt-1 block text-small text-ink-soft">{p.oneLine}</span>}</span>
+                <span><span className="font-semibold">{p.name}</span> <span className="text-muted">· {p.subtitle}</span><span className="block text-small text-dim">{p.kindLabel} · {p.role} · {p.period}</span>{detail && <span className="mt-1 block text-small text-ink-soft">{p.oneLine}</span>}</span>
                 <Pill tone={statusTone(p.status)}>{p.status}</Pill>
               </Link></li>
             ))}
@@ -112,7 +113,7 @@ export default function Recruiter() {
 
       <section aria-labelledby="skills-h" className="mt-10 grid gap-6 lg:grid-cols-2">
         <div className="card p-6">
-          <h2 id="skills-h" className="label mb-4">Core skills — with evidence</h2>
+          <h2 id="skills-h" className="label mb-4">Core skills, each with its proof</h2>
           <ul className="flex flex-wrap gap-2">{topCaps.map((c) => <li key={c.id}><Link to={`/skills/${c.id}`} className="inline-block rounded-lg border border-line px-3 py-1 text-small hover:border-green/60">{c.name}</Link></li>)}</ul>
         </div>
         <div className="card p-6">

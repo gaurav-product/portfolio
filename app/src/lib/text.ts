@@ -14,3 +14,6 @@ export function highlight(text: string, query: string): { t: string; m: boolean 
   const re = new RegExp(`(${q.map((t) => t.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("|")})`, "ig");
   return text.split(re).filter(Boolean).map((t) => ({ t, m: q.includes(norm(t)) }));
 }
+
+/** "18 min read": 200 words a minute, rounded, at least one minute. */
+export const readingTime = (words: number) => `${Math.max(1, Math.round(words / 200))} min read`;
