@@ -2,15 +2,19 @@ import { Link } from "react-router";
 import { legacy } from "~/content/data";
 import { projectBySlug } from "~/content/projects";
 import { PageHero, Container, SectionHeader, Pill, Blocks, ButtonLink } from "~/components/ui";
-import { AskOz } from "~/guide/AskOz";
+import { AskLater } from "~/guide/AskLater";
 import { Icon } from "~/components/Icon";
-import { Marker } from "~/motion/effects";
+import { Arrive, Fill } from "~/motion/effects";
 import { Proved, ProofMark } from "~/components/Proof";
-import { FAILURES, NOT_PROVEN, LEARNED } from "~/content/ai-failures";
-import { seo } from "~/lib/meta";
+import { FAILURES, NOT_PROVEN } from "~/content/ai-failures";
+import { asset, seo } from "~/lib/meta";
 import { SkillCards } from "~/components/SkillCards";
 import { ClaimTaste } from "~/components/ClaimTaste";
-import { ABILITIES, HOW_I_BUILD, LEARNED_USED, LEARNING_NOTE } from "~/content/ai-page";
+import { AiField } from "~/components/ai-field/AiField";
+import { ABILITIES, KEPT_BACK, HOW_I_BUILD, LEARNED_USED, LEARNING_NOTE } from "~/content/ai-page";
+
+/** The first picture is the largest thing on a phone's first screen, so it starts loading with the page. */
+export const links = () => (["light", "dark"] as const).map((t) => ({ rel: "preload", as: "image", href: asset(`/scenes/ai-lab-${t}.webp`), media: `(prefers-color-scheme: ${t})`, fetchPriority: "high" as const }));
 
 export const meta = () => seo("How I work with AI", "How I use AI, test it and set its limits. Six examples, each with its source.", "/ai-lab");
 
@@ -28,28 +32,31 @@ export default function AiLab() {
   const evals = g.sections.find((s) => s.key === "experimentation")!;
   return (
     <>
-      <PageHero scene="ai-lab" eyebrow="AI" title="How I work with AI" intro="I use it, test it, and set its limits. None of these systems has real users yet." />
-      <Container wide className="grid gap-20 py-12">
+      <PageHero scene="ai-lab" title="How I work with AI" intro="I use it, test it, and set its limits. None of these systems has real users yet." />
+      <Container wide className="py-10 lg:py-16">
         <section aria-labelledby="abilities-h" data-testid="ai-abilities">
           <h2 id="abilities-h" className="text-section">Six things I do with AI</h2>
-          <ul className="paper mt-6 divide-y divide-line">
-            {ABILITIES.map((a) => (
-              <li key={a.id} className="grid gap-2 p-5 sm:p-6 md:grid-cols-[16rem_1fr] md:gap-8" data-testid="ai-ability">
+          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {ABILITIES.map((a, i) => (
+              <Arrive as="li" key={a.id} order={i % 3} className="color-card flex flex-col p-6 sm:p-8" data-color={a.color} data-testid="ai-ability">
                 <h3 className="text-card">{a.title}</h3>
-                <div>
-                  <p className="paper-text text-lead"><Proved ids={a.proof}>{a.text}</Proved></p>
-                  {a.href.startsWith("http")
-                    ? <a href={a.href} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-small underline underline-offset-4">{a.link}</a>
-                    : a.href.startsWith("#") ? <a href={a.href} className="mt-2 inline-block text-small underline underline-offset-4">{a.link}</a>
-                    : <Link to={a.href} className="mt-2 inline-block text-small underline underline-offset-4">{a.link}</Link>}
-                </div>
-              </li>
+                <p className="mt-3"><Proved ids={a.proof}>{a.text}</Proved></p>
+                <p className="mt-auto pt-5">
+                  {a.href.startsWith("/") ? <Link to={a.href} className="card-more">{a.link}</Link>
+                    : <a href={a.href} className="card-more" {...(a.href.startsWith("#") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{a.link}</a>}
+                </p>
+              </Arrive>
             ))}
           </ul>
         </section>
 
+      </Container>
+
+      <AiField />
+
+      <Container wide className="grid gap-20 py-12 lg:gap-28">
         <section aria-labelledby="skills-h" id="skills">
-          <SectionHeader id="skills-h" eyebrow="Claude skills" title="The methods I hand to Claude" />
+          <SectionHeader id="skills-h" title="The methods I hand to Claude" />
           <div className="grid gap-6">
             <SkillCards />
             <ClaimTaste />
@@ -63,22 +70,25 @@ export default function AiLab() {
               <li key={f.id} className="grid gap-2 py-6 md:grid-cols-[18rem_1fr] md:gap-8" data-testid="ai-failure">
                 <h3 className="text-card"><Proved>{f.title}</Proved></h3>
                 <div>
-                  <p className="paper-text text-lead text-ink-soft"><Proved>{f.text}</Proved></p>
+                  <p className="text-lead text-ink-soft"><Proved>{f.text}</Proved></p>
                   <p className="mt-2 text-small text-muted">Source: {f.sources.map((x, i) => <span key={x.href}>{i > 0 && " and "}<a href={x.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{x.label}</a></span>)}</p>
                 </div>
               </li>
             ))}
             <li className="grid gap-2 py-6 md:grid-cols-[18rem_1fr] md:gap-8" data-testid="ai-not-proven">
               <h3 className="text-card">What is still not proven</h3>
-              <p className="paper-text text-lead text-ink-soft"><Proved>{NOT_PROVEN}</Proved></p>
+              <p className="text-lead text-ink-soft"><Proved>{NOT_PROVEN}</Proved></p>
             </li>
           </ol>
-          <p className="mt-6 text-card">What I learned: <Marker>{LEARNED.replace(/\.$/, "")}</Marker>.</p>
+          <div className="mt-16 lg:mt-24" data-proof-scope>
+            <Fill className="max-w-[21em]">{KEPT_BACK}</Fill>
+            <p className="mt-5 text-small text-muted">GharGyaan's own test rounds<ProofMark id="gg-heldout" /></p>
+          </div>
         </section>
 
         <section aria-labelledby="build-h" data-testid="ai-how">
           <h2 id="build-h" className="text-section">How I build with AI</h2>
-          <blockquote className="paper paper-text mt-6 p-6 text-lead sm:p-8"><Proved ids={["corpus"]}>{HOW_I_BUILD}</Proved></blockquote>
+          <blockquote className="paper mt-6 p-6 text-lead sm:p-8"><Proved ids={["corpus"]}>{HOW_I_BUILD}</Proved></blockquote>
           <p className="mt-3 text-small text-muted">Each project page has a line on what AI did and what I did, taken from that project's own files.</p>
         </section>
 
@@ -118,13 +128,13 @@ export default function AiLab() {
               <div className="mt-6 max-w-3xl" data-proof-scope><p className="mb-4 text-small text-muted">Results as the GharGyaan README reports them<ProofMark id="gg-tests" /></p><Blocks blocks={evals.blocks} /></div>
             </section>
           <section aria-labelledby="pr">
-            <SectionHeader id="pr" eyebrow="Principles" title="Five rules the builds follow" />
+            <SectionHeader id="pr" title="Five rules the builds follow" />
             {/* rules, not steps: a thin-line list without numbers */}
             <ul className="divide-y divide-line border-y border-line" data-testid="ai-rules">{PRINCIPLES.map(([t, d]) => <li key={t} className="grid gap-1 py-4 sm:grid-cols-[16rem_1fr] sm:gap-6"><h3 className="">{t}</h3><p className="text-ink-soft">{d}</p></li>)}</ul>
           </section>
 
           <section aria-labelledby="exp">
-            <SectionHeader id="exp" eyebrow="Experiments" title="AI product experiments" intro="Each label is the real status. A concept has no result yet." />
+            <SectionHeader id="exp" title="AI product experiments" intro="Each label is the real status. A concept has no result yet." />
             <ul className="grid gap-3 md:grid-cols-2">
               {legacy.experiments.map((e) => (
                 <li key={e.id} className="card p-5">
@@ -142,7 +152,7 @@ export default function AiLab() {
 
         <section aria-labelledby="try">
           <SectionHeader id="try" eyebrow="Experiment 001 · running" title="Try Ask Gaurav" intro="The guide picks from answers I have checked. No AI model is connected." />
-          <AskOz compact />
+          <AskLater />
         </section>
       </Container>
     </>

@@ -114,7 +114,7 @@
   /* glass: milky white, a thin dark edge and a bright line of light */
   --glass-1: rgba(255, 255, 255, .74); --glass-2: rgba(255, 255, 255, .6); --glass-edge: rgba(18, 22, 19, .17);
   --glass-shine: rgba(255, 255, 255, .95); --glass-line: #FFFFFF; --glass-drop: rgba(255, 255, 255, .72); --glass-panel: rgba(250, 252, 249, .97);
-  --hair: rgba(18, 22, 19, .08); --image-edge: rgba(18, 22, 19, .1); --shade: rgba(18, 22, 19, .26); --veil: rgba(240, 245, 241, .6); --here: #DBE8DF;
+  --light-pass: #4F7A5E; --hair: rgba(18, 22, 19, .08); --image-edge: rgba(18, 22, 19, .1); --shade: rgba(18, 22, 19, .26); --veil: rgba(240, 245, 241, .6); --here: #DBE8DF;
   /* the soft colour field: three tints for each group of pages (lib/field.ts) */
   --tint-home-1: #CFE5D6; --tint-home-2: #CFDFEE; --tint-home-3: #F2E4CF;
   --tint-work-1: #DAD6EF; --tint-work-2: #CFE0EC; --tint-work-3: #D6E8DB;
@@ -131,7 +131,7 @@ html[data-theme="dark"] {
   --card-sage: #1F3529; --card-lilac: #2A2641; --card-sand: #362C1E; --card-mist: #1D2E3D; --card-stone: #272C29;
   --glass-1: rgba(38, 45, 41, .8); --glass-2: rgba(26, 31, 28, .74); --glass-edge: rgba(0, 0, 0, .55);
   --glass-shine: rgba(255, 255, 255, .2); --glass-line: rgba(255, 255, 255, .62); --glass-drop: rgba(255, 255, 255, .15); --glass-panel: rgba(24, 29, 26, .97);
-  --hair: rgba(255, 255, 255, .09); --image-edge: rgba(255, 255, 255, .14); --shade: rgba(0, 0, 0, .7); --veil: rgba(8, 11, 9, .6); --here: rgba(255, 255, 255, .15);
+  --light-pass: #8FD3AE; --hair: rgba(255, 255, 255, .09); --image-edge: rgba(255, 255, 255, .14); --shade: rgba(0, 0, 0, .7); --veil: rgba(8, 11, 9, .6); --here: rgba(255, 255, 255, .15);
   --tint-home-1: #1C382A; --tint-home-2: #182C40; --tint-home-3: #33291A;
   --tint-work-1: #2B2648; --tint-work-2: #182C3D; --tint-work-3: #1C3327;
   --tint-ai-1: #172E46; --tint-ai-2: #1A3326; --tint-ai-3: #292442;
@@ -428,6 +428,11 @@ html.gos-cursor .intro-gate button { cursor: pointer !important; }
   }
   /* the word is drawn here, so copied text and titles stay clean; screen readers hear the button's own name */
   .proof-mark::after { content: "Proof"; }
+  /* a second proof for the same sentence: its dot alone, beside the first one's word */
+  .proof-slip + .proof-mark { min-width: 28px; justify-content: center; margin-left: 2px; padding: 0; }
+  .proof-slip + .proof-mark::after { content: none; }
+  .proof-slip + .proof-mark::before, .proof-mark:has(+ .proof-slip + .proof-mark)::before { width: 100%; } /* neighbours never share a target */
+  .cv .proof-mark.proof-mark::before { height: 100%; } /* the CV has close lines: a mark never covers the one above it */
   /* the finger's target: 44 px, whatever the label's size */
   .proof-mark::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
   .proof-mark:hover { color: var(--color-ink); }

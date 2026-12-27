@@ -26,7 +26,7 @@ describe("Stage 1: the role at Adhyatm Sadhna Kendra", () => {
       "Wrote the PRD for Evamastu, a digital wellness platform built by a team.",
       "Turned research into features, assessments and measurable outcomes.",
       "Designed learning and wellness modules, and gave input on the UI.",
-      "Supported programme structure, documentation, research methods and evidence.",
+      "Supported programme structure, documentation and research methods.",
     ]);
     expect(experience.map((r) => r.role)).toEqual([ASK_TITLE, "Product Management Intern", "Research Expert"]);
   });

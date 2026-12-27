@@ -19,4 +19,3 @@ export const FAILURES = [
 ] as const;
 
 export const NOT_PROVEN = "No doctor has reviewed GharGyaan or SehatBench. The AI judge in SehatBench hasn't been compared with human ratings yet. The 40 answers were read by Claude, and a person hasn't confirmed them yet.";
-export const LEARNED = "A test you tune against will always look good. Keep some questions back.";

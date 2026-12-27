@@ -297,7 +297,7 @@ test("The Teardown page: count with its date, latest edition, three to start wit
 
 test("About: four-part story on one line, Gaurav's photo, folded detail opens from a link", async ({ page }) => {
   await page.goto("/about");
-  await expect(page.getByTestId("story-stop")).toHaveCount(4);
+  await expect(page.getByTestId("story-stop")).toHaveCount(5);
   await expect(page.getByTestId("about-story")).toContainText("I can join immediately.");
   await expect(page.getByTestId("about-photo")).toHaveAttribute("alt", "Photo of Gaurav Singh");
   expect(await page.getByTestId("about-photo").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
@@ -341,13 +341,13 @@ test("Product Thinking: one challenge open, the rest behind See more; principles
   await expect(page.getByTestId("principles").locator("li")).toHaveCount(7);
 });
 
-test("Project page: first section and evidence open, the rest folded; a section link opens the fold", async ({ page, isMobile }) => {
+test("Project page: first section and evidence open, the rest folded; a section link opens the fold", async ({ page }) => {
   await page.goto("/projects/careconnect");
   const more = page.getByTestId("case-more");
   await expect(more).not.toHaveAttribute("open", "");
   await expect(page.getByTestId("evidence-panel")).toBeVisible();
   const second = await more.locator("section").first().getAttribute("id");
-  if (isMobile) await page.getByRole("navigation", { name: "Case study sections" }).locator("summary").click();
+  await page.getByTestId("all-sections").locator("summary").click();
   await page.getByRole("navigation", { name: "Case study sections" }).locator(`a[href="#${second}"]`).filter({ visible: true }).click();
   await expect(more).toHaveAttribute("open", "");
   await expect(page.locator(`#${second}`)).toBeInViewport();

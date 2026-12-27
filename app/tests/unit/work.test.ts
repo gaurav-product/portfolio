@@ -4,7 +4,9 @@ import path from "node:path";
 import { projects, workNotes, IDEAS_NOT_BUILT } from "~/content/projects";
 import { PROJECT_GROUPS } from "~/content/types";
 import { FRAMES } from "~/content/frames";
-import { FUNNEL, SHOTS } from "~/content/shots";
+import { CARD_STUDIES, FUNNEL, SHOTS } from "~/content/shots";
+import { studyTitle } from "~/lib/study-title";
+import { corpus } from "~/content/corpus";
 import { labelLine, rows } from "~/components/premium";
 
 const all = [...projects, ...workNotes];
@@ -78,9 +80,18 @@ describe("screenshots", () => {
       expect(s.alt.length, slug).toBeGreaterThan(40);
       expect(s.from, slug).toMatch(/live|this site|Run locally|repository|study/);
       for (const k of ["wide", "small"] as const) {
-        const file = fs.readFileSync(path.join(pub, `screenshots/home/${slug}-${k}.webp`)); // VP8 key frame: the size is at byte 26
+        const file = fs.readFileSync(path.join(pub, `screenshots/home/${s.file ?? slug}-${k}.webp`)); // VP8 key frame: the size is at byte 26
         expect([file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff], `${slug} ${k}`).toEqual(s[k]);
       }
+    }
+  });
+  it("the 90-Day card names three real studies, by their own titles", () => {
+    const shot = SHOTS["90-day-case-studies"];
+    expect(CARD_STUDIES).toHaveLength(3);
+    for (const day of CARD_STUDIES) {
+      const st = corpus.studies.find((x) => x.day === day)!;
+      expect(studyTitle(st).length).toBeGreaterThan(10);
+      expect(shot.alt).toContain(`${st.company}, ${studyTitle(st).replace(/\.$/, "")}`);
     }
   });
   it("every frame is a real file in both sizes, with alt text and a source", () => {

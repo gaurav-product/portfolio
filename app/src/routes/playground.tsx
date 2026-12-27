@@ -22,7 +22,7 @@ const ITEMS = [
 export default function Playground() {
   return (
     <>
-      <PageHero eyebrow="Playground" title="The site in 3D"
+      <PageHero title="The site in 3D"
         intro="For fun, and for a different way in. Everything here is also on the normal pages, so nothing is lost if you skip it. Needs a recent browser; phones get a lighter version." />
       <Container className="py-10">
         <ul className="divide-y divide-line border-y border-line" data-testid="playground-list">
@@ -39,8 +39,8 @@ export default function Playground() {
         <section aria-labelledby="ideas-h" className="mt-12" data-testid="playground-ideas">
           <h2 id="ideas-h" className="text-card">Two ideas, not built</h2>
           <p className="mt-3 text-muted">Written up as concepts; no product exists. {IDEAS_NOT_BUILT.map((i, n) => (
-            <span key={i.name}>{n > 0 && " and "}<Link to={i.href} className="text-ink underline underline-offset-4">{i.name}</Link><ProofMark id={`idea:${i.name}`} /></span>
-          ))}. Both are on <Link to="/ventures" className="text-ink underline underline-offset-4">Emerging Ventures</Link>.</p>
+            <span key={i.name}>{n > 0 && " and "}<Link to={i.href} className="text-ink underline underline-offset-4">{i.name}</Link></span>
+          ))}.{IDEAS_NOT_BUILT.map((i) => <ProofMark key={i.name} id={`idea:${i.name}`} />)} Both are on <Link to="/ventures" className="text-ink underline underline-offset-4">Emerging Ventures</Link>.</p>
         </section>
         <h2 className="mt-12 text-card">Districts of the 3D city</h2>
         <ul className="mt-4 flex flex-wrap gap-2">

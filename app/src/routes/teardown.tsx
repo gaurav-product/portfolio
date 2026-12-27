@@ -13,7 +13,7 @@ export default function Teardown() {
   const subscribe = newsletter.url ?? newsletter.page;
   return (
     <>
-      <PageHero eyebrow={`My newsletter · ${newsletter.cadence.toLowerCase()} on ${newsletter.platform}`} title={newsletter.name} intro={newsletter.description}>
+      <PageHero note={`My newsletter · ${newsletter.cadence.toLowerCase()} on ${newsletter.platform}`} title={newsletter.name} intro={newsletter.description}>
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <ButtonLink to={subscribe} external variant="primary">Subscribe on {newsletter.platform}</ButtonLink>
           <ButtonLink to={newsletter.page} external>All editions</ButtonLink>

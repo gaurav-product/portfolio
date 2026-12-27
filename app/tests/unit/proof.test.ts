@@ -122,15 +122,17 @@ describe("proof links and the /proof page", () => {
 });
 
 describe("owner fixes on the proof system (25 Dec 2026)", () => {
-  it("a mark sits right after the words it proves: on Home, after 3+ years, not after Available now", () => {
+  it("a mark sits at the end of the sentence it proves, never inside it and never after a later one", () => {
     const places = markPlaces(profile.heroSupport);
     const years = places.find((p) => p.id === "years")!;
-    expect(profile.heroSupport.slice(0, years.at)).toMatch(/3\+ years$/);
+    expect(profile.heroSupport.slice(0, years.at)).toMatch(/3\+ years in research and product$/);
     expect(years.at).toBeLessThan(profile.heroSupport.indexOf("Available now"));
   });
   it("ids given without words go at the end, once", () => {
     expect(markPlaces("Nothing here", ["years"])).toEqual([{ at: 12, id: "years" }]);
     expect(markPlaces("3+ years", ["years"])).toEqual([{ at: 8, id: "years" }]);
+    expect(markPlaces("I have 3+ years in research. I build too.")).toEqual([{ at: 28, id: "years" }]);
+    expect(markPlaces("Over v1.2 I spent 3+ years in it")).toEqual([{ at: 32, id: "years" }]);
   });
   it("the IIT Roorkee programme opens its certificate picture, and still says iHUB can confirm the ID", () => {
     const p = proof("cert:programme");

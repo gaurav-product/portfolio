@@ -9,21 +9,22 @@ import { Proved } from "~/components/Proof";
 export function ExperienceList({ compact = false }: { compact?: boolean }) {
   if (compact) return <ExperienceBrief />;
   return (
-    <ol className="relative grid gap-5 border-l border-line pl-6 sm:pl-10" data-testid="experience-list">
-      <li className="relative">
-        <span className="absolute -left-[31px] top-7 size-3 rounded-full border-2 border-muted bg-bg sm:-left-[47px]" aria-hidden />
-        <article className="rounded-2xl border border-dashed border-line p-6" data-testid="learning-block">
-          <div className="flex flex-wrap items-center gap-2"><span className="label"><Proved>{learningByBuilding.period}</Proved></span><Pill>{learningByBuilding.label}</Pill></div>
-          <h3 className="mt-3 font-display text-card">{learningByBuilding.title}</h3>
-          <p className="mt-2 text-ink-soft">{learningByBuilding.summary}</p>
+    <ol className="divide-y divide-line border-y border-line" data-testid="experience-list">
+      <li>
+        <article className="role-row" data-testid="learning-block">
+          <div className="flex flex-wrap content-start items-center gap-x-4 gap-y-1"><span className="label"><Proved>{learningByBuilding.period}</Proved></span><Pill>{learningByBuilding.label}</Pill></div>
+          <div>
+            <h3 className="text-card">{learningByBuilding.title}</h3>
+            <p className="mt-2 text-ink-soft">{learningByBuilding.summary}</p>
+          </div>
         </article>
       </li>
       {experience.map((r) => (
-        <li key={r.id} className="relative">
-          <span className="absolute -left-[31px] top-7 size-3 rounded-full bg-ink ring-4 ring-bg sm:-left-[47px]" aria-hidden />
-          <article className="card p-6" data-testid="role">
-            <div className="flex flex-wrap items-center gap-2"><span className="label"><Proved>{r.period}</Proved></span>{r.type && <Pill tone="green">{r.type}</Pill>}</div>
-            <h3 className="mt-3 font-display text-card"><Link to={`/experience/${r.id}`} className="hover:text-ink">{r.role}</Link></h3>
+        <li key={r.id}>
+          <article className="role-row" data-testid="role">
+            <div className="flex flex-wrap content-start items-center gap-x-4 gap-y-1"><span className="label"><Proved>{r.period}</Proved></span>{r.type && <Pill tone="green">{r.type}</Pill>}</div>
+            <div>
+            <h3 className="text-card"><Link to={`/experience/${r.id}`} className="hover:text-ink">{r.role}</Link></h3>
             {r.focus && <p className="mt-1 text-ink/85">{r.focus}</p>}
             <p className="text-muted">{r.employer} · {r.location}</p>
             {r.work.length > 0 && <ul className="mt-4 grid list-disc gap-1.5 pl-5 text-ink-soft marker:text-muted">{r.work.map((w) => <li key={w}><Proved>{w}</Proved></li>)}</ul>}
@@ -31,6 +32,7 @@ export function ExperienceList({ compact = false }: { compact?: boolean }) {
             <div className="mt-5 flex flex-wrap items-center gap-4">
               <Link to={`/experience/${r.id}`} className="inline-flex min-h-6 items-center gap-1.5 text-small font-semibold text-ink">Role details <Icon name="arrow" size={16} /></Link>
               {r.related.map((s) => <Link key={s} to={`/projects/${s}`} className="min-h-6 text-small text-muted underline underline-offset-4 hover:text-ink">Evamastu</Link>)}
+            </div>
             </div>
           </article>
         </li>

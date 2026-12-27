@@ -23,12 +23,12 @@ export default function Recruiter() {
   const cv = asset(profile.cvFile);
 
   return (
-    <Container wide className="py-14">
-      <header className="flex flex-col gap-6 border-b border-line-soft pb-10 lg:flex-row lg:items-end lg:justify-between">
+    <Container wide className="pb-14 pt-12 lg:pt-16">
+      <header className="flex flex-col gap-6 border-b border-line-soft pb-10 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <p className="eyebrow mb-4">Recruiter Mode · 30-second overview</p>
           <h1 className="text-title">{profile.name}</h1>
-          <p className="mt-4 font-display text-lead text-ink">{profile.cvHeadline}</p>
+          <p className="mt-4 text-small text-muted">Recruiter Mode · 30-second overview</p>
+          <p className="mt-2 text-lead text-ink">{profile.cvHeadline}</p>
           <p className="mt-2 text-muted" data-testid="recruiter-joining">{profile.location} · Can join immediately · {profile.availability}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -43,7 +43,7 @@ export default function Recruiter() {
         <span className="label mr-1">Show the work that fits:</span>
         {LENSES.map((l) => (
           <button key={l.id} type="button" aria-pressed={lens.id === l.id} onClick={() => { const n = new URLSearchParams(params); l.id === "all" ? n.delete("role") : n.set("role", l.id); setParams(n, { replace: true, preventScrollReset: true }); }}
-            className={cx("min-h-10 rounded-lg border px-3.5 text-small", lens.id === l.id ? "border-green bg-green font-semibold text-green-ink" : "border-line text-muted hover:text-ink")}>{l.label}</button>
+            className={cx("min-h-11 rounded-full border px-4 text-small", lens.id === l.id ? "border-green bg-green font-semibold text-green-ink" : "border-line text-muted hover:text-ink")}>{l.label}</button>
         ))}
       </div>
       <p className="mt-2 text-small text-dim" role="status">{lens.id === "all" ? "" : `${lens.why} `}The content is the same for every role. Only the order changes.</p>
@@ -53,7 +53,6 @@ export default function Recruiter() {
         <div className="card p-6">
           <h2 id="summary-h" className="label mb-3">Summary</h2>
           <p className="text-body text-ink-soft">{profile.recruiterSummary}</p>
-          <p className="mt-3 text-body text-ink-soft">{LEARNING_NOW}</p>
           <h3 className="label mb-2 mt-5">What I do</h3>
           <p className="text-muted">{profile.headline}</p>
         </div>
@@ -117,6 +116,8 @@ export default function Recruiter() {
           <ul className="flex flex-wrap gap-2">{topCaps.map((c) => <li key={c.id}><Link to={`/skills/${c.id}`} className="inline-block rounded-lg border border-line px-3 py-1 text-small hover:border-green/60">{c.name}</Link></li>)}</ul>
         </div>
         <div className="card p-6">
+          <h2 className="label mb-2">Learning now</h2>
+          <p className="mb-6" data-testid="learning-now">{LEARNING_NOW}</p>
           <h2 className="label mb-4">Tools</h2>
           <p className="text-small text-ink-soft">{tools.Tools.join(" · ")}</p>
           {detail && Object.entries(tools).filter(([k]) => k !== "Tools").map(([k, v]) => <p key={k} className="mt-3 text-small text-muted"><span className="text-ink">{k}:</span> {v.join(", ")}</p>)}

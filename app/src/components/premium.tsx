@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { projects, workNotes } from "~/content/projects";
 import { PROJECT_GROUPS, type Project, type ProjectGroup, type WorkNote } from "~/content/types";
 import { cardColor } from "~/content/project-color";
+import { useStuckRow } from "~/lib/useStuckRow";
 import { SHOTS } from "~/content/shots";
 import { norm } from "~/lib/text";
 import { useHydratedSearchParams } from "~/lib/useHydratedSearchParams";
@@ -99,6 +100,8 @@ export function WorkIndex() {
   };
   const list = useRef<HTMLUListElement>(null), view = `${group}|${role}|${q}`, first = useRef(view);
   useNearestName(list, view);
+  const bar = useRef<HTMLDivElement>(null);
+  useStuckRow(bar);
   const size = sizes(shown.map(noScreen)), on = [group, q, role].filter(Boolean).length;
   const [open, setOpen] = useState(false); // phones only: one button opens the three controls
 
@@ -123,7 +126,7 @@ export function WorkIndex() {
       </div>
 
       {/* one glass row: every group is in sight, or in one list where they do not fit */}
-      <div data-filter-row="wide" className="glass work-filter" data-open={open || undefined}>
+      <div ref={bar} data-filter-row="wide" className="glass work-filter" data-open={open || undefined}>
         <div role="group" aria-label="Show one group" className="work-groups">
           {[{ id: null, label: "All" }, ...PROJECT_GROUPS].map((g) => (
             <button key={g.label} type="button" aria-pressed={group === g.id} onClick={() => set("group", g.id)}>{g.label}</button>

@@ -6,7 +6,7 @@ export const meta = () => seo("Ask Gaurav", ASK_COPY.meta, "/ask");
 export default function Ask() {
   return (
     <>
-      <PageHero eyebrow="Ask Gaurav" title="Ask about my work" intro={ASK_COPY.intro} />
+      <PageHero title="Ask about my work" intro={ASK_COPY.intro} />
       <Container className="grid gap-10 py-12">
         <AskOz />
         <figure className="card mx-auto w-full max-w-3xl p-4">

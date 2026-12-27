@@ -104,18 +104,21 @@ sound like a person, with the proof one tap away; the same product as the page b
   "What I did" once and starts with the family dashboard.
 
 **Notes from Gaurav, to do on every page when it is redesigned (steps 3, 4 and 7)**
-- [ ] A dark version of the title picture on AI, Experience, Case studies and Contact; in light mode no visible box edge.
-- [ ] On phones the title comes first, then the picture. All main titles start at the same height, in the same size.
-- [ ] No small label above a title that says the same thing. AI cards use Hanken Grotesk.
+- [x] A dark version of the title picture on AI, Experience, Case studies and Contact; in light mode no visible box edge.
+- [x] On phones the title comes first, then the picture. All main titles start at the same height, in the same size.
+- [x] No small label above a title that says the same thing. AI cards use Hanken Grotesk.
 - [x] Work: nothing cuts "Challenges" in the filter.
 - [ ] Check my fit: the normal main button, with a note when it needs text first.
 - [ ] One study: the title once, only this site's day number, and no assumptions file, checks, "(derived)" or word count on top.
 
 ### Step 4: AI, Skills, Proof, About, Experience, Contact. Branch `feat/look-ai-about`
-- [ ] 4.1 AI: the scene "AI is a vast field" with `three`, loaded only near it, drawn only while scrolling; three still pictures in
+- [x] 4.1 AI: the scene "AI is a vast field" with `three`, loaded only near it, drawn only while scrolling; three still pictures in
   both modes for reduced motion, no WebGL and slow phones; 45 frames per second or the stills.
-- [ ] 4.2 One big moment on each other page. Paper to product on About; light passes on AI, after the points are calm.
+- [x] 4.2 One big moment on each other page. Paper to product on About; light passes on AI, after the points are calm.
+- [x] 4.3 Twelve fixes after the first look: clear glass, a vast field, no strips, no empty screen between two texts; proof marks at
+  the end of a sentence, the filter row, study titles on the card, the gap in the career line, two rows of seven, "All sections".
 - [ ] **STOP: pictures, and a recording of the scene.**
+- Unused pictures, to delete only after a yes: `public/screenshots/home/90-day-case-studies-{wide,small}.webp`.
 
 ### Step 5: OS, the new guide. Branch `feat/os-guide`
 - [ ] 5.1 Name, glass body, states and panel. At most 15 KB more on first load. **STOP: recording.**

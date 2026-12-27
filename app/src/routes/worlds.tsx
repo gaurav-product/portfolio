@@ -11,7 +11,7 @@ export const meta = () => seo("Project worlds", "Seven projects as 3D buildings,
 export default function Worlds() {
   return (
     <>
-      <PageHero eyebrow="Project worlds" title="Walk through the work"
+      <PageHero title="Walk through the work"
         intro={<>Each project is a building, with real screenshots and a part of the case study on each floor. You can also <Link to="/projects" className="underline underline-offset-4">read them as normal pages</Link>.</>}>
         <div className="mt-6 flex flex-wrap gap-3">
           <ButtonLink to="/projects" variant="primary" icon="arrow">Project list</ButtonLink>

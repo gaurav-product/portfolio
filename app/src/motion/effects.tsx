@@ -5,10 +5,10 @@ import { clamp01, onScrollFrame, reducedMotion } from "./scroll";
 /* The shared effects. Each one starts from a finished page: the text and the pictures are in
  * the HTML, visible, and the effect only holds back what is still below the screen. Reduced motion: nothing moves. */
 
-const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
+export const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Hold an element back until it comes into view, once. What is already on screen is left as it is. */
-function useOnView(ref: RefObject<HTMLElement | null>, onView: (el: HTMLElement) => void, off = false) {
+export function useOnView(ref: RefObject<HTMLElement | null>, onView: (el: HTMLElement) => void, off = false) {
   const run = useRef(onView); run.current = onView;
   useBeforePaint(() => {
     const el = ref.current;
@@ -34,13 +34,14 @@ export function splitWords(text: string): string[] {
 export const wordGap = (words: number) => Math.min(55, Math.floor(400 / Math.max(1, words - 1)));
 
 /** 1. Words rise: page titles and large section titles, once. `first` is the title at the top of a page: it is painted
- *  with the first paint and only settles into place. Screen readers get the whole title from the label. */
-export function Rise({ children, as: H = "h2", first = false, id, className }: { children: string; as?: "h1" | "h2"; first?: boolean; id?: string; className?: string }) {
+ *  with the first paint and only settles into place. `held`: the AI scene starts it, when its points are calm. Screen
+ *  readers get the whole title from the label. */
+export function Rise({ children, as: H = "h2", first = false, held = false, id, className }: { children: string; as?: "h1" | "h2"; first?: boolean; held?: boolean; id?: string; className?: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
-  useOnView(ref, (el) => el.classList.add("go"), first);
+  useOnView(ref, (el) => el.classList.add("go"), first || held);
   const words = splitWords(children);
   return (
-    <H ref={ref} id={id} aria-label={children} className={cx("rise", first && "rise-first", className)} style={{ "--gap": `${wordGap(words.length)}ms` } as CSSProperties}>
+    <H ref={ref} id={id} aria-label={children} className={cx("rise", first && "rise-first", held && "rise-held", className)} style={{ "--gap": `${wordGap(words.length)}ms` } as CSSProperties}>
       {words.map((w, i) => <span key={i} aria-hidden="true">{i > 0 && " "}<span className="wd" style={{ "--i": i } as CSSProperties}>{w}</span></span>)}
     </H>
   );

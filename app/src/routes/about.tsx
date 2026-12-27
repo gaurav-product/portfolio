@@ -1,5 +1,6 @@
 import { Icon } from "~/components/Icon";
-import { Marker } from "~/motion/effects";
+import { Fill } from "~/motion/effects";
+import { Portrait, StoryLine } from "~/components/AboutStory";
 import { Link } from "react-router";
 import { useOpenOnHash } from "~/lib/useOpenOnHash";
 import { profile } from "~/content/profile";
@@ -19,7 +20,6 @@ import { CinematicImage } from "~/components/CinematicImage";
 import { NowGrid } from "~/components/NowGrid";
 import { NOW_UPDATED } from "~/content/now";
 import { learningByBuilding } from "~/content/experience";
-import { STORY } from "~/content/story";
 
 export const meta = () => seo("About", "How I went from yoga and breathing practice to user research, and then to product. Education and certificates too.", "/about");
 
@@ -63,57 +63,40 @@ export default function About() {
   const moreRef = useOpenOnHash();
   return (
     <>
-      <PageHero eyebrow="About" title="Research first. Then product."
-        intro={profile.summary}>
+      <PageHero title="Research first. Then product."
+        intro={profile.summary}
+        figure={profile.portrait.src && <Portrait />}>
         <div className="flex flex-wrap gap-3">
           <ButtonLink to="/experience" variant="primary" icon="experience">Experience</ButtonLink>
           <ButtonLink to={asset(profile.cvFile)} download="Gaurav-Kumar-Singh-CV.pdf" icon="download">Download CV</ButtonLink>
           <ButtonLink to="/contact" variant="ghost" icon="mail">Contact</ButtonLink>
         </div>
       </PageHero>
-      <Container className="grid gap-16 py-16">
-        {/* My story in four short parts: one drawn line with four stops */}
-        <section aria-labelledby="story-h" id="story" data-testid="about-story">
-          <div className="grid gap-10 lg:grid-cols-[1fr_18rem] lg:items-start">
-          <div>
-          <h2 id="story-h" className="text-section">From research to product</h2>
-          <ol className="relative mt-8 grid gap-9 pl-9 before:absolute before:bottom-2 before:left-[7px] before:top-2 before:w-0.5 before:rounded-full before:bg-ink" data-testid="story-line">
-            {STORY.map((p, i) => (
-              <li key={p.id} className="relative" data-testid="story-stop">
-                <span aria-hidden className={cx("absolute -left-9 top-1 size-4 rounded-full border-2 border-ink", i === STORY.length - 1 ? "bg-ink" : "bg-paper")} />
-                <h3 className="text-card">{i === STORY.length - 1 ? <Marker>{p.title}</Marker> : p.title}</h3>
-                <p className="paper-text mt-2 max-w-2xl text-lead text-ink-soft">{p.text}</p>
-              </li>
-            ))}
-          </ol>
-          </div>
-          {/* Gaurav's own photo (supplied 25 Dec 2026): resized only, not retouched */}
-          {profile.portrait.src && <img src={asset(profile.portrait.src)} srcSet={`${asset(profile.portrait.src)} 480w, ${asset(profile.portrait.srcLarge)} 960w`}
-            sizes="(min-width: 1024px) 288px, 70vw" width={profile.portrait.width} height={profile.portrait.height} loading="lazy" decoding="async"
-            alt={profile.portrait.alt} data-testid="about-photo" className="w-full max-w-72 rounded-2xl border border-line max-lg:order-first" />}
-          </div>
-        </section>
+      <Container wide className="grid gap-20 py-12 lg:gap-28 lg:py-16">
+        <StoryLine />
 
         {/* Now (was its own page, /now, which redirects here) */}
         <section aria-labelledby="now-h" id="now" className="scroll-mt-24" data-testid="about-now">
-          <SectionHeader id="now-h" eyebrow={`Now · updated ${NOW_UPDATED}`} title="What I'm working on"
-            intro={`${learningByBuilding.title} (${learningByBuilding.period}). ${learningByBuilding.label}: ${learningByBuilding.summary}`} />
+          <SectionHeader id="now-h" title="What I'm working on now"
+            intro={`Updated ${NOW_UPDATED}. ${learningByBuilding.title} (${learningByBuilding.period}). ${learningByBuilding.label}: ${learningByBuilding.summary}`} />
           <NowGrid headingLevel={3} />
         </section>
 
         <section aria-labelledby="question">
-          <SectionHeader id="question" eyebrow="The question behind the work" title={legacy.product_question.text} intro={legacy.product_question.note} />
+          <h2 id="question" className="sr-only">The question behind my work</h2>
+          <Fill className="max-w-[21em]">{legacy.product_question.text}</Fill>
+          <p className="mt-6 max-w-[60ch] text-lead text-muted">{legacy.product_question.note}</p>
         </section>
 
         <section aria-labelledby="roles">
-          <SectionHeader id="roles" eyebrow="Roles I'm looking for" title="Roles" intro="These are roles I'm applying for. I haven't held a product manager title." />
+          <SectionHeader id="roles" title="Roles I'm looking for" intro="These are roles I'm applying for. I haven't held a product manager title." />
           <ul className="flex flex-wrap gap-2">{profile.roles.map((r) => <li key={r}><Pill tone="green">{r}</Pill></li>)}</ul>
         </section>
 
         {/* Education, certifications and professional learning — three kinds, kept apart. Only owner-supplied
             facts: no credential IDs or verification links are shown, because none have been supplied. */}
         <section aria-labelledby="education-h" id="education">
-          <SectionHeader id="education-h" eyebrow="Education" title="Degrees" />
+          <SectionHeader id="education-h" title="Education" />
           <ol className="relative grid gap-6 border-l border-line-soft pl-6 sm:ml-2">
             {education.filter((e) => e.kind === "Degree").map((e) => (
               <li key={e.id} className="relative" data-testid="degree">
@@ -133,13 +116,13 @@ export default function About() {
           </summary>
           <div className="mt-10 grid gap-20">
           <section aria-labelledby="how-i-think-h" id="how-i-think">
-            <SectionHeader id="how-i-think-h" eyebrow="How I think" title="Observe, frame, research, form a hypothesis, build, measure, learn, repeat."
-              intro="I use the same eight steps on every problem. Choose one to see where it shows up in my work." />
+            <SectionHeader id="how-i-think-h" title="How I think"
+              intro="Observe, frame, research, form a hypothesis, build, measure, learn, repeat. I use the same eight steps on every problem. Choose one to see where it shows up in my work." />
             <OperatingLoop idPrefix="about-loop" figure={<CinematicImage id="how-i-think" tag sizes="(min-width: 1024px) 460px, 100vw" className="mb-4 overflow-hidden rounded-xl border border-line" />} />
           </section>
 
         <section aria-labelledby="certifications-h" id="certifications">
-          <SectionHeader id="certifications-h" eyebrow="Certifications" title="Certificates"
+          <SectionHeader id="certifications-h" title="Certificates"
             intro={`Seven of my ${certCount} certificates. Each one shows I finished the course.`} />
           <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="top-certs">
             {topSeven.map((c) => <CertCard key={c.id} c={c} />)}
@@ -156,7 +139,7 @@ export default function About() {
                   <ul className="mt-3 divide-y divide-line border-y border-line">
                     {CERTIFICATES.filter((c) => c.topic === t).map((c) => (
                       <li key={c.id} className="grid gap-1 py-3 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6" data-testid="cert-row">
-                        <span className="text-ink-soft"><b className="font-semibold text-ink">{c.name}</b><ProofMark id={certProofId(c)} /> <span className="text-muted">· {c.issuer}</span></span>
+                        <span className="text-ink-soft"><b className="font-semibold text-ink">{c.name}</b> <span className="text-muted">· {c.issuer}</span><ProofMark id={certProofId(c)} /></span>
                         <span className="flex items-baseline gap-4 text-small"><span className="tabular-nums text-muted">{c.date}</span><OpenCert c={c} /></span>
                       </li>
                     ))}
@@ -169,7 +152,7 @@ export default function About() {
         </section>
 
         <section aria-labelledby="learning-h" id="learning">
-          <SectionHeader id="learning-h" eyebrow="Professional learning" title="Structured programmes" />
+          <SectionHeader id="learning-h" title="Professional learning" />
           <ul className="grid gap-3 md:grid-cols-2">
             {education.filter((e) => e.kind !== "Degree").map((e) => (
               <li key={e.id} className="card p-5" data-testid="programme">
@@ -183,7 +166,7 @@ export default function About() {
         </section>
 
         <section aria-labelledby="writing-h">
-          <SectionHeader id="writing-h" eyebrow="Writing" title="Writing and research" />
+          <SectionHeader id="writing-h" title="Writing and research" />
           <div className="mb-6"><NewsletterFeature headingLevel={3} /></div>
           <p className="mb-6"><ButtonLink to="/writing/the-teardown" icon="arrow">Open The Teardown</ButtonLink> <span className="ml-2 text-small text-dim">The latest edition, three to start with, and the subscriber count.</span></p>
           <ul className="divide-y divide-line border-y border-line">
@@ -202,7 +185,7 @@ export default function About() {
         </section>
 
         <section aria-labelledby="tools-h">
-          <SectionHeader id="tools-h" eyebrow="Skills & tools" title="From the CV" action={<ButtonLink to="/skills" icon="arrow">Skills library with evidence</ButtonLink>} />
+          <SectionHeader id="tools-h" title="Skills and tools" action={<ButtonLink to="/skills" icon="arrow">Skills library with evidence</ButtonLink>} />
           <dl className="divide-y divide-line border-y border-line">
             {Object.entries(tools).map(([g, items]) => (
               <div key={g} className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr] sm:gap-6"><dt className="font-semibold">{g}</dt><dd className="text-ink-soft">{items.join(", ")}</dd></div>
@@ -211,7 +194,7 @@ export default function About() {
         </section>
 
         <section aria-labelledby="evidence-h" id="evidence">
-          <SectionHeader id="evidence-h" eyebrow="Evidence system" title="How claims are labelled" intro="Every claim on this site carries one of four labels." />
+          <SectionHeader id="evidence-h" title="How claims are labelled" intro="Every claim on this site carries one of four labels." />
           <dl className="divide-y divide-line border-y border-line">
             {(Object.keys(LABELS) as ProofLabel[]).map((k) => (
               <div key={k} className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr] sm:items-baseline sm:gap-6"><dt><Pill tone={LABEL_TONE[k]}>{LABELS[k].name}</Pill></dt><dd className="text-ink-soft">{LABELS[k].meaning}</dd></div>
@@ -220,7 +203,7 @@ export default function About() {
         </section>
 
         <section aria-labelledby="credits-h">
-          <SectionHeader id="credits-h" eyebrow="Credits" title="Third-party assets" />
+          <SectionHeader id="credits-h" title="Credits" />
           <p className="max-w-3xl text-muted">The 3D Earth uses pictures by <a href={EARTH_CREDIT.href} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">Solar System Scope</a> (<a href={EARTH_CREDIT.license} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">CC BY 4.0</a>), based on NASA images and resized for the web. I made all the sounds in the browser.</p>
         </section>
           </div>

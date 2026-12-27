@@ -15,7 +15,7 @@ test("keyboard: Enter opens the slip, Tab reaches its link, Esc closes it and fo
   const slip = page.locator("[data-proof-slip]:popover-open");
   await expect(slip).toHaveCount(1);
   await expect(slip).toContainText("On request");
-  await expect(slip).toContainText("What it does not show");
+  await expect(slip).toContainText("What this doesn't prove");
   await expect(slip).toContainText("Checked");
   await page.keyboard.press("Tab");
   await expect(page.locator(":focus")).toHaveAttribute("aria-label", "Close");

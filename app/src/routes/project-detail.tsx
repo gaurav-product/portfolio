@@ -1,3 +1,4 @@
+import { splitSections } from "~/lib/sections";
 import { useOpenOnHash } from "~/lib/useOpenOnHash";
 import { CORPUS_SLUG } from "~/lib/immersive";
 import { useEffect, useState } from "react";
@@ -44,6 +45,12 @@ export default function ProjectDetail() {
     return () => io.disconnect();
   }, [p]);
 
+  const [main, rest] = splitSections([...(p.slug === "sehatbench" ? [{ key: "try", title: "Try SehatBench" }] : []), ...p.sections.map(({ key, title }) => ({ key, title })), { key: "claims", title: "Evidence" }]);
+  const link = ({ key, title }: { key: string; title: string }) => (
+    <li key={key}><a href={`#${key}`} aria-current={active === key ? "location" : undefined}
+      className={cx("-ml-px flex min-h-11 items-center border-l-2 pl-4 text-small lg:min-h-9", active === key ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink")}>{title}</a></li>
+  );
+
   return (
     <article>
       {/* first screen: what it is, one main action and the picture, which grows out of the card that was opened */}
@@ -82,17 +89,13 @@ export default function ProjectDetail() {
 
       <Container wide className="grid gap-10 py-12 lg:grid-cols-[240px_1fr]">
         <nav aria-label="Case study sections" className="lg:sticky lg:top-24 lg:self-start">
-          <details className="card lg:hidden" open={false}>
-            <summary className="cursor-pointer list-none px-4 py-3 font-semibold" data-proof-skip>Sections ({p.sections.length})</summary>
-            <ol className="grid gap-1 px-2 pb-3">{[...(p.slug === "sehatbench" ? [{ key: "try", title: "Try SehatBench" }] : []), ...p.sections, { key: "claims", title: "Evidence" }].map((s) => <li key={s.key}><a href={`#${s.key}`} className="block rounded-lg px-2 py-2 text-small text-muted hover:bg-raise hover:text-ink">{s.title}</a></li>)}</ol>
-          </details>
-          <ol className="hidden gap-0.5 border-l border-line lg:grid">
-            {p.sections.map((s) => (
-              <li key={s.key}><a href={`#${s.key}`} aria-current={active === s.key ? "location" : undefined}
-                className={cx("-ml-px block border-l-2 py-1.5 pl-4 text-small", active === s.key ? "border-green text-ink" : "border-transparent text-dim hover:text-ink")}>{s.title}</a></li>
-            ))}
-            <li><a href="#claims" className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-small text-dim hover:text-ink">Evidence</a></li>
-          </ol>
+          <ol className="grid gap-0.5 border-l border-line">{main.map(link)}</ol>
+          {rest.length > 0 && (
+            <details className="mt-2" data-testid="all-sections">
+              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 pl-4 text-small font-semibold [&::-webkit-details-marker]:hidden">All sections<Icon name="down" size={16} /></summary>
+              <ol className="grid gap-0.5 border-l border-line">{rest.map(link)}</ol>
+            </details>
+          )}
         </nav>
 
         <div className="min-w-0 max-w-3xl">

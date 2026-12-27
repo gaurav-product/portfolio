@@ -39,7 +39,7 @@ export const experience: Role[] = [
       "Wrote the PRD for Evamastu, a digital wellness platform built by a team.",
       "Turned research into features, assessments and measurable outcomes.",
       "Designed learning and wellness modules, and gave input on the UI.",
-      "Supported programme structure, documentation, research methods and evidence.",
+      "Supported programme structure, documentation and research methods.",
     ],
     outcomes: [],
     tools: ["PRD writing", "Research synthesis", "Assessment design", "Module design", "Documentation"],
