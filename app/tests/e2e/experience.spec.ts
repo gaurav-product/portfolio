@@ -134,8 +134,8 @@ test("shared links with filters hydrate cleanly (no React hydration error) and a
     ["/projects?filter=Healthcare", async () => { await expect(page).toHaveURL(/filter=Healthcare/); }],
     ["/search?q=careconnect", async () => { await expect(page.getByRole("searchbox").first()).toHaveValue("careconnect"); }],
     ["/recruiter?role=research", async () => { await expect(page).toHaveURL(/role=research/); }],
-    ["/universe?study=12&view=2d", async () => { await expect(page).toHaveURL(/study=12/); }],
-    ["/tour?stage=skills&mode=manual", () => expect(page.getByTestId("tour-stage")).toHaveAttribute("data-stage", "skills")],
+    ["/universe?study=12&view=2d", async () => { await expect(page).toHaveURL(/\/playground/); }],
+    ["/tour?stage=skills&mode=manual", () => expect(page.getByTestId("oz-panel")).toBeVisible()],
   ];
   for (const [url, check] of cases) {
     await page.goto(url);

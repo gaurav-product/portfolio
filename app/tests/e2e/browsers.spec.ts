@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
    on every push; Firefox and WebKit run it in .github/workflows/cross-browser.yml. Each page must load with its
    heading, log no errors, fit the screen without sideways scroll, and open a proof slip where it has marks. */
 
-const PAGES = ["/", "/projects", "/projects/careconnect", "/experience", "/ai-lab", "/case-studies", "/about", "/cv", "/proof", "/contact"];
+const PAGES = ["/", "/projects", "/projects/careconnect", "/experience", "/ai-lab", "/case-studies", "/about", "/cv", "/proof", "/contact", "/playground", "/playground#careconnect"];
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem("gos-intro-seen", "1"); sessionStorage.setItem("gos-intro-seen", "1"); } catch { /* storage off */ } });
