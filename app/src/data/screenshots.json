@@ -5,11 +5,11 @@
     "src": "/screenshots/careconnect--02-family-dashboard.webp",
     "panel": "/screenshots/careconnect--02-family-dashboard-panel.webp",
     "width": 1280,
-    "height": 1171,
+    "height": 1172,
     "alt": "family dashboard",
     "caption": "family dashboard",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/02-family-dashboard.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/02-family-dashboard.png"
   },
   {
     "id": "careconnect/03-day-record",
@@ -21,7 +21,7 @@
     "alt": "day record",
     "caption": "day record",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/03-day-record.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/03-day-record.png"
   },
   {
     "id": "careconnect/04-handover-pack",
@@ -29,11 +29,11 @@
     "src": "/screenshots/careconnect--04-handover-pack.webp",
     "panel": "/screenshots/careconnect--04-handover-pack-panel.webp",
     "width": 1280,
-    "height": 2948,
+    "height": 2941,
     "alt": "handover pack",
     "caption": "handover pack",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/04-handover-pack.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/04-handover-pack.png"
   },
   {
     "id": "careconnect/05-attendants",
@@ -45,7 +45,7 @@
     "alt": "attendants",
     "caption": "attendants",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/05-attendants.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/05-attendants.png"
   },
   {
     "id": "careconnect/06-insights",
@@ -53,11 +53,11 @@
     "src": "/screenshots/careconnect--06-insights.webp",
     "panel": "/screenshots/careconnect--06-insights-panel.webp",
     "width": 1280,
-    "height": 1946,
+    "height": 1926,
     "alt": "insights",
     "caption": "insights",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/06-insights.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/06-insights.png"
   },
   {
     "id": "careconnect/07-attendant-shift",
@@ -65,11 +65,11 @@
     "src": "/screenshots/careconnect--07-attendant-shift.webp",
     "panel": "/screenshots/careconnect--07-attendant-shift-panel.webp",
     "width": 1082,
-    "height": 5741,
+    "height": 5691,
     "alt": "attendant shift",
     "caption": "attendant shift",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/07-attendant-shift.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/07-attendant-shift.png"
   },
   {
     "id": "careconnect/08-attendant-report",
@@ -81,7 +81,7 @@
     "alt": "attendant report",
     "caption": "attendant report",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/08-attendant-report.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/08-attendant-report.png"
   },
   {
     "id": "careconnect/09-attendant-reason",
@@ -93,7 +93,7 @@
     "alt": "attendant reason",
     "caption": "attendant reason",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/09-attendant-reason.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/09-attendant-reason.png"
   },
   {
     "id": "careconnect/10-family-dashboard-mobile",
@@ -101,11 +101,11 @@
     "src": "/screenshots/careconnect--10-family-dashboard-mobile.webp",
     "panel": "/screenshots/careconnect--10-family-dashboard-mobile-panel.webp",
     "width": 1082,
-    "height": 3746,
+    "height": 3707,
     "alt": "family dashboard mobile",
     "caption": "family dashboard mobile",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/10-family-dashboard-mobile.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/10-family-dashboard-mobile.png"
   },
   {
     "id": "careconnect/11-corrections",
@@ -113,11 +113,11 @@
     "src": "/screenshots/careconnect--11-corrections.webp",
     "panel": "/screenshots/careconnect--11-corrections-panel.webp",
     "width": 1280,
-    "height": 2566,
+    "height": 2544,
     "alt": "corrections",
     "caption": "corrections",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/11-corrections.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/11-corrections.png"
   },
   {
     "id": "careconnect/12-create-care-case",
@@ -125,11 +125,11 @@
     "src": "/screenshots/careconnect--12-create-care-case.webp",
     "panel": "/screenshots/careconnect--12-create-care-case-panel.webp",
     "width": 1280,
-    "height": 1198,
+    "height": 1197,
     "alt": "create care case",
     "caption": "create care case",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/12-create-care-case.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/12-create-care-case.png"
   },
   {
     "id": "careconnect/13-choose-recovery-type",
@@ -141,7 +141,7 @@
     "alt": "choose recovery type",
     "caption": "choose recovery type",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/13-choose-recovery-type.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/13-choose-recovery-type.png"
   },
   {
     "id": "careconnect/14-care-plan-medicines",
@@ -153,7 +153,7 @@
     "alt": "care plan medicines",
     "caption": "care plan medicines",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/14-care-plan-medicines.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/14-care-plan-medicines.png"
   },
   {
     "id": "careconnect/15-invite-code",
@@ -165,7 +165,7 @@
     "alt": "invite code",
     "caption": "invite code",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/15-invite-code.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/15-invite-code.png"
   },
   {
     "id": "careconnect/16-attendant-join",
@@ -177,7 +177,7 @@
     "alt": "attendant join",
     "caption": "attendant join",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/16-attendant-join.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/16-attendant-join.png"
   },
   {
     "id": "careconnect/17-attendant-before-shift",
@@ -189,7 +189,7 @@
     "alt": "attendant before shift",
     "caption": "attendant before shift",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/17-attendant-before-shift.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/17-attendant-before-shift.png"
   },
   {
     "id": "careconnect/18-family-tablet",
@@ -197,11 +197,11 @@
     "src": "/screenshots/careconnect--18-family-tablet.webp",
     "panel": "/screenshots/careconnect--18-family-tablet-panel.webp",
     "width": 1280,
-    "height": 1859,
+    "height": 1842,
     "alt": "family tablet",
     "caption": "family tablet",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/18-family-tablet.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/18-family-tablet.png"
   },
   {
     "id": "careconnect/01-sign-in",
@@ -213,7 +213,7 @@
     "alt": "sign in",
     "caption": "sign in",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/01-sign-in.png"
+    "source": "https://github.com/gaurav-product/careconnect/blob/8cc0c4a20a95b97a3d519fb859360b16be2841e1/docs/10-evidence/screenshots/01-sign-in.png"
   },
   {
     "id": "ghargyaan/00-landing-desktop",
