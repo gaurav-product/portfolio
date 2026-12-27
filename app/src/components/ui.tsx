@@ -5,7 +5,7 @@ import type { Block, Claim, EvidenceStatus, ProjectStatus } from "~/content/type
 import { SOURCES } from "~/content/sources";
 import { claimLabel } from "~/lib/label";
 import { sentenceLabel } from "~/lib/label";
-import { PaperSceneWide, PaperScenePhone, type SceneId } from "./PaperScene";
+import { PaperScene, type SceneId } from "./PaperScene";
 import { Icon, type IconName } from "./Icon";
 import { Proved } from "./Proof";
 import { cx } from "~/lib/cx";
@@ -84,22 +84,19 @@ export function SectionHeader({ eyebrow, title, intro, id, as: H = "h2", action 
   );
 }
 
-/** The top of a page: title, one line, and the page's still picture where it has one. */
-export function PageHero({ eyebrow, title, intro, children, scene }: { eyebrow: string; title: string; intro?: ReactNode; children?: ReactNode; scene?: SceneId }) {
+/** The top of a page: title, one line, then the page's picture. Every title starts at the same height; `note` says what
+ *  the title doesn't, and stands under it. On phones the picture comes after the words. */
+export function PageHero({ title, note, intro, children, scene, figure }: { title: string; note?: string; intro?: ReactNode; children?: ReactNode; scene?: SceneId; figure?: ReactNode }) {
+  const picture = scene ? <PaperScene id={scene} /> : figure;
   return (
-    <header className="relative overflow-hidden">
-      {scene && (
-        <>
-          <div aria-hidden="true" className="relative aspect-[5/2] max-h-60 scene-art overflow-hidden lg:hidden" data-testid="hero-scene-phone"><PaperScenePhone id={scene} /></div>
-          <div aria-hidden="true" className="absolute inset-y-0 right-0 scene-art w-[62%] max-lg:hidden" data-testid="hero-scene"><PaperSceneWide id={scene} /></div>
-        </>
-      )}
-      <Container className={cx("relative py-16 sm:py-24", scene && "lg:[&>*]:max-w-[54%]")}>
-        <p className="eyebrow mb-5">{eyebrow}</p>
+    <header className={cx("page-hero", !!picture && "page-hero-two")}>
+      <div>
         <Rise as="h1" first className="max-w-4xl text-title">{title}</Rise>
-        {intro && <div className="mt-6 max-w-2xl text-lead text-muted">{typeof intro === "string" ? <Proved>{intro}</Proved> : intro}</div>}
+        {note && <p className="mt-4 text-small text-muted">{note}</p>}
+        {intro && <div className="mt-4 max-w-[60ch] text-lead text-muted">{typeof intro === "string" ? <Proved>{intro}</Proved> : intro}</div>}
         {children && <div className="mt-8">{children}</div>}
-      </Container>
+      </div>
+      {picture}
     </header>
   );
 }

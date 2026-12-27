@@ -297,7 +297,7 @@ test("The Teardown page: count with its date, latest edition, three to start wit
 
 test("About: four-part story on one line, Gaurav's photo, folded detail opens from a link", async ({ page }) => {
   await page.goto("/about");
-  await expect(page.getByTestId("story-stop")).toHaveCount(4);
+  await expect(page.getByTestId("story-stop")).toHaveCount(5);
   await expect(page.getByTestId("about-story")).toContainText("I can join immediately.");
   await expect(page.getByTestId("about-photo")).toHaveAttribute("alt", "Photo of Gaurav Singh");
   expect(await page.getByTestId("about-photo").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);

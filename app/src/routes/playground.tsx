@@ -22,7 +22,7 @@ const ITEMS = [
 export default function Playground() {
   return (
     <>
-      <PageHero eyebrow="Playground" title="The site in 3D"
+      <PageHero title="The site in 3D"
         intro="For fun, and for a different way in. Everything here is also on the normal pages, so nothing is lost if you skip it. Needs a recent browser; phones get a lighter version." />
       <Container className="py-10">
         <ul className="divide-y divide-line border-y border-line" data-testid="playground-list">

@@ -19,13 +19,13 @@ export function ClaimTaste() {
       <p className="mt-1 text-small text-muted">These are fixed rules in your browser, with no AI. Your text stays on this device. The full skill reads meaning; these rules only read words.</p>
       <label htmlFor="claim-text" className="mt-4 block text-small font-semibold">Paste a sentence to check</label>
       <textarea id="claim-text" value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={2000}
-        className="mt-1 w-full border border-line bg-surface p-3 text-body" />
+        className="field mt-1" />
       <div className="mt-2 flex flex-wrap gap-2">
         {CLAIM_SAMPLES.map((s, i) => (
-          <button key={s} type="button" onClick={() => setText(s)} className="min-h-11 border border-line bg-surface px-3 text-small">Example {i + 1}</button>
+          <button key={s} type="button" onClick={() => setText(s)} className="min-h-11 rounded-full border border-line px-4 text-small">Example {i + 1}</button>
         ))}
       </div>
-      <p className="paper-text mt-4" aria-hidden="true">{parts}</p>
+      <p className="mt-4 text-lead" aria-hidden="true">{parts}</p>
       <div aria-live="polite">
         {flags.length === 0
           ? <p className="mt-3 text-small" data-testid="claim-none">No risky words found. That doesn't prove the claim. These rules just found nothing.</p>

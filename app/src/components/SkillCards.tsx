@@ -3,11 +3,11 @@ import { PUBLIC_SKILLS, SKILL_INTRO, SKILL_MADE, CREDITED_SKILLS, type PublicSki
 import { ProofMark } from "~/components/Proof";
 import { Icon } from "~/components/Icon";
 
-/** Five paper cards. Opening one shows my rule, what Claude produces and a real result, then the full skill text. */
+/** Five cards. Opening one shows my rule, what Claude produces and a real result, then the full skill text. */
 export function SkillCards() {
   return (
-    <div className="paper p-5 sm:p-8" data-proof-scope data-testid="skill-cards">
-      <p className="paper-text max-w-2xl text-lead">{SKILL_INTRO}<ProofMark id="skills" /></p>
+    <div data-proof-scope data-testid="skill-cards">
+      <p className="max-w-2xl text-lead">{SKILL_INTRO}<ProofMark id="skills" /></p>
       <p className="mt-2 text-small text-muted">{SKILL_MADE}</p>
       <ul className="mt-6 grid gap-3">
         {PUBLIC_SKILLS.map((s) => <SkillCard key={s.id} s={s} />)}
@@ -26,7 +26,7 @@ function SkillCard({ s }: { s: PublicSkill }) {
   };
   return (
     <li>
-      <details className="group border border-line bg-surface" data-testid="skill-card">
+      <details className="group card" data-testid="skill-card">
         <summary className="flex cursor-pointer list-none items-start justify-between gap-4 p-4 sm:p-5">
           <span>
             <span className="block text-lead font-semibold text-ink">{s.name}</span>
@@ -36,21 +36,21 @@ function SkillCard({ s }: { s: PublicSkill }) {
         </summary>
         <div className="border-t border-line p-4 sm:p-5">
           <dl className="grid gap-4 md:grid-cols-3">
-            <div><dt className="text-small font-semibold text-ink">My rule</dt><dd className="paper-text mt-1">{s.rule}</dd></div>
-            <div><dt className="text-small font-semibold text-ink">What Claude produces</dt><dd className="paper-text mt-1">{s.produces}</dd></div>
+            <div><dt className="text-small font-semibold text-ink">My rule</dt><dd className="mt-1">{s.rule}</dd></div>
+            <div><dt className="text-small font-semibold text-ink">What Claude produces</dt><dd className="mt-1">{s.produces}</dd></div>
             <div>
               <dt className="text-small font-semibold text-ink">A real result</dt>
-              <dd className="paper-text mt-1" data-testid="skill-result">
+              <dd className="mt-1" data-testid="skill-result">
                 {s.result}
-                {s.resultHref && <> <a href={s.resultHref} target="_blank" rel="noopener noreferrer" className="font-sans text-small underline underline-offset-2">{s.resultSource}</a></>}
+                {s.resultHref && <> <a href={s.resultHref} target="_blank" rel="noopener noreferrer" className="text-small underline underline-offset-2">{s.resultSource}</a></>}
               </dd>
             </div>
           </dl>
           <details className="mt-5" data-proof-skip>
             <summary className="cursor-pointer text-small font-semibold underline underline-offset-2">Read the full skill</summary>
-            <pre tabIndex={0} aria-label={`Full text of ${s.file}`} className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words border border-line bg-paper p-4 text-code" data-testid="skill-text">{s.text}</pre>
+            <pre tabIndex={0} aria-label={`Full text of ${s.file}`} className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-[16px] bg-paper p-4 text-code" data-testid="skill-text">{s.text}</pre>
           </details>
-          <button type="button" onClick={copy} className="mt-4 inline-flex min-h-11 items-center gap-2 bg-ink px-4 text-small font-semibold text-white" data-testid="skill-copy">
+          <button type="button" onClick={copy} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-small font-semibold text-bg" data-testid="skill-copy">
             <Icon name="copy" className="h-4 w-4" />{copied ? "Copied" : `Copy ${s.file}`}
           </button>
         </div>

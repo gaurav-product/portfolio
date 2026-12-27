@@ -77,7 +77,7 @@ for (const url of TYPE_PAGES) test(`${url} uses only the ten text styles`, async
 for (const url of ["/experience", "/case-studies", "/ai-lab", "/contact"]) {
   test(`${url} shows its paper scene and no dark render`, async ({ page }) => {
     await page.goto(url);
-    const img = page.getByTestId("hero-scene").locator("img");
+    const img = page.getByTestId("hero-scene").locator("img:visible");
     await expect(img).toBeVisible();
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
     expect(await img.evaluate((i: HTMLImageElement) => i.currentSrc)).toMatch(/\/scenes\/[a-z-]+-(800|1600)\.(avif|webp)$/);

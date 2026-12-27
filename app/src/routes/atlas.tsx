@@ -32,7 +32,7 @@ export default function Atlas() {
 
   return (
     <>
-      <PageHero eyebrow="Product Atlas" title="90 case studies on one map"
+      <PageHero title="90 case studies on one map"
         intro={`${corpus.counts.written} studies, one a day, from July to September 2026.`}>
       </PageHero>
       <Container wide className="grid gap-20 py-12">

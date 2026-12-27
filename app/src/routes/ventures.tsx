@@ -9,7 +9,7 @@ export const meta = () => seo("Emerging Ventures", "Two product ideas on paper: 
 export default function Ventures() {
   return (
     <>
-      <PageHero eyebrow="Emerging Ventures · concepts, not built" title="The next chapter"
+      <PageHero note="Emerging Ventures · concepts, not built" title="The next chapter"
         intro={"Two ideas I'm working on. Neither is built or tested, so there are no users or results."} />
       <Container>
         <ul className="grid gap-6 pb-20 pt-12 md:grid-cols-2">

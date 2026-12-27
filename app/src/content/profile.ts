@@ -70,8 +70,8 @@ export const profile = {
   },
 } as const;
 
-/** One line, the same words on every page that says what I am learning. */
-export const LEARNING_NOW = "Learning now: agentic AI and generative AI.";
+/** Recruiter Mode, under "Learning now": apart from the proven skills. */
+export const LEARNING_NOW = "Agentic AI and generative AI.";
 
 /** Answers recruiters ask for, confirmed by Gaurav on 25 Dec 2026. Salary and phone are never shown: "Email me". */
 export const recruiterFacts = {

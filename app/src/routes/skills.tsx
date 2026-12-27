@@ -6,6 +6,7 @@ import { projects } from "~/content/projects";
 import { experience } from "~/content/experience";
 import { PageHero, Container, Pill, Empty, cx } from "~/components/ui";
 import { Icon } from "~/components/Icon";
+import { OpenMethod } from "~/components/OpenMethod";
 import { seo } from "~/lib/meta";
 import { norm } from "~/lib/text";
 
@@ -66,12 +67,12 @@ export default function Skills() {
   useEffect(() => { if (anyFilter) setAllOpen(true); }, [anyFilter]);
   return (
     <>
-      <PageHero eyebrow="Skills library" title="What I can do, and where I did it"
-        intro="No percentages and no self-ratings. Each skill links to the work behind it." >
-      </PageHero>
-      <Container wide className="py-10">
+      <PageHero title="What I can do, and where I did it"
+        intro="No percentages and no self-ratings. Each skill links to the work behind it." />
+      <Container wide className="grid gap-16 pb-10 pt-6 lg:gap-24">
+        <OpenMethod />
         <section aria-labelledby="core-h" data-testid="core-skills">
-          <h2 id="core-h" className="text-card">Four groups, with proof</h2>
+          <h2 id="core-h" className="text-section">Four groups, with proof</h2>
           <p className="mt-3 max-w-2xl text-muted">Each of these is shown in a project or a job. The link takes you there.</p>
           <p className="mt-2 max-w-2xl text-muted">I'm learning agentic AI and generative AI now.</p>
           <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-x-12">
@@ -95,7 +96,7 @@ export default function Skills() {
           </div>
         </section>
 
-        <details ref={allRef} className="group mt-14 border-t border-line pt-6" open={allOpen} onToggle={(e) => setAllOpen(e.currentTarget.open)} data-testid="all-skills">
+        <details ref={allRef} className="group border-t border-line pt-6" open={allOpen} onToggle={(e) => setAllOpen(e.currentTarget.open)} data-testid="all-skills">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-lead font-semibold">
             <Icon name="down" size={20} className="transition-transform group-open:rotate-180" />See all {capabilities.length} skills
           </summary>

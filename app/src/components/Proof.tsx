@@ -9,7 +9,7 @@ export function ProofGlyph({ label, className = "" }: { label: ProofLabel; class
 }
 
 /** A small quiet mark beside a claim. Tapping it (or Enter, Space) opens a paper slip with the proof link, the
- *  date it was checked and what it does not show. The browser's popover handles Esc, tapping outside and focus
+ *  date it was checked and what it doesn't prove. The browser's popover handles Esc, tapping outside and focus
  *  order. Phrasing content only, so it can sit inside a sentence, a heading or a list item. */
 export function ProofMark({ id }: { id: string }) {
   const p = proof(id);
@@ -34,7 +34,7 @@ export function ProofMark({ id }: { id: string }) {
         {p.href && <ProofLink href={p.href} className="mt-3 font-semibold">{p.source ?? "Open the proof"}</ProofLink>}
         {p.also && <ProofLink href={p.also.href} className="mt-2">{p.also.text}</ProofLink>}
         {!p.href && p.source && <span className="mt-3 block">{p.source}</span>}
-        <span className="proof-muted mt-3 block">What it does not show: {p.limit}</span>
+        <span className="proof-muted mt-3 block">What this doesn't prove: {p.limit}</span>
         <span className="proof-muted mt-2 flex flex-wrap items-center justify-between gap-2">
           <span>Checked {p.checked}</span>
           <Link to={`/proof#${anchorOf(p.id)}`} className="underline underline-offset-4">Check my claims</Link>

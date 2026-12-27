@@ -16,7 +16,7 @@ const SECTIONS: [string, string][] = [["s-tools", "Working tools"], ["s-loop", "
 export default function ProductThinking() {
   return (
     <>
-      <PageHero eyebrow="Product Thinking" title="How I think through a product"
+      <PageHero title="How I think through a product"
         intro="The steps I follow, tools you can use, and three decisions to try." />
       {/* section navigator: the page is long, so every part is one tap away (sticky under the header) */}
       <nav aria-label="On this page" data-filter-row="always" className="glass sticky top-[80px] z-20 mx-4 rounded-full sm:mx-6 lg:mx-10" data-testid="pt-nav">

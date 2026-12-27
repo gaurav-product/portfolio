@@ -20,7 +20,7 @@ export default function CaseStudies() {
   const list = own.slice(0, FEATURED), more = own.slice(FEATURED);
   return (
     <>
-      <PageHero scene="research" eyebrow="Case studies" title="Case studies"
+      <PageHero scene="research" title="Case studies"
         intro={<>My own products first. Then {corpus.counts.written} studies of other companies' products, written one a day from July to September 2026.</>} />
       <Container wide>
         <div className="pt-8"><AiUseLine slug="90-day-case-studies" /></div>
