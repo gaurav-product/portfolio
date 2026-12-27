@@ -4,7 +4,9 @@ import { answerLocally } from "~/guide/brain/local";
 import { replyLang } from "~/guide/lang";
 import { PROOF, proof } from "~/content/proof";
 import { placeOf } from "~/content/proof-places";
+import { cutOff } from "~/guide/sentence";
 import { checkFit } from "~/lib/fit";
+import { tagOf } from "~/guide/brain/tag";
 
 const ask = (q: string) => answerLocally(q, replyLang(q, "auto"));
 const opening = (q: string) => ask(q).text.split("\n")[0];
@@ -92,6 +94,41 @@ describe("a yes/no question is answered in the first sentence", () => {
   });
 });
 
+describe("the owner's fixes of 27 Dec 2026", () => {
+  const USERS = "Yes, in research: he ran 30+ user interviews at Live Your Best Life. His own products have no users yet.";
+  it.each(["Has he worked with real users?", "Has he worked with users?", "Did he work with real customers?", "Has he ever worked directly with users?"])("%s", (q) => expect(opening(q)).toBe(USERS));
+  it("the same in Hinglish and Hindi", () => {
+    expect(opening("Kya unhone real users ke saath kaam kiya hai?")).toMatch(/^Haan, research mein:.*30\+.*users nahi/);
+    expect(opening("क्या उन्होंने असली यूज़र के साथ काम किया है?")).toMatch(/^हाँ, रिसर्च में:.*30\+/);
+  });
+  it.each(["Has he used SQL?", "Has he worked with SQL?", "Is he good with SQL?", "Does he have SQL experience?"])("“%s” starts like “Can he write SQL?”", (q) => {
+    if (/good/.test(q)) return expect(opening(q)).not.toMatch(/^Yes/); // the site gives no level
+    expect(opening(q)).toBe(opening("Can he write SQL?"));
+    expect(opening(q)).toMatch(/^Yes\. SQL is on his CV/);
+  });
+  it.each(["Which AI models has he used?", "What AI models does he use?", "Which LLMs has he worked with?", "Which AI tools does he use?", "Has he used ChatGPT?", "Does he use Claude?", "Has he used Gemini?"])("“%s” names them first", (q) =>
+    expect(opening(q)).toMatch(/^(Yes\. )?He tested ChatGPT and Gemini answers in SehatBench, and he builds with Claude Code and Codex\./));
+  it.each(["Why should I not hire him?", "Why shouldn't I hire him?", "Why not hire him?", "Reasons not to hire Gaurav", "What could go wrong if I hire him?"])("“%s” gives the gaps first", (q) => {
+    const a = ask(q);
+    expect(a.topic).toBe("gaps");
+    expect(a.text.split("\n").slice(0, 2).join(" ")).toMatch(/gaps.*hasn't held a product manager title/i);
+  });
+  it("“Why should I hire him?” keeps its own answer", () => expect(ask("Why should I hire him?").topic).toBe("whyHire"));
+  it.each(["What did he learn from failure?", "Tell me about a failure", "Has he ever failed?", "What was his biggest mistake?", "What went wrong in his projects?"])("“%s”", (q) => {
+    const a = ask(q);
+    expect(a.kind).toBe("answer");
+    expect(a.text).toMatch(/SehatBench/); expect(a.text).toMatch(/all 10 .*false alarms/i); expect(a.text).toMatch(/five of the six/);
+    expect(a.text).toMatch(/CareConnect/);
+    expect(a.links.map((l) => l.to)).toEqual(expect.arrayContaining(["/projects/sehatbench", "/projects/careconnect"]));
+  });
+  it.each(["Tell me about a time he changed his mind", "When did he change his mind?", "Has he ever changed his mind?", "Has he ever pivoted?", "Unhone kab apna mann badla?"])("“%s”", (q) => {
+    const a = ask(q);
+    expect(a.kind).toBe("answer");
+    expect(a.text).toMatch(/CareConnect/); expect(a.text).toMatch(/marketplace/);
+    expect(a.text).toMatch(/SehatBench/);
+  });
+});
+
 describe("what he is learning", () => {
   it.each(["Is he learning agentic AI?", "What is he learning now?"])("%s", (q) =>
     expect(ask(q).text).toBe("He is learning agentic AI and generative AI now. AI is a vast field and nobody learns all of it, so he learns one part properly, builds with it, and keeps going."));
@@ -110,9 +147,11 @@ describe("answers carry things, not only text", () => {
   it("compares two products with the same facts side by side", () => {
     const c = ask("Compare CareConnect and SehatBench").compare!;
     expect(c.names).toEqual(["CareConnect", "SehatBench"]);
-    expect(c.rows.map((r) => r[0])).toEqual(["Stage", "Problem", "His part", "Result", "Proof", "Try it"]);
+    expect(c.rows.map((r) => r[0])).toEqual(["Stage", "Problem", "His part, in his words", "Result", "Proof", "Try it"]);
     for (const [, a, b] of c.rows) { expect(a.trim()).not.toBe(""); expect(b.trim()).not.toBe(""); }
-    expect(ask("Compare Nexus and Aaroh").compare!.rows.find((r) => r[0] === "Result")![1]).toBe("Not recorded here");
+    const n = ask("Compare Nexus and Aaroh").compare!;
+    expect(n.rows.find((r) => r[0] === "Result")![1]).toBe("No result yet. It's a prototype in demo mode.");
+    for (const [, x, y] of n.rows) expect(`${x} ${y}`).not.toMatch(/Not recorded here/);
   });
   it("“compare” without two names asks which two; “match a job” asks for the job", () => {
     expect(ask("Compare two products").tool).toBe("compare");
@@ -139,4 +178,23 @@ describe("\"What is …?\" says what it is before where it stands", () => {
     ["What is SehatBench?", /^SehatBench: “An open safety test for wellness AI/],
     ["What is Aaroh?", /^Aaroh: “A wellness guide that explains why, and never diagnoses\.” Status: /],
   ])("%s", (q, first) => expect(opening(q)).toMatch(first));
+});
+
+describe("an answer is called checked only when it is one", () => {
+  it.each(["What car does he drive?", "asdf qwer", "What does he think of cricket?"])("“%s” has no “Checked answer” label", (q) => {
+    const a = ask(q);
+    expect(a.text).toMatch(/don't have checked information/);
+    expect(tagOf(a)).toBe("");
+  });
+  it("an answer keeps its label", () => {
+    expect(tagOf(ask("Can he join immediately?"))).toBe("Checked answer");
+    expect(tagOf(ask("How many users does Aaroh have, and what revenue?"))).toBe("");
+  });
+});
+
+describe("a selection is extended to whole words", () => {
+  it.each([
+    ["before any AI, 21 emergency ", "rul", "es run", ["", "es"]], ["wo", "rds here", " and", ["wo", ""]], ["", "21 emergency rules", " run", ["", ""]],
+    ["it doe", "sn", "'t work", ["doe", "'t"]], ["hos", "pital, ", "then", ["hos", ""]], ["असली ", "यूज़", "र के", ["", "र"]],
+  ])("%s[%s]%s", (before, picked, after, want) => expect(cutOff(before, picked, after)).toEqual(want));
 });

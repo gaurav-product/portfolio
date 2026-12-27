@@ -131,6 +131,14 @@ test("select a sentence: its own proof when it has one, else the brain answers",
   await expect(page.getByTestId("oz-proof")).toHaveCount(0);
 });
 
+test("half a word selected: the whole word is taken", async ({ page }) => {
+  await page.goto("/ai-lab"); await page.waitForLoadState("networkidle");
+  await select(page, "1 emergency rul");
+  await page.getByTestId("oz-line").click();
+  await expect(page.getByTestId("oz-log")).toContainText("21 emergency rules");
+  await expect(page.getByTestId("oz-proof").first()).toContainText("21 red-flag emergency rules");
+});
+
 test("compares two products in two columns", async ({ page }) => {
   await open(page, "/about");
   await page.getByRole("button", { name: "Compare two products" }).click();
@@ -145,22 +153,43 @@ test("compares two products in two columns", async ({ page }) => {
   expect(await page.getByTestId("oz-panel").evaluate((p) => p.scrollWidth - p.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-test("matches a job in the browser: three groups, no score, and nothing is sent or saved", async ({ page }) => {
+test("matches a job in the browser: its groups, no score, and nothing is sent or saved", async ({ page }) => {
   await open(page, "/about");
   await page.getByRole("button", { name: "Match a job" }).click();
   const form = page.getByTestId("oz-job");
   await form.getByRole("button", { name: "Match this job" }).click();
   await expect(form.getByRole("alert")).toHaveText("Paste the job first.");
   const sent: string[] = []; page.on("request", (r) => sent.push(r.url() + (r.postData() ?? "")));
-  await form.getByLabel("Job description").fill("- Run user interviews every week, zebra-secret\n- Conduct cohort analysis on churn\n- 5 years managing a sales team in Pune");
+  await form.getByLabel("Job description").fill("- Run user interviews every week, zebra-secret\n- Conduct cohort analysis on churn\n- 5 years managing a sales team in Pune\nRequirements\n- Strong SQL skills\n- 3+ years of experience");
   await form.getByRole("button", { name: "Match this job" }).click();
   const match = page.getByTestId("oz-match");
   await expect(match).toContainText("In his work");
   await expect(match).toContainText("Not on this site");
+  await expect(match).toContainText("On his CV, no level given");
+  await expect(match).toContainText("3+ years across research and product, internship included");
   await expect(match).toContainText("My word, no document yet"); // the interviews rest on his word
   await expect(match).not.toContainText(/%|score/i);
   expect(sent.filter((s) => /zebra/.test(s))).toEqual([]);
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain("zebra");
+});
+
+test("on a phone's Home the small ball is gone the moment the page moves", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) > 820, "phones");
+  await page.goto("/?nointro"); await page.waitForLoadState("networkidle");
+  const oz = page.getByTestId("oz");
+  let stood = 0;
+  for (let y = 0; y <= 3000; y += 300) {
+    await page.evaluate((to) => scrollTo({ top: to, behavior: "instant" }), y); await page.waitForTimeout(600);
+    if ((await oz.getAttribute("data-stepped-aside")) !== null) continue;
+    stood++;
+    const seen = await page.evaluate(async () => {
+      scrollBy({ top: 60, behavior: "instant" });
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return +getComputedStyle(document.querySelector(".oz-launch")!).opacity;
+    });
+    expect(seen, `at ${y}`).toBe(0);
+  }
+  expect(stood).toBeGreaterThan(2);
 });
 
 test("on a phone's Home the small ball comes where there is free space, and never covers words", async ({ page }) => {

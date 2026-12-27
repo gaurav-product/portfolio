@@ -1,5 +1,6 @@
 import { isImmersive } from "~/lib/immersive";
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useReducer, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useLocation } from "react-router";
 import { Os } from "./Os";
 import { next, type GuideEvent, type GuideState } from "./machine";
@@ -132,7 +133,8 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   /** on a phone's Home he stands where there is room: this far from his corner */
   const [room, setRoom] = useState({ x: 0, y: 0 }), stood = useRef(room);
   stood.current = room;
-  const avoid = aside !== "";
+  const avoid = aside !== "", gone = useRef(avoid);
+  gone.current = avoid;
   useEffect(() => {
     const done = (why: "" | "text" | "menu") => { setAside(why); document.documentElement.dataset.ozChecked = ""; };
     if (hidden || open || closing || point) { done(""); return; }
@@ -159,6 +161,8 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
     const later = () => { clearTimeout(quiet); quiet = setTimeout(settle, 160); };
     const onScroll = () => {
       later(); setLabel(false);
+      // on a phone he leaves the moment the page moves, before the new place is drawn: there is no room for a slow exit
+      if (small.matches) { if (!gone.current && !drag.current) flushSync(() => setAside("text")); return; }
       if (!raf && performance.now() - looked > 90) raf = requestAnimationFrame(() => { raf = 0; looked = performance.now(); if (!drag.current && covers(90)) setAside((w) => w || "text"); });
     };
     settle();

@@ -100,7 +100,7 @@ describe("Oz conversation: checked answers", () => {
     await answered();
     expect(screen.queryByTestId("oz-evidence")).toBeNull();
     expect(screen.getByRole("link", { name: /Contact/ }).getAttribute("href")).toBe("/contact");
-    expect(screen.getByTestId("oz-tag").textContent).toBe("Checked answer");
+    expect(screen.queryByTestId("oz-tag")).toBeNull(); // a refusal is not an answer
   });
 
   it("every answer ends with three next questions, and one is asked when clicked", async () => {

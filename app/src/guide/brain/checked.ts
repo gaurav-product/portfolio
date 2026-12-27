@@ -155,7 +155,7 @@ type Topic =
   | "join" | "location" | "relocation" | "remote" | "languages" | "roles" | "experience" | "fit" | "whyHire" | "strengths"
   | "gaps" | "hardest" | "competitions" | "sixty" | "social" | "contact" | "tools" | "sql" | "education" | "newsletter"
   | "title" | "employer" | "demo" | "team"
-  | "aiWork" | "aiWrote" | "unproven" | "certificates" | "claudeSkills" | "learning";
+  | "aiWork" | "aiWrote" | "unproven" | "certificates" | "claudeSkills" | "learning" | "failure" | "changedMind" | "aiModels";
 
 /** The question Oz suggests for each topic, in the reply language. Each one is itself answered by this module. */
 const ASK: Record<Topic | "careconnect" | "sehatbench", (r: Reply) => string> = {
@@ -189,6 +189,9 @@ const ASK: Record<Topic | "careconnect" | "sehatbench", (r: Reply) => string> = 
   certificates: (r) => L("Show me his certificates", "Unke certificates dikhao", "उनके सर्टिफिकेट दिखाओ", r),
   claudeSkills: (r) => L("What are Claude skills?", "Claude skills kya hain?", "Claude skills क्या हैं?", r),
   learning: (r) => L("What is he learning now?", "Abhi woh kya seekh rahe hain?", "अभी वे क्या सीख रहे हैं?", r),
+  failure: (r) => L("What did he learn from failure?", "Unhone failure se kya seekha?", "उन्होंने नाकामी से क्या सीखा?", r),
+  changedMind: (r) => L("When did he change his mind?", "Unhone kab apna mann badla?", "उन्होंने कब अपना मन बदला?", r),
+  aiModels: (r) => L("Which AI models has he used?", "Unhone kaun se AI models use kiye hain?", "उन्होंने कौन से AI मॉडल इस्तेमाल किए हैं?", r),
   careconnect: (r) => L("Tell me about CareConnect", "CareConnect ke baare mein batao", "CareConnect के बारे में बताओ", r),
   sehatbench: (r) => L("What is SehatBench?", "SehatBench kya hai?", "SehatBench क्या है?", r),
 };
@@ -210,6 +213,7 @@ const NEXT: Record<Topic, (keyof typeof ASK)[]> = {
   employer: ["experience", "roles", "whyHire"], demo: ["sehatbench", "careconnect", "whyHire"], team: ["experience", "strengths", "gaps"],
   aiWork: ["aiWrote", "claudeSkills", "unproven"], aiWrote: ["aiWork", "unproven", "claudeSkills"], unproven: ["certificates", "aiWork", "gaps"],
   certificates: ["unproven", "claudeSkills", "education"], claudeSkills: ["aiWork", "aiWrote", "certificates"], learning: ["aiWork", "certificates", "claudeSkills"],
+  failure: ["changedMind", "gaps", "sehatbench"], changedMind: ["failure", "careconnect", "hardest"], aiModels: ["aiWork", "aiWrote", "sehatbench"],
 };
 
 /** The page that holds the full version of each topic ("show me"). */
@@ -219,6 +223,7 @@ const PAGE: Record<Topic, string> = {
   competitions: "/projects", sixty: "/recruiter", social: "/contact", contact: "/contact", tools: "/skills", sql: "/skills",
   education: "/about", newsletter: "/writing/the-teardown", title: "/experience", employer: "/experience", demo: "/demos", team: "/experience",
   aiWork: "/ai-lab", aiWrote: "/ai-lab", unproven: "/proof", certificates: "/proof", claudeSkills: "/ai-lab", learning: "/ai-lab",
+  failure: "/ai-lab", changedMind: "/projects", aiModels: "/ai-lab",
 };
 const PAGE_LABEL: Record<string, string> = {
   "/recruiter": "Recruiter Mode", "/experience": "Experience", "/fit": "Check my fit", "/projects": "Explore my work", "/contact": "Contact",
@@ -641,13 +646,16 @@ function projectAnswer(it: Item, q: Q | null, r: Reply, depth: Depth = "overview
   return { ...a, text, speech: toSpeech(text) };
 }
 
+/** The text under this label is his own ("I did…"), so the label says whose words they are. */
+const partLabel = (r: Reply) => L("His part, in his words", "Unka kaam, unke shabdon mein", "उनका काम, उनके शब्दों में", r);
+
 function projectFacts(it: Item, q: Q | null, r: Reply, depth: Depth = "overview"): GuideReply {
   const st = status(it.status, r);
   const english = L("", "\n(Project ki details English mein hain.)", "\n(प्रोजेक्ट का ब्योरा अंग्रेज़ी में है।)", r);
   const card: ProjectCard = { slug: it.slug, name: it.name, status: st, cover: it.cover, to: it.page ?? it.href ?? "/projects", tryIt: it.tryIt };
   const done = (text: string, extra: Partial<GuideReply> = {}) =>
     out(r, "answer", text, projectLinks(it), `project:${it.slug}`, projectNext(it, r), { card, proof: PROOF_OF[it.slug] ?? [`project:${it.slug}`], ...extra });
-  const part = L("His part", "Unka kaam", "उनका काम", r);
+  const part = partLabel(r);
 
   if (q && depth === "overview") {
     if (any(q, A.employ) && it.slug === "phonepe-smart-spend-coach") {
@@ -716,19 +724,28 @@ function projectFacts(it: Item, q: Q | null, r: Reply, depth: Depth = "overview"
   return done([head, it.oneLine === what ? "" : `“${it.oneLine}”`, it.role ? `${part}: ${it.role}.` : "", ...hl, ...notes, it.linkNote ?? ""].filter(Boolean).join("\n") + english);
 }
 
+/** What to say when a project has no result: where it stands, in its own words. */
+function noResult(s: string): string {
+  if (/TAKE-HOME/.test(s)) return "No result recorded. It was a take-home assignment.";
+  if (/ACADEMIC/.test(s)) return "No result recorded. It was course work.";
+  if (/DEMO MODE/.test(s)) return "No result yet. It's a prototype in demo mode.";
+  if (/PROTOTYPE/.test(s)) return "No result yet. It's a prototype.";
+  return "No result recorded.";
+}
+
 /** The same facts for any project, so two can stand side by side. What the site does not hold is said, not left out. */
 function facts(it: Item): string[] {
   const p = PROOF.find((x) => x.id === `project:${it.slug}`);
   return [
-    cap(status(it.status, "en")) + (it.kind ? `. ${it.kind}` : ""), it.brief?.problem ?? it.oneLine, it.brief?.did ?? it.role ?? "Not recorded here",
-    it.brief?.result ?? "Not recorded here", p ? `${LABELS[p.label].name}. ${p.limit}` : "Not recorded here", it.tryIt ? "Yes, open now" : "No demo to open",
+    cap(status(it.status, "en")) + (it.kind ? `. ${it.kind}` : ""), it.brief?.problem ?? it.oneLine, it.brief?.did ?? it.role ?? "The site doesn't say.",
+    it.brief?.result ?? noResult(it.status), p ? `${LABELS[p.label].name}. ${p.limit}` : "No entry in the proof file.", it.tryIt ? "Yes, open now" : "No demo to open",
   ];
 }
-const FACTS = ["Stage", "Problem", "His part", "Result", "Proof", "Try it"];
+const FACTS = ["Stage", "Problem", "His part, in his words", "Result", "Proof", "Try it"];
 
 function compareAnswer(items: Item[], r: Reply): GuideReply {
   const [a, b] = items, fa = facts(a), fb = facts(b);
-  const line = (it: Item) => `• ${it.name} (${status(it.status, r)}): ${it.brief?.problem ?? it.oneLine}\n  ${L("His part", "Unka kaam", "उनका काम", r)}: ${it.brief?.did ?? it.role ?? it.oneLine}`;
+  const line = (it: Item) => `• ${it.name} (${status(it.status, r)}): ${it.brief?.problem ?? it.oneLine}\n  ${partLabel(r)}: ${facts(it)[2]}`;
   const text = `${L(`${a.name} and ${b.name}, side by side:`, `${a.name} aur ${b.name}, saath-saath:`, `${a.name} और ${b.name}, साथ-साथ:`, r)}\n${line(a)}\n${line(b)}${L("", "\n(Project ki details English mein hain.)", "\n(प्रोजेक्ट का ब्योरा अंग्रेज़ी में है।)", r)}`;
   return out(r, "answer", text, [...projectLinks(a).slice(0, 1), ...projectLinks(b).slice(0, 1)], `project:${a.slug}`, projectNext(a, r),
     { compare: { names: [a.name, b.name], rows: FACTS.map((f, i) => [f, fa[i], fb[i]]), tryIt: [a.tryIt, b.tryIt] } });
@@ -785,6 +802,7 @@ const TOPIC_ANSWER: Record<Topic, (q: Q, r: Reply) => GuideReply> = {
   demo: (_, r) => demoAnswer(r), team: (_, r) => teamAnswer(r),
   aiWork: (_, r) => aiWorkAnswer(r), aiWrote: (_, r) => aiWroteAnswer(r), unproven: (_, r) => unprovenAnswer(r),
   certificates: (_, r) => certificatesAnswer(r), claudeSkills: (_, r) => claudeSkillsAnswer(r), learning: (_, r) => learningAnswer(r),
+  failure: (_, r) => failureAnswer(r), changedMind: changedMindAnswer, aiModels: (_, r) => aiModelsAnswer(r),
 };
 
 /* ------------------------------------------------------------ answers from the proof file */
@@ -838,6 +856,45 @@ const learningAnswer = (r: Reply) => say(r, "learning", L(
   "Abhi woh agentic AI aur generative AI seekh rahe hain. AI bahut bada field hai aur poora koi nahi seekhta, isliye woh ek hissa theek se seekhte hain, usse kuch banate hain, aur aage badhte hain.",
   "अभी वे एजेंटिक AI और जनरेटिव AI सीख रहे हैं। AI बहुत बड़ा क्षेत्र है और पूरा कोई नहीं सीखता, इसलिए वे एक हिस्सा ठीक से सीखते हैं, उससे कुछ बनाते हैं, और आगे बढ़ते हैं।", r));
 
+function failureAnswer(r: Reply) {
+  return say(r, "failure", L(
+    `Two from this site, and what he changed:
+• SehatBench: his first check flagged 10 real AI answers, and all 10 were false alarms from his own rules. Now he tests his own rules first. He fixed five of the six causes, and kept a "still fails" test for each fix.
+• CareConnect: his first brief was a marketplace. The research showed that finding an attendant wasn't the problem, so he rejected his own brief.`,
+    `Is site se do udaharan, aur unhone kya badla:
+• SehatBench: pehle check mein 10 asli AI jawab flag hue, aur all 10 false alarms the, unke apne rules ki wajah se. Ab woh pehle apne rules test karte hain. Chhah mein se paanch kaaran theek kiye.
+• CareConnect: pehla brief ek marketplace tha. Research ne dikhaya ki attendant dhoondhna asli problem nahi thi, isliye unhone apna hi brief chhod diya.`,
+    `इस साइट से दो उदाहरण, और उन्होंने क्या बदला:
+• SehatBench: पहली जाँच में 10 असली AI जवाब फ़्लैग हुए, और सभी 10 ग़लत अलार्म थे, उनके अपने नियमों की वजह से। अब वे पहले अपने नियम जाँचते हैं। छह में से पाँच कारण ठीक किए।
+• CareConnect: पहला ब्रीफ़ एक मार्केटप्लेस था। रिसर्च ने दिखाया कि अटेंडेंट ढूँढना असली समस्या नहीं थी, इसलिए उन्होंने अपना ही ब्रीफ़ छोड़ दिया।`, r),
+    [{ label: "SehatBench", to: "/projects/sehatbench" }, { label: "CareConnect", to: "/projects/careconnect" }, { label: "What failed", to: "/ai-lab" }], { proof: ["sb-real-answers", "cc-pivot"] });
+}
+
+function changedMindAnswer(q: Q, r: Reply) {
+  return say(r, "changedMind", (YES_NO.test(q.raw) ? `${yes(r)} ` : "") + L(
+    `On CareConnect he rejected his own brief. It began as a marketplace for home attendants. The research showed that finding one wasn't the problem, so it became a care record for the first 30 days after hospital (decision D-01).
+SehatBench is a second case: when it flagged 10 answers, he tested his own rules before he blamed the AI. All 10 were false alarms.`,
+    `CareConnect mein unhone apna hi brief chhod diya. Shuruaat home attendants ke marketplace se hui thi. Research ne dikhaya ki attendant dhoondhna asli problem nahi thi, isliye woh hospital ke baad ke pehle 30 din ka care record bana (decision D-01).
+Doosra udaharan SehatBench hai: jab 10 jawab flag hue, unhone AI ko dosh dene se pehle apne rules test kiye. Sabhi 10 false alarms the.`,
+    `CareConnect में उन्होंने अपना ही ब्रीफ़ छोड़ दिया। शुरुआत होम अटेंडेंट के मार्केटप्लेस से हुई थी। रिसर्च ने दिखाया कि अटेंडेंट ढूँढना असली समस्या नहीं थी, इसलिए वह अस्पताल के बाद के पहले 30 दिन का केयर रिकॉर्ड बना (decision D-01)।
+दूसरा उदाहरण SehatBench है: जब 10 जवाब फ़्लैग हुए, उन्होंने AI को दोष देने से पहले अपने नियम जाँचे। सभी 10 ग़लत अलार्म थे।`, r),
+    [{ label: "CareConnect", to: "/projects/careconnect" }, { label: "SehatBench", to: "/projects/sehatbench" }], { proof: ["cc-pivot"] });
+}
+
+const aiModelsAnswer = (r: Reply) => say(r, "aiModels", L(
+  "He tested ChatGPT and Gemini answers in SehatBench, and he builds with Claude Code and Codex.\nThe test read 40 real answers with fixed rules. It doesn't rank the models.",
+  "Unhone SehatBench mein ChatGPT aur Gemini ke jawab test kiye, aur Claude Code aur Codex ke saath build karte hain.\nTest mein 40 asli jawab fixed rules se padhe gaye. Yeh models ki ranking nahi hai.",
+  "उन्होंने SehatBench में ChatGPT और Gemini के जवाब जाँचे, और वे Claude Code और Codex के साथ बनाते हैं।\nजाँच में 40 असली जवाब तय नियमों से पढ़े गए। यह मॉडल की रैंकिंग नहीं है।", r),
+  [{ label: "SehatBench", to: "/projects/sehatbench" }, { label: "How I work with AI", to: "/ai-lab" }], { proof: ["sb-real-answers"] });
+
+/** Questions a keyword list gets wrong, read as a whole. The first one that fits wins. */
+const ASKED: [RegExp, Topic][] = [
+  [/\bwhy (?:should ?n['’]?t|should (?:i|we) not|not)\b.*\b(?:hire|pick|choose|consider|interview)|\breasons? (?:not to|to not|against)\b|\b(?:could|can|might) go wrong\b|\brisks? (?:of|in) hiring\b|\b(?:kyun|kyon|kyu) (?:na|nahi|nahin) hire|\bhire (?:na|nahi|nahin|kyun na)\b|क्यों (?:न|ना|नहीं) हायर|हायर (?:क्यों )?(?:न|ना|नहीं)/i, "gaps"],
+  [/\bchang\w* (?:(?:his|their) )?(?:own )?mind\b|\bpivot\w*\b|\bchang\w* (?:direction|course)\b|\bmann? badl|\biraada badl|(?:मन|इरादा) बदल/i, "changedMind"],
+  [/\bfail(?:s|ed|ure|ures|ing)?\b|\bmistakes?\b|\b(?:went|gone|got (?:it )?) ?wrong\b|\bnakaam|\bnakam|\bgalti|असफल|नाकाम|ग़लती|गलती/i, "failure"],
+  [/\b(?:which|what|kaun ?s[aei]|kaunse)\b.*\b(?:ai|llm|language)\b.*\b(?:models?|tools?|assistants?|bots?)\b|\b(?:which|what|kaun ?s[aei]) llms?\b|\b(?:which|what) models\b|\b(?:chatgpt|gemini|codex|claude(?! (?:api|skills?|agent)))\b(?!.*\bskills?\b)|कौन.*(?:AI|एआई).*(?:मॉडल|टूल)/i, "aiModels"],
+];
+
 function claudeSkillsAnswer(r: Reply) {
   const lines = PUBLIC_SKILLS.map((s) => `• ${s.name}: ${s.does}`).join("\n");
   return say(r, "claudeSkills", `${SKILL_INTRO} ${L("In his words:", "Unke shabdon mein:", "उनके शब्दों में:", r)} “${SKILL_MADE}”\n${lines}\n${L("Their full text is on the AI page.", "Inka poora text AI page par hai.", "इनका पूरा टेक्स्ट AI पेज पर है।", r)}${ENGLISH_NOTE(r)}`,
@@ -849,6 +906,13 @@ const ORDER: (keyof typeof K)[] = ["learning", "aiWrote", "claudeSkills", "unpro
 
 /** Asking to go somewhere: "take me to", "go to", "open the …" (but not "open to relocating"). */
 const NAV = /\b(go to|goto|take me|navigate to|le chalo|le chaliye|kholo|khol do)\b|\bopen\b(?! to\b)|खोलो|ले चलो/i;
+
+/** A yes/no question whose checked answer means yes starts with it. */
+function withYes(t: Topic, text: string, a: GuideReply, r: Reply): GuideReply {
+  if (!meansYes(t, text) || /^(Yes|No|Haan|Nahi|हाँ|नहीं)/.test(a.text)) return a;
+  const said = `${yes(r)} ${a.text}`;
+  return { ...a, text: said, speech: toSpeech(said) };
+}
 
 /** The checked answer for a question, or null when none applies. */
 export function answerChecked(text: string, r: Reply, topic?: string): GuideReply | null {
@@ -865,6 +929,8 @@ export function answerChecked(text: string, r: Reply, topic?: string): GuideRepl
   const emp = employerAnswer(q, r);
   if (emp) return emp;
   if (inCity(q, r) && /\b(is|does|was) (he|gaurav)\b.*\b(in|from|live|based|stay)\b/i.test(text)) return locationAnswer(q, r); // "Is he in Mumbai?"
+  const asked = ASKED.find(([re]) => re.test(text))?.[1];
+  if (asked) return withYes(asked, text, TOPIC_ANSWER[asked](q, r), r);
   const d = directAnswer(text, r);
   if (d) return out(r, "answer", d.text, d.links, "direct", (["whyHire", "aiWork", "contact"] as const).map((k) => ASK[k](r)), { proof: d.proof });
   const es = experience.filter((e) => EMPLOYER_NAMES.some(([names, is]) => is(e) && names.some((n) => hit(q, n))));
@@ -872,8 +938,7 @@ export function answerChecked(text: string, r: Reply, topic?: string): GuideRepl
   if (!any(q, K.sql) && CV_TOOLS.some(([tool]) => namesTool(q, tool))) return toolsAnswer(q, r);
   const t = ORDER.find((k) => any(q, K[k]));
   if (t) {
-    let a = TOPIC_ANSWER[t](q, r);
-    if (meansYes(t, text) && !/^(Yes|No|Haan|Nahi|हाँ|नहीं)/.test(a.text)) { const said = `${yes(r)} ${a.text}`; a = { ...a, text: said, speech: toSpeech(said) }; }
+    const a = withYes(t, text, TOPIC_ANSWER[t](q, r), r);
     return NAV.test(text) ? { ...a, navigate: PAGE[t] } : a; // "take me to the contact page"
   }
   return followUp(q, r, topic);

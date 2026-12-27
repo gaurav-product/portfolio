@@ -14,6 +14,7 @@ import type { LangPref } from "./lang";
 import { splitReply, ProjectCardView, Evidence, LinkChip } from "./ReplyParts";
 import { ProofCard, CompareTable, ComparePick, JobForm, JobResult } from "./Things";
 import { jobReply } from "./brain/job";
+import { tagOf } from "./brain/tag";
 import type { Match } from "~/lib/fit";
 import { projects } from "~/content/projects";
 import { Icon } from "~/components/Icon";
@@ -274,7 +275,7 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
               {tts.supported && (speakingId === t.id
                 ? <button type="button" onClick={stopSpeech} className="inline-flex min-h-8 items-center gap-1.5 text-ink underline-offset-4 hover:underline"><Icon name="mute" size={15} />Stop</button>
                 : <button type="button" onClick={() => t.reply && speak(t.id, t.reply)} aria-label="Replay this answer aloud" className="inline-flex min-h-8 items-center gap-1.5 text-ink underline-offset-4 hover:underline"><Icon name="sound" size={15} />Replay</button>)}
-              <span data-testid="oz-tag">{t.reply?.source === "remote" ? "AI answer" : t.reply?.job ? "Matched by fixed rules" : t.reply?.fellBack ? "Checked answer (the AI didn't answer)" : "Checked answer"}</span>
+              {t.reply && tagOf(t.reply) && <span data-testid="oz-tag">{tagOf(t.reply)}</span>}
             </span>}
           </div>)}
       {error && <p role="alert" className="mt-4 rounded-2xl bg-raise px-4 py-3 text-small text-ink">{error}</p>}

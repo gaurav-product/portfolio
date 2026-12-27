@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { proofsAt } from "./sentence";
+import { proofsAt, wholeWords } from "./sentence";
 
 export interface Picked { text: string; proof: string[] }
 interface Spot { picked: string; range: Range; left: number; top: number }
@@ -16,7 +16,8 @@ export default function AskLine({ onAsk }: { onAsk: (p: Picked) => void }) {
       const box = range.getClientRects(), last = box[box.length - 1];
       if (!last) return;
       const below = last.bottom + 10, room = below + 60 < innerHeight;
-      setSpot({ picked, range: range.cloneRange(), left: Math.max(10, Math.min(innerWidth - 200, last.left)) + scrollX, top: (room ? below : Math.max(8, box[0].top - 54)) + scrollY });
+      const whole = wholeWords(range, s!.toString());
+      setSpot({ picked: whole.text, range: whole.range, left: Math.max(10, Math.min(innerWidth - 200, last.left)) + scrollX, top: (room ? below : Math.max(8, box[0].top - 54)) + scrollY });
     };
     const on = () => { clearTimeout(t); t = setTimeout(look, 160); };
     document.addEventListener("selectionchange", on); on();

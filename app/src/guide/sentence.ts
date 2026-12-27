@@ -98,3 +98,20 @@ export function proofsAt(range: Range): string[] {
   if (!ids.size) near.closest("[data-proof-scope]")?.querySelectorAll("button[data-proof]").forEach((m, i) => { if (i < 2) ids.add(m.getAttribute("data-proof")!); });
   return [...ids].slice(0, 3);
 }
+
+const LETTER = /[\p{L}\p{M}\p{N}]/u;
+/** How many characters before and after a selection belong to the words it cuts. "21 emergency rul" lacks one: "es". */
+export function cutOff(before: string, picked: string, after: string): [string, string] {
+  const head = LETTER.test(picked[0] ?? "") ? before.match(/[\p{L}\p{M}\p{N}]+(?:['’-][\p{L}\p{M}\p{N}]+)*['’-]?$/u)?.[0] ?? "" : "";
+  const tail = LETTER.test(picked.at(-1) ?? "") ? after.match(/^['’-]?[\p{L}\p{M}\p{N}]+(?:['’-][\p{L}\p{M}\p{N}]+)*/u)?.[0] ?? "" : "";
+  return [head, tail];
+}
+
+/** A selection extended to whole words: its range and its text. */
+export function wholeWords(range: Range, picked: string): { range: Range; text: string } {
+  const r = range.cloneRange(), a = r.startContainer, z = r.endContainer;
+  const [head, tail] = cutOff(a instanceof Text ? a.data.slice(0, r.startOffset) : "", picked, z instanceof Text ? z.data.slice(r.endOffset) : "");
+  if (head) r.setStart(a, r.startOffset - head.length);
+  if (tail) r.setEnd(z, r.endOffset + tail.length);
+  return { range: r, text: `${head}${picked}${tail}`.replace(/\s+/g, " ").trim() };
+}

@@ -36,6 +36,11 @@ const RULES: [RegExp, (r: Reply) => Direct][] = [
       `Users ke saath apna koi product abhi nahi. SehatBench open source hai, aur ${DEMOS.length} demos aap try kar sakte hain.\nUnhone Evamastu ka PRD bhi likha, jo ek team ne banaya.`,
       `यूज़र के साथ अपना कोई प्रोडक्ट अभी नहीं। SehatBench ओपन सोर्स है, और ${DEMOS.length} डेमो आप आज़मा सकते हैं।\nउन्होंने Evamastu का PRD भी लिखा, जिसे एक टीम ने बनाया।`, r),
     links: [{ label: "Try my products", to: "/demos", action: true }], proof: ["project:sehatbench"] })],
+  [/\bwork(ed|ing|s)?\b.*\b(users?|customers?)\b|\b(users?|customers?) ke saath\b.*\bkaam\b|(यूज़र|यूजर|ग्राहक).*के साथ.*काम/i, (r) => ({
+    text: L("Yes, in research: he ran 30+ user interviews at Live Your Best Life. His own products have no users yet.",
+      "Haan, research mein: Live Your Best Life mein 30+ user interviews kiye. Unke apne products ke abhi users nahi hain.",
+      "हाँ, रिसर्च में: Live Your Best Life में 30+ यूज़र इंटरव्यू किए। उनके अपने प्रोडक्ट्स के अभी यूज़र नहीं हैं।", r),
+    links: [EXP], proof: ["lybl-interviews"] })],
   [/\b(real )?(users|customers)\b/i, (r) => ({
     text: L("Not yet. CareConnect is an MVP with no users, and Aaroh is pre-launch with 0 live users.\nEvamastu was built by a team, and the team's results are self-reported.",
       "Abhi nahi. CareConnect ek MVP hai, no users; Aaroh pre-launch hai, 0 live users.\nEvamastu ek team ne banaya, aur team ke results self-reported hain.",
@@ -84,7 +89,8 @@ export function directAnswer(text: string, r: Reply): Direct | null {
 const HE = "(?:he|gaurav)", ANY = "(?:an?|any|some|his)?\\s*";
 const YES: Record<string, RegExp> = {
   join: new RegExp(`\\bjoin\\b|\\b${HE} available\\b|जॉइन|जोइन|ज्वाइन`, "i"),
-  sql: /\b(know|use|write|do)\b.*\bsql\??$|sql.*(aata|aati|jaante)|SQL.*(आता|आती|जानते)/i,
+  sql: /\b(know|use|used|write|written|do|done|work|worked)\b.*\bsql\??$|\b(have|has|had|got) (any |some )?sql( skills?| experience)?\??$|sql.*(aata|aati|jaante)|SQL.*(आता|आती|जानते)/i,
+  aiModels: /\b(use|uses|used|tested|tried|worked|know|knows)\b.*\b(chatgpt|gemini|claude|codex)\b/i,
   aiWork: new RegExp(`\\b(use|uses|used|work|worked|works|built|build)\\b.*\\bai\\b|\\b${HE} (have|has|had) ${ANY}ai (experience|projects?)\\b`, "i"),
   certificates: new RegExp(`^(does|has) ${HE} (have|got) ${ANY}certifica\\w*\\??$|^is ${HE} certified\\??$`, "i"),
   gaps: new RegExp(`^(does|has) ${HE} (have|got) ${ANY}(weakness\\w*|gaps?)\\??$`, "i"),
