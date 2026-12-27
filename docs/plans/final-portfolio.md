@@ -89,14 +89,14 @@ sound like a person, with the proof one tap away; the same product as the page b
   (days 8, 10, 15, 16, 59, 83); British spelling; skills with proof first.
 - [x] 2.6 Build check (`scripts/check-writing.mjs`): no sentence over 25 words outside case studies, no word from the "don't use" list, no long dash
   outside quotes. Tests about proof, health and privacy stay as strict as they are.
-- [ ] **STOP: the pull request, and the five weakest sentences with a better version of each.**
+- [x] **STOP: the pull request, and the five weakest sentences with a better version of each.**
 
 ### Step 3: Work, Try my products, project pages. Branch `feat/look-work`
-- [ ] 3.1 Work: names roll through the title three times and stop; coloured cards arrive; names gain weight; "Competitions and
+- [x] 3.1 Work: names roll through the title three times and stop; coloured cards arrive; names gain weight; "Competitions and
   challenges" is no longer cut by "View for".
-- [ ] 3.2 Try my products: large cards stack over each other.
-- [ ] 3.3 Project page: the card picture grows into the header; new section labels; Evamastu gets one drawn map with its label.
-- [ ] 3.4 Pictures taken again at 1600 px where they are shown larger than they are.
+- [x] 3.2 Try my products: large cards stack over each other.
+- [x] 3.3 Project page: the card picture grows into the header; new section labels; Evamastu gets one drawn map with its label.
+- [x] 3.4 Pictures taken again at 1600 px where they are shown larger than they are. GharGyaan's six phone screens were the only ones too small; retaken from its live demo.
 - [ ] **STOP: picture sheet, light and dark, and a recording.**
 
 **Notes from Gaurav, to do on every page when it is redesigned (steps 3, 4 and 7)**
