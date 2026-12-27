@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { legacy } from "~/content/data";
 import { projectBySlug } from "~/content/projects";
 import { PageHero, Container, SectionHeader, Pill, Blocks, ButtonLink } from "~/components/ui";
-import { AskOz } from "~/guide/AskOz";
+import { AskLater } from "~/guide/AskLater";
 import { Icon } from "~/components/Icon";
 import { Arrive, Fill } from "~/motion/effects";
 import { Proved, ProofMark } from "~/components/Proof";
@@ -152,7 +152,7 @@ export default function AiLab() {
 
         <section aria-labelledby="try">
           <SectionHeader id="try" eyebrow="Experiment 001 · running" title="Try Ask Gaurav" intro="The guide picks from answers I have checked. No AI model is connected." />
-          <AskOz compact />
+          <AskLater />
         </section>
       </Container>
     </>
