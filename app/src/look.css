@@ -145,7 +145,7 @@
     [data-near] .weigh[data-on] { font-weight: 640; color: var(--color-ink); }
   }
   /* names roll: the old one leaves at the top, the new one comes from below; the widest name keeps the place */
-  .roll { display: inline-grid; overflow: hidden; vertical-align: bottom; font-weight: 600; }
+  .roll { display: inline-grid; overflow: hidden; vertical-align: bottom; }
   .roll > span { grid-area: 1 / 1; transition: transform .7s var(--word), opacity .45s; }
   .roll > [data-at="past"] { transform: translateY(-105%); opacity: 0; }
   .roll > [data-at="next"] { transform: translateY(105%); opacity: 0; }

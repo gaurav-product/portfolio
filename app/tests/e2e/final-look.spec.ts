@@ -55,7 +55,7 @@ test.describe("menu", () => {
   test("the filters on Work never go under the menu", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 }); await page.goto("/projects");
     await page.evaluate(() => scrollTo(0, 1500)); await page.waitForTimeout(300);
-    const nav = (await page.getByRole("navigation", { name: "Primary" }).boundingBox())!, f = (await page.locator(".glass.z-20").first().boundingBox())!;
+    const nav = (await page.getByRole("navigation", { name: "Primary" }).boundingBox())!, f = (await page.locator("[data-filter-row]").boundingBox())!;
     expect(f.y).toBeGreaterThanOrEqual(nav.y + nav.height);
   });
 });

@@ -199,7 +199,10 @@ test("J9 explore → select district → open content → reset camera", async (
 test("J10 menu → project → back → contact", async ({ page }) => {
   await page.goto("/");
   await openNav(page, "Work");
-  await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /^My products/ }).click();
+  const chips = page.getByRole("group", { name: "Show one group" });
+  await expect(page.locator("[data-filter-row]")).toBeVisible();
+  if (await chips.isVisible()) await chips.getByRole("button", { name: /^My products/ }).click();
+  else await page.getByTestId("group-view").selectOption("building"); // phones and tablets get one list
   await expect(page).toHaveURL(/group=building/);
   await page.locator("#p-work").getByRole("link", { name: "GharGyaan", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "GharGyaan" })).toBeVisible();
