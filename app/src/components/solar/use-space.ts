@@ -2,6 +2,7 @@ import { useEffect, type RefObject } from "react";
 import { useNavigate } from "react-router";
 import { reducedMotion } from "~/motion/scroll";
 import { STOPS } from "~/content/stops";
+import { canDraw } from "~/system/pace";
 import type { Space } from "~/system/space";
 
 const LAST = STOPS.length - 1;
@@ -78,7 +79,7 @@ export function useSpace(root: RefObject<HTMLDivElement | null>) {
     async function start() {
       const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
       const force = new URLSearchParams(location.search).get("3d") === "on";
-      if (saver && !force) return flat();
+      if ((saver && !force) || !canDraw(force)) return flat();
       try {
         const [{ createSpace }, { studyLights }] = await Promise.all([import("~/system/space"), import("~/content/study-lights")]);
         if (gone) return;

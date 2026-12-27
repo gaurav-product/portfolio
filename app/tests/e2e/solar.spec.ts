@@ -203,3 +203,19 @@ test.describe("old addresses", () => {
     await expect(page.getByRole("link", { name: "See it in the solar system" })).toHaveCount(0);
   });
 });
+
+/* Firefox logs an error for every 3D page it can't start. So the page asks first, and fetches no 3D it can't show. */
+test("a browser without 3D keeps the still pictures, fetches no 3D and logs nothing", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return kind.startsWith("webgl") ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+    } as typeof real;
+  });
+  const errors = noErrors(page), scripts: string[] = [];
+  page.on("request", (r) => { if (/\/(three|space)[.-][^/]*\.js/.test(r.url())) scripts.push(r.url()); });
+  await page.goto("/playground?3d=on", { waitUntil: "networkidle" });
+  await expect(page.locator(".space[data-flat]")).toHaveCount(1);
+  expect(errors).toEqual([]);
+  expect(scripts).toEqual([]);
+});

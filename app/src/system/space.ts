@@ -7,7 +7,7 @@ import { makeDust } from "./dust";
 import { addHands } from "./hands";
 import { clamp } from "./math";
 import { EARTH, EARTH_STOP, PLANETS, SUN_SIZE, type Light } from "./planets";
-import { drawnBySoftware, makePace } from "./pace";
+import { makePace } from "./pace";
 import { makeSky, makeSun } from "./sky";
 import { Textures } from "./textures";
 
@@ -34,9 +34,6 @@ const SHARP_MIN = 0.75;
 
 export function createSpace(canvas: HTMLCanvasElement, o: SpaceOptions) {
   const gl = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !o.force });
-  const info = gl.getContext().getExtension("WEBGL_debug_renderer_info");
-  const drawer = String(gl.getContext().getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.getContext().RENDERER));
-  if (!o.force && drawnBySoftware(drawer)) { gl.dispose(); gl.forceContextLoss(); throw new Error("no graphics card"); }
   gl.outputColorSpace = LinearSRGBColorSpace; gl.setClearColor("#000000");
   const scene = new Scene(), cam = new PerspectiveCamera(30, 1, 0.05, 2000);
   const phone = () => canvas.clientWidth < PHONE || canvas.clientHeight < 520;
