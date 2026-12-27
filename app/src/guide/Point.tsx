@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router";
 import { LABELS, proof, proofHref } from "~/content/proof";
@@ -15,9 +15,11 @@ interface Line { left: number; top: number; width: number }
 /**
  * OS shows a proof where it is written: he opens the page, scrolls to the sentence, draws the green line under it and
  * stands beside it. A small bar says the label, what the proof does not show, and opens it. He never stands on words:
- * when there is no free place beside the sentence, he waits inside the bar.
+ * when there is no free place beside the sentence, he waits inside the bar. The quick tour puts its own words in the bar.
  */
-export default function Point({ id, host, onDone }: { id: string; host: RefObject<HTMLElement | null>; onDone: () => void }) {
+export default function Point({ id, host, onDone, label = "OS shows the proof", line = "The line on this page", onReady, children }: {
+  id: string; host: RefObject<HTMLElement | null>; onDone: () => void; label?: string; line?: string; onReady?: () => void; children?: (done: () => void) => ReactNode;
+}) {
   const p = proof(id), place = placeOf(id), at = useLocation(), go = useNavigate();
   const bar = useRef<HTMLDivElement>(null), range = useRef<Range | null>(null), mark = useRef<HTMLElement | null>(null);
   const [lines, setLines] = useState<Line[]>([]), [inBar, setInBar] = useState(true), [said, setSaid] = useState("");
@@ -67,34 +69,35 @@ export default function Point({ id, host, onDone }: { id: string; host: RefObjec
     const start = () => {
       if (!on) return;
       const r = find();
-      if (!r) { if (tries++ < 60) wait = setTimeout(start, 80); else { stand(false); setSaid(""); } return; }
+      if (!r) { if (tries++ < 60) wait = setTimeout(start, 80); else { stand(false); setSaid(""); onReady?.(); } return; }
       range.current = r; setSaid(r.toString().trim());
       const rows = linesOf(r), top = (rows[0].top + rows.at(-1)!.bottom) / 2 + scrollY - (bar.current?.getBoundingClientRect().top ?? innerHeight) / 2;
       scrollTo({ top: Math.max(0, top), behavior: reducedMotion() || Math.abs(top - scrollY) > innerHeight * 3 ? "auto" : "smooth" });
-      draw(); settle();
+      draw(); settle(); onReady?.();
     };
     range.current = null; setLines([]); stand(false);
     wait = setTimeout(start, 120); // the new page puts itself at its top first
     addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onSize);
     const size = new ResizeObserver(onSize); size.observe(document.body);
     return () => { on = false; clearTimeout(wait); clearTimeout(quiet); cancelAnimationFrame(raf); size.disconnect(); removeEventListener("scroll", onScroll); removeEventListener("resize", onSize); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [here, id, p.claim, place, host]);
   useLayoutEffect(() => { const h = host.current; return () => { h?.style.removeProperty("--px"); h?.style.removeProperty("--py"); h?.removeAttribute("data-moving"); }; }, [host]);
 
   return createPortal(
     <>
       <div aria-hidden="true" data-testid="oz-green">{lines.map((l, i) => <i key={`${i}-${lines.length}`} className="os-green" style={{ left: l.left, top: l.top, width: l.width, animationDelay: `${0.45 + i * 0.35}s` }} />)}</div>
-      <div ref={bar} role="region" aria-label="OS shows the proof" aria-describedby="oz-bar-says" tabIndex={-1} className="os-bar glass" data-ball={inBar ? "" : undefined} data-testid="oz-bar">
-        <div id="oz-bar-says">
+      <div ref={bar} role="region" aria-label={label} aria-describedby="oz-bar-says" tabIndex={-1} className="os-bar glass" data-ball={inBar ? "" : undefined} data-testid="oz-bar">
+        {children ? <>{children(done)}{said && <p className="sr-only">{line}: {said}</p>}</> : <><div id="oz-bar-says">
           <p className="flex items-center gap-2 text-small font-semibold text-ink"><ProofGlyph label={p.label} /><span className="whitespace-nowrap">{LABELS[p.label].name}</span></p>
           {p.source && <p className="text-small text-muted">{p.source}</p>}
-          {said && <p className="sr-only">The line on this page: {said}</p>}
+          {said && <p className="sr-only">{line}: {said}</p>}
           <p className="mt-1 text-small text-ink">What it doesn't show: {p.limit}</p>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           {p.href && <LinkChip link={{ label: "Open the proof", to: proofHref(p.href) }} />}
           <button type="button" className="os-chip" onClick={done}>Done</button>
-        </div>
+        </div></>}
       </div>
     </>, document.body);
 }

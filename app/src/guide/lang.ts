@@ -16,7 +16,11 @@ export const HINGLISH = [
   "namaste", "bhai", "acha", "accha", "theek", "samjhao", "karta", "karte", "kiya", "kiye", "koi", "sabse", "wala", "wale",
   "woh", "wo", "unhone", "usne", "usko", "unko", "unse", "kab", "sakta", "sakte", "sakti", "rehte", "rehta", "karein", "karen",
   "jeeta", "jeete", "aur", "liye", "ke", "ki", "ko", "tha", "thi", "raha", "rahe", "kaam", "dhoondh",
+  "kholo", "kholiye", "karao", "shuru", "likho", "likhiye", "bolna", "chalo", "chaliye", "yeh",
 ];
+
+/** One of these is enough in a short message: no English sentence holds them. */
+const SURE = ["namaste", "kya", "kaun", "batao", "dikhao", "dikhaiye", "kholo", "kholiye", "karo", "hoon", "likho", "likhiye", "karao", "shuru"];
 
 export function asksFor(text: string): "en" | "hi" | null {
   const t = text.toLowerCase();
@@ -29,7 +33,7 @@ export function detect(text: string): Reply {
   if (DEVANAGARI.test(text)) return "hi";
   const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
   const hits = words.filter((w) => HINGLISH.includes(w)).length;
-  return hits >= 2 || (hits === 1 && words.length <= 3 && words.some((w) => ["namaste", "kya", "kaun", "batao"].includes(w))) ? "hinglish" : "en";
+  return hits >= 2 || (hits === 1 && words.length <= 4 && words.some((w) => SURE.includes(w))) ? "hinglish" : "en";
 }
 
 /** The reply language for a message, given the visitor's preference. */

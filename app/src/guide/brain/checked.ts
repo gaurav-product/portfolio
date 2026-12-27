@@ -196,6 +196,9 @@ const ASK: Record<Topic | "careconnect" | "sehatbench", (r: Reply) => string> = 
   sehatbench: (r) => L("What is SehatBench?", "SehatBench kya hai?", "SehatBench क्या है?", r),
 };
 
+/** Every question a button can hold. */
+export const SUGGESTED = ASK;
+
 /** Next questions for replies that are not checked answers (the older intents, "related" and "I don't know"): the quick paths, in the reply's language. */
 export const defaultNext = (kind: GuideReply["kind"], r: Reply) =>
   (kind === "answer" ? (["sixty", "demo", "whyHire"] as const) : (["sixty", "demo", "contact"] as const)).map((k) => ASK[k](r));
@@ -755,7 +758,7 @@ function compareAnswer(items: Item[], r: Reply): GuideReply {
 export const COMPARABLE = ITEMS.filter((i) => i.page && i.slug !== "gaurav-os").map((i) => i.name);
 
 const COMPARE_Q = /\b(compare|comparison|versus|vs|difference between|tulna)\b|तुलना/i;
-const JOB_Q = /\b(match|check|paste|compare)\b.*\b(job|jd|vacancy)\b|\bjob (match|description)\b/i;
+const JOB_Q = /\b(match|check|paste|compare)\b.*\b(job|jd|vacancy)\b|\bjob (match|description)\b|(?:नौकरी|जॉब).*(?:मिला|मैच|जाँच)/i;
 const toolAnswer = (tool: "compare" | "job", r: Reply) => out(r, "answer", tool === "compare"
   ? L("Which two?", "Kaun se do?", "कौन से दो?", r)
   : L("Paste the job. I'll show what matches his work, and what doesn't.", "Job yahan paste kijiye. Main dikhaunga kya unke kaam se milta hai, aur kya nahi.", "जॉब यहाँ पेस्ट कीजिए। मैं दिखाऊँगा कि उनके काम से क्या मिलता है, और क्या नहीं।", r),
@@ -890,8 +893,10 @@ const aiModelsAnswer = (r: Reply) => say(r, "aiModels", L(
 /** Questions a keyword list gets wrong, read as a whole. The first one that fits wins. */
 const ASKED: [RegExp, Topic][] = [
   [/\bwhy (?:should ?n['’]?t|should (?:i|we) not|not)\b.*\b(?:hire|pick|choose|consider|interview)|\breasons? (?:not to|to not|against)\b|\b(?:could|can|might) go wrong\b|\brisks? (?:of|in) hiring\b|\b(?:kyun|kyon|kyu) (?:na|nahi|nahin) hire|\bhire (?:na|nahi|nahin|kyun na)\b|क्यों (?:न|ना|नहीं) हायर|हायर (?:क्यों )?(?:न|ना|नहीं)/i, "gaps"],
+  [/\bwhat (?:can['’]?t|cannot|can not|doesn['’]?t|hasn['’]?t) (?:he|gaurav)\b|\bwhat(?: is|['’]s) he (?:bad|not good) at\b|\bkya nahi[n]? (?:kar|aata|jaante)|क्या नहीं (?:कर|आता|जानते)/i, "gaps"],
   [/\bchang\w* (?:(?:his|their) )?(?:own )?mind\b|\bpivot\w*\b|\bchang\w* (?:direction|course)\b|\bmann? badl|\biraada badl|(?:मन|इरादा) बदल/i, "changedMind"],
   [/\bfail(?:s|ed|ure|ures|ing)?\b|\bmistakes?\b|\b(?:went|gone|got (?:it )?) ?wrong\b|\bnakaam|\bnakam|\bgalti|असफल|नाकाम|ग़लती|गलती/i, "failure"],
+  [/\bkahan(?: kahan)? (?:kaam|naukri|job)\b|कह(?:ाँ|ां)(?:-कह(?:ाँ|ां))? (?:काम|नौकरी)/i, "employer"],
   [/\b(?:which|what|kaun ?s[aei]|kaunse)\b.*\b(?:ai|llm|language)\b.*\b(?:models?|tools?|assistants?|bots?)\b|\b(?:which|what|kaun ?s[aei]) llms?\b|\b(?:which|what) models\b|\b(?:chatgpt|gemini|codex|claude(?! (?:api|skills?|agent)))\b(?!.*\bskills?\b)|कौन.*(?:AI|एआई).*(?:मॉडल|टूल)/i, "aiModels"],
 ];
 

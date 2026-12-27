@@ -96,6 +96,20 @@ describe("the owner's rules for matching", () => {
     expect(requirements("**Requirements**\n• SQL • Python • Run A/B tests")).toEqual(["SQL", "Python", "Run A/B tests"]);
     expect(requirements("Experience: 3-5 years\nSkills: SQL, Excel")).toEqual(["Experience: 3-5 years", "Skills: SQL, Excel"]);
   });
+  it("leaves out a sentence that only says who they want to hire", () => {
+    for (const l of ["We are looking for an Associate Product Manager to join our team", "We're looking for an Associate Product Manager to join our team.", "We are hiring a Product Analyst for our Bengaluru office.", "Looking for a product manager to join us",
+      "Acme is seeking a Senior Product Manager to join its growing team.", "We need a product owner.", "Our client is looking for a Product Associate"])
+      for (const b of ["", "- "]) expect(requirements(`${b}${l}\nWrite PRDs`), b + l).toEqual(["Write PRDs"]);
+    // but not when the sentence also asks for something
+    for (const l of ["We are looking for a product manager with 3+ years of experience", "We are looking for someone who can write PRDs"]) expect(requirements(l), l).toEqual([l]);
+  });
+  it("splits two requirements that share a line", () => {
+    expect(requirements("Excel and SQL. Fluent English is a must.")).toEqual(["Excel and SQL.", "Fluent English is a must."]);
+    expect(requirements("- Excel and SQL. Fluent English is a must.\n- Run A/B tests; Write PRDs")).toEqual(["Excel and SQL.", "Fluent English is a must.", "Run A/B tests;", "Write PRDs"]);
+    expect(requirements("Strong SQL! Python. Power BI")).toEqual(["Strong SQL!", "Python.", "Power BI"]);
+    expect(checkFit("Excel and SQL. Fluent English is a must.").map((m) => m.level)).toEqual(["cv", "work"]);
+    for (const l of ["- B. Tech or B.Sc. Computer Science", "- Report to the Sr. Product Manager every week"]) expect(requirements(l), l).toHaveLength(1);
+  });
   it("leaves out the company, the city and the benefits", () => {
     expect(requirements("Product Manager\nAcme\nBengaluru, India\nWrite PRDs\nWhat we offer\nESOPs\nWhat we're looking for\nCurious people")).toEqual(["Write PRDs", "Curious people"]);
   });

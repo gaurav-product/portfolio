@@ -6,10 +6,12 @@ import { Os } from "./Os";
 import { next, type GuideEvent, type GuideState } from "./machine";
 import type { Turn } from "./brain/types";
 import type { AiChoice, GuideReply } from "./brain/types";
-import type { LangPref } from "./lang";
+import { replyLang, type LangPref, type Reply } from "./lang";
 import { track } from "~/lib/analytics";
 import { play } from "~/lib/sound";
 import { textIn } from "./textIn";
+import { TOUR_STOPS } from "./tour";
+import { tourButton } from "./suggest";
 import type { Picked } from "./AskLine";
 import "./guide.css";
 
@@ -24,9 +26,10 @@ import "./guide.css";
 --------------------------------------------------------------------------- */
 const GuidePanel = lazy(() => import("./GuidePanel"));
 const Point = lazy(() => import("./Point"));
+const Tour = lazy(() => import("./Tour"));
 const AskLine = lazy(() => import("./AskLine"));
 
-export interface ChatTurn extends Turn { id: number; reply?: GuideReply; /** a step of the quick tour */ tour?: { step: number; of: number } }
+export interface ChatTurn extends Turn { id: number; reply?: GuideReply }
 interface Ctx {
   state: GuideState; send: (e: GuideEvent) => void;
   open: boolean; setOpen: (v: boolean) => void;
@@ -34,12 +37,16 @@ interface Ctx {
   lang: LangPref; setLang: (l: LangPref) => void;
   /** replies are spoken aloud only when the visitor turns sound on (off by default, remembered) */
   sound: boolean; setSound: (v: boolean) => void;
+  /** how fast he speaks, remembered */
+  rate: number; setRate: (v: number) => void;
   /** whether questions without a checked answer may go to Google's AI (asked once, remembered; only used when the AI is configured) */
   ai: AiChoice; setAi: (v: AiChoice) => void;
   /** a page is showing OS and the conversation itself (the Ask page) */
   docked: boolean; setDocked: (v: boolean) => void;
   /** OS opens the page a proof is written on and stands beside the sentence */
   showProof: (id: string) => void;
+  /** the quick tour: four stops on real pages, in the language it was asked for in. The panel closes and he goes there. */
+  startTour: (r?: Reply) => void;
   /** words a visitor selected on a page and asked about; the conversation answers them once */
   picked: Picked | null; setPicked: (p: Picked | null) => void;
 }
@@ -49,7 +56,7 @@ export const useGuide = () => useContext(GuideCtx)!;
 /** Inline in the page head: remembers a question typed into the Ask page's box before the app has loaded, so hydration can't lose it. */
 export const OZ_EARLY_SCRIPT = `document.addEventListener("input",function(e){var t=e.target;if(t&&t.id==="oz-input"&&!window.__ozReady)window.__ozEarlyDraft=t.value},true)`;
 
-const KEY = { pos: "oz-pos", seen: "oz-seen", lang: "oz-lang", sound: "oz-sound", ai: "oz-ai" };
+const KEY = { pos: "oz-pos", seen: "oz-seen", lang: "oz-lang", sound: "oz-sound", rate: "oz-rate", ai: "oz-ai" };
 const store = {
   get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
@@ -70,7 +77,11 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   const [sound, setSoundRaw] = useState(false);
   const [ai, setAiRaw] = useState<AiChoice>("ask");
   const [docked, setDockedRaw] = useState(false);
-  const [point, setPoint] = useState<string | null>(null);
+  const [shown, setPoint] = useState<string | null>(null);
+  const [tour, setTour] = useState<{ step: number; r: Reply } | null>(null);
+  const [rate, setRateRaw] = useState(1);
+  /** the proof he stands beside on the page: one the visitor asked for, or a stop of the tour */
+  const point = tour !== null ? TOUR_STOPS[tour.step] : shown;
   const [picked, setPicked] = useState<Picked | null>(null);
   const [selects, setSelects] = useState(false);
   const host = useRef<HTMLDivElement | null>(null);
@@ -83,21 +94,25 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   useEffect(() => {
     const l = store.get(KEY.lang); if (l === "en" || l === "hi" || l === "auto") setLangRaw(l);
     setSoundRaw(store.get(KEY.sound) === "on");
+    const v = Number(store.get(KEY.rate)); if (v >= 0.5 && v <= 2) setRateRaw(v);
     const a = store.get(KEY.ai); if (a === "on" || a === "off") setAiRaw(a);
     try { const p = JSON.parse(store.get(KEY.pos) ?? "null"); if (p && typeof p.x === "number" && typeof p.y === "number") setPos(clamp(p)); } catch { /* ignore */ }
   }, []);
   const setLang = (l: LangPref) => { setLangRaw(l); store.set(KEY.lang, l); };
   const setSound = useCallback((v: boolean) => { setSoundRaw(v); store.set(KEY.sound, v ? "on" : "off"); }, []);
+  const setRate = (v: number) => { setRateRaw(v); store.set(KEY.rate, String(v)); };
   const setAi = useCallback((v: AiChoice) => { setAiRaw(v); store.set(KEY.ai, v); }, []);
 
   const setOpen = useCallback((v: boolean) => {
     setOpenRaw(v); setLabel(false);
-    if (v) setPoint(null);
+    if (v) { setPoint(null); setTour(null); }
     if (v) { from.current = document.activeElement as HTMLElement | null; setClosing(false); dispatch({ type: "OPEN" }); track("guide_opened"); store.set(KEY.seen, "1"); play("open"); }
     else { setClosing(true); dispatch({ type: "CLOSE" }); play("close"); }
   }, []);
   const showProof = useCallback((id: string) => { shows.current = true; setOpenRaw((o) => { if (o) setClosing(true); return false; }); setPoint(id); track("guide_navigate"); }, []);
-  const donePointing = useCallback(() => { setPoint(null); dispatch({ type: "CLOSE" }); }, []);
+  const donePointing = useCallback(() => { setPoint(null); setTour(null); dispatch({ type: "CLOSE" }); }, []);
+  const startTour = (r: Reply = replyLang("", lang)) => { shows.current = open; if (open) { setOpenRaw(false); setClosing(true); } setPoint(null); setTour({ step: 0, r }); track("guide_tour"); };
+  const finishTour = (turn: ChatTurn) => { setTurns((t) => [...t, { id: turn.id - 1, role: "visitor", text: tourButton(turn.reply!.lang) }, turn]); setOpen(true); };
   const askLine = (p: Picked) => { setPicked(p); if (docked) document.getElementById("oz-input")?.scrollIntoView({ block: "center" }); else setOpen(true); };
   // the button for selected words loads at the first selection
   useEffect(() => {
@@ -278,7 +293,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   const off = pos ?? { x: 0, y: 0 };
   const onLeft = typeof window !== "undefined" && off.x > window.innerWidth / 2 - 60;
   return (
-    <GuideCtx.Provider value={{ state, send, open, setOpen, turns, setTurns, lang, setLang, sound, setSound, ai, setAi, docked, setDocked, showProof, picked, setPicked }}>
+    <GuideCtx.Provider value={{ state, send, open, setOpen, turns, setTurns, lang, setLang, sound, setSound, rate, setRate, ai, setAi, docked, setDocked, showProof, startTour, picked, setPicked }}>
       <div className="contents" inert={open || undefined}>{children}</div>
       <div className="contents print:hidden" onKeyDown={(e) => {
         if (!open) return;
@@ -295,10 +310,11 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
             aria-keyshortcuts={open ? undefined : "ArrowLeft ArrowRight ArrowUp ArrowDown"}
             onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onClick={onClick} onKeyDown={onKeyDown}
             className={`oz-launch relative block touch-none select-none rounded-full outline-offset-2 [-webkit-tap-highlight-color:transparent] ${avoid ? "pointer-events-none translate-x-[calc(100%+24px)] opacity-0" : ""}`}>
-            <Os state={open ? state : point ? "proud" : "idle"} live={open || near || label || !!point} />
+            <Os state={open ? state : tour !== null ? "speaking" : point ? "proud" : "idle"} live={open || near || label || !!point} />
           </button>
         </div>}
-        {point && !open && <Suspense fallback={null}><Point key={point} id={point} host={host} onDone={donePointing} /></Suspense>}
+        {tour !== null && !open && <Suspense fallback={null}><Tour key={tour.step} step={tour.step} r={tour.r} host={host} onStep={(step) => setTour({ ...tour, step })} onStop={donePointing} onFinish={finishTour} /></Suspense>}
+        {shown && tour === null && !open && <Suspense fallback={null}><Point key={shown} id={shown} host={host} onDone={donePointing} /></Suspense>}
         {selects && !open && !hidden && <Suspense fallback={null}><AskLine onAsk={askLine} /></Suspense>}
         {(open || closing) && !docked && (
           <Suspense fallback={<p role="status" className="os-panel glass oz-panel fixed z-[57] px-6 pb-8 pt-24 text-center text-muted">Opening OS…</p>}>

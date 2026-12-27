@@ -127,7 +127,9 @@ sound like a person, with the proof one tap away; the same product as the page b
 - [x] 5.2 Answers as cards, proof on the page, ask about a sentence, compare, job match (`lib/fit.ts`). One brain, no second one.
   Branch `feat/os-answers`. A yes/no question is answered in its first sentence (`guide/brain/direct.ts`).
 - [ ] **STOP: recording of 5.2.** Ask before the push.
-- [ ] 5.3 Four-stop tour on real pages, small jobs, voice.
+- [x] 5.3 Four-stop tour on real pages (`guide/tour.ts`, `Tour.tsx`), small jobs (`guide/jobs.ts`), voice. Branch `feat/os-tour-voice`.
+  He speaks only when his voice is on. One line about the microphone comes before its first use. Firefox says "Please type".
+- [ ] **STOP: recording of 5.3.** Ask before the push. Real voices and a real microphone still need a test in Chrome and Edge.
 - [ ] 5.4 Forty questions in three languages, with his answers, weak ones marked. **STOP.**
 
 ### Step 6: remove what is old. Branch `feat/remove-old-3d`
