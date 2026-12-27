@@ -121,7 +121,9 @@ sound like a person, with the proof one tap away; the same product as the page b
 - Unused pictures, to delete only after a yes: `public/screenshots/home/90-day-case-studies-{wide,small}.webp`.
 
 ### Step 5: OS, the new guide. Branch `feat/os-guide`
-- [ ] 5.1 Name, glass body, states and panel. At most 15 KB more on first load. **STOP: recording.**
+- [x] 5.1 Name, glass body, states and panel. At most 15 KB more on first load. The first load did not grow; the moving light is
+  2 KB and loads when he opens. Also fixed: scroll watchers read the newest position, so nothing freezes on a slow phone.
+- [ ] **STOP: recording.** The old drawing (`Oz.tsx`, `oz-old.css`) is unused and goes only after a yes.
 - [ ] 5.2 Answers as cards, proof on the page, ask about a sentence, compare, job match (`lib/fit.ts`). One brain, no second one.
 - [ ] 5.3 Four-stop tour on real pages, small jobs, voice.
 - [ ] 5.4 Forty questions in three languages, with his answers, weak ones marked. **STOP.**

@@ -14,7 +14,7 @@ for (const url of PAGES) for (const light of ["light", "dark"] as const) {
       const visible = (el: Element) => { const cs = getComputedStyle(el); return cs.display !== "none" && cs.visibility !== "hidden" && el.getClientRects().length > 0; };
       const styles = new Set<string>(); const small: string[] = []; const greenText: string[] = [];
       for (const el of document.querySelectorAll(".site-top *, .site-nav *, main *, footer *")) {
-        if (!visible(el) || el.closest("[aria-hidden='true'], .screen, svg.oz, .oz-launch")) continue;
+        if (!visible(el) || el.closest("[aria-hidden='true'], .screen, .os, .oz-launch")) continue;
         const cs = getComputedStyle(el);
         const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
         if (hasText) {

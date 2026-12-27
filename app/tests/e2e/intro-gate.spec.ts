@@ -223,17 +223,17 @@ test.describe("full-screen introduction", () => {
   });
 });
 
-test("Oz holds its greeting while the inline film's controls are under it, and shows it elsewhere", async ({ page }) => {
+test("OS holds his label while the inline film's controls are under it, and shows it elsewhere", async ({ page }) => {
   test.skip(!INTRO_FILM_ENABLED, FILM_OFF);
   test.skip((page.viewportSize()?.width ?? 0) < 1024, "the overlap is a desktop layout case");
   await page.goto("/?nointro");
   await page.evaluate(() => { const f = document.querySelector("#intro-film figure")!; scrollBy(0, f.getBoundingClientRect().bottom - innerHeight + 10); });
   await page.waitForTimeout(9_000); // past the first-visit greeting delay
-  await expect(page.locator(".oz-bubble")).toHaveCount(0);
+  await expect(page.locator(".os-label")).toHaveCount(0);
   await page.evaluate(() => scrollTo(0, 0));
-  await expect(page.locator(".oz-bubble")).toHaveCount(1);
-  await page.getByRole("button", { name: "Dismiss message" }).click(); // dismissing still works
-  await expect(page.locator(".oz-bubble")).toHaveCount(0);
+  await expect(page.locator(".os-label")).toHaveCount(1);
+  await page.mouse.wheel(0, 200); // the label goes when the page moves
+  await expect(page.locator(".os-label")).toHaveCount(0);
 });
 
 test("the film stays off: no introduction, no film request, the homepage opens at once", async ({ page }) => {

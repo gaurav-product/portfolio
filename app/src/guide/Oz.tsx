@@ -1,7 +1,10 @@
 import { useId, type ReactNode } from "react";
+import "./oz-old.css";
 import type { GuideState } from "./machine";
 
 /**
+ * The old drawing. No page uses it since OS (Os.tsx); it stays until Gaurav says it can go.
+ *
  * Oz, the Gaurav.OS guide (version B "Crisp", chosen 25 Dec 2026).
  * An original character: a round green body, big eyes with a green iris, rosy
  * cheeks and a sprout with a glowing bulb, in a small obsidian zip hoodie with a

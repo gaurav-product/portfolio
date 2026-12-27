@@ -61,9 +61,9 @@ export default function App() {
   const immersive = isImmersive(useLocation().pathname);
   return (
     <SearchProvider>
-      <a href="#main" className="skip-link">Skip to content</a>
-      {/* Oz wraps every page: a page can show him docked (the Ask page) and share the one conversation */}
+      {/* OS wraps every page: a page can show him docked (the Ask page) and share the one conversation */}
       <GuideRoot>
+        <a href="#main" className="skip-link">Skip to content</a>
         {!immersive && <Backdrop />}
         {!immersive && <Header />}
         <div className={immersive ? "old-3d" : "page-body"}>

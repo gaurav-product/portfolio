@@ -13,7 +13,7 @@ const see = (p: Page) => p.evaluate(() => {
 for (const w of [390, 1280]) for (const colorScheme of ["light", "dark"] as const) test.describe(`${w} px, ${colorScheme}`, () => {
   test.beforeEach(async ({ page }, info) => {
     test.skip(info.project.name === "webkit-phone" && w > 390, "a phone screen");
-    await page.addInitScript(() => sessionStorage.setItem("oz-nudged", "1"));
+    await page.addInitScript(() => localStorage.setItem("oz-seen", "1"));
     await page.setViewportSize({ width: w, height: w < 500 ? 844 : 800 }); await page.emulateMedia({ colorScheme });
   });
   const name = (n: string) => `${n}-${w}-${colorScheme}`;

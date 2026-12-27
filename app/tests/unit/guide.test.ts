@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { next, type GuideState } from "~/guide/machine";
+import { next, STATE_LABEL, type GuideState } from "~/guide/machine";
 import { EXPR_FOR, exprFor, poseFor } from "~/guide/Oz";
+import { LOOK_FOR } from "~/guide/Os";
 import { detect, asksFor, replyLang, SPEECH_TAG } from "~/guide/lang";
-import { answerLocally, REFUSAL, toSpeech } from "~/guide/brain/local";
+import { answerLocally, GREETING, REFUSAL, toSpeech } from "~/guide/brain/local";
 import { parseRemote } from "~/guide/brain/remote";
 import { chunk, pickVoice } from "~/guide/voice/tts";
 import { buildKnowledgePack } from "~/guide/knowledge";
@@ -46,7 +47,37 @@ describe("guide state machine", () => {
   it("lets the visitor interrupt speech by listening", () => expect(next("speaking", { type: "LISTEN" })).toBe("listening"));
 });
 
-describe("Oz: one expression per state", () => {
+describe("OS: the name and the looks", () => {
+  it("every state has one of the six looks, and says the same in words", () => {
+    expect(Object.keys(LOOK_FOR).sort()).toEqual(Object.keys(STATE_LABEL).sort());
+    expect(new Set(Object.values(LOOK_FOR))).toEqual(new Set(["idle", "listen", "think", "speak", "happy", "sorry"]));
+    for (const s of ["confused", "error", "sorry"] as const) expect(LOOK_FOR[s]).toBe("sorry"); // no answer: never a smile
+  });
+  it.each(["en", "hinglish", "hi"] as const)("greets as OS, never as Oz (%s)", (r) => {
+    expect(GREETING[r]).toMatch(/\bOS\b/);
+    expect(GREETING[r]).not.toMatch(/\bOz\b/);
+    expect(answerLocally("who are you", r).text).toMatch(/\bOS\b/);
+  });
+  it("still answers a visitor who says Oz", () => {
+    expect(answerLocally("Hi Oz!", "en").text).toBe(GREETING.en);
+    expect(answerLocally("Who is Oz?", "en").text).toContain("I'm OS, the guide on this site");
+    expect(answerLocally("Oz, tell me about CareConnect", "en").card?.slug).toBe("careconnect");
+  });
+  it("the voice says two letters", async () => {
+    const { pronounce } = await import("~/guide/voice/tts");
+    expect(pronounce("Hi, I'm OS.")).toBe("Hi, I'm O S.");
+  });
+  it("no visitor reads the old name: not on a page, in a label or in an answer", () => {
+    // names in code (AskOz, askOz) and comments may keep it
+    const files = import.meta.glob("../../src/**/*.{ts,tsx}", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+    expect(Object.keys(files).length).toBeGreaterThan(50);
+    const seen = Object.entries(files).filter(([f]) => !f.endsWith("/Oz.tsx")).flatMap(([f, code]) => code
+      .replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "").split("\n").filter((l) => /\bOz\b/.test(l)).map((l) => `${f}: ${l.trim().slice(0, 80)}`));
+    expect(seen).toEqual([]);
+  });
+});
+
+describe("the old drawing: one expression per state", () => {
   it("maps every machine state to an expression", () => {
     const states: GuideState[] = ["sleeping", "greeting", "idle", "listening", "thinking", "speaking", "happy", "confused", "error", "curious", "proud", "sorry", "leaving"];
     for (const st of states) expect(EXPR_FOR[st], st).toBeTruthy();

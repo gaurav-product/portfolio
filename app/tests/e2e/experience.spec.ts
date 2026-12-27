@@ -75,7 +75,7 @@ test.describe("final corrections", () => {
       });
       const bottom = await intro.evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
       for (let y = 0; y <= bottom; y += 60) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(80); expect(await covered(), `scrolled to ${y}`).toBe(false); }
-      // wherever the page is, Oz is one tap away: its own button, or "Ask Oz" in More
+      // wherever the page is, Oz is one tap away: its own button, or "Ask OS" in More
       await page.evaluate((v) => scrollTo(0, v + 200), bottom);
       await page.getByRole("button", { name: "More", exact: true }).tap();
       await page.getByTestId("oz-tab").tap();
@@ -91,7 +91,7 @@ test.describe("final corrections", () => {
     await page.goto("/?nointro");
     await page.waitForTimeout(800);
     await expect(page.getByTestId("oz")).not.toHaveAttribute("data-stepped-aside");
-    const oz = page.getByTestId("oz").getByRole("button", { name: /Open Oz/ });
+    const oz = page.getByTestId("oz").getByRole("button", { name: /Open OS/ });
     await expect(oz).toBeVisible();
     expect((await oz.boundingBox())!.x).toBeLessThan(1440 - 300);
     await ctx.close();
@@ -102,7 +102,7 @@ test.describe("final corrections", () => {
     await expect(page.getByTestId("oz")).not.toHaveAttribute("data-stepped-aside");
     await page.goto("/projects");
     await expect(page.getByTestId("oz")).not.toHaveAttribute("data-stepped-aside");
-    await page.getByRole("button", { name: /Open Oz/ }).click();
+    await page.getByRole("button", { name: /Open OS/ }).click();
     await expect(page.locator("#oz-panel")).toBeVisible();
   });
 

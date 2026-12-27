@@ -68,7 +68,7 @@ export function pickVoice(voices: SpeechSynthesisVoice[], lang: string): SpeechS
 
 /** Spoken forms for names and abbreviations a speech engine reads badly (applied only to what is spoken). */
 const SAY: [RegExp, string][] = [
-  [/Gaurav\.OS/g, "Gaurav O S"], [/\bGharGyaan\b/g, "Ghar Gyaan"], [/\bRupeeRadar\b/g, "Rupee Radar"], [/\bCareConnect\b/g, "Care Connect"],
+  [/Gaurav\.OS/g, "Gaurav O S"], [/\bOS\b/g, "O S"], [/\bGharGyaan\b/g, "Ghar Gyaan"], [/\bRupeeRadar\b/g, "Rupee Radar"], [/\bCareConnect\b/g, "Care Connect"],
   [/\bPRDs\b/g, "P R Ds"], [/\bPRD\b/g, "P R D"], [/\bAPM\b/g, "A P M"], [/\bMVP\b/g, "M V P"], [/\bMoSCoW\b/g, "Moscow"], [/\bA\/B\b/g, "A B"],
   [/\bMCA\b/g, "M C A"], [/\bM\.Sc\.?/g, "M Sc"], [/\bB\.Sc\.?/g, "B Sc"], [/\be\.g\./gi, "for example"], [/\bi\.e\./gi, "that is"],
   [/ & /g, " and "], [/\s[–—]\s/g, ", "], [/(\d)\s?[–-]\s?(\d)/g, "$1 to $2"],
@@ -96,7 +96,7 @@ export function browserTTS(): TTS {
         const u = new SpeechSynthesisUtterance(part);
         u.lang = voice?.lang ?? lang; if (voice) u.voice = voice;
         // natural voices get a very slight lift (friendly, a little playful); legacy voices stay at their own pitch,
-        // because pitch-shifting them is what made Oz sound most robotic
+        // because pitch-shifting them is what made him sound most robotic
         u.rate = rate; u.pitch = voice && voiceQuality(voice) >= 30 ? 1.06 : 1;
         u.onstart = () => { if (mine !== token) return; if (!started) { started = true; h.onStart?.(); } };
         u.onboundary = (e) => { if (mine === token && (e.name === "word" || !e.name)) h.onBoundary?.(); };

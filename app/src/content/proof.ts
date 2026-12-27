@@ -219,7 +219,7 @@ const EXPERIMENT_PROOF: Proof[] = legacy.experiments.map((e) => {
   return {
     id: `experiment:${e.num}`, kind: "result", topic: "ai", checked: CHECKED, claim: `Experiment ${e.num}: ${e.name} (${e.status.toLowerCase()})`,
     label: running ? "public" : e.status === "CONCEPT" ? "unproven" : "word",
-    ...(running ? { href: "/ask", source: "Ask Oz on this site" } : {}),
+    ...(running ? { href: "/ask", source: "Ask OS on this site" } : {}),
     limit: running ? "It shows that the answers work. I haven't measured whether they help a visitor."
       : e.status === "CONCEPT" ? "A plan only. Nothing has been run, so there is no result." : "In use, but not written up and not measured.",
   } satisfies Proof;

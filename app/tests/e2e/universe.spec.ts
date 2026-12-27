@@ -13,7 +13,7 @@ const errorsOf = (page: Page) => {
 const seen = (page: Page) => page.addInitScript(() => localStorage.setItem("gos-universe-intro", "1"));
 const studyList = (page: Page) => page.getByTestId("study-list");
 
-test("first visit: cinematic intro with Skip, then the Earth; no errors, no Oz bubble, no sound", async ({ page }) => {
+test("first visit: cinematic intro with Skip, then the Earth; no errors, no label from OS, no sound", async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>; w.__acCount = 0;
     const Orig = window.AudioContext; // count contexts: none may be created before a click
@@ -27,7 +27,7 @@ test("first visit: cinematic intro with Skip, then the Earth; no errors, no Oz b
   await expect(page.getByRole("button", { name: "Replay intro" })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText(/Solar System Scope, CC BY 4\.0/).first()).toBeVisible();
   await page.waitForTimeout(800);
-  expect(await page.locator(".oz-bubble").count()).toBe(0);
+  expect(await page.locator(".os-label").count()).toBe(0);
   expect(await page.evaluate(() => (window as unknown as { __acCount: number }).__acCount)).toBe(0);
   expect(await page.getByRole("button", { name: "Sound off" }).getAttribute("aria-pressed")).toBe("false");
   expect(errs).toEqual([]);
@@ -250,14 +250,15 @@ test("the menu drawer links no 3D page: the city, worlds and solar system stay i
   await expect(drawer.getByRole("link", { name: /Explore in 3D|Project Worlds|3D city|Solar system/ })).toHaveCount(0);
 });
 
-test("Oz opens a concept page and offers its 3D world, and finds the Earth", async ({ page }) => {
+test("OS opens a concept page and offers its 3D world, and finds the Earth", async ({ page }) => {
   await seen(page);
   await page.goto("/ventures");
-  await page.getByRole("button", { name: "Open Oz, the Gaurav.OS AI Guide" }).click();
+  await page.getByRole("button", { name: "Open OS, the guide" }).click();
   await page.locator("#oz-input").fill("Take me to Repass");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/ventures\/repass$/, { timeout: 10_000 });
-  await expect(page.getByRole("link", { name: "Visit Repass in 3D" }).last()).toHaveAttribute("href", "/ventures/repass/world");
+  await expect(page.getByTestId("oz-panel")).toHaveCount(0); await page.getByRole("button", { name: "Open OS, the guide" }).click(); // he closed to show the page; the answer is kept
+  await expect(page.getByTestId("oz-panel").getByRole("link", { name: "Visit Repass in 3D" })).toHaveAttribute("href", "/ventures/repass/world");
   await page.locator("#oz-input").fill("Take me to the Earth");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/universe\?at=earth$/, { timeout: 10_000 });

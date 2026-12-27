@@ -69,7 +69,7 @@ export function Header() {
           </li>
         </ul>
       </nav>
-      {/* portalled to <body>, above Oz */}
+      {/* portalled to <body>, above OS */}
       {panel !== "closed" && createPortal(<MorePanel closing={panel === "closing"} close={close} back={more} byKey={byKey.current} />, document.body)}
     </>
   );
@@ -93,13 +93,13 @@ function Drop({ place }: { place: number | null }) {
   return <li ref={ref} aria-hidden="true" role="presentation" className="nav-drop" style={{ "--at": place ?? 0, opacity: place === null ? 0 : 1 } as React.CSSProperties} />;
 }
 
-/** Soft click sounds, off by default (lib/sound.ts). Oz's voice has its own button. */
+/** Soft click sounds, off by default (lib/sound.ts). OS's voice has its own button. */
 function SoundSwitch() {
   const [on, setOn] = useState(soundOn);
   return <button type="button" role="switch" aria-checked={on} onClick={() => { setSound(!on); setOn(!on); }} className="more-link more-switch" data-testid="sound-switch">Sound<i aria-hidden="true" /></button>;
 }
 
-/** The other pages, Search, Oz, Recruiter Mode and Sound. It grows out of the menu and shrinks back into it. */
+/** The other pages, Search, OS, Recruiter Mode and Sound. It grows out of the menu and shrinks back into it. */
 function MorePanel({ closing, close, back, byKey }: { closing: boolean; byKey: boolean; close: () => void; back: React.RefObject<HTMLButtonElement | null> }) {
   const { openSearch } = useSearch();
   const box = useRef<HTMLDivElement>(null);
@@ -137,7 +137,7 @@ function MorePanel({ closing, close, back, byKey }: { closing: boolean; byKey: b
         </nav>
         <ul className="mt-2 grid gap-x-2 gap-y-1 border-t border-[var(--hair)] pt-2">
           <li><button type="button" onClick={instead(openSearch)} aria-keyshortcuts="Control+K /" className="more-link w-full"><Icon name="search" /><span className="weigh" data-name="Search">Search</span></button></li>
-          <li><button type="button" onClick={instead(() => dispatchEvent(new Event("gos:open-oz")))} data-testid="oz-tab" className="more-link w-full"><Icon name="ask" /><span className="weigh" data-name="Ask Oz">Ask Oz</span></button></li>
+          <li><button type="button" onClick={instead(() => dispatchEvent(new Event("gos:open-oz")))} data-testid="oz-tab" className="more-link w-full"><Icon name="ask" /><span className="weigh" data-name="Ask OS">Ask OS</span></button></li>
           <li><Link to="/recruiter" onClick={() => track("recruiter_mode_opened")} className="more-link"><Icon name="recruiter" /><span className="weigh" data-name="Recruiter Mode">Recruiter Mode</span></Link></li>
           <li><button type="button" onClick={shut} className="more-link w-full"><Icon name="close" /><span className="weigh" data-name="Close menu">Close menu</span></button></li>
           <li className="col-span-full"><SoundSwitch /></li>

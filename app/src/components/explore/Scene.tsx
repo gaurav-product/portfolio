@@ -329,7 +329,7 @@ export default function Scene({ districts, selected, onSelect, resetKey, labels,
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current; if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting)); io.observe(el);
+    const io = new IntersectionObserver((list) => setVisible(list.at(-1)!.isIntersecting)); io.observe(el);
     return () => io.disconnect();
   }, []);
   const live = tier === "full" && !reduced && visible;
