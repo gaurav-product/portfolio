@@ -143,12 +143,15 @@ test("Home, light and dark, borrows no letter or sign from another font", async 
   for (const nodeId of nodeIds) for (const f of (await cdp.send("CSS.getPlatformFontsForNode", { nodeId })).fonts) used.add(f.familyName);
   expect([...used].filter((f) => !/^(Hanken Grotesk|Newsreader)/.test(f))).toEqual([]);
 });
-test("a name in More turns from grey to bold ink and moves nothing", async ({ page }) => {
+test("a name in More turns from grey to ink and moves nothing; bold is only for the current page", async ({ page }) => {
   await page.goto("/");
   await page.locator("[data-menu-open]").click();
+  const ink = await page.evaluate(() => getComputedStyle(document.body).color);
   const link = page.locator(".more-link", { hasText: "Case studies" }), name = link.locator(".weigh"), width = () => name.evaluate((e: HTMLElement) => e.offsetWidth), before = await width();
   expect(await name.evaluate((e) => getComputedStyle(e).fontWeight)).toBe("420");
   await link.hover();
-  await expect.poll(() => name.evaluate((e) => getComputedStyle(e).fontWeight)).toBe("640");
+  await expect.poll(() => name.evaluate((e) => getComputedStyle(e).color)).toBe(ink);
+  expect(await name.evaluate((e) => getComputedStyle(e).fontWeight)).toBe("420");
+  await expect(page.locator('.more-link[aria-current="page"] .weigh')).toHaveCSS("font-weight", "640");
   expect(await width()).toBe(before);
 });

@@ -72,12 +72,16 @@ sound like a person, with the proof one tap away; the same product as the page b
 - [x] 1.6 **Home** at 320, 390, 768, 1280 and 1920 px. Short phones: the title leaves first, so the lens reads the whole note above
   the menu. Text at 200% (the browser's own setting): nothing is cut, More becomes one column.
 - [x] 1.7 Fonts, full tests, both modes, Lighthouse.
-- [ ] **STOP: recording at 390 and 1280 px, and one line for each of the fourteen fix and sound points.**
+- [x] **STOP: recording at 390 and 1280 px, and one line for each of the fourteen fix and sound points.** Approved 27 Dec 2026
+  after six small fixes:
+- [x] 1.8 The lens fades over the last word. The fold keeps soft shading and the phone screen lights up early. The bottom menu
+  has a soft fade. The first button leaves before the phone header reaches it. The current page has a tint in More, and only
+  it looks selected. The page behind More has a light blur in place of grey. Checks: `browsers-look` and `final-look` tests.
 
 ### Step 2: words. Branch `feat/words`, its own pull request
-- [ ] 2.1 List all visible text: pages, page descriptions, share texts, picture descriptions, form messages, the guide's answers
+- [x] 2.1 List all visible text: pages, page descriptions, share texts, picture descriptions, form messages, the guide's answers
   in three languages, README, CV wording. Mark each: keep, given text, needs a rewrite.
-- [ ] 2.2 Check every new sentence against `proof.ts`. A mismatch goes to Gaurav, never a guess.
+- [x] 2.2 Check every new sentence against `proof.ts`. A mismatch goes to Gaurav, never a guess.
 - [ ] 2.3 **STOP: one table (page, old text, new text). Wait for his yes before any change.**
 - [ ] 2.4 Add the text. Home gets its two new parts (AI in check, the brief I rejected) and its three products.
 - [ ] 2.5 The content mistakes: Aaroh "in production"; every false alarm "fixed"; "Not recorded" for GharGyaan and Evamastu;
@@ -94,6 +98,13 @@ sound like a person, with the proof one tap away; the same product as the page b
 - [ ] 3.3 Project page: the card picture grows into the header; new section labels; Evamastu gets one drawn map with its label.
 - [ ] 3.4 Pictures taken again at 1600 px where they are shown larger than they are.
 - [ ] **STOP: picture sheet, light and dark, and a recording.**
+
+**Notes from Gaurav, to do on every page when it is redesigned (steps 3, 4 and 7)**
+- [ ] A dark version of the title picture on AI, Experience, Case studies and Contact; in light mode no visible box edge.
+- [ ] On phones the title comes first, then the picture. All main titles start at the same height, in the same size.
+- [ ] No small label above a title that says the same thing. AI cards use Hanken Grotesk.
+- [ ] Work: nothing cuts "Challenges" in the filter. Check my fit: the normal main button, with a note when it needs text first.
+- [ ] One study: the title once, only this site's day number, and no assumptions file, checks, "(derived)" or word count on top.
 
 ### Step 4: AI, Skills, Proof, About, Experience, Contact. Branch `feat/look-ai-about`
 - [ ] 4.1 AI: the scene "AI is a vast field" with `three`, loaded only near it, drawn only while scrolling; three still pictures in

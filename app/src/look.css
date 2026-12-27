@@ -38,6 +38,16 @@
   @media (min-width: 640px) { body:has([data-filter-row="wide"]) .top-fade { height: 104px; -webkit-mask-image: linear-gradient(#000 92px, transparent); mask-image: linear-gradient(#000 92px, transparent); } }
   .top-fade .soft-field { position: absolute; z-index: 0; inset: auto; left: -10vw; top: -10vh; width: 120vw; height: 120vh; }
 
+  .low-fade { display: none; }
+  @media (max-width: 820px) {
+    /* phones have the menu at the bottom: the same fade there, so no line of text is cut in half around it */
+    .low-fade { display: block; position: fixed; z-index: 19; bottom: 0; left: 0; right: 0; height: calc(104px + env(safe-area-inset-bottom)); overflow: hidden; pointer-events: none; background: var(--color-bg);
+      -webkit-mask-image: linear-gradient(transparent, rgba(0, 0, 0, .5) 10px, rgba(0, 0, 0, .95) 18px, #000 22px); mask-image: linear-gradient(transparent, rgba(0, 0, 0, .5) 10px, rgba(0, 0, 0, .95) 18px, #000 22px); }
+    .low-fade .soft-field { position: absolute; z-index: 0; inset: auto; left: -10vw; bottom: -10vh; width: 120vw; height: 120vh; }
+    /* a solid button is gone before the header's fade: half faded it looks like a dark smudge. With the keyboard on it, it stays */
+    main [data-magnetic][data-under]:not(:focus-visible) { opacity: 0; pointer-events: none; }
+  }
+
   /* ------------------------------------------------------------------- glass */
   /* Only for things that float above the page: logo, menu, theme button, CV, filter row, Oz's panel. At most five
      on one screen. lib/glass.ts adds the pointer light and, in Chrome and Edge, the bending; this is complete alone. */
@@ -84,7 +94,8 @@
   .more-link { display: flex; min-height: 48px; align-items: center; gap: 12px; padding: 0 16px; border-radius: 999px; color: var(--color-ink); text-align: left; }
   .more-panel ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.2rem), 1fr)); } /* one column when the visitor doubles the text */
   .more-link { white-space: nowrap; } .more-link svg { flex: none; }
-  .more-link[aria-current="page"] { background: var(--glass-drop); font-weight: 600; } /* only the page you are on is marked */
+  .more-link[aria-current="page"] { background: var(--here); font-weight: 600; } /* only the page you are on is marked */
+  .more-scrim { background: var(--veil); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); } /* a light blur, not a grey layer */
   .more-switch { width: 100%; justify-content: space-between; }
   .more-switch i { position: relative; width: 48px; height: 28px; border-radius: 999px; border: 1.5px solid var(--color-muted); transition: background .2s; }
   .more-switch i::after { content: ""; position: absolute; left: 4px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: var(--color-muted); transition: transform .2s var(--settle), background .2s; }
@@ -126,6 +137,7 @@
     .weigh::after { content: attr(data-name); height: 0; overflow: hidden; visibility: hidden; font-weight: 640; }
     .weigh { display: inline-grid; font-weight: 420; color: var(--color-muted); transition: font-weight .35s var(--word), color .35s; }
     :is(a, button):is(:hover, :focus-visible, [aria-current="page"]) > .weigh { font-weight: 640; color: var(--color-ink); }
+    .more-link:not([aria-current="page"]):is(:hover, :focus-visible) > .weigh { font-weight: 420; } /* in More, bold means: you are here */
   }
   /* cards arrive */
   .arrive[data-wait] { opacity: 0; transform: translateY(46px) scale(.985); }

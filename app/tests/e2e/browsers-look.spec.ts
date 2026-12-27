@@ -51,6 +51,35 @@ for (const w of [390, 1280]) for (const colorScheme of ["light", "dark"] as cons
     expect(await page.locator(".fold-phone img").evaluate((e) => ({ sharp: (e as HTMLElement).offsetHeight >= e.getBoundingClientRect().height, fit: getComputedStyle(e).objectFit }))).toEqual({ sharp: true, fit: "cover" });
   });
 
+  test("the lens fades out over its last word: it never leaves the words, so it is never an empty ball", async ({ page }, info) => {
+    await page.goto("/"); await page.waitForTimeout(500);
+    let last = 1, gone = false;
+    for (let x = 0.3; x <= 0.45; x += 0.01) {
+      await fold(page, x);
+      const l = await page.evaluate(() => {
+        const e = document.querySelector<HTMLElement>(".loupe")!, c = getComputedStyle(e), b = e.getBoundingClientRect(), mid = b.left + b.width / 2;
+        const r = document.createRange(); r.selectNodeContents(document.querySelector(".loupe .text-sheet")!);
+        const under = [...r.getClientRects()].some((t) => t.right > mid - b.width * 0.3 && t.left < mid + b.width * 0.3 && t.bottom > b.top && t.top < b.bottom);
+        return { alpha: c.visibility === "hidden" ? 0 : Number(c.opacity), under };
+      });
+      if (l.alpha > 0.05) expect(l.under, `words in the lens at ${x.toFixed(2)}`).toBe(true);
+      expect(l.alpha, "it only gets fainter").toBeLessThanOrEqual(last + 0.001); last = l.alpha;
+      if (!gone && l.alpha < 0.8) { gone = true; await shot(page, info.project.name, name("lens-fades")); }
+    }
+    expect(last).toBe(0);
+  });
+
+  test("the paper stays light while it turns, and the phone's screen is lit early", async ({ page }) => {
+    await page.goto("/"); await page.waitForTimeout(500);
+    let dark = 0, lit = 1, from = 0;
+    for (let x = 0.5; x <= 0.86; x += 0.02) {
+      await fold(page, x);
+      const s = await page.evaluate(() => ({ shade: Math.max(...[...document.querySelectorAll(".fold-shade")].map((e) => Number(getComputedStyle(e).opacity))), glare: Number(getComputedStyle(document.querySelector(".fold-glare")!).opacity), phone: getComputedStyle(document.querySelector(".fold-phone")!).visibility === "visible" }));
+      dark = Math.max(dark, s.shade); if (s.phone) { from ||= x; if (x <= from + 0.041) lit = s.glare; dark = Math.max(dark, s.glare); }
+    }
+    expect(dark).toBeLessThanOrEqual(0.16); expect(from).toBeGreaterThan(0); expect(lit, "two steps after it turns to us").toBeLessThan(0.04);
+  });
+
   test("captions: the old one is gone before the new one appears", async ({ page }) => {
     await page.goto("/"); await page.waitForTimeout(500);
     for (const x of [0.1, 0.3, 0.55, 0.9, 0.55, 0.3]) {
@@ -79,6 +108,36 @@ for (const w of [390, 1280]) for (const colorScheme of ["light", "dark"] as cons
       await page.setViewportSize({ width, height: 844 });
       expect(await box.locator(".more-link").evaluateAll((l) => l.filter((e) => { const r = document.createRange(); r.selectNodeContents(e); const b = e.getBoundingClientRect(), t = r.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || t.right > b.right + 1 || t.height > 34; }).map((e) => e.textContent)), `${width} px`).toEqual([]);
     }
+  });
+
+  test("on phones the page also fades under the menu at the bottom, and a solid button is gone before the header fade", async ({ page }, info) => {
+    await page.goto("/"); await page.waitForTimeout(500);
+    const low = page.locator(".low-fade");
+    if (w > 500) await expect(low).toBeHidden();
+    else expect(await low.evaluate((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(), m = document.querySelector(".site-nav")!.getBoundingClientRect(); return { end: Math.round(r.bottom) === innerHeight, over: r.top < m.top - 12, mask: /gradient/.test(c.maskImage || c.webkitMaskImage), click: c.pointerEvents, under: Number(c.zIndex) < Number(getComputedStyle(document.querySelector(".site-nav")!).zIndex) }; })).toEqual({ end: true, over: true, mask: true, click: "none", under: true });
+    if (w > 500) return;
+    const button = page.locator("#p-hero").getByRole("link", { name: "Try my products" });
+    const top = await button.evaluate((e) => e.getBoundingClientRect().top + scrollY); expect(await button.evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+    await fold(page, 1); await page.evaluate(() => scrollBy(0, 40));
+    await expect.poll(() => button.evaluate((e) => `${getComputedStyle(e).opacity} ${getComputedStyle(e).pointerEvents}`), { message: `from ${top}` }).toBe("0 none");
+    await shot(page, info.project.name, name("button-gone"));
+    await fold(page, 0); await expect.poll(() => button.evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+  });
+
+  test("More: a clear tint on the current page, a light page behind it", async ({ page }) => {
+    await page.goto("/"); await page.waitForTimeout(500);
+    await page.getByRole("button", { name: "More", exact: true }).click(); await page.waitForTimeout(500);
+    const here = page.locator('.more-link[aria-current="page"]'), other = page.locator(".more-link", { hasText: "Try my products" });
+    // how far the tint is from the panel, drawn by the browser itself
+    const far = await here.evaluate((e) => { const c = document.createElement("canvas"); c.width = c.height = 1; const x = c.getContext("2d")!, px = (...l: string[]) => { x.clearRect(0, 0, 1, 1); l.forEach((f) => { x.fillStyle = f; x.fillRect(0, 0, 1, 1); }); return [...x.getImageData(0, 0, 1, 1).data]; };
+      const body = getComputedStyle(document.body).backgroundColor, panel = getComputedStyle(e.closest(".more-panel")!).backgroundColor, tint = getComputedStyle(e).backgroundColor, a = px(body, panel), b = px(body, panel, tint); return Math.max(...a.map((v, i) => Math.abs(v - b[i]))); });
+    expect(far).toBeGreaterThanOrEqual(18);
+    if (w > 500) await other.hover(); await page.waitForTimeout(450);
+    const weight = (l: typeof here) => l.locator(".weigh").evaluate((e) => Number(getComputedStyle(e).fontWeight));
+    if (w > 500) { expect(await weight(here)).toBeGreaterThanOrEqual(600); expect(await weight(other)).toBeLessThan(500); }
+    const scrim = await page.locator(".more-scrim").evaluate((e) => { const c = getComputedStyle(e); return { colour: c.backgroundColor, blur: c.backdropFilter || (c as unknown as Record<string, string>).webkitBackdropFilter }; });
+    expect(scrim.blur).toMatch(/blur\(/);
+    if (colorScheme === "light") expect(Number(/\d+/.exec(scrim.colour)![0])).toBeGreaterThan(200); // a light tint, never a grey one
   });
 
   test("the product pictures are whole and large enough", async ({ page }, info) => {

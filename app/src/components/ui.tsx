@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { ReactNode, ButtonHTMLAttributes } from "react";
+import { underHeader } from "~/lib/under-header";
 import type { Block, Claim, EvidenceStatus, ProjectStatus } from "~/content/types";
 import { SOURCES } from "~/content/sources";
 import { sentenceLabel } from "~/lib/label";
@@ -24,12 +25,14 @@ const BTN: Record<Variant, string> = {
   secondary: "btn-glass text-ink",
   ghost: "text-muted hover:text-ink hover:bg-raise",
 };
+/** What every main button has: the pull towards the pointer, and on phones it is gone before the header's fade. */
+const MAIN = { "data-magnetic": "", ref: underHeader };
 const base = "inline-flex items-center justify-center gap-2 rounded-full px-6 min-h-12 text-body font-semibold transition-[opacity,transform] duration-[240ms] active:scale-[.97] min-[18em]:whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
 
 export function ButtonLink({ to, children, variant = "secondary", icon, className = "", external, newTab, download, onClick, ...rest }:
   { to: string; children: ReactNode; variant?: Variant; icon?: IconName; className?: string; external?: boolean; newTab?: boolean; download?: string | boolean; onClick?: () => void; "aria-label"?: string }) {
   const cls = cx(base, BTN[variant], className);
-  const mag = variant === "primary" ? { "data-magnetic": "" } : {};
+  const mag = variant === "primary" ? MAIN : {};
   const inner = <>{icon && <Icon name={icon} />}{children}{external && <Icon name="external" size={14} />}{newTab && <span className="sr-only"> (opens in a new tab)</span>}</>;
   if (external || newTab || download !== undefined || to.startsWith("mailto:"))
     return <a href={to} className={cls} onClick={onClick} {...mag} {...(external || newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...(download !== undefined ? { download } : {})} {...rest}>{inner}</a>;
@@ -37,7 +40,7 @@ export function ButtonLink({ to, children, variant = "secondary", icon, classNam
 }
 
 export function Button({ variant = "secondary", icon, children, className = "", ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; icon?: IconName }) {
-  return <button type="button" className={cx(base, BTN[variant], className)} {...(variant === "primary" ? { "data-magnetic": "" } : {})} {...rest}>{icon && <Icon name={icon} />}{children}</button>;
+  return <button type="button" className={cx(base, BTN[variant], className)} {...(variant === "primary" ? MAIN : {})} {...rest}>{icon && <Icon name={icon} />}{children}</button>;
 }
 
 export function IconButton({ icon, label, className = "", ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: IconName; label: string }) {

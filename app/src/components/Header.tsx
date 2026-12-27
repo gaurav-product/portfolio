@@ -127,7 +127,7 @@ function MorePanel({ closing, close, back, byKey }: { closing: boolean; byKey: b
   const instead = (f: () => void) => () => { close(); back.current?.focus({ preventScroll: true }); f(); };
   return (
     <div className="fixed inset-0 z-[55] print:hidden">
-      <button type="button" aria-label="Close menu" tabIndex={-1} className="more-scrim absolute inset-0 h-full w-full bg-[var(--scrim)]" onClick={shut} {...flag} />
+      <button type="button" aria-label="Close menu" tabIndex={-1} className="more-scrim absolute inset-0 h-full w-full" onClick={shut} {...flag} />
       <div ref={box} id="nav-drawer" role="dialog" aria-modal="true" aria-label="Site menu" tabIndex={-1} onPointerMove={(e) => { e.currentTarget.dataset.moved = ""; }} className="more-panel glass outline-none" {...flag}
         onClick={(e) => { if ((e.target as HTMLElement).closest("a")) close(); /* also closes on the current page's link */ }}>
         <nav aria-label="More pages">
