@@ -245,7 +245,7 @@ export const projects: Project[] = [
     period: "Aug 2026",
     status: "ACADEMIC CASE",
     statusTone: "violet",
-    oneLine: "People saw the insight but didn't act on it, so I designed a 21-day test for that step. Designed, not run.",
+    oneLine: "People saw the insight and did nothing. I designed a 21-day test for that moment. Designed, not run.",
     categories: ["Analytics", "Growth", "Product Management", "Academic"],
     skills: ["funnel-analysis", "ab-testing", "experiment-design", "guardrail-metrics", "rice", "prd", "usability-testing", "hypothesis"],
     district: "research-analytics",

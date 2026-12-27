@@ -479,7 +479,7 @@ window.GOS_CONTENT = {
 
   principles: [
     ["Evidence over assumptions", "I grade each conclusion by how strong its evidence is. CareConnect has 13 graded this way."],
-    ["User problems before features", "If a feature exists only because the technology can do it, it's a demo and no product decision."],
+    ["User problems before features", "If a feature exists only because the technology allows it, it's a demo."],
     ["Explicit hypotheses", "I write down what would prove me wrong. A brief that can't fail will survive any evidence."],
     ["Measurable outcomes", "A number with a definition is a result. \"Users love it\" is a feeling."],
     ["Prioritisation with limits", "I score options before I design. In the PhonePe case, I scored five features and designed one."],
@@ -586,7 +586,7 @@ window.GOS_CONTENT = {
         ["NEXT QUESTION", "Is explanation quality — not diagnosis — what actually builds trust? That is the version worth testing, and it is currently untested: Aaroh has no live users."]
       ] },
     { id: "ch3", num: "03", tag: "EVIDENCE · SELF-CORRECTION",
-      scenario: "Two weeks into a build, discovery evidence contradicts the hypothesis the whole project was scoped around. The ship date is fixed.",
+      scenario: "You're two weeks into a build. New research shows the main idea was wrong. The ship date is fixed.",
       ask: "What would you decide first?",
       options: ["Ship the original plan, because the date is a promise and learning can come later",
                 "Stop, reposition the product, and document the contradiction as a decision",

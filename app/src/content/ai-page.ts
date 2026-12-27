@@ -9,7 +9,7 @@ export const ABILITIES: Ability[] = [
   { id: "rules", title: "I put fixed rules before the model.", proof: ["gg-rules"], href: "/projects/ghargyaan", link: "GharGyaan",
     text: "In GharGyaan, 21 emergency rules run before any AI. The AI mode is written but not live yet." },
   { id: "check", title: "I check the agent's work.", proof: ["composio-apps"], href: "/projects/composio-app-research", link: "Composio research",
-    text: "For a take-home assignment, an agent researched 100 apps and other agents re-checked two samples. My own check of 8 apps is still to do." },
+    text: "An agent researched 100 apps for a take-home assignment. Other agents checked two samples again. My own check of 8 apps is still to do." },
   { id: "decide", title: "I keep the decision with people.", proof: ["pf-charter", "nexus-no-model"], href: "/projects/nexus", link: "Nexus",
     text: "ProofFlow's charter keeps AI out of the approval record. Nexus calls no AI model in its demo." },
   { id: "open", title: "I work in the open.", proof: ["site-open"], href: "https://github.com/gaurav-product/portfolio", link: "This site's repository",

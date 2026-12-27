@@ -31,7 +31,7 @@ export const PUBLIC_SKILLS: PublicSkill[] = [
   { id: "claim-checker", name: "Claim checker", file: "evidence-claims-auditor", text: claims,
     does: "Finds every claim a doubting reader could challenge.",
     rule: "Every claim gets one status: Sourced, Inference, Estimate, Hypothesis, Unsupported or Contradicted.",
-    produces: "A claim-by-claim table with severity and a fix, and a verdict: Ready, Fix first or Do not publish.",
+    produces: "A table of every claim, how serious each problem is, and the fix. Then one verdict: Ready, Fix first or Do not publish.",
     result: "This site's release check, 24 Dec 2026: \"Verdict: Ready. 0 Critical, 0 Major, 2 Minor.\"",
     resultHref: `${GH}/portfolio/blob/main/docs/qa/2026-12-24-release-qa.md`, resultSource: "Release check on GitHub" },
   { id: "decision-brief", name: "Decision brief", file: "research-to-decision-brief", text: brief,
