@@ -24,7 +24,7 @@ const BTN: Record<Variant, string> = {
   secondary: "btn-glass text-ink",
   ghost: "text-muted hover:text-ink hover:bg-raise",
 };
-const base = "inline-flex items-center justify-center gap-2 rounded-full px-6 min-h-12 text-base font-medium transition-[opacity,transform] duration-[240ms] active:scale-[.97] whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
+const base = "inline-flex items-center justify-center gap-2 rounded-full px-6 min-h-12 text-body font-semibold transition-[opacity,transform] duration-[240ms] active:scale-[.97] min-[18em]:whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
 
 export function ButtonLink({ to, children, variant = "secondary", icon, className = "", external, newTab, download, onClick, ...rest }:
   { to: string; children: ReactNode; variant?: Variant; icon?: IconName; className?: string; external?: boolean; newTab?: boolean; download?: string | boolean; onClick?: () => void; "aria-label"?: string }) {
@@ -59,7 +59,7 @@ const TONES = {
 } as const;
 export type Tone = keyof typeof TONES;
 export function Pill({ children, tone = "dim", className = "" }: { children: ReactNode; tone?: Tone; className?: string }) {
-  return <span className={cx("inline-flex items-center gap-2 text-sm text-ink", className)}><span aria-hidden className={cx("size-2 shrink-0 rounded-full", TONES[tone])} />{typeof children === "string" ? sentenceLabel(children) : children}</span>;
+  return <span className={cx("inline-flex items-center gap-2 text-small text-ink", className)}><span aria-hidden className={cx("size-2 shrink-0 rounded-full", TONES[tone])} />{typeof children === "string" ? sentenceLabel(children) : children}</span>;
 }
 
 export const statusTone = (s: ProjectStatus): Tone =>
@@ -72,8 +72,8 @@ export function SectionHeader({ eyebrow, title, intro, id, as: H = "h2", action 
     <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-3xl">
         {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
-        <H id={id} className={H === "h1" ? "text-4xl sm:text-5xl font-bold" : "text-3xl sm:text-4xl font-bold"}><Proved>{title}</Proved></H>
-        {intro && <div className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{intro}</div>}
+        <H id={id} className={H === "h1" ? "text-title" : "text-section"}><Proved>{title}</Proved></H>
+        {intro && <div className="mt-4 max-w-2xl text-lead text-muted">{intro}</div>}
       </div>
       {action}
     </div>
@@ -93,7 +93,7 @@ export function PageHero({ eyebrow, title, intro, children, scene }: { eyebrow: 
       <Container className={cx("relative py-16 sm:py-24", scene && "lg:[&>*]:max-w-[54%]")}>
         <p className="eyebrow mb-5">{eyebrow}</p>
         <Rise as="h1" first className="max-w-4xl text-title">{title}</Rise>
-        {intro && <div className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{typeof intro === "string" ? <Proved>{intro}</Proved> : intro}</div>}
+        {intro && <div className="mt-6 max-w-2xl text-lead text-muted">{typeof intro === "string" ? <Proved>{intro}</Proved> : intro}</div>}
         {children && <div className="mt-8">{children}</div>}
       </Container>
     </header>
@@ -109,10 +109,10 @@ export function Blocks({ blocks, proved = false }: { blocks: Block[]; proved?: b
         if ("p" in b) return <p key={i}>{t(b.p)}</p>;
         if ("ul" in b) return <ul key={i}>{b.ul.map((x) => <li key={x}>{t(x)}</li>)}</ul>;
         if ("ol" in b) return <ol key={i}>{b.ol.map((x) => <li key={x}>{t(x)}</li>)}</ol>;
-        if ("note" in b) return <p key={i} className="rounded-xl border border-amber/30 bg-amber/5 px-4 py-3 text-sm !text-ink-soft"><span className="label mr-2 !text-amber">Note</span>{b.note}</p>;
+        if ("note" in b) return <p key={i} className="rounded-xl border border-amber/30 bg-amber/5 px-4 py-3 text-small !text-ink-soft"><span className="label mr-2 !text-amber">Note</span>{b.note}</p>;
         if ("flow" in b) return (
           <ol key={i} aria-label="Sequence" className="!flex flex-wrap items-center !gap-2">
-            {b.flow.map((x, j) => <li key={x} className="!pl-0 before:!hidden flex items-center gap-2"><span className="rounded-lg border border-green/30 bg-green/5 px-3 py-1.5 text-xs font-medium text-green">{sentenceLabel(x)}</span>{j < b.flow.length - 1 && <Icon name="arrow" size={14} className="text-dim" />}</li>)}
+            {b.flow.map((x, j) => <li key={x} className="!pl-0 before:!hidden flex items-center gap-2"><span className="rounded-lg border border-green/30 bg-green/5 px-3 py-1.5 text-small font-semibold text-green">{sentenceLabel(x)}</span>{j < b.flow.length - 1 && <Icon name="arrow" size={14} className="text-dim" />}</li>)}
           </ol>);
         if ("kv" in b) return (
           <dl key={i} className="grid gap-x-6 gap-y-3 sm:grid-cols-[minmax(140px,220px)_1fr]">
@@ -120,16 +120,16 @@ export function Blocks({ blocks, proved = false }: { blocks: Block[]; proved?: b
           </dl>);
         if ("table" in b) return (
           <div key={i}>
-          <p className="mb-2 text-sm text-muted sm:hidden" aria-hidden="true">Swipe the table sideways to see every column.</p>
+          <p className="mb-2 text-small text-muted sm:hidden" aria-hidden="true">Swipe the table sideways to see every column.</p>
           <div tabIndex={0} role="region" aria-label={b.table.caption ?? `Table ${i + 1}: ${b.table.head.filter(Boolean).slice(0, 2).join(", ")}`} className="relative overflow-x-auto rounded-xl border border-line">
-            <table className="w-full min-w-[520px] text-left text-sm">
-              {b.table.caption && <caption className="caption-bottom px-4 py-2 text-left text-sm text-dim">{b.table.caption}</caption>}
-              <thead className="bg-raise"><tr>{b.table.head.map((h, hi) => <th key={hi} scope="col" className="px-4 py-3 text-sm font-semibold text-muted">{h || <span className="sr-only">Unlabelled column</span>}</th>)}</tr></thead>
+            <table className="w-full min-w-[520px] text-left text-small">
+              {b.table.caption && <caption className="caption-bottom px-4 py-2 text-left text-small text-dim">{b.table.caption}</caption>}
+              <thead className="bg-raise"><tr>{b.table.head.map((h, hi) => <th key={hi} scope="col" className="px-4 py-3 text-small font-semibold text-muted">{h || <span className="sr-only">Unlabelled column</span>}</th>)}</tr></thead>
               <tbody>{b.table.rows.map((r, ri) => <tr key={ri} className="border-t border-line-soft">{r.map((c, ci) => <td key={ci} className="px-4 py-2.5 align-top text-ink-soft">{c}</td>)}</tr>)}</tbody>
             </table>
           </div>
           </div>);
-        if ("quote" in b) return <blockquote key={i} className="border-l-2 border-green pl-4 text-lg text-ink"><p>“{b.quote}”</p>{b.cite && <footer className="label mt-2">{b.cite}</footer>}</blockquote>;
+        if ("quote" in b) return <blockquote key={i} className="border-l-2 border-green pl-4 text-lead text-ink"><p>“{b.quote}”</p>{b.cite && <footer className="label mt-2">{b.cite}</footer>}</blockquote>;
         return null;
       })}
     </div>
@@ -139,7 +139,7 @@ export function Blocks({ blocks, proved = false }: { blocks: Block[]; proved?: b
 export function SourceLinks({ ids, className = "" }: { ids: string[]; className?: string }) {
   if (!ids.length) return null;
   return (
-    <p className={cx("flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-dim", className)}>
+    <p className={cx("flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-dim", className)}>
       <span>Sources:</span>
       {ids.map((id) => {
         const s = SOURCES[id];
@@ -168,5 +168,5 @@ export function ClaimList({ claims }: { claims: Claim[] }) {
 }
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
-  return <div role="status" className="card p-8 text-center"><p className="font-display text-xl">{title}</p>{children && <div className="mt-2 text-muted">{children}</div>}</div>;
+  return <div role="status" className="card p-8 text-center"><p className="font-display text-lead">{title}</p>{children && <div className="mt-2 text-muted">{children}</div>}</div>;
 }

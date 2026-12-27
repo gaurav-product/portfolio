@@ -95,7 +95,7 @@ test("without JavaScript: Home, Work and project pages show everything, and no c
   const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   // content is all there and visible: nothing waits for an animation to reveal it
-  for (const [url, h1] of [["/", /^I turn research into products you\scan\stry\.$/], ["/projects", /^Work$/], ["/projects/careconnect", /^CareConnect$/]] as const) {
+  for (const [url, h1] of [["/", /^I\sturn research into products you\scan\stry\.$/], ["/projects", /^Work$/], ["/projects/careconnect", /^CareConnect$/]] as const) {
     await page.goto(url);
     await expect(page.locator("h1")).toHaveText(h1);
     const hidden = await page.evaluate(() => [...document.querySelectorAll("main h2, main h3, main p, main figure")].filter((e) => {

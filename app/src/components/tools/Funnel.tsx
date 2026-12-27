@@ -33,20 +33,20 @@ export function FunnelTool() {
     </>}>
       <div role="group" aria-label="Dataset" className="mb-4 flex flex-wrap items-center gap-2">
         <span className="label mr-1">Dataset</span>
-        <button type="button" aria-pressed={state.source === "sample"} onClick={() => setState({ source: "sample", steps: SAMPLE })} className="min-h-10 rounded-lg border border-line px-3.5 text-sm aria-pressed:border-green aria-pressed:text-green">Illustrative sample</button>
-        <button type="button" aria-pressed={state.source !== "sample"} onClick={() => setState({ source: "capstone", steps: CAPSTONE })} className="min-h-10 rounded-lg border border-line px-3.5 text-sm aria-pressed:border-green aria-pressed:text-green">PhonePe capstone — case data</button>
+        <button type="button" aria-pressed={state.source === "sample"} onClick={() => setState({ source: "sample", steps: SAMPLE })} className="min-h-10 rounded-lg border border-line px-3.5 text-small aria-pressed:border-green aria-pressed:text-green">Illustrative sample</button>
+        <button type="button" aria-pressed={state.source !== "sample"} onClick={() => setState({ source: "capstone", steps: CAPSTONE })} className="min-h-10 rounded-lg border border-line px-3.5 text-small aria-pressed:border-green aria-pressed:text-green">PhonePe capstone — case data</button>
       </div>
       <div className="mb-6" role="status">
         {state.source === "sample" && <SampleBadge />}
-        {state.source === "capstone" && <p className="flex flex-wrap items-center gap-2 text-sm text-muted"><Pill tone="violet">Case data</Pill>Supplied by the Masai School × IIT Roorkee capstone, used exactly as given — not PhonePe production data. <Link to="/projects/phonepe-smart-spend-coach" className="underline underline-offset-4">Case study</Link></p>}
-        {state.source === "edited" && <p className="flex flex-wrap items-center gap-2 text-sm text-muted"><Pill tone="amber">Edited</Pill>You changed the capstone figures, so this is no longer case data.</p>}
+        {state.source === "capstone" && <p className="flex flex-wrap items-center gap-2 text-small text-muted"><Pill tone="violet">Case data</Pill>Supplied by the Masai School × IIT Roorkee capstone, used exactly as given — not PhonePe production data. <Link to="/projects/phonepe-smart-spend-coach" className="underline underline-offset-4">Case study</Link></p>}
+        {state.source === "edited" && <p className="flex flex-wrap items-center gap-2 text-small text-muted"><Pill tone="amber">Edited</Pill>You changed the capstone figures, so this is no longer case data.</p>}
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.1fr_1fr]">
         <div className="relative overflow-x-auto rounded-xl border border-line">
-          <table className="w-full min-w-[640px] text-left text-sm">
+          <table className="w-full min-w-[640px] text-left text-small">
             <caption className="sr-only">Funnel steps, editable</caption>
-            <thead className="bg-raise"><tr>{["Step", "Users", "Step conv.", "Drop-off", "Overall", ""].map((h) => <th key={h} scope="col" className="px-3 py-2.5 text-sm font-semibold text-muted">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
+            <thead className="bg-raise"><tr>{["Step", "Users", "Step conv.", "Drop-off", "Overall", ""].map((h) => <th key={h} scope="col" className="px-3 py-2.5 text-small font-semibold text-muted">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
             <tbody>
               {rows.map((r, i) => (
                 <tr key={r.id} className="border-t border-line-soft">
@@ -66,12 +66,12 @@ export function FunnelTool() {
           <ol className="grid gap-2.5" aria-hidden>
             {rows.map((r) => (
               <li key={r.id}>
-                <div className="mb-1 flex justify-between gap-2 text-xs text-muted"><span className="truncate">{r.label}</span><span className="tabular-nums">{r.users.toLocaleString("en-IN")}</span></div>
+                <div className="mb-1 flex justify-between gap-2 text-small text-muted"><span className="truncate">{r.label}</span><span className="tabular-nums">{r.users.toLocaleString("en-IN")}</span></div>
                 <div className="h-7 rounded-md bg-raise"><div className="h-7 rounded-md bg-green/80" style={{ width: `${Math.max(0.6, (r.users / max) * 100)}%` }} /></div>
               </li>
             ))}
           </ol>
-          <p className="mt-5 text-sm text-ink-soft">Overall conversion: <b className="tabular-nums text-green">{pct(rows.at(-1)?.overall ?? 0, 2)}</b>{worst && <> · Largest step loss: <b>{worst.label}</b> ({pct(worst.dropOff)} drop-off)</>}</p>
+          <p className="mt-5 text-small text-ink-soft">Overall conversion: <b className="tabular-nums text-green">{pct(rows.at(-1)?.overall ?? 0, 2)}</b>{worst && <> · Largest step loss: <b>{worst.label}</b> ({pct(worst.dropOff)} drop-off)</>}</p>
         </figure>
       </div>
     </ToolShell>

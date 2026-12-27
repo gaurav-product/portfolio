@@ -26,7 +26,7 @@ export default function ProofPage() {
   const rows = PROOF.filter((p) => (!label || p.label === label) && (!topic || p.topic === topic));
   const chip = (k: "label" | "topic", id: string, text: string, on: boolean) => (
     <button key={id} type="button" aria-pressed={on} onClick={() => set(k, id)}
-      className={cx("min-h-11 rounded-[10px] border px-3.5 text-sm transition-colors",
+      className={cx("min-h-11 rounded-[10px] border px-3.5 text-small transition-colors",
         on ? "border-ink bg-ink font-semibold text-bg" : "border-line text-ink hover:border-ink/50")}>
       {text}
     </button>
@@ -42,17 +42,17 @@ export default function ProofPage() {
           <dl className="grid gap-px overflow-hidden border border-line-soft bg-line-soft sm:grid-cols-2 lg:grid-cols-4" data-testid="proof-counts">
             {ORDER.map((l) => (
               <div key={l} className="bg-surface p-5">
-                <dt className="flex items-center gap-2 font-medium"><ProofGlyph label={l} />{LABELS[l].name}</dt>
-                <dd className="mt-2 font-display text-5xl font-bold tabular-nums" data-label-count={l}>{ALL[l]}</dd>
-                <dd className="mt-2 text-sm text-muted">{LABELS[l].meaning}</dd>
+                <dt className="flex items-center gap-2 font-semibold"><ProofGlyph label={l} />{LABELS[l].name}</dt>
+                <dd className="mt-2 font-display text-title tabular-nums" data-label-count={l}>{ALL[l]}</dd>
+                <dd className="mt-2 text-small text-muted">{LABELS[l].meaning}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-sm text-muted">{PROOF.length} claims in all, checked {PROOF[0].checked}. A weekly check opens every link and reports the broken ones.</p>
+          <p className="mt-4 text-small text-muted">{PROOF.length} claims in all, checked {PROOF[0].checked}. A weekly check opens every link and reports the broken ones.</p>
         </section>
 
         <section aria-labelledby="list-h" className="mt-12" data-proof-skip>
-          <h2 id="list-h" className="text-2xl font-semibold">All claims</h2>
+          <h2 id="list-h" className="text-card">All claims</h2>
           <div className="mt-4 grid gap-3">
             <div role="group" aria-label="Filter by label" className="flex flex-wrap gap-2">
               {chip("label", "all", "Every label", !label)}
@@ -63,10 +63,10 @@ export default function ProofPage() {
               {TOPICS.map((t) => chip("topic", t.id, t.name, topic === t.id))}
             </div>
           </div>
-          <p role="status" className="mt-4 text-sm text-muted">{rows.length} of {PROOF.length} claims shown</p>
+          <p role="status" className="mt-4 text-small text-muted">{rows.length} of {PROOF.length} claims shown</p>
 
           <div className="mt-3 overflow-x-auto border border-line-soft bg-surface">
-            <table className="w-full min-w-[44rem] border-collapse text-left text-sm" data-testid="proof-table">
+            <table className="w-full min-w-[44rem] border-collapse text-left text-small" data-testid="proof-table">
               <caption className="sr-only">Every claim, its label, its proof and what the proof does not show</caption>
               <thead>
                 <tr className="border-b border-line-soft">

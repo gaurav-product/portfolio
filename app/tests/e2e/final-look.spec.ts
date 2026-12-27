@@ -105,3 +105,50 @@ test.describe("Home's fold", () => {
     expect(await page.evaluate(() => [...document.querySelectorAll(".glass")].filter((e) => getComputedStyle(e).visibility !== "hidden").length)).toBeLessThanOrEqual(5);
   });
 });
+
+// Ten text styles (step 1): what a stylesheet can't show.
+test("on a short phone the lens reads the whole note above the menu", async ({ browser }) => {
+  for (const viewport of [{ width: 390, height: 664 }, { width: 360, height: 640 }]) {
+    const page = await browser.newPage({ viewport, isMobile: true, hasTouch: true });
+    await page.goto("/");
+    await page.evaluate(() => { const f = document.querySelector<HTMLElement>(".fold")!; scrollTo(0, (f.offsetHeight - innerHeight) * 0.25); });
+    const note = page.locator(".fold-pan[data-pan='1'] .fold-note > :last-child"), menu = page.getByRole("navigation", { name: "Primary" });
+    await expect.poll(async () => { const a = (await note.boundingBox())!, b = (await menu.boundingBox())!; return a.y + a.height <= b.y; }).toBe(true);
+    await page.close();
+  }
+});
+test("text at 200%, the visitor's own browser setting: nothing on Home or in More is cut or overlaps", async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Page.enable"); await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+  for (const [width, height] of [[1280, 800], [768, 1024], [390, 844], [320, 640]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe("32px");
+    const cut = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>("header a, header button, nav a, nav button, main h1, main h2, main h3, main p, main a, footer a, .more-link")]
+      .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 2 && !e.closest("[aria-hidden=true], .sr-only, .oz-root") && (r.left < -1 || r.right > innerWidth + 1 || (e.matches(".more-link") && e.scrollWidth > e.clientWidth + 1)); }).map((e) => e.textContent!.slice(0, 40)));
+    await expect.poll(cut, `${width}px`).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width}px`).toBeLessThanOrEqual(0);
+    await page.locator("[data-menu-open]").click();
+    await expect.poll(cut, `More at ${width}px`).toEqual([]);
+  }
+});
+test("Home, light and dark, borrows no letter or sign from another font", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable"); await cdp.send("CSS.enable");
+  const { root } = await cdp.send("DOM.getDocument");
+  const { nodeIds } = await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: "main *, header *, nav *, footer *" });
+  const used = new Set<string>();
+  for (const nodeId of nodeIds) for (const f of (await cdp.send("CSS.getPlatformFontsForNode", { nodeId })).fonts) used.add(f.familyName);
+  expect([...used].filter((f) => !/^(Hanken Grotesk|Newsreader)/.test(f))).toEqual([]);
+});
+test("a name in More turns from grey to bold ink and moves nothing", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("[data-menu-open]").click();
+  const link = page.locator(".more-link", { hasText: "Case studies" }), name = link.locator(".weigh"), width = () => name.evaluate((e: HTMLElement) => e.offsetWidth), before = await width();
+  expect(await name.evaluate((e) => getComputedStyle(e).fontWeight)).toBe("420");
+  await link.hover();
+  await expect.poll(() => name.evaluate((e) => getComputedStyle(e).fontWeight)).toBe("640");
+  expect(await width()).toBe(before);
+});

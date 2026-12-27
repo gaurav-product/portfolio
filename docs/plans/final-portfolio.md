@@ -56,24 +56,22 @@ sound like a person, with the proof one tap away; the same product as the page b
 - [x] Prompts read; all previews opened at 1280 and 390 px, light and dark.
 - [x] Compared with the build. Kept: colours, dark mode, theme button, glass, menu, colour field, lens and fold, sound,
   proof marks. To change: listed in the steps below.
-- [ ] **STOP: Gaurav's yes to this plan.**
+- [x] **STOP: Gaurav's yes to this plan and to the new three products on Home** (27 Dec 2026).
 
 ### Step 1: finish Stage A, type and word effects on Home. Branch `feat/final-look` (PR 25)
 - [x] 1.1 The eight fixes and the six sound rules: F1 to F8, S1 and S2 below. Check: `browsers-look` and
   `browsers-sound` tests in Chrome, Firefox and WebKit.
-- [ ] 1.2 **Ten text styles.** `app/src/app.css`: today every heading weight is 600 and the hero stops at 74 px, titles at
-  56, sections at 40. Change the tokens to the new sizes, weights (640, 620, 560, 480), line heights and spacing. Add
-  Number (56 to 120 px), fold `sheet` and `sheet-num` into Paper and Number. Test first: `tests/unit/type.test.ts`
-  (each token against the table).
-- [ ] 1.3 **Guard.** `scripts/check-design.mjs` fails on a size, weight or letter spacing outside the ten styles, except code,
-  charts, CV and print. Until steps 3, 4 and 7 it lists the pages not moved yet; the list may only get shorter.
-- [ ] 1.4 **Missing signs.** Hanken and Newsreader have no arrows, ticks, "less or equal" or rupee sign. Arrows and ticks
-  become `Icon`; Mukta has the rupee sign, so add `U+20B9` to its range. Test: a rendered page asks for no other font.
-- [ ] 1.5 **Effects as shared parts** in `app/src/motion/effects.tsx`. Words rise and words fill get the new timing. Marker and
-  numbers get theirs. Weight goes on the large More menu. Names roll, paper to product, and light passes are built in the
-  step of the page that uses them. Test: whole sentences for screen readers, no layout shift, still with reduced motion.
-- [ ] 1.6 **Home** in these styles, at 320, 390, 768, 1280 px and at 200% text zoom. The wide moving line uses the largest style.
-- [ ] 1.7 Fonts on an English page 65 KB or less; Mukta only when Hindi is on screen. Full tests, both modes, Lighthouse.
+- [x] 1.2 **Ten text styles** in `app/src/app.css`, checked by `tests/unit/type.test.ts` (each style against the table). All pages
+  except the CV and the old 3D pages now use the named styles, so there is no list of pages still to move.
+- [x] 1.3 **Guard.** `scripts/check-design.mjs` fails on a size, weight or letter spacing outside the ten styles. In the browser,
+  `design.spec.ts` measures every visible text on 19 pages.
+- [x] 1.4 **Missing signs.** Arrows on Home, AI and Search are icons or words; the rupee sign comes from Mukta. Left for the words
+  step, because the sentence itself changes: arrows inside the titles of Product Thinking and About and in a few project texts.
+- [x] 1.5 **Effects as shared parts** in `app/src/motion/effects.tsx`: words rise, words fill, marker, numbers; weight on the More
+  menu (`.weigh`). Names roll: step 3. Paper to product, and light passes: step 4.
+- [x] 1.6 **Home** at 320, 390, 768, 1280 and 1920 px. Short phones: the title leaves first, so the lens reads the whole note above
+  the menu. Text at 200% (the browser's own setting): nothing is cut, More becomes one column.
+- [x] 1.7 Fonts, full tests, both modes, Lighthouse.
 - [ ] **STOP: recording at 390 and 1280 px, and one line for each of the fourteen fix and sound points.**
 
 ### Step 2: words. Branch `feat/words`, its own pull request
@@ -126,8 +124,7 @@ sound like a person, with the proof one tap away; the same product as the page b
 - [ ] **STOP: short report, with what could not be checked. Wait before the last merge. Then the work is closed.**
 
 ### Questions for Gaurav
-- **Home's three products.** The approved Home shows CareConnect, Nexus and SehatBench. The new words show ProofFlow, Nexus and
-  VetReady. Default: the new words. CareConnect keeps the opening scene and SehatBench the AI part, so each appears once.
+- **Home's three products:** answered, ProofFlow, Nexus and VetReady (step 2). CareConnect keeps the opening scene and SehatBench the AI part, so each appears once.
 - **CLAUDE.md** still describes the old look and Oz. Default: unchanged until Gaurav says yes.
 
 ---

@@ -87,7 +87,7 @@ export function HydrateFallback() {
     <Container className="py-24">
       <title>Gaurav.OS</title>
       <p className="eyebrow mb-3">Gaurav.OS</p>
-      <p className="text-2xl font-bold">Loading…</p>
+      <p className="text-card">Loading…</p>
       <p className="mt-4 text-muted">If this page does not load, the link may be out of date.</p>
       <a href={asset("/")} className="mt-8 inline-block underline underline-offset-4">Go to the homepage</a>
     </Container>
@@ -104,7 +104,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
     <Container className="py-24">
       <p className="eyebrow mb-3">Gaurav.OS</p>
-      <h1 className="text-4xl font-bold">{title}</h1>
+      <h1 className="text-section">{title}</h1>
       <p className="mt-4 text-muted">{detail}</p>
       <Link to="/" className="mt-8 inline-block underline underline-offset-4">Return home</Link>
     </Container>

@@ -13,7 +13,7 @@ test.describe("home hero", () => {
     const hero = page.locator('section[aria-labelledby="hero-title"]');
     await expect(hero.getByRole("heading", { level: 1 })).toHaveAccessibleName("I turn research into products you can try.");
     // innerText leaves out the closed proof slips beside the words
-    expect((await hero.locator("p").filter({ hasText: "Available now" }).first().innerText()).replace(/\u00A0|\s*\n\s*/g, " ").replace(/ +·/g, " ·")).toBe("Gaurav Singh. AI and product · New Delhi · Available now");
+    expect((await hero.locator("p").filter({ hasText: "Available now" }).first().innerText()).replace(/\u00A0|\s*\n\s*/g, " ").replace(/ +·/g, " ·")).toBe("Gaurav Singh. AI and product New Delhi · Available now");
     await expect(hero.getByRole("link", { name: "Try my products" })).toHaveAttribute("href", /\/demos$/);
     await expect(page.locator("main").getByRole("link", { name: "Make this page about your job" })).toHaveAttribute("href", /\/fit$/);
     await expect(hero.getByRole("link").filter({ visible: true })).toHaveCount(1); // nothing else competes for the first click; the CV stays in the header

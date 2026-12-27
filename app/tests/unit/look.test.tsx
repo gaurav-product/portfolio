@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { renderToString } from "react-dom/server";
 import { menuPlace } from "~/content/nav";
-import { Rise, Fill, Count, splitWords } from "~/motion/effects";
+import { Rise, Fill, Count, splitWords, wordGap } from "~/motion/effects";
 import { ease, part } from "~/motion/scroll";
 import { OPEN_NOW } from "~/content/home";
 import { cardColor } from "~/content/project-color";
@@ -26,3 +26,8 @@ describe("effects", () => {
 });
 
 it("a project has the same card colour on Home as everywhere else", () => { for (const c of OPEN_NOW) expect(c.color).toBe(cardColor(c.slug)); });
+
+it("a title of any length has settled after 1.2 seconds", () => {
+  for (const words of [1, 2, 8, 9, 14, 20]) expect(wordGap(words) * (words - 1) + 800, `${words} words`).toBeLessThanOrEqual(1200);
+  expect(wordGap(8)).toBe(55);
+});

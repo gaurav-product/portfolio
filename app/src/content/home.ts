@@ -4,7 +4,7 @@ import type { CardColor } from "./project-color";
  *  one sentence, one ending. Everything else about me lives on its own page. */
 
 /** Under the title. The years line and its proof are on Experience. */
-export const HOME_LINE = "AI and product · New\u00A0Delhi · Available now";
+export const HOME_LINE = ["AI and product", "New\u00A0Delhi · Available now"];
 
 /** CareConnect's research note. `found` is the finding: it turns green when the lens has read it. */
 export const NOTE = {

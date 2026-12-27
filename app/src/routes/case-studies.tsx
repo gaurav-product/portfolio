@@ -25,7 +25,7 @@ export default function CaseStudies() {
       <Container wide>
         <div className="pt-8"><AiUseLine slug="90-day-case-studies" /></div>
         <section aria-labelledby="own-h" className="py-10" data-testid="own-case-studies">
-          <h2 id="own-h" className="text-2xl font-semibold">From my own work</h2>
+          <h2 id="own-h" className="text-card">From my own work</h2>
           <p className="mt-3 max-w-2xl text-muted">The five with the most detail. Each shows only the parts it has evidence for. Gaps are left as gaps.</p>
           <ul className="mt-6 divide-y divide-line border-y border-line">
             {list.map((p) => {
@@ -33,20 +33,20 @@ export default function CaseStudies() {
                 <li key={p.slug} className="grid gap-3 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-10" data-testid="featured-case-study">
                   <div>
                     <Pill tone={statusTone(p.status)}>{p.status}</Pill>
-                    <h3 className="mt-3 text-xl font-semibold"><Link to={`/projects/${p.slug}`} className="underline-offset-4 hover:underline">{p.name}</Link></h3>
-                    <p className="text-sm text-muted">{p.kindLabel} · {p.period}</p>
+                    <h3 className="mt-3 text-card"><Link to={`/projects/${p.slug}`} className="underline-offset-4 hover:underline">{p.name}</Link></h3>
+                    <p className="text-small text-muted">{p.kindLabel} · {p.period}</p>
                   </div>
                   <div>
                     <p className="text-ink-soft">{p.oneLine}</p>
-                    <p className="mt-2 text-sm text-muted" data-testid="how-ai-helped">How AI helped: {aiUse(p.slug).ai}{aiUseProofId(p.slug) && <ProofMark id={aiUseProofId(p.slug)!} />}</p>
-                    <Link to={`/projects/${p.slug}`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-ink">Read the {p.name} case study <Icon name="arrow" size={16} /></Link>
+                    <p className="mt-2 text-small text-muted" data-testid="how-ai-helped">How AI helped: {aiUse(p.slug).ai}{aiUseProofId(p.slug) && <ProofMark id={aiUseProofId(p.slug)!} />}</p>
+                    <Link to={`/projects/${p.slug}`} className="mt-3 inline-flex items-center gap-1.5 text-small font-semibold text-ink">Read the {p.name} case study <Icon name="arrow" size={16} /></Link>
                   </div>
                 </li>
               );
             })}
           </ul>
           {more.length > 0 && (
-            <p className="mt-5 text-sm text-muted" data-testid="more-case-studies">Also written up: {more.map((p, i) => (
+            <p className="mt-5 text-small text-muted" data-testid="more-case-studies">Also written up: {more.map((p, i) => (
               <span key={p.slug}>{i > 0 && ", "}<Link to={`/projects/${p.slug}`} className="text-ink underline underline-offset-4">{p.name}</Link></span>
             ))}.</p>
           )}

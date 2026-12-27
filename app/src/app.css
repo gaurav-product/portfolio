@@ -6,14 +6,14 @@
   @media (orientation: landscape) and (max-height: 520px) { @slot; }
 }
 /* Fonts (design add-on, style A; SIL Open Font License, licences in src/fonts/). Self-hosted, no Google request.
-   Hanken Grotesk: everything. Newsreader: only text on paper. Mukta: Hindi only, fetched when Devanagari is on screen.
+   Hanken Grotesk: everything. Newsreader: only text on paper. Mukta: Hindi and the rupee sign, fetched when one is on screen.
    The fallbacks are sized to match (Liberation Sans/Arial, Liberation Serif/Times), so the page doesn't jump. */
 @font-face { font-family: "Hanken Grotesk"; src: url("./fonts/hanken-grotesk-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "Newsreader"; src: url("./fonts/newsreader-display-latin.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
 @font-face { font-family: "Mukta"; src: url("./fonts/mukta-devanagari-400.woff2") format("woff2"); font-weight: 400; font-display: swap;
-  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF, U+20B9; }
 @font-face { font-family: "Mukta"; src: url("./fonts/mukta-devanagari-600.woff2") format("woff2"); font-weight: 600; font-display: swap;
-  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF, U+20B9; }
 @font-face { font-family: "Hanken Fallback"; src: local("Arial"), local("Liberation Sans"), local("Helvetica");
   size-adjust: 102.7%; ascent-override: 97.4%; descent-override: 29.5%; line-gap-override: 0%; }
 @font-face { font-family: "Newsreader Fallback"; src: local("Times New Roman"), local("Liberation Serif"), local("Times");
@@ -66,30 +66,31 @@
   --color-hover-line: #8A928C;
   --color-hover-bg: #FFFFFF;
 
-  /* The text styles, and no others. Phone 390 px -> desktop 1280 px, in rem for zoom. */
-  --text-hero: clamp(2.4375rem, 1.4759rem + 3.9326vw, 4.625rem);           --text-hero--line-height: 1.02;    --text-hero--letter-spacing: -0.035em;   --text-hero--font-weight: 600;
-  --text-title: clamp(2.25rem, 1.7022rem + 2.2472vw, 3.5rem);       --text-title--line-height: 1.05; --text-title--letter-spacing: -0.03em;  --text-title--font-weight: 600;
-  --text-section: clamp(1.75rem, 1.4213rem + 1.3483vw, 2.5rem);     --text-section--line-height: 1.12; --text-section--letter-spacing: -0.022em; --text-section--font-weight: 600;
-  --text-card: clamp(1.3125rem, 1.2303rem + 0.3371vw, 1.5rem);      --text-card--line-height: 1.25; --text-card--letter-spacing: -0.01em;    --text-card--font-weight: 600;
-  --text-statement: clamp(1.75rem, 1.1457rem + 2.4719vw, 3.125rem); --text-statement--line-height: 1.22; --text-statement--letter-spacing: -0.022em; --text-statement--font-weight: 600;
-  --text-sheet: clamp(1.6875rem, 1.3862rem + 1.236vw, 2.375rem);    --text-sheet--line-height: 1.15; --text-sheet--letter-spacing: -0.016em; --text-sheet--font-weight: 480;
-  --text-sheet-num: clamp(2.5rem, 2.0618rem + 1.7978vw, 3.5rem);    --text-sheet-num--line-height: 1; --text-sheet-num--letter-spacing: -0.02em; --text-sheet-num--font-weight: 480;
-  --text-lead: clamp(1.1875rem, 1.1327rem + 0.2247vw, 1.3125rem);   --text-lead--line-height: 1.45;
-  --text-body: clamp(1.0625rem, 1.0351rem + 0.1124vw, 1.125rem);    --text-body--line-height: 1.6;
-  --text-small: clamp(0.9375rem, 0.9101rem + 0.1124vw, 1rem);       --text-small--line-height: 1.45;
-  --text-code: 0.9375rem;                                           --text-code--line-height: 1.6;
-  /* Tailwind's own sizes fold into the ten, so older classes can't make an eleventh style */
-  --text-xs: var(--text-small); --text-xs--line-height: 1.45;
-  --text-sm: var(--text-small); --text-sm--line-height: 1.45;
-  --text-base: var(--text-body); --text-base--line-height: 1.6;
-  --text-lg: var(--text-lead); --text-lg--line-height: 1.45;
-  --text-xl: var(--text-card); --text-xl--line-height: 1.25;
-  --text-2xl: var(--text-card); --text-2xl--line-height: 1.25;
-  --text-3xl: var(--text-section); --text-3xl--line-height: 1.12;
-  --text-4xl: var(--text-section); --text-4xl--line-height: 1.12;
-  --text-5xl: var(--text-title); --text-5xl--line-height: 1.05;
-  --text-6xl: var(--text-title); --text-6xl--line-height: 1.05;
-  --text-7xl: var(--text-hero); --text-7xl--line-height: 1;
+  /* The ten text styles, and no others. Phone 390 px -> desktop 1280 px, in rem for zoom
+     (the vw limit only matters when a visitor doubles the text on a phone: no word is cut). tests/unit/type.test.ts has the table. */
+  --text-hero: min(17vw, clamp(2.625rem, 1.5843rem + 4.2697vw, 5rem)); --text-hero--line-height: 1.02; --text-hero--font-weight: 640; --text-hero--letter-spacing: -0.035em; /* Home's title only */
+  --text-title: min(16vw, clamp(2.25rem, 1.5927rem + 2.6966vw, 3.75rem)); --text-title--line-height: 1.05; --text-title--font-weight: 640; --text-title--letter-spacing: -0.03em; /* page title */
+  --text-section: min(13vw, clamp(1.75rem, 1.3118rem + 1.7978vw, 2.75rem)); --text-section--line-height: 1.1; --text-section--font-weight: 620; --text-section--letter-spacing: -0.025em; /* section title */
+  --text-statement: clamp(1.75rem, 1.1475rem + 2.4719vw, 3.125rem); --text-statement--line-height: 1.22; --text-statement--font-weight: 560; --text-statement--letter-spacing: -0.022em; /* big sentence */
+  --text-card: clamp(1.3125rem, 1.1756rem + 0.5618vw, 1.625rem); --text-card--line-height: 1.2; --text-card--font-weight: 620; --text-card--letter-spacing: -0.015em; /* card title */
+  --text-lead: clamp(1.1875rem, 1.0779rem + 0.4494vw, 1.4375rem); --text-lead--line-height: 1.45;
+  --text-body: clamp(1.0625rem, 1.0351rem + 0.1124vw, 1.125rem); --text-body--line-height: 1.6;
+  --text-small: clamp(0.9375rem, 0.9101rem + 0.1124vw, 1rem); --text-small--line-height: 1.45; /* labels, dates */
+  --text-number: clamp(3.5rem, 1.7472rem + 7.1910vw, 7.5rem); --text-number--line-height: 1; --text-number--font-weight: 600; --text-number--letter-spacing: -0.045em;
+  --text-sheet: min(14vw, clamp(1.5625rem, 1.1517rem + 1.6854vw, 2.5rem)); --text-sheet--line-height: 1.18; --text-sheet--font-weight: 480; --text-sheet--letter-spacing: -0.015em; /* my research note, in Newsreader */
+  --text-code: 0.9375rem; --text-code--line-height: 1.6;
+  /* Tailwind's own sizes: only the CV and the old 3D pages still use them, and they fold into the ten */
+  --text-xs: var(--text-small); --text-xs--line-height: var(--text-small--line-height);
+  --text-sm: var(--text-small); --text-sm--line-height: var(--text-small--line-height);
+  --text-base: var(--text-body); --text-base--line-height: var(--text-body--line-height);
+  --text-lg: var(--text-lead); --text-lg--line-height: var(--text-lead--line-height);
+  --text-xl: var(--text-card); --text-xl--line-height: var(--text-card--line-height);
+  --text-2xl: var(--text-card); --text-2xl--line-height: var(--text-card--line-height);
+  --text-3xl: var(--text-section); --text-3xl--line-height: var(--text-section--line-height);
+  --text-4xl: var(--text-section); --text-4xl--line-height: var(--text-section--line-height);
+  --text-5xl: var(--text-title); --text-5xl--line-height: var(--text-title--line-height);
+  --text-6xl: var(--text-title); --text-6xl--line-height: var(--text-title--line-height);
+  --text-7xl: var(--text-title); --text-7xl--line-height: var(--text-title--line-height);
 
   /* corners: the research note is paper (0); fields 10; pictures 14 and 16; cards 28 and 32; controls fully round */
   --radius-xs: 10px; --radius-sm: 10px; --radius-md: 10px; --radius-lg: 10px;
@@ -97,7 +98,7 @@
   --ease-out: cubic-bezier(.2, .7, .2, 1);
   /* one curve, three times: 120 ms touch, 240 ms opening, 600 ms picture (design add-on) */
   --default-transition-duration: 120ms; --default-transition-timing-function: cubic-bezier(.2, .7, .2, 1);
-  /* two weights only: 400 for reading, 600 for titles, labels and buttons */
+  /* bold words, labels and buttons are 600; titles carry their own weight in their style */
   --font-weight-medium: 600; --font-weight-semibold: 600; --font-weight-bold: 600; --font-weight-extrabold: 600; --font-weight-black: 600;
 }
 
@@ -151,14 +152,15 @@ html[data-theme="dark"] {
   html { color-scheme: light; background: var(--color-bg); -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
   html[data-theme="dark"] { color-scheme: dark; }
   body { color: var(--color-ink); font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.6;
-         text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
-  h1 { font-size: var(--text-title); line-height: 1.05; letter-spacing: -0.035em; }
-  h2 { font-size: var(--text-section); line-height: 1.12; letter-spacing: -0.022em; }
-  h3, h4 { font-size: var(--text-card); line-height: 1.25; letter-spacing: -0.01em; }
-  :lang(hi) { font-size: 1.05em; line-height: max(1.7, 1em); letter-spacing: 0; }
+         text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-wrap: break-word; }
+  h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; }
+  h1 { font: var(--text-title--font-weight) var(--text-title)/var(--text-title--line-height) var(--font-display); letter-spacing: var(--text-title--letter-spacing); }
+  h2 { font: var(--text-section--font-weight) var(--text-section)/var(--text-section--line-height) var(--font-display); letter-spacing: var(--text-section--letter-spacing); }
+  h3, h4 { font: var(--text-card--font-weight) var(--text-card)/var(--text-card--line-height) var(--font-display); letter-spacing: var(--text-card--letter-spacing); }
+  [lang="hi"] { font-size: 1.05em; }
   p { text-wrap: pretty; }
-  a { color: inherit; }
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  a:hover { text-decoration-thickness: 2px; }
   ::selection { background: var(--color-marker); color: #121613; }
   :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
   [hidden] { display: none !important; }
@@ -185,13 +187,16 @@ html[data-theme="dark"] {
   .prose-os ol { counter-reset: s; list-style: none; padding: 0; display: grid; gap: .55em; }
   .prose-os ol li { counter-increment: s; padding-left: 2.1em; position: relative; }
   .prose-os ol li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 0; font-family: var(--font-sans); font-size: var(--text-small); font-variant-numeric: tabular-nums; color: var(--color-muted); top: .05em; }
-  .prose-os h4, .prose-os h2.as-label { font-family: var(--font-sans); font-size: var(--text-card); font-weight: 600; letter-spacing: -0.01em; color: var(--color-ink); margin-top: 1.6em; }
+  .prose-os h4, .prose-os h2.as-label { font-family: var(--font-sans); font-size: var(--text-card); font-weight: var(--text-card--font-weight); letter-spacing: var(--text-card--letter-spacing); color: var(--color-ink); margin-top: 1.6em; }
   .field { width: 100%; background: var(--color-bg); border: 1px solid var(--color-line); border-radius: 10px; padding: .6rem .75rem; color: var(--color-ink); font-size: max(16px, var(--text-small)); }
   .field:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
   .field[aria-invalid="true"] { border-color: var(--color-red); }
-  .skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--color-green); color: var(--color-green-ink); padding: 10px 18px; border-radius: 999px; font-weight: 600; }
+  .skip-link { position: absolute; left: 12px; top: -200px; z-index: 100; background: var(--color-green); color: var(--color-green-ink); padding: 10px 18px; border-radius: 999px; font-weight: 600; }
   .skip-link:focus { top: 12px; }
 }
+
+/* Hindi needs room above and below its line, in every style */
+:lang(hi) { line-height: 1.7; letter-spacing: 0; }
 
 /* Project chapters: the art opens like a lens and the story rises as each chapter scrolls in.
    Transform and clip only (never opacity), so text is always readable mid-animation. */
@@ -208,7 +213,7 @@ html[data-theme="dark"] {
 .intro-card { animation: intro-card 3.4s ease both; }
 @keyframes intro-card { 0% { opacity: 0; transform: scale(.98); } 18%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .title-card { animation: title-card .9s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes title-card { from { opacity: 0; transform: translateY(18px); letter-spacing: .02em; } to { opacity: 1; transform: none; } }
+@keyframes title-card { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .tour-progress { animation: tour-progress linear both; }
 @keyframes tour-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: no-preference) {
@@ -232,7 +237,7 @@ html[data-theme="dark"] {
   #cv, #cv .text-sm, #cv h2 { font-size: 9.5pt !important; line-height: 1.27 !important; } #cv h1 { font-size: 16pt !important; }
   html, body, section, header, .paper, .card { background: #fff !important; color: #111 !important; box-shadow: none !important; }
   html { color-scheme: light !important; } html * { color: #111 !important; border-color: #c8ccc9 !important; }
-  .hl { background: none !important; text-decoration: underline 2px #111; }
+  .hl { color: #111 !important; background: none !important; text-decoration: underline 2px #111; }
   .soft-field, main button, [data-testid="hero-scene"], [data-testid="hero-scene-phone"], video, canvas { display: none !important; }
   main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; word-break: break-all; }
   #cv a[href^="http"]::after { content: none; } /* the CV's link text already is the address */
@@ -242,9 +247,9 @@ html[data-theme="dark"] {
 /* Rendered study text (research reading pages) — long-form reading typography */
 .md { color: var(--color-ink-soft); font-size: var(--text-body); line-height: 1.7; overflow-wrap: anywhere; }
 .md > * + * { margin-top: 1em; }
-.md [data-l="1"] { font-size: var(--text-title); line-height: 1.05; letter-spacing: -0.03em; font-weight: 600; color: var(--color-ink); margin-top: 0; }
-.md [data-l="2"] { font-size: var(--text-section); line-height: 1.12; letter-spacing: -0.022em; font-weight: 600; color: var(--color-ink); margin-top: 2.4em; padding-top: .6em; border-top: 1px solid var(--color-line-soft); scroll-margin-top: 90px; }
-.md [data-l="3"] { font-size: var(--text-card); line-height: 1.25; letter-spacing: -0.01em; font-weight: 600; color: var(--color-ink); margin-top: 1.8em; scroll-margin-top: 90px; }
+.md [data-l="1"] { font-size: var(--text-title); line-height: var(--text-title--line-height); letter-spacing: var(--text-title--letter-spacing); font-weight: var(--text-title--font-weight); color: var(--color-ink); margin-top: 0; }
+.md [data-l="2"] { font-size: var(--text-section); line-height: var(--text-section--line-height); letter-spacing: var(--text-section--letter-spacing); font-weight: var(--text-section--font-weight); color: var(--color-ink); margin-top: 2.4em; padding-top: .6em; border-top: 1px solid var(--color-line-soft); scroll-margin-top: 90px; }
+.md [data-l="3"] { font-size: var(--text-card); line-height: var(--text-card--line-height); letter-spacing: var(--text-card--letter-spacing); font-weight: var(--text-card--font-weight); color: var(--color-ink); margin-top: 1.8em; scroll-margin-top: 90px; }
 .md [data-l="4"], .md [data-l="5"], .md [data-l="6"] { font-size: var(--text-body); font-weight: 600; color: var(--color-ink); margin-top: 1.6em; }
 .md a { color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: currentColor; }
 .md strong { color: var(--color-ink); font-weight: 600; }
@@ -376,10 +381,7 @@ html.gos-cursor .intro-gate button { cursor: pointer !important; }
   /* my research note: white paper with sharp corners, in both lights */
   .note-sheet { background: #FFFFFF; border-radius: 0; box-shadow: var(--shadow-float), 0 0 0 1px var(--image-edge); }
   .paper-text { font-family: var(--font-paper); }
-  /* one phrase per screen: a marker line behind dark text */
-  .hl { color: #121613; padding: 0 .12em; margin: 0 -.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
-    background: linear-gradient(var(--color-marker), var(--color-marker)) 0 58% / calc(var(--m, 1) * 100%) 1.12em no-repeat; }
-  .mono-label { font-family: var(--font-sans); font-size: var(--text-small); line-height: 1.45; letter-spacing: 0; }
+  .mono-label { font-family: var(--font-sans); font-size: var(--text-small); line-height: 1.45; font-weight: 400; letter-spacing: 0; }
   .screen { position: relative; overflow: hidden; border-radius: 16px; background: var(--color-surface); box-shadow: 0 0 0 1px var(--image-edge), var(--shadow-float); }
   .screen-bar { display: flex; align-items: center; gap: .5rem; height: 30px; padding: 0 .8rem; border-bottom: 1px solid var(--color-line-soft); background: var(--color-surface); color: var(--color-muted); }
 }
@@ -420,9 +422,9 @@ html.gos-cursor .intro-gate button { cursor: pointer !important; }
    where the browser supports anchor positioning. */
 @layer components {
   .proof-mark {
-    position: relative; display: inline-flex; align-items: center; gap: 5px; height: 22px; margin: -4px 2px -4px 6px; padding: 0 8px 0 7px;
+    position: relative; display: inline-flex; align-items: center; gap: 5px; height: 26px; margin: -4px 2px -4px 6px; padding: 0 8px 0 7px;
     vertical-align: middle; border: 1px solid color-mix(in srgb, var(--color-muted) 55%, transparent); border-radius: 999px; background: none; color: var(--color-muted); cursor: pointer;
-    font: 500 13px/1 var(--font-sans); letter-spacing: 0; white-space: nowrap;
+    font: 400 var(--text-small)/1 var(--font-sans); letter-spacing: 0; white-space: nowrap;
   }
   /* the word is drawn here, so copied text and titles stay clean; screen readers hear the button's own name */
   .proof-mark::after { content: "Proof"; }

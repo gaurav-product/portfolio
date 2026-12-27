@@ -60,10 +60,10 @@ export function TextCover({ slug, className, paper }: { slug: string; className?
       <p className={cx("mono-label mt-auto", muted)}>{c.label}</p>
       <ul className="mt-2 grid gap-1">
         {c.steps.map((step) => (
-          <li key={step} className={cx("font-display font-bold leading-[1.05] tracking-tight", c.steps.length > 1 ? "text-xl" : "text-3xl leading-[.95]")}>{step}</li>
+          <li key={step} className={cx("font-display font-semibold", c.steps.length > 1 ? "text-lead" : "text-section")}>{step}</li>
         ))}
       </ul>
-      <p className={cx("mt-3 max-w-[50ch] text-sm leading-snug", muted)}>{c.note}</p>
+      <p className={cx("mt-3 max-w-[50ch] text-small", muted)}>{c.note}</p>
       <p className={cx("mono-label mt-3 border-t pt-3", paper ? "border-paper-rule text-paper-muted" : "border-line-soft text-muted")}>{w.name} · {role}</p>
     </div>
   );
@@ -71,8 +71,8 @@ export function TextCover({ slug, className, paper }: { slug: string; className?
     <div className={cx("relative flex min-h-[220px] flex-col overflow-hidden rounded-[14px] p-5 sm:aspect-[16/10] sm:min-h-0 sm:p-7",
       paper ? "paper" : "border border-line bg-surface grid-faint", className)} data-proof-skip>
       <p className={cx("mono-label", paper ? "text-paper-muted" : "text-muted")}>{why}</p>
-      <p className="mt-auto font-display text-3xl font-bold leading-[.95] tracking-tight">{w.name}</p>
-      <p className={cx("mt-3 max-w-[46ch] text-sm leading-snug", paper ? "text-paper-muted" : "text-muted")}>{"subtitle" in w ? w.subtitle : w.oneLine.split(". ")[0] + "."}</p>
+      <p className="mt-auto font-display text-section">{w.name}</p>
+      <p className={cx("mt-3 max-w-[46ch] text-small", paper ? "text-paper-muted" : "text-muted")}>{"subtitle" in w ? w.subtitle : w.oneLine.split(". ")[0] + "."}</p>
       <p className={cx("mono-label mt-3 border-t pt-3", paper ? "border-paper-rule text-paper-muted" : "border-line-soft text-muted")}>{role}</p>
     </div>
   );
@@ -126,7 +126,7 @@ export function WorkIndex() {
 
   const chip = (id: string | null, label: string, n: number) => (
     <button key={label} type="button" aria-pressed={group === id} onClick={() => set("group", id)}
-      className={cx("min-h-10 shrink-0 rounded-lg border px-3.5 text-sm transition-colors active:scale-[.97]",
+      className={cx("min-h-10 shrink-0 rounded-lg border px-3.5 text-small transition-colors active:scale-[.97]",
         group === id ? "border-ink bg-ink font-semibold text-bg" : "border-line text-muted hover:border-ink/40 hover:text-ink")}>
       {label} <span data-proof-skip className="mono-label opacity-70">{n}</span>
     </button>
@@ -136,8 +136,8 @@ export function WorkIndex() {
     <section id="p-work" aria-labelledby="p-work-t">
       <div className={"grid-faint"}>
         <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-12 sm:px-6 lg:px-10 lg:pt-16">
-          <h1 id="p-work-t" className={cx("font-display font-bold tracking-[-.03em]", "text-5xl sm:text-6xl")}>Work</h1>
-          <p className={cx("mt-4 max-w-[60ch] text-lg leading-relaxed", "text-muted")}>
+          <h1 id="p-work-t" className={cx("font-display", "text-title")}>Work</h1>
+          <p className={cx("mt-4 max-w-[60ch] text-lead", "text-muted")}>
             <span data-proof-skip>{ALL.length} pieces in seven groups.</span> Each says what it is: paid work, a product I'm building, a challenge entry or a take-home assignment. <span className="hl">Screenshots are real</span>; where there is none, the cover says why.
           </p>
         </div>
@@ -150,7 +150,7 @@ export function WorkIndex() {
             {chip(null, "All", ALL.length)}
             {PROJECT_GROUPS.map((g) => chip(g.id, g.label, ALL.filter((w) => w.group === g.id).length))}
           </div>
-          <label className="flex shrink-0 items-center gap-2 text-sm text-muted">
+          <label className="flex shrink-0 items-center gap-2 text-small text-muted">
             <span className="whitespace-nowrap sm:sr-only xl:not-sr-only">View for</span>
             <select value={role ?? ""} onChange={(e) => set("role", e.target.value || null)} className="field !h-10 !w-auto max-w-[15rem] !py-0" data-testid="role-view">
               <option value="">Any role</option>
@@ -168,14 +168,14 @@ export function WorkIndex() {
         <p role="status" data-proof-skip className="sr-only">{shown.length} of {ALL.length} shown</p>
         {lens && (
           <section aria-labelledby="role-h" className="border-b border-line-soft py-10" data-testid="role-strip">
-            <h2 id="role-h" className="font-display text-2xl font-bold">Most relevant for {lens.label.replace(" (applying for)", "")}</h2>
-            <p className="mt-1 max-w-[62ch] text-sm text-muted">{lens.why} Only the order changes; nothing is added. <Link to={`/recruiter?role=${lens.id}`} className="text-ink underline underline-offset-4">Skills for this role</Link></p>
+            <h2 id="role-h" className="font-display text-card">Most relevant for {lens.label.replace(" (applying for)", "")}</h2>
+            <p className="mt-1 max-w-[62ch] text-small text-muted">{lens.why} Only the order changes; nothing is added. <Link to={`/recruiter?role=${lens.id}`} className="text-ink underline underline-offset-4">Skills for this role</Link></p>
             <ol data-proof-skip className="mt-5 grid gap-px overflow-hidden rounded-[14px] border border-line-soft bg-line-soft sm:grid-cols-2 lg:grid-cols-4">
               {forRole.map((p) => (
                 <li key={p.slug} className="bg-bg"><Link to={`/projects/${p.slug}`} className="block h-full p-5 hover:bg-raise">
                   <span className="mono-label text-muted">{statusText(p.status)}</span>
-                  <span className="mt-2 block font-display text-xl font-bold">{p.name}</span>
-                  <span className="mt-1 block text-sm text-muted">{p.subtitle}</span>
+                  <span className="mt-2 block font-display text-card">{p.name}</span>
+                  <span className="mt-1 block text-small text-muted">{p.subtitle}</span>
                 </Link></li>
               ))}
             </ol>
@@ -189,7 +189,7 @@ export function WorkIndex() {
           return (
             <section key={g.id} data-flip-work data-flip-id={`g-${g.id}`} aria-labelledby={`g-${g.id}`} className="border-b border-line-soft py-12 last:border-b-0 lg:py-16">
               <div className="flex items-baseline justify-between gap-4">
-                <h2 id={`g-${g.id}`} className={cx("font-display font-bold tracking-tight", "text-3xl")}>{g.label}</h2>
+                <h2 id={`g-${g.id}`} className={cx("font-display", "text-section")}>{g.label}</h2>
                 <p data-proof-skip className="mono-label shrink-0 text-muted">{items.length}</p>
               </div>
               {leads.length > 0 && (
@@ -207,7 +207,7 @@ export function WorkIndex() {
         })}
         {!shown.length && (
           <div className="py-20 text-center">
-            <p className="text-lg">Nothing matches "{q}".</p>
+            <p className="text-lead">Nothing matches "{q}".</p>
             <button type="button" onClick={() => setParams(new URLSearchParams(), { replace: true })} className="mt-3 underline underline-offset-4">Show all work</button>
           </div>
         )}
@@ -233,10 +233,10 @@ function LeadCard({ w, wide }: { w: Item; wide: boolean }) {
       <div className={cx(wide && "lg:col-span-6", !FRAMES[w.slug] && !hasCover(w) && "max-sm:hidden", "[content-visibility:auto] [contain-intrinsic-size:auto_300px]")}>{visual}</div>
       <div className={cx(FRAMES[w.slug] || hasCover(w) ? "mt-5" : "sm:mt-5", wide && "lg:col-span-5 lg:col-start-8 lg:mt-0")}>
         <p className="mono-label text-muted">{metaLine(w)}<ProofMark id={`project:${w.slug}`} /></p>
-        <h3 className={cx("mt-2 font-display font-bold tracking-tight", "text-2xl sm:text-3xl")}>{title}{/\d/.test(w.name) && <ProofMark id={`project:${w.slug}`} />}</h3>
+        <h3 className={cx("mt-2 font-display", "text-section")}>{title}{/\d/.test(w.name) && <ProofMark id={`project:${w.slug}`} />}</h3>
         {!FRAMES[w.slug] && !hasCover(w) && <NoShotLine slug={w.slug} />}
-        <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-soft"><Proved>{w.oneLine}</Proved></p>
-        {!isProject(w) && w.linkNote && <p className="mt-2 text-sm text-muted">{w.linkNote}</p>}
+        <p className="mt-2 max-w-[60ch] text-ink-soft"><Proved>{w.oneLine}</Proved></p>
+        {!isProject(w) && w.linkNote && <p className="mt-2 text-small text-muted">{w.linkNote}</p>}
       </div>
     </li>
   );
@@ -250,8 +250,8 @@ function Row({ w }: { w: Item }) {
     : <span className="font-semibold text-ink">{w.name}</span>;
   return (
     <li className="grid gap-1 py-4 sm:grid-cols-[minmax(9rem,12rem)_1fr] sm:items-baseline sm:gap-x-6 lg:grid-cols-[minmax(10rem,14rem)_1fr_minmax(0,20rem)]">
-      <p className="text-base">{name}{/\d/.test(w.name) && <ProofMark id={`project:${w.slug}`} />}</p>
-      <p className="text-sm leading-relaxed text-muted"><Proved>{sub(w)}</Proved>{!isProject(w) && w.linkNote && <span className="block text-sm">{w.linkNote}</span>}</p>
+      <p className="text-body">{name}{/\d/.test(w.name) && <ProofMark id={`project:${w.slug}`} />}</p>
+      <p className="text-small text-muted"><Proved>{sub(w)}</Proved>{!isProject(w) && w.linkNote && <span className="block text-small">{w.linkNote}</span>}</p>
       <p className="mono-label text-muted sm:col-start-2 lg:col-start-auto lg:text-right">{metaLine(w)}<ProofMark id={`project:${w.slug}`} /></p>
     </li>
   );

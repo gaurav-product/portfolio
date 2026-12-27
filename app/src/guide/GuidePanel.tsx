@@ -29,15 +29,15 @@ export default function GuidePanel({ anchorLeft }: { anchorLeft: boolean }) {
       <div className="flex items-center gap-2 border-b border-line-soft px-4 py-3">
         <Oz state={state} context={ozContext} size={48} />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-lg font-bold leading-tight">Oz</p>
-          <p className="truncate text-sm text-muted">Gaurav.OS AI Guide</p>
-          <p className="flex items-center gap-1.5 whitespace-nowrap text-xs text-dim" role="status" aria-live="polite" data-testid="oz-status">
+          <p className="font-display text-lead font-semibold">Oz</p>
+          <p className="truncate text-small text-muted">Gaurav.OS AI Guide</p>
+          <p className="flex items-center gap-1.5 whitespace-nowrap text-small text-dim" role="status" aria-live="polite" data-testid="oz-status">
             <span aria-hidden className={cx("size-1.5 rounded-full", state === "listening" ? "bg-red" : state === "speaking" ? "bg-muted" : state === "error" ? "bg-amber" : "bg-green")} />
             {STATE_LABEL[state]}
           </p>
         </div>
         <label className="sr-only" htmlFor="oz-lang">Reply language</label>
-        <select id="oz-lang" value={lang} onChange={(e) => setLang(e.target.value as LangPref)} className="h-9 w-[84px] rounded-lg border border-line bg-bg px-2 text-xs text-ink">
+        <select id="oz-lang" value={lang} onChange={(e) => setLang(e.target.value as LangPref)} className="h-9 w-[84px] rounded-lg border border-line bg-bg px-2 text-small text-ink">
           <option value="auto">Auto</option><option value="en">English</option><option value="hi">हिंदी</option>
         </select>
         <button type="button" onClick={() => setSound(!sound)} aria-pressed={sound} aria-label="Speak replies aloud" title={sound ? "Voice on" : "Voice off"}

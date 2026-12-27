@@ -34,17 +34,17 @@ export function NorthStarTool() {
         </div>
         <div className="card grid content-start gap-5 p-5">
           <fieldset className="grid gap-3">
-            <legend className="mb-1.5 text-sm font-medium">Input metrics</legend>
+            <legend className="mb-1.5 text-small font-semibold">Input metrics</legend>
             {v.inputs.map((m, i) => (
               <div key={i} className="grid gap-2 rounded-xl border border-line-soft p-3">
                 <label className="sr-only" htmlFor={`in-${i}`}>Input metric {i + 1} name</label>
                 <input id={`in-${i}`} value={m.name} placeholder="Metric name" onChange={(e) => setV({ ...v, inputs: v.inputs.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} className="field" />
                 <label className="sr-only" htmlFor={`ind-${i}`}>Input metric {i + 1} description</label>
                 <input id={`ind-${i}`} value={m.description} placeholder="Description" onChange={(e) => setV({ ...v, inputs: v.inputs.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)) })} className="field" />
-                <button type="button" onClick={() => setV({ ...v, inputs: v.inputs.filter((_, j) => j !== i) })} className="w-fit text-sm text-muted underline underline-offset-4 hover:text-red">Remove input metric {i + 1}</button>
+                <button type="button" onClick={() => setV({ ...v, inputs: v.inputs.filter((_, j) => j !== i) })} className="w-fit text-small text-muted underline underline-offset-4 hover:text-red">Remove input metric {i + 1}</button>
               </div>
             ))}
-            <button type="button" onClick={() => setV({ ...v, inputs: [...v.inputs, { name: "", description: "" }] })} className="inline-flex min-h-10 w-fit items-center rounded-lg border border-dashed border-line px-3 text-sm text-muted hover:text-ink">+ Add input metric</button>
+            <button type="button" onClick={() => setV({ ...v, inputs: [...v.inputs, { name: "", description: "" }] })} className="inline-flex min-h-10 w-fit items-center rounded-lg border border-dashed border-line px-3 text-small text-muted hover:text-ink">+ Add input metric</button>
           </fieldset>
           <ListEditor id="ns-g" label="Guardrails" items={v.guardrails} onChange={(g) => setV({ ...v, guardrails: g })} placeholder="A metric that must not get worse" />
         </div>
@@ -92,7 +92,7 @@ export function ExperimentTool() {
           {v.status === "Completed" && (
             <Field id="x-result" label="Result (required when completed)">
               <textarea id="x-result" rows={3} value={v.result} aria-invalid={needsResult} aria-describedby="x-result-err" onChange={(e) => setV({ ...v, result: e.target.value })} className="field" />
-              {needsResult && <p id="x-result-err" className="mt-1 text-sm text-red">A completed experiment needs its result before it can be exported.</p>}
+              {needsResult && <p id="x-result-err" className="mt-1 text-small text-red">A completed experiment needs its result before it can be exported.</p>}
             </Field>
           )}
         </div>
@@ -112,7 +112,7 @@ export function PrdTool() {
   const lists: [keyof Prd, string, string][] = [["nonGoals", "Non-goals", "Explicitly out of scope"], ["requirements", "Requirements", "The system must…"], ["stories", "User stories", "As a …"], ["criteria", "Acceptance criteria", "Given … when … then …"], ["dependencies", "Dependencies", "Team, system or decision"], ["risks", "Risks", "Risk and mitigation"], ["metrics", "Success metrics", "Metric and target"]];
   return (
     <ToolShell slug="prd" actions={<><Button icon="download" variant="primary" disabled={missing} title={missing ? "Add a title and a problem first" : undefined} onClick={() => { download(`prd-${(v.title || "untitled").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.md`, md(), "text/markdown"); track("export_downloaded", { tool: "prd" }); }}>Export Markdown</Button><Button icon="reset" variant="ghost" onClick={() => setV(PRD_BLANK)}>Reset</Button></>}>
-      {missing && <p role="status" className="mb-4 text-sm text-amber">Add a title and a problem statement to enable export.</p>}
+      {missing && <p role="status" className="mb-4 text-small text-amber">Add a title and a problem statement to enable export.</p>}
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card grid content-start gap-4 p-5">
           <Field id="p-title" label="Title"><input id="p-title" value={v.title} onChange={(e) => setV({ ...v, title: e.target.value })} className="field" /></Field>

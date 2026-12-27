@@ -14,10 +14,10 @@ export function CopyEmail({ className }: { className?: string }) {
   return (
     <span className={cx("js-only inline-flex items-center gap-2", className)}>
       <button type="button" onClick={copy} data-press data-testid="copy-email"
-        className="inline-flex min-h-11 items-center rounded-lg border border-line px-5 text-sm transition-[transform,border-color] hover:border-ink/40 active:scale-[.97]">
+        className="inline-flex min-h-11 items-center rounded-lg border border-line px-5 text-small transition-[transform,border-color] hover:border-ink/40 active:scale-[.97]">
         {state === "copied" ? "Email copied" : "Copy email"}
       </button>
-      <span role="status" className="text-sm text-muted">{state === "failed" ? `Copy failed. The address is ${profile.contact.email}` : ""}</span>
+      <span role="status" className="text-small text-muted">{state === "failed" ? `Copy failed. The address is ${profile.contact.email}` : ""}</span>
     </span>
   );
 }

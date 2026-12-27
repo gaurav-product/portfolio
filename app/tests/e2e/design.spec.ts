@@ -44,6 +44,33 @@ for (const url of PAGES) for (const light of ["light", "dark"] as const) {
   });
 }
 
+// Every visible text is one of the ten styles, as the browser sets it: size, weight and letter spacing together.
+// Bold words, labels and buttons are the lead, body or small style at 600; code has its own size.
+const TYPE_PAGES = [...PAGES, "/ai-lab", "/skills", "/proof", "/demos", "/recruiter", "/product-thinking", "/fit", "/writing/the-teardown", "/projects/nexus", "/experience/lybl", "/nowhere"];
+for (const url of TYPE_PAGES) test(`${url} uses only the ten text styles`, async ({ page }) => {
+  await page.goto(url);
+  const odd = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("span")), allowed = new Set<string>();
+    const key = (cs: CSSStyleDeclaration, w = cs.fontWeight) => { const px = parseFloat(cs.fontSize), ls = parseFloat(cs.letterSpacing) || 0; return `${px.toFixed(1)} / ${w} / ${(ls / px).toFixed(3)}`; };
+    const css = document.documentElement;
+    for (const n of ["hero", "title", "section", "statement", "card", "lead", "body", "small", "number", "sheet", "code"]) {
+      const v = (k: string) => getComputedStyle(css).getPropertyValue(`--text-${n}--${k}`).trim();
+      probe.style.cssText = `font-size: var(--text-${n}); font-weight: ${v("font-weight") || 400}; letter-spacing: ${v("letter-spacing") || 0}`;
+      const cs = getComputedStyle(probe);
+      allowed.add(key(cs)); if (["lead", "body", "small", "code"].includes(n)) allowed.add(key(cs, "600"));
+    }
+    probe.remove();
+    const out = new Set<string>();
+    for (const el of document.querySelectorAll(".site-top *, .site-nav *, main *, footer *")) {
+      if (!el.getClientRects().length || el.closest(".sr-only, svg, [lang=hi]") || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) continue;
+      const cs = getComputedStyle(el), k = key(cs);
+      if (cs.visibility !== "hidden" && !allowed.has(k)) out.add(`${k}  ${el.tagName} "${el.textContent!.trim().slice(0, 40)}"`);
+    }
+    return [...out];
+  });
+  expect(odd).toEqual([]);
+});
+
 // Paper pictures (2.1): pages with their own paper object show it; no dark 3D render sits on a paper header.
 for (const url of ["/experience", "/case-studies", "/ai-lab", "/contact"]) {
   test(`${url} shows its paper scene and no dark render`, async ({ page }) => {

@@ -292,7 +292,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
       {!hidden && !docked && <div ref={host} className="oz-root fixed z-[45] print:hidden" style={{ right: `calc(16px + ${off.x}px)`, bottom: `calc(var(--oz-rest, 16px) + ${off.y}px + env(safe-area-inset-bottom, 0px))` }} data-testid="oz" data-home={home ? "" : undefined}
         data-stepped-aside={avoid ? "" : undefined} data-aside-reason={aside || undefined} inert={avoid || undefined}>
         {bubble && !open && !avoid && (
-          <div role="status" className={`oz-bubble absolute bottom-[86px] w-max max-w-[240px] rounded-2xl rounded-br-sm border border-line bg-surface px-3.5 py-2.5 text-sm text-ink shadow-float ${onLeft ? "left-0 rounded-bl-sm rounded-br-2xl" : "right-0"}`}>
+          <div role="status" className={`oz-bubble absolute bottom-[86px] w-max max-w-[240px] rounded-2xl rounded-br-sm border border-line bg-surface px-3.5 py-2.5 text-small text-ink shadow-float ${onLeft ? "left-0 rounded-bl-sm rounded-br-2xl" : "right-0"}`}>
             {bubble}
             <button type="button" onClick={() => setBubble(null)} aria-label="Dismiss message" className="ml-2 inline-flex size-6 items-center justify-center rounded-lg align-middle text-dim hover:text-ink">×</button>
           </div>
@@ -304,7 +304,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
           <Oz state={state === "leaving" ? "leaving" : open ? state : drowsy && !bubble ? "sleeping" : "idle"} context={open ? ozContext : null} mood={mood} size={68} />
         </button>
         {open && (
-          <Suspense fallback={<div role="status" className="absolute bottom-[90px] right-0 w-max rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-muted">Waking Oz up…</div>}>
+          <Suspense fallback={<div role="status" className="absolute bottom-[90px] right-0 w-max rounded-2xl border border-line bg-surface px-4 py-3 text-small text-muted">Waking Oz up…</div>}>
             <GuidePanel anchorLeft={onLeft} />
           </Suspense>
         )}

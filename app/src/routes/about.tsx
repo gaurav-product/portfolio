@@ -1,4 +1,5 @@
 import { Icon } from "~/components/Icon";
+import { Marker } from "~/motion/effects";
 import { Link } from "react-router";
 import { useOpenOnHash } from "~/lib/useOpenOnHash";
 import { profile } from "~/content/profile";
@@ -38,7 +39,7 @@ const dayIdx = (d: string) => { const p = d.split(" "); const [day, m, y] = p.le
 function CertSummary() {
   const dated = [...CERTIFICATES].sort((a, b) => dayIdx(a.date) - dayIdx(b.date));
   return (
-    <ul className="mb-5 flex flex-wrap gap-2 text-sm" data-testid="cert-summary">
+    <ul className="mb-5 flex flex-wrap gap-2 text-small" data-testid="cert-summary">
       <li className="rounded-lg border border-line px-3 py-1"><b className="font-semibold text-ink">{certCount}</b> <span className="text-muted">certificates</span></li>
       <li className="rounded-lg border border-line px-3 py-1"><b className="font-semibold text-ink">{certIssuers.length}</b> <span className="text-muted">issuers</span></li>
       <li className="rounded-lg border border-line px-3 py-1 text-muted">{dated[0].date} – {dated[dated.length - 1].date}</li>
@@ -55,10 +56,10 @@ function OpenCert({ c }: { c: Cert }) {
 function CertCard({ c }: { c: Cert }) {
   return (
     <li className="card flex flex-col p-5" data-testid="top-cert">
-      <p className="text-sm text-muted">{c.issuer}</p>
-      <p className="mt-3 font-display text-lg font-bold leading-snug">{c.name}<ProofMark id={certProofId(c)} /></p>
-      {c.kind && <p className="mt-1 text-sm text-muted">{c.kind}, {c.period}. ID {c.credentialId}. {c.note}</p>}
-      <p className="mt-auto flex items-baseline justify-between gap-3 pt-4 text-sm"><span className="tabular-nums text-dim">{c.date}</span><OpenCert c={c} /></p>
+      <p className="text-small text-muted">{c.issuer}</p>
+      <p className="mt-3 font-display text-lead font-semibold">{c.name}<ProofMark id={certProofId(c)} /></p>
+      {c.kind && <p className="mt-1 text-small text-muted">{c.kind}, {c.period}. ID {c.credentialId}. {c.note}</p>}
+      <p className="mt-auto flex items-baseline justify-between gap-3 pt-4 text-small"><span className="tabular-nums text-dim">{c.date}</span><OpenCert c={c} /></p>
     </li>
   );
 }
@@ -81,13 +82,13 @@ export default function About() {
         <section aria-labelledby="story-h" id="story" data-testid="about-story">
           <div className="grid gap-10 lg:grid-cols-[1fr_18rem] lg:items-start">
           <div>
-          <h2 id="story-h" className="text-3xl font-semibold tracking-tight">My story in five parts</h2>
+          <h2 id="story-h" className="text-section">My story in five parts</h2>
           <ol className="relative mt-8 grid gap-9 pl-9 before:absolute before:bottom-2 before:left-[7px] before:top-2 before:w-0.5 before:rounded-full before:bg-ink" data-testid="story-line">
             {STORY.map((p, i) => (
               <li key={p.id} className="relative" data-testid="story-stop">
                 <span aria-hidden className={cx("absolute -left-9 top-1 size-4 rounded-full border-2 border-ink", i === STORY.length - 1 ? "bg-ink" : "bg-paper")} />
-                <h3 className="text-xl font-semibold leading-snug">{i === STORY.length - 1 ? <span className="hl">{p.title}</span> : p.title}</h3>
-                <p className="paper-text mt-2 max-w-2xl text-lg leading-relaxed text-ink-soft">{p.text}</p>
+                <h3 className="text-card">{i === STORY.length - 1 ? <Marker>{p.title}</Marker> : p.title}</h3>
+                <p className="paper-text mt-2 max-w-2xl text-lead text-ink-soft">{p.text}</p>
               </li>
             ))}
           </ol>
@@ -123,8 +124,8 @@ export default function About() {
             {education.filter((e) => e.kind === "Degree").map((e) => (
               <li key={e.id} className="relative" data-testid="degree">
                 <span aria-hidden className="absolute -left-[31px] top-1.5 size-3 rounded-full border-2 border-green bg-bg" />
-                <p className="tabular-nums text-xs text-dim">{e.period}</p>
-                <p className="mt-1 font-display text-xl font-bold">{e.what}</p>
+                <p className="tabular-nums text-small text-dim">{e.period}</p>
+                <p className="mt-1 font-display text-card">{e.what}</p>
                 <p className="text-muted">{e.org}</p>
               </li>
             ))}
@@ -133,7 +134,7 @@ export default function About() {
 
         {/* Stage 3: About stays short. The rest is folded here, not deleted; a link to one of these sections opens it. */}
         <details ref={moreRef} className="group border-t border-line pt-6" data-testid="about-more">
-          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-lead font-semibold text-ink [&::-webkit-details-marker]:hidden">
             Show more: how I think, certificates, writing, tools and how claims are labelled <Icon name="down" size={18} className="transition-transform group-open:rotate-180" />
           </summary>
           <div className="mt-10 grid gap-20">
@@ -150,19 +151,19 @@ export default function About() {
             {topSeven.map((c) => <CertCard key={c.id} c={c} />)}
           </ul>
           <details className="group mt-6" data-testid="all-certs">
-            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line px-5 text-sm font-medium hover:border-ink">
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line px-5 text-small font-semibold hover:border-ink">
               See all {certCount} certificates<Icon name="arrow" size={16} className="rotate-90 transition-transform group-open:-rotate-90" />
             </summary>
             <div className="mt-6"><CertSummary /></div>
             <div className="grid gap-8">
               {CERT_TOPICS.map((t) => (
                 <section key={t} aria-labelledby={`cert-${t.replace(/\W+/g, "-")}`} data-testid="cert-topic">
-                  <h3 id={`cert-${t.replace(/\W+/g, "-")}`} className="text-lg font-semibold">{t}</h3>
+                  <h3 id={`cert-${t.replace(/\W+/g, "-")}`} className="text-card">{t}</h3>
                   <ul className="mt-3 divide-y divide-line border-y border-line">
                     {CERTIFICATES.filter((c) => c.topic === t).map((c) => (
                       <li key={c.id} className="grid gap-1 py-3 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6" data-testid="cert-row">
                         <span className="text-ink-soft"><b className="font-semibold text-ink">{c.name}</b><ProofMark id={certProofId(c)} /> <span className="text-muted">· {c.issuer}</span></span>
-                        <span className="flex items-baseline gap-4 text-sm"><span className="tabular-nums text-muted">{c.date}</span><OpenCert c={c} /></span>
+                        <span className="flex items-baseline gap-4 text-small"><span className="tabular-nums text-muted">{c.date}</span><OpenCert c={c} /></span>
                       </li>
                     ))}
                   </ul>
@@ -170,7 +171,7 @@ export default function About() {
               ))}
             </div>
           </details>
-          <p className="mt-3 text-sm text-dim">Each certificate opens on the issuer's own page, which shows my name. The IIT Roorkee course has no public check page, so it opens the certificate itself. Logos are trademarks of their owners, shown only to identify the issuer.</p>
+          <p className="mt-3 text-small text-dim">Each certificate opens on the issuer's own page, which shows my name. The IIT Roorkee course has no public check page, so it opens the certificate itself. Logos are trademarks of their owners, shown only to identify the issuer.</p>
         </section>
 
         <section aria-labelledby="learning-h" id="learning">
@@ -178,10 +179,10 @@ export default function About() {
           <ul className="grid gap-3 md:grid-cols-2">
             {education.filter((e) => e.kind !== "Degree").map((e) => (
               <li key={e.id} className="card p-5" data-testid="programme">
-                <p className="tabular-nums text-xs text-dim">{e.period} · {e.kind}</p>
-                <p className="mt-1 font-display text-lg font-bold">{e.what}</p>
+                <p className="tabular-nums text-small text-dim">{e.period} · {e.kind}</p>
+                <p className="mt-1 font-display text-lead font-semibold">{e.what}</p>
                 <p className="text-muted">{e.org}</p>
-                {"note" in e && e.note && <p className="mt-2 text-sm text-dim">{e.note}</p>}
+                {"note" in e && e.note && <p className="mt-2 text-small text-dim">{e.note}</p>}
               </li>
             ))}
           </ul>
@@ -190,17 +191,17 @@ export default function About() {
         <section aria-labelledby="writing-h">
           <SectionHeader id="writing-h" eyebrow="Writing" title="Writing and research" />
           <div className="mb-6"><NewsletterFeature headingLevel={3} /></div>
-          <p className="mb-6"><ButtonLink to="/writing/the-teardown" icon="arrow">Open The Teardown</ButtonLink> <span className="ml-2 text-sm text-dim">The latest edition, three to start with, and the subscriber count.</span></p>
+          <p className="mb-6"><ButtonLink to="/writing/the-teardown" icon="arrow">Open The Teardown</ButtonLink> <span className="ml-2 text-small text-dim">The latest edition, three to start with, and the subscriber count.</span></p>
           <ul className="divide-y divide-line border-y border-line">
             {/* The Teardown is already featured just above (NewsletterFeature); list only the other writing */}
             {writing.filter((w) => w.title !== newsletter.name).map((w) => (
               <li key={w.title} className="grid gap-1 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-6">
                 <span>
-                  <span className="font-medium">{w.title}</span> <Pill tone={w.status === "VERIFIED" ? "green" : "amber"} className="ml-1 align-middle">{w.status}</Pill>
-                  <span className="mt-1 block text-sm text-muted">{w.detail}</span>
+                  <span className="font-semibold">{w.title}</span> <Pill tone={w.status === "VERIFIED" ? "green" : "amber"} className="ml-1 align-middle">{w.status}</Pill>
+                  <span className="mt-1 block text-small text-muted">{w.detail}</span>
                 </span>
-                {w.href.startsWith("http") ? <a href={w.href} target="_blank" rel="noopener noreferrer" className="text-sm text-ink underline underline-offset-4">Open on LinkedIn</a>
-                  : <Link to={w.href} className="text-sm text-ink underline underline-offset-4">Open the case studies</Link>}
+                {w.href.startsWith("http") ? <a href={w.href} target="_blank" rel="noopener noreferrer" className="text-small text-ink underline underline-offset-4">Open on LinkedIn</a>
+                  : <Link to={w.href} className="text-small text-ink underline underline-offset-4">Open the case studies</Link>}
               </li>
             ))}
           </ul>
@@ -210,7 +211,7 @@ export default function About() {
           <SectionHeader id="tools-h" eyebrow="Skills & tools" title="From the CV" action={<ButtonLink to="/skills" icon="arrow">Skills library with evidence</ButtonLink>} />
           <dl className="divide-y divide-line border-y border-line">
             {Object.entries(tools).map(([g, items]) => (
-              <div key={g} className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr] sm:gap-6"><dt className="font-medium">{g}</dt><dd className="text-ink-soft">{items.join(", ")}</dd></div>
+              <div key={g} className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr] sm:gap-6"><dt className="font-semibold">{g}</dt><dd className="text-ink-soft">{items.join(", ")}</dd></div>
             ))}
           </dl>
         </section>

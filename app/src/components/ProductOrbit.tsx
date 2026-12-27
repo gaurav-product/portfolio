@@ -17,8 +17,8 @@ export function ProductOrbit() {
           <circle cx={C} cy={C} r="54" fill="#121C19" stroke="#B7FF35" strokeWidth="2" />
         </svg>
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-          <p className="font-display text-sm font-bold">Gaurav<span className="text-green">.OS</span></p>
-          <p className="tabular-nums text-sm text-dim">PRODUCT SYSTEM</p>
+          <p className="font-display text-small font-semibold">Gaurav<span className="text-green">.OS</span></p>
+          <p className="tabular-nums text-small text-dim">PRODUCT SYSTEM</p>
         </div>
         <ul role="tablist" aria-label="Product Orbit domains">
           {inner.map((d, i) => {
@@ -28,7 +28,7 @@ export function ProductOrbit() {
                 <button type="button" role="tab" id={`orbit-${d.id}`} aria-selected={sel === i} aria-controls="orbit-panel" onClick={() => setSel(i)}
                   onKeyDown={(e) => { if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); setSel((sel + 1) % inner.length); } if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); setSel((sel - 1 + inner.length) % inner.length); } }}
                   tabIndex={sel === i ? 0 : -1}
-                  className={cx("rounded-lg border px-3 py-1.5 tabular-nums text-sm", sel === i ? "border-green bg-green text-green-ink" : "border-line bg-bg text-muted hover:text-ink")}>{d.label}</button>
+                  className={cx("rounded-lg border px-3 py-1.5 tabular-nums text-small", sel === i ? "border-green bg-green text-green-ink" : "border-line bg-bg text-muted hover:text-ink")}>{d.label}</button>
               </li>
             );
           })}
@@ -37,12 +37,12 @@ export function ProductOrbit() {
       <div>
         <div id="orbit-panel" role="tabpanel" aria-labelledby={`orbit-${inner[sel].id}`} aria-live="polite" className="card p-6">
           <p className="label">Domain {sel + 1} of {inner.length}</p>
-          <h3 className="mt-2 tabular-nums text-xl text-green">{inner[sel].label}</h3>
-          <p className="mt-2 text-xl text-ink">{inner[sel].blurb}</p>
+          <h3 className="mt-2 tabular-nums text-card text-green">{inner[sel].label}</h3>
+          <p className="mt-2 text-lead text-ink">{inner[sel].blurb}</p>
         </div>
         {/* a real loop, so numbered; a thin list keeps one row of cards per page (design add-on) */}
         <ol className="mt-4 divide-y divide-line border-y border-line" aria-label="Operating loop">
-          {outer.map((o, i) => <li key={o.label} className="grid grid-cols-[2rem_1fr] gap-x-3 py-3"><span className="row-span-2 tabular-nums text-xs text-dim">{String(i + 1).padStart(2, "0")}</span><p className="tabular-nums text-sm text-muted">{o.label}</p><p className="mt-1 text-sm text-muted">{o.blurb}</p></li>)}
+          {outer.map((o, i) => <li key={o.label} className="grid grid-cols-[2rem_1fr] gap-x-3 py-3"><span className="row-span-2 tabular-nums text-small text-dim">{String(i + 1).padStart(2, "0")}</span><p className="tabular-nums text-small text-muted">{o.label}</p><p className="mt-1 text-small text-muted">{o.blurb}</p></li>)}
         </ol>
       </div>
     </div>

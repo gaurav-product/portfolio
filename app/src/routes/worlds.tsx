@@ -23,15 +23,15 @@ export default function Worlds() {
         <div className="pb-20 pt-12">
           {WORLD_CLUSTERS.map((c) => (
             <section key={c} aria-labelledby={`wc-${c}`} className="mt-10 first:mt-0">
-              <h2 id={`wc-${c}`} className="mb-4 flex items-center gap-2 tabular-nums text-xs text-dim"><span aria-hidden className="size-2 rounded-full" style={{ background: CLUSTER_COLOR_DOM[c] }} />{c}</h2>
+              <h2 id={`wc-${c}`} className="mb-4 flex items-center gap-2 tabular-nums text-small text-dim"><span aria-hidden className="size-2 rounded-full" style={{ background: CLUSTER_COLOR_DOM[c] }} />{c}</h2>
               <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-testid="world-cards">
                 {worlds.filter((w) => w.cluster === c).map((w) => (
                   <li key={w.slug} className="card flex flex-col overflow-hidden">
                     {w.art && <CinematicImage id={w.art} decorative sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" imgClassName="aspect-[16/9] object-cover" />}
                     <div className="flex flex-1 flex-col p-5">
                       <Pill tone={w.tone} className="self-start">{w.statusLabel}</Pill>
-                      <h3 className="mt-3 text-2xl font-bold">{w.name}</h3>
-                      <p className="text-sm text-dim">{w.category}</p>
+                      <h3 className="mt-3 text-card">{w.name}</h3>
+                      <p className="text-small text-dim">{w.category}</p>
                       <p className="mt-3 text-muted">{w.oneLine}</p>
                       <div className="mt-auto flex flex-wrap gap-3 pt-5">
                         <ButtonLink to={w.worldPath} variant="primary" icon="explore" aria-label={`Enter the world: ${w.name}`}>Enter the world</ButtonLink>

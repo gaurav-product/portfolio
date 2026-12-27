@@ -13,8 +13,9 @@ import { Icon } from "./Icon";
 import { useSearch } from "./Search";
 import { ThemeButton } from "./ThemeButton";
 
-export function Wordmark({ className = "" }: { className?: string }) {
-  return <span className={cx("font-display font-bold tracking-tight", className)}>Gaurav<span className="text-muted">.OS</span></span>;
+/** The name takes the weight of the text around it. */
+export function Wordmark() {
+  return <span className="font-display">Gaurav<span className="text-muted">.OS</span></span>;
 }
 
 /** "More" works from first paint. Until the header has hydrated, a click on the prerendered button only
@@ -130,16 +131,16 @@ function MorePanel({ closing, close, back, byKey }: { closing: boolean; byKey: b
       <div ref={box} id="nav-drawer" role="dialog" aria-modal="true" aria-label="Site menu" tabIndex={-1} onPointerMove={(e) => { e.currentTarget.dataset.moved = ""; }} className="more-panel glass outline-none" {...flag}
         onClick={(e) => { if ((e.target as HTMLElement).closest("a")) close(); /* also closes on the current page's link */ }}>
         <nav aria-label="More pages">
-          <ul className="grid grid-cols-2 gap-x-2 gap-y-1">
-            {MORE_NAV.map((n) => <li key={n.to}><NavLink to={n.to} end={n.to === "/"} className="more-link">{n.label}</NavLink></li>)}
+          <ul className="grid gap-x-2 gap-y-1">
+            {MORE_NAV.map((n) => <li key={n.to}><NavLink to={n.to} end={n.to === "/"} className="more-link"><span className="weigh" data-name={n.label}>{n.label}</span></NavLink></li>)}
           </ul>
         </nav>
-        <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 border-t border-[var(--hair)] pt-2">
-          <li><button type="button" onClick={instead(openSearch)} aria-keyshortcuts="Control+K /" className="more-link w-full"><Icon name="search" />Search</button></li>
-          <li><button type="button" onClick={instead(() => dispatchEvent(new Event("gos:open-oz")))} data-testid="oz-tab" className="more-link w-full"><Icon name="ask" />Ask Oz</button></li>
-          <li><Link to="/recruiter" onClick={() => track("recruiter_mode_opened")} className="more-link"><Icon name="recruiter" />Recruiter Mode</Link></li>
-          <li><button type="button" onClick={shut} className="more-link w-full"><Icon name="close" />Close menu</button></li>
-          <li className="col-span-2"><SoundSwitch /></li>
+        <ul className="mt-2 grid gap-x-2 gap-y-1 border-t border-[var(--hair)] pt-2">
+          <li><button type="button" onClick={instead(openSearch)} aria-keyshortcuts="Control+K /" className="more-link w-full"><Icon name="search" /><span className="weigh" data-name="Search">Search</span></button></li>
+          <li><button type="button" onClick={instead(() => dispatchEvent(new Event("gos:open-oz")))} data-testid="oz-tab" className="more-link w-full"><Icon name="ask" /><span className="weigh" data-name="Ask Oz">Ask Oz</span></button></li>
+          <li><Link to="/recruiter" onClick={() => track("recruiter_mode_opened")} className="more-link"><Icon name="recruiter" /><span className="weigh" data-name="Recruiter Mode">Recruiter Mode</span></Link></li>
+          <li><button type="button" onClick={shut} className="more-link w-full"><Icon name="close" /><span className="weigh" data-name="Close menu">Close menu</span></button></li>
+          <li className="col-span-full"><SoundSwitch /></li>
         </ul>
       </div>
     </div>

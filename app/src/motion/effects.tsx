@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ElementTyp
 import { cx } from "~/lib/cx";
 import { clamp01, onScrollFrame, reducedMotion } from "./scroll";
 
-/* The shared effects (final look, section 3). Each one starts from a finished page: the text and the pictures are in
+/* The shared effects. Each one starts from a finished page: the text and the pictures are in
  * the HTML, visible, and the effect only holds back what is still below the screen. Reduced motion: nothing moves. */
 
 const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -22,21 +22,26 @@ function useOnView(ref: RefObject<HTMLElement | null>, onView: (el: HTMLElement)
   }, [off]);
 }
 
-/** Words as they are shown. The last two stay together, so no title ends with one word alone on a line. */
+/** Words as they are shown. The last two stay together, so no title ends with one word alone on a line, and "I" stays
+ *  with its verb. */
 export function splitWords(text: string): string[] {
-  const w = text.trim().split(/\s+/);
+  const w = text.trim().replace(/(^| )I /g, "$1I\u00A0").split(/ +/);
   if (w.length > 3 && (w.at(-1)! + w.at(-2)!).length < 18) w.splice(-2, 2, `${w.at(-2)}\u00A0${w.at(-1)}`);
   return w;
 }
+
+/** Time between two words: 55 ms, or less in a long title, so the last word is in place after 1.2 s. */
+export const wordGap = (words: number) => Math.min(55, Math.floor(400 / Math.max(1, words - 1)));
 
 /** 1. Words rise: page titles and large section titles, once. `first` is the title at the top of a page: it is painted
  *  with the first paint and only settles into place. Screen readers get the whole title from the label. */
 export function Rise({ children, as: H = "h2", first = false, id, className }: { children: string; as?: "h1" | "h2"; first?: boolean; id?: string; className?: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useOnView(ref, (el) => el.classList.add("go"), first);
+  const words = splitWords(children);
   return (
-    <H ref={ref} id={id} aria-label={children} className={cx("rise", first && "rise-first", className)}>
-      {splitWords(children).map((w, i) => <span key={i} aria-hidden="true">{i > 0 && " "}<span className="wd" style={{ "--i": i } as CSSProperties}>{w}</span></span>)}
+    <H ref={ref} id={id} aria-label={children} className={cx("rise", first && "rise-first", className)} style={{ "--gap": `${wordGap(words.length)}ms` } as CSSProperties}>
+      {words.map((w, i) => <span key={i} aria-hidden="true">{i > 0 && " "}<span className="wd" style={{ "--i": i } as CSSProperties}>{w}</span></span>)}
     </H>
   );
 }
@@ -63,7 +68,14 @@ export function Fill({ children, className }: { children: string; className?: st
   );
 }
 
-/** 3. Cards arrive: from 46 px below, one after another, once. */
+/** 3. Marker: the green line draws under one phrase, the finding or the proof. One on a screen, once. */
+export function Marker({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useOnView(ref, () => {});
+  return <span ref={ref} className="hl">{children}</span>;
+}
+
+/** Cards arrive: from 46 px below, one after another, once. */
 export function Arrive({ children, as = "div", order = 0, className, ...rest }: { children: ReactNode; as?: ElementType; order?: number; className?: string } & Record<`data-${string}`, string>) {
   const ref = useRef<HTMLElement>(null);
   useOnView(ref, (el) => el.classList.add("go"));
@@ -76,10 +88,10 @@ export function Count({ to, className }: { to: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   useOnView(ref, (el) => {
     const t0 = performance.now();
-    const step = (t: number) => { const k = clamp01((t - t0) / 1100); el.textContent = String(Math.round(to * (1 - (1 - k) ** 4))); if (k < 1) requestAnimationFrame(step); };
+    const step = (t: number) => { const k = clamp01((t - t0) / 1300); el.textContent = String(Math.round(to * (1 - (1 - k) ** 4))); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   });
   return <span className={className}><span className="sr-only">{to}</span><span ref={ref} aria-hidden="true" className="tabular-nums">{to}</span></span>;
 }
 
-/* 4 (screens slide) lives in StackCard, beside the card it moves in. 6 (page change) is interaction/Transitions. */
+/* 6. Weight (grey to bold ink) is only CSS: .weigh in look.css. */

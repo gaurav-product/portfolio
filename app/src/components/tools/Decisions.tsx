@@ -32,7 +32,7 @@ export function DecisionsTool() {
     <ToolShell slug="decisions" actions={<><Button icon="plus" variant="primary" onClick={() => setDraft(BLANK())}>Add decision</Button><Button icon="download" onClick={exportCsv} disabled={!shown.length}>Export CSV</Button><Button icon="reset" variant="ghost" onClick={() => setList(SEED)}>Reset</Button></>}>
       {draft && (
         <form onSubmit={save} className="card mb-6 grid gap-4 p-5 md:grid-cols-2" aria-label={list.some((d) => d.id === draft.id) ? "Edit decision" : "New decision"}>
-          <div className="md:col-span-2">{f("decision", "Decision")}{err && <p className="mt-1 text-sm text-red">{err}</p>}</div>
+          <div className="md:col-span-2">{f("decision", "Decision")}{err && <p className="mt-1 text-small text-red">{err}</p>}</div>
           {f("context", "Context", 2)}{f("options", "Options considered", 2)}{f("rationale", "Rationale", 2)}{f("tradeoffs", "Trade-offs", 2)}{f("owner", "Owner")}
           <Field id="d-date" label="Date"><input id="d-date" type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} className="field" /></Field>
           <Field id="d-status" label="Status"><select id="d-status" value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as St })} className="field">{(["Proposed", "Decided", "Revisited"] as St[]).map((s) => <option key={s}>{s}</option>)}</select></Field>
@@ -49,10 +49,10 @@ export function DecisionsTool() {
           {shown.map((d) => (
             <li key={d.id} className="card p-5" data-testid="decision">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div><h2 className="text-lg font-bold">{d.decision}</h2><p className="text-sm text-dim">{d.owner || "No owner"} · {d.date}{d.source && <> · <span className="text-muted">{d.source}</span></>}</p></div>
+                <div><h2 className="text-card">{d.decision}</h2><p className="text-small text-dim">{d.owner || "No owner"} · {d.date}{d.source && <> · <span className="text-muted">{d.source}</span></>}</p></div>
                 <Pill tone={d.status === "Decided" ? "green" : d.status === "Revisited" ? "amber" : "dim"}>{d.status}</Pill>
               </div>
-              <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+              <dl className="mt-3 grid gap-2 text-small sm:grid-cols-2">
                 {([["Context", d.context], ["Rationale / evidence", d.rationale], ["Trade-offs", d.tradeoffs], ["Options", d.options]] as const).map(([k, v]) => v && <div key={k}><dt className="label">{k}</dt><dd className="text-ink-soft">{v}</dd></div>)}
               </dl>
               <div className="mt-3 flex gap-2">

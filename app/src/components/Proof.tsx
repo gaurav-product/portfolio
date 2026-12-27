@@ -25,13 +25,13 @@ export function ProofMark({ id }: { id: string }) {
       </button>
       <span popover="auto" id={slip} data-proof-slip role="dialog" aria-label={`Proof for: ${p.claim}`} className="proof-slip" style={anchored}>
         <span className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2 font-medium"><ProofGlyph label={p.label} />{name}</span>
+          <span className="flex items-center gap-2 font-semibold"><ProofGlyph label={p.label} />{name}</span>
           <button type="button" popoverTarget={slip} popoverTargetAction="hide" className="proof-close" aria-label="Close">
             <Icon name="close" size={18} />
           </button>
         </span>
         <span className="mt-2 block">{p.claim}</span>
-        {p.href && <ProofLink href={p.href} className="mt-3 font-medium">{p.source ?? "Open the proof"}</ProofLink>}
+        {p.href && <ProofLink href={p.href} className="mt-3 font-semibold">{p.source ?? "Open the proof"}</ProofLink>}
         {p.also && <ProofLink href={p.also.href} className="mt-2">{p.also.text}</ProofLink>}
         {!p.href && p.source && <span className="mt-3 block">{p.source}</span>}
         <span className="proof-muted mt-3 block">What it does not show: {p.limit}</span>

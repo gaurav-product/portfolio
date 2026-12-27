@@ -6,6 +6,7 @@ import { track } from "~/lib/analytics";
 import { asset } from "~/lib/meta";
 import { Rise } from "~/motion/effects";
 import { clamp01, onScrollNear, reducedMotion } from "~/motion/scroll";
+import { Icon } from "./Icon";
 import { ButtonLink } from "./ui";
 import { ProofMark } from "./Proof";
 
@@ -25,7 +26,7 @@ export function WideLine() {
   }, []);
   return (
     <div ref={ref} className="wide-line" aria-hidden="true" data-oz-avoid data-testid="wide-line">
-      <span>{["Research", "Decision", "Product", "Proof"].map((w, i) => <span key={w}>{i > 0 && <i>→</i>}{w}</span>)}</span>
+      <span>{["Research", "Decision", "Product", "Proof"].map((w, i) => <span key={w}>{i > 0 && <Icon name="arrow" />}{w}</span>)}</span>
     </div>
   );
 }

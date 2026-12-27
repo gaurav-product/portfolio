@@ -10,13 +10,13 @@ export function ToolShell({ slug, children, actions }: { slug: string; children:
   const next = TOOLS[(i + 1) % TOOLS.length];
   return (
     <Container wide className="py-10">
-      <Link to="/product-thinking" className="inline-flex min-h-8 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="back" size={16} />Product Thinking</Link>
+      <Link to="/product-thinking" className="inline-flex min-h-8 items-center gap-2 text-small text-muted hover:text-ink"><Icon name="back" size={16} />Product Thinking</Link>
       <header className="mt-5 flex flex-col gap-4 border-b border-line pb-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="eyebrow mb-2">Tool {i + 1} of {TOOLS.length}</p>
-          <h1 className="text-4xl font-bold">{t.name}</h1>
+          <h1 className="text-section">{t.name}</h1>
           <p className="mt-2 max-w-2xl text-muted">{t.blurb}</p>
-          <p className="mt-3 flex items-center gap-2 text-sm text-dim"><Icon name="evidence" size={16} />Saved in this browser tab only (session storage). Nothing is sent to a server.</p>
+          <p className="mt-3 flex items-center gap-2 text-small text-dim"><Icon name="evidence" size={16} />Saved in this browser tab only (session storage). Nothing is sent to a server.</p>
         </div>
         <div className="flex flex-wrap gap-2">{actions}</div>
       </header>
@@ -33,9 +33,9 @@ export const SampleBadge = ({ label = "Illustrative sample — not project data"
 export function Field({ id, label, children, hint }: { id: string; label: string; children: ReactNode; hint?: string }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">{label}</label>
+      <label htmlFor={id} className="mb-1.5 block text-small font-semibold">{label}</label>
       {children}
-      {hint && <p className="mt-1 text-xs text-dim">{hint}</p>}
+      {hint && <p className="mt-1 text-small text-dim">{hint}</p>}
     </div>
   );
 }
@@ -43,7 +43,7 @@ export function Field({ id, label, children, hint }: { id: string; label: string
 export function ListEditor({ id, label, items, onChange, placeholder }: { id: string; label: string; items: string[]; onChange: (v: string[]) => void; placeholder: string }) {
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-1.5 text-sm font-medium">{label}</legend>
+      <legend className="mb-1.5 text-small font-semibold">{label}</legend>
       {items.map((v, i) => (
         <div key={i} className="flex gap-2">
           <label htmlFor={`${id}-${i}`} className="sr-only">{label} {i + 1}</label>
@@ -51,7 +51,7 @@ export function ListEditor({ id, label, items, onChange, placeholder }: { id: st
           <button type="button" aria-label={`Remove ${label.toLowerCase()} ${i + 1}`} onClick={() => onChange(items.filter((_, j) => j !== i))} className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-line text-muted hover:text-red"><Icon name="trash" size={16} /></button>
         </div>
       ))}
-      <button type="button" onClick={() => onChange([...items, ""])} className="inline-flex min-h-10 w-fit items-center gap-1.5 rounded-lg border border-dashed border-line px-3 text-sm text-muted hover:text-ink"><Icon name="plus" size={16} />Add {label.toLowerCase().replace(/s$/, "")}</button>
+      <button type="button" onClick={() => onChange([...items, ""])} className="inline-flex min-h-10 w-fit items-center gap-1.5 rounded-lg border border-dashed border-line px-3 text-small text-muted hover:text-ink"><Icon name="plus" size={16} />Add {label.toLowerCase().replace(/s$/, "")}</button>
     </fieldset>
   );
 }

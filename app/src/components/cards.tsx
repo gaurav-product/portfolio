@@ -20,18 +20,18 @@ export function ProjectCard({ p, compact = false, headingLevel = 3 }: { p: Proje
           <Pill tone={statusTone(p.status)}>{p.status}</Pill>
           <span className="label">{p.kindLabel}</span>
         </div>
-        <H className="text-xl font-bold" style={{ viewTransitionName: `project-${p.slug}` }}>
+        <H className="text-card" style={{ viewTransitionName: `project-${p.slug}` }}>
           <Link to={`/projects/${p.slug}`} onClick={() => track("project_opened", { slug: p.slug })} className="after:absolute after:inset-0 focus-visible:outline-none">{p.name}</Link>
         </H>
-        <p className="text-sm text-muted">{p.subtitle} · {p.period}</p>
-        <p className="mt-3 text-sm text-ink-soft">{p.oneLine}</p>
-        {THIRD_PARTY_MARK[p.slug] && <p className="mt-2 text-xs text-dim">{THIRD_PARTY_MARK[p.slug]}</p>}
+        <p className="text-small text-muted">{p.subtitle} · {p.period}</p>
+        <p className="mt-3 text-small text-ink-soft">{p.oneLine}</p>
+        {THIRD_PARTY_MARK[p.slug] && <p className="mt-2 text-small text-dim">{THIRD_PARTY_MARK[p.slug]}</p>}
         {!compact && (
           <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Relevant skills">
-            {p.skills.slice(0, 4).map((s) => <li key={s} className="rounded-md bg-raise px-2 py-0.5 text-xs text-muted">{capabilityById(s)?.name ?? s}</li>)}
+            {p.skills.slice(0, 4).map((s) => <li key={s} className="rounded-md bg-raise px-2 py-0.5 text-small text-muted">{capabilityById(s)?.name ?? s}</li>)}
           </ul>
         )}
-        <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-medium text-ink">View case study <Icon name="arrow" size={16} className="transition-transform group-hover:translate-x-1" /></span>
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-small font-semibold text-ink">View case study <Icon name="arrow" size={16} className="transition-transform group-hover:translate-x-1" /></span>
       </div>
     </article>
   );
@@ -40,9 +40,9 @@ export function ProjectCard({ p, compact = false, headingLevel = 3 }: { p: Proje
 export function StatCard({ value, label, definition, className = "" }: { value: string; label: string; definition: string; className?: string }) {
   return (
     <div className={cx("card p-5", className)}>
-      <p className="font-display text-3xl font-bold text-ink">{value}</p>
-      <p className="mt-1 font-medium text-ink">{label}</p>
-      <p className="mt-2 text-sm text-dim">{definition}</p>
+      <p className="font-display text-section text-ink">{value}</p>
+      <p className="mt-1 font-semibold text-ink">{label}</p>
+      <p className="mt-2 text-small text-dim">{definition}</p>
     </div>
   );
 }
