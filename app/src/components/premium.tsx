@@ -1,97 +1,87 @@
-import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Link } from "react-router";
 import { projects, workNotes } from "~/content/projects";
 import { PROJECT_GROUPS, type Project, type ProjectGroup, type WorkNote } from "~/content/types";
-import { FRAMES } from "~/content/frames";
-import { profile } from "~/content/profile";
-import { asset } from "~/lib/meta";
+import { cardColor } from "~/content/project-color";
+import { SHOTS } from "~/content/shots";
 import { norm } from "~/lib/text";
 import { useHydratedSearchParams } from "~/lib/useHydratedSearchParams";
-import { cx } from "~/components/ui";
-import { track } from "~/lib/analytics";
+import { Button, cx } from "~/components/ui";
 import { sentenceLabel } from "~/lib/label";
 import { ROLE_VIEWS, lensById, lensScore } from "~/content/lenses";
-import { Proved, ProofMark } from "./Proof";
+import { Arrive, Rise } from "~/motion/effects";
+import { onScrollFrame, reducedMotion } from "~/motion/scroll";
+import { Icon } from "./Icon";
+import { ProofMark } from "./Proof";
+import { WorkPicture } from "./WorkPicture";
 
 /** "OPEN SOURCE · v0.1.0 · NOT MEDICALLY VALIDATED" -> "Open source · v0.1.0 · Not medically validated" */
 export const statusText = sentenceLabel;
 
-/* ------------------------------------------------------------------ pieces */
-
-/** The one frame every product screenshot sits in: same crop (16:10), border, light and caption. */
-export function ScreenFrame({ slug, label, eager, className }: { slug: string; label?: string; eager?: boolean; className?: string }) {
-  const f = FRAMES[slug];
-  if (!f) return <TextCover slug={slug} className={className} />;
-  return (
-    <figure className={cx("screen", className)}>
-      <div className="screen-bar mono-label" aria-hidden><span className="size-1.5 rounded-full bg-[#A3ABA5]/50" />{label ?? slug}</div>
-      <img src={asset(f.small)} srcSet={`${asset(f.small)} 800w, ${asset(f.src)} 1600w`} sizes="(min-width: 1024px) 50vw, 100vw"
-        alt={f.alt} width={1600} height={1000} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined}
-        className="block aspect-[16/10] w-full object-cover object-top" />
-    </figure>
-  );
-}
-
-/** For work with no public screenshot: says so, instead of an empty box or a stand-in image. */
-/** Why a piece of work has no screenshot, in one line. */
-export function coverReason(slug: string) {
-  const w = [...projects, ...workNotes].find((x) => x.slug === slug)!;
-  return slug === "evamastu" ? "This belongs to the employer, so the screens stay private."
-    : slug === "aaroh" ? "Prototype screens are not public yet."
-    : "linkNote" in w && w.linkNote ? w.linkNote.split(":")[0] + "."
-    : "No product screen to show.";
-}
-
-/** Phones skip the text cover (it would repeat the title below it) and show just the reason. */
-function NoShotLine({ slug }: { slug: string }) {
-  return <p className="mono-label mt-2 text-muted sm:hidden">No screenshot · {coverReason(slug)}</p>;
-}
-
-export function TextCover({ slug, className, paper }: { slug: string; className?: string; paper?: boolean }) {
-  const w = [...projects, ...workNotes].find((x) => x.slug === slug)!;
-  const why = coverReason(slug);
-  const role = "role" in w ? w.role : sentenceLabel(w.status);
-  const c = "coverStory" in w ? w.coverStory : undefined;
-  const muted = paper ? "text-paper-muted" : "text-muted";
-  if (c) return (
-    <div className={cx("relative flex min-h-[220px] flex-col overflow-hidden rounded-[14px] p-5 sm:aspect-[16/10] sm:min-h-0 sm:p-7",
-      paper ? "paper" : "border border-line bg-surface grid-faint", className)} data-testid={`cover-${slug}`} data-proof-skip>
-      <p className={cx("mono-label", muted)}>{why}</p>
-      <p className={cx("mono-label mt-auto", muted)}>{c.label}</p>
-      <ul className="mt-2 grid gap-1">
-        {c.steps.map((step) => (
-          <li key={step} className={cx("font-display font-semibold", c.steps.length > 1 ? "text-lead" : "text-section")}>{step}</li>
-        ))}
-      </ul>
-      <p className={cx("mt-3 max-w-[50ch] text-small", muted)}>{c.note}</p>
-      <p className={cx("mono-label mt-3 border-t pt-3", paper ? "border-paper-rule text-paper-muted" : "border-line-soft text-muted")}>{w.name} · {role}</p>
-    </div>
-  );
-  return (
-    <div className={cx("relative flex min-h-[220px] flex-col overflow-hidden rounded-[14px] p-5 sm:aspect-[16/10] sm:min-h-0 sm:p-7",
-      paper ? "paper" : "border border-line bg-surface grid-faint", className)} data-proof-skip>
-      <p className={cx("mono-label", paper ? "text-paper-muted" : "text-muted")}>{why}</p>
-      <p className="mt-auto font-display text-section">{w.name}</p>
-      <p className={cx("mt-3 max-w-[46ch] text-small", paper ? "text-paper-muted" : "text-muted")}>{"subtitle" in w ? w.subtitle : w.oneLine.split(". ")[0] + "."}</p>
-      <p className={cx("mono-label mt-3 border-t pt-3", paper ? "border-paper-rule text-paper-muted" : "border-line-soft text-muted")}>{role}</p>
-    </div>
-  );
+/** Labels in one line, each part said once: "Professional · team product · Professional · Kendra" keeps one "Professional". */
+export function labelLine(...labels: string[]) {
+  const seen = new Set<string>();
+  return labels.filter(Boolean).flatMap((l) => l.split(" · ")).filter((part) => { const k = part.toLowerCase(); return !seen.has(k) && seen.add(k); }).join(" · ");
 }
 
 /* ---------------------------------------------------------------- work index */
 
-type Item = (Project | WorkNote) & { group: ProjectGroup };
-const ALL: Item[] = [...projects, ...workNotes];
-/** The best one or two per group get a large card; the rest are rows. */
-const LEAD: Record<ProjectGroup, string[]> = {
-  professional: ["evamastu"], building: ["careconnect", "sehatbench"], challenges: ["rupee-radar"],
-  "take-home": ["oauth-setup-navigator", "composio-app-research"], academic: ["phonepe-smart-spend-coach"],
-  tools: ["gaurav-os"], writing: ["90-day-case-studies"],
+type Item = Project | WorkNote;
+const isProject = (w: Item): w is Project => "kind" in w;
+/** What one card of the group is called. The status and the dates follow it. */
+const KIND: Record<ProjectGroup, string> = {
+  professional: "Professional", building: "My product", challenges: "Challenge", "take-home": "Take-home assignment",
+  academic: "Academic case", tools: "Tool for myself", writing: "Research and writing",
 };
-const isProject = (w: Item): w is Project & { group: ProjectGroup } => "kind" in w;
+/** The order on the page: by group, and inside a group the work with the most to open first. */
+const FIRST = ["evamastu", "careconnect", "sehatbench", "ghargyaan", "nexus", "aaroh", "proofflow", "rupee-radar"];
+const rank = (w: Item) => (FIRST.includes(w.slug) ? FIRST.indexOf(w.slug) : FIRST.length);
+const groupAt = (w: Item) => PROJECT_GROUPS.findIndex((g) => g.id === w.group);
+const ALL: Item[] = [...projects, ...workNotes].sort((a, b) => groupAt(a) - groupAt(b) || rank(a) - rank(b));
+
 const hrefOf = (w: Item) => (isProject(w) ? (w.slug === "90-day-case-studies" ? "/case-studies" : `/projects/${w.slug}`) : w.href);
-const metaLine = (w: Item) => (isProject(w) && w.workLine) || `${statusText(w.status)} · ${w.period}`;
-const sub = (w: Item) => (isProject(w) ? w.subtitle : w.oneLine.split(". ")[0] + ".");
+const metaLine = (w: Item) => (isProject(w) && w.workLine) || labelLine(KIND[w.group], statusText(w.status), w.period);
+/** What the product does, or what I did. */
+const line = (w: Item) => (isProject(w) ? w.oneLine : w.card ?? w.oneLine);
+/** Work with no public screen is one short card across the page, so it never looks like an empty one. */
+const noScreen = (w: Item) => isProject(w) && w.coverStory?.steps.length === 1;
+
+/** Rows of two large and three small cards, in turn; the last rows never leave one card alone. */
+export function rows(n: number): number[] {
+  const out: number[] = [];
+  for (let left = n, want = 2; left > 0; want = 5 - want) {
+    const take = left <= 3 ? left : left === 4 ? 2 : want;
+    out.push(take); left -= take;
+  }
+  return out;
+}
+const SIZE = { 1: "wide", 2: "half", 3: "third" } as const;
+type Size = (typeof SIZE)[1 | 2 | 3];
+/** The size of each card. `end` marks the odd one out where a tablet shows two in a row. */
+function sizes(short: boolean[]): { size: Size | "short"; end: boolean }[] {
+  const out: { size: Size | "short"; end: boolean }[] = [];
+  const run = (n: number) => rows(n).flatMap((k) => Array<Size>(k).fill(SIZE[k as 1 | 2 | 3])).forEach((size, i) => out.push({ size, end: n % 2 === 1 && i === n - 1 }));
+  let n = 0;
+  for (const s of short) { if (s) { run(n); n = 0; out.push({ size: "short", end: false }); } else n++; }
+  run(n);
+  return out;
+}
+
+/** On a touch screen the name nearest the middle is the bold one (a mouse does this by pointing). */
+function useNearestName(list: RefObject<HTMLElement | null>, key: string) {
+  useEffect(() => {
+    const el = list.current;
+    if (!el || reducedMotion() || matchMedia("(hover: hover)").matches) return;
+    const names = [...el.querySelectorAll<HTMLElement>(".weigh")];
+    el.dataset.near = "";
+    const stop = onScrollFrame((_, h) => {
+      const gap = names.map((n) => { const b = n.getBoundingClientRect(); return Math.abs(b.top + b.height / 2 - h * 0.42); });
+      const at = gap.indexOf(Math.min(...gap));
+      names.forEach((n, i) => n.toggleAttribute("data-on", i === at));
+    });
+    return () => { stop(); delete el.dataset.near; };
+  }, [list, key]);
+}
 
 export function WorkIndex() {
   const [params, setParams] = useHydratedSearchParams();
@@ -99,160 +89,88 @@ export function WorkIndex() {
   const q = params.get("q") ?? "";
   const role = (ROLE_VIEWS as readonly string[]).includes(params.get("role") ?? "") ? params.get("role")! : null;
   const lens = lensById(role);
-  const score = (w: Item) => (role && "categories" in w ? lensScore(role, w.categories) : 0);
-  const forRole = useMemo(() => (role ? projects.filter((p) => score(p) > 0).sort((a, b) => score(b) - score(a)).slice(0, 4) : []), [role]); // eslint-disable-line react-hooks/exhaustive-deps
-  const shown = useMemo(() => ALL.filter((w) => (!group || w.group === group) && (!q || norm([w.name, w.oneLine, sub(w)].join(" ")).includes(norm(q)))), [group, q]);
-  // filters animate with GSAP Flip (loaded on first use); without it, or with reduced motion, they change instantly
-  const listRef = useRef<HTMLDivElement>(null);
-  const flipState = useRef<unknown>(null);
-  const flipMod = useRef<{ Flip: typeof import("gsap/Flip").Flip; gsap: typeof import("gsap").gsap } | null>(null);
-  const preload = () => {
-    if (!flipMod.current && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-      Promise.all([import("gsap"), import("gsap/Flip")]).then(([{ gsap }, { Flip }]) => { gsap.registerPlugin(Flip); flipMod.current = { gsap, Flip }; });
-  };
+  const shown = useMemo(() => {
+    const score = (w: Item) => (role && isProject(w) ? lensScore(role, w.categories) : 0);
+    return ALL.filter((w) => (!group || w.group === group) && (!q || norm([w.name, w.oneLine, line(w), isProject(w) ? w.subtitle : ""].join(" ")).includes(norm(q))))
+      .map((w, i) => ({ w, i, s: score(w) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.w);
+  }, [group, q, role]);
   const set = (k: string, v: string | null) => {
-    const F = flipMod.current?.Flip;
-    if (F && listRef.current && k !== "q") flipState.current = F.getState(listRef.current.querySelectorAll("[data-flip-work]"));
-    preload();
     const n = new URLSearchParams(params); v ? n.set(k, v) : n.delete(k); setParams(n, { replace: true, preventScrollReset: true });
   };
-  useLayoutEffect(() => {
-    const F = flipMod.current?.Flip, gsap = flipMod.current?.gsap, st = flipState.current;
-    if (!F || !gsap || !st || !listRef.current) return;
-    flipState.current = null;
-    F.from(st as ReturnType<typeof F.getState>, { targets: listRef.current.querySelectorAll("[data-flip-work]"), duration: 0.45, ease: "power2.inOut", absolute: true, scale: false,
-      onEnter: (els) => gsap.fromTo(els, { opacity: 0 }, { opacity: 1, duration: 0.3 }) });
-  }, [group, role]);
-
-  const chip = (id: string | null, label: string, n: number) => (
-    <button key={label} type="button" aria-pressed={group === id} onClick={() => set("group", id)}
-      className={cx("min-h-10 shrink-0 rounded-lg border px-3.5 text-small transition-colors active:scale-[.97]",
-        group === id ? "border-ink bg-ink font-semibold text-bg" : "border-line text-muted hover:border-ink/40 hover:text-ink")}>
-      {label} <span data-proof-skip className="mono-label opacity-70">{n}</span>
-    </button>
-  );
+  const list = useRef<HTMLUListElement>(null), view = `${group}|${role}|${q}`, first = useRef(view);
+  useNearestName(list, view);
+  const size = sizes(shown.map(noScreen)), on = [group, q, role].filter(Boolean).length;
+  const [open, setOpen] = useState(false); // phones only: one button opens the three controls
 
   return (
-    <section id="p-work" aria-labelledby="p-work-t">
-      <div className={"grid-faint"}>
-        <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-12 sm:px-6 lg:px-10 lg:pt-16">
-          <h1 id="p-work-t" className={cx("font-display", "text-title")}>Work you can open</h1>
-          <p className={cx("mt-4 max-w-[60ch] text-lead", "text-muted")}>
-            Paid work, my own products, and challenges. Each one is <span className="hl">labelled</span>, so you know what it was.
-          </p>
-        </div>
+    <section id="p-work" aria-labelledby="p-work-t" className="mx-auto max-w-[1280px] px-5 pb-20 pt-12 sm:px-6 lg:px-10 lg:pt-16">
+      <Rise as="h1" first id="p-work-t" className="text-title">Work you can open</Rise>
+      <p className="mt-4 max-w-[60ch] text-lead text-muted">Paid work, my own products, and challenges. Each one is labelled, so you know what it was.</p>
+
+      <Button className="mt-6 sm:hidden" aria-expanded={open} aria-controls="work-tools" onClick={() => setOpen(!open)}>Filter{on > 0 && <span data-proof-skip> ({on} on)</span>}<Icon name="down" size={16} className={cx("transition-transform", open && "rotate-180")} /></Button>
+      <div id="work-tools" className="work-tools" data-open={open || undefined}>
+        <label className="work-role">
+          <span className="sr-only">Show the work that fits</span>
+          <select value={role ?? ""} onChange={(e) => set("role", e.target.value || null)} className="field" data-testid="role-view">
+            <option value="">Any role</option>
+            {ROLE_VIEWS.map((id) => <option key={id} value={id}>{lensById(id)!.label.replace(" (applying for)", "")}</option>)}
+          </select>
+        </label>
+        <label className="work-search">
+          <span className="sr-only">Search work</span>
+          <input type="search" value={q} onChange={(e) => set("q", e.target.value || null)} placeholder="Search work" className="field" />
+        </label>
       </div>
 
-      <div onPointerEnter={preload} onFocusCapture={preload} data-filter-row="wide" className="glass z-20 sm:sticky sm:top-[80px] mx-4 rounded-3xl sm:mx-6 lg:mx-10">
-        {/* one row from sm up: the chips scroll sideways in their own strip, so the sticky bar never grows taller and covers the work */}
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:px-6 lg:px-10">
-          <div role="group" aria-label="Show one group" className="-mx-1 flex min-w-0 flex-1 flex-nowrap gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin] sm:pr-8 sm:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]">
-            {chip(null, "All", ALL.length)}
-            {PROJECT_GROUPS.map((g) => chip(g.id, g.label, ALL.filter((w) => w.group === g.id).length))}
-          </div>
-          <label className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-small text-muted sm:shrink-0 sm:flex-nowrap">
-            <span className="whitespace-nowrap sm:sr-only xl:not-sr-only">Show the work that fits</span>
-            <select value={role ?? ""} onChange={(e) => set("role", e.target.value || null)} className="field !h-10 !w-auto max-w-[15rem] !py-0" data-testid="role-view">
-              <option value="">Any role</option>
-              {ROLE_VIEWS.map((id) => <option key={id} value={id}>{lensById(id)!.label.replace(" (applying for)", "")}</option>)}
-            </select>
-          </label>
-          <label className="relative block shrink-0 sm:w-40 xl:w-48">
-            <span className="sr-only">Search work</span>
-            <input type="search" value={q} onChange={(e) => set("q", e.target.value || null)} placeholder="Search work" className="field" />
-          </label>
+      {/* one glass row: every group is in sight, or in one list where they do not fit */}
+      <div data-filter-row="wide" className="glass work-filter" data-open={open || undefined}>
+        <div role="group" aria-label="Show one group" className="work-groups">
+          {[{ id: null, label: "All" }, ...PROJECT_GROUPS].map((g) => (
+            <button key={g.label} type="button" aria-pressed={group === g.id} onClick={() => set("group", g.id)}>{g.label}</button>
+          ))}
         </div>
+        <label className="work-group-list">
+          <span className="sr-only">Show one group</span>
+          <select value={group ?? ""} onChange={(e) => set("group", e.target.value || null)} data-testid="group-view">
+            <option value="">All work</option>
+            {PROJECT_GROUPS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
+          </select>
+        </label>
       </div>
 
-      <div ref={listRef} className="mx-auto max-w-[1280px] px-5 sm:px-6 lg:px-10">
-        <p role="status" data-proof-skip className="sr-only">{shown.length} of {ALL.length} shown</p>
-        {lens && (
-          <section aria-labelledby="role-h" className="border-b border-line-soft py-10" data-testid="role-strip">
-            <h2 id="role-h" className="font-display text-card">Most relevant for {lens.label.replace(" (applying for)", "")}</h2>
-            <p className="mt-1 max-w-[62ch] text-small text-muted">{lens.why} Only the order changes; nothing is added. <Link to={`/recruiter?role=${lens.id}`} className="text-ink underline underline-offset-4">Skills for this role</Link></p>
-            <ol data-proof-skip className="mt-5 grid gap-px overflow-hidden rounded-[14px] border border-line-soft bg-line-soft sm:grid-cols-2 lg:grid-cols-4">
-              {forRole.map((p) => (
-                <li key={p.slug} className="bg-bg"><Link to={`/projects/${p.slug}`} className="block h-full p-5 hover:bg-raise">
-                  <span className="mono-label text-muted">{statusText(p.status)}</span>
-                  <span className="mt-2 block font-display text-card">{p.name}</span>
-                  <span className="mt-1 block text-small text-muted">{p.subtitle}</span>
-                </Link></li>
-              ))}
-            </ol>
-          </section>
-        )}
-        {PROJECT_GROUPS.map((g) => {
-          const items = shown.filter((w) => w.group === g.id).map((w, i) => ({ w, i })).sort((a, b) => score(b.w) - score(a.w) || a.i - b.i).map((x) => x.w);
-          if (!items.length) return null;
-          const leads = items.filter((w) => LEAD[g.id].includes(w.slug));
-          const rows = items.filter((w) => !LEAD[g.id].includes(w.slug));
-          return (
-            <section key={g.id} data-flip-work data-flip-id={`g-${g.id}`} aria-labelledby={`g-${g.id}`} className="border-b border-line-soft py-12 last:border-b-0 lg:py-16">
-              <div className="flex items-baseline justify-between gap-4">
-                <h2 id={`g-${g.id}`} className={cx("font-display", "text-section")}>{g.label}</h2>
-                <p data-proof-skip className="mono-label shrink-0 text-muted">{items.length}</p>
-              </div>
-              {leads.length > 0 && (
-                <ul className={cx("mt-8 grid gap-8", leads.length > 1 && "md:grid-cols-2", leads.length === 1 && "lg:grid-cols-12")}>
-                  {leads.map((w) => <LeadCard key={w.slug} w={w} wide={leads.length === 1} />)}
-                </ul>
-              )}
-              {rows.length > 0 && (
-                <ul className="mt-8 divide-y divide-line-soft border-y border-line-soft">
-                  {rows.map((w) => <Row key={w.slug} w={w} />)}
-                </ul>
-              )}
-            </section>
-          );
-        })}
-        {!shown.length && (
-          <div className="py-20 text-center">
-            <p className="text-lead">Nothing matches "{q}".</p>
-            <button type="button" onClick={() => setParams(new URLSearchParams(), { replace: true })} className="mt-3 underline underline-offset-4">Show all work</button>
-          </div>
-        )}
-      </div>
+      <p role="status" data-proof-skip className="sr-only">{shown.length} of {ALL.length} shown</p>
+      {lens && (
+        <p className="mt-8 max-w-[62ch] text-ink-soft" data-testid="role-strip">
+          The most relevant for {lens.label.replace(" (applying for)", "")} come first. Only the order changes. <Link to={`/recruiter?role=${lens.id}`} className="text-ink underline underline-offset-4">Skills for this role</Link>
+        </p>
+      )}
+      {shown.length > 0
+        ? <ul key={view} ref={list} data-oz-avoid className={cx("work-grid", view !== first.current && "work-changed")}>
+            {shown.map((w, i) => <WorkCard key={w.slug} w={w} {...size[i]} order={i} />)}
+          </ul>
+        : <div className="py-20 text-center">
+            <p className="text-lead">Nothing matches that yet. Clear the filters to see everything.</p>
+            <button type="button" onClick={() => setParams(new URLSearchParams(), { replace: true, preventScrollReset: true })} className="mt-3 min-h-11 underline underline-offset-4">Clear the filters</button>
+          </div>}
     </section>
   );
 }
 
-/** A text cover that shows a fact (flow or decision) rather than repeating the name. */
-const hasCover = (w: Item) => isProject(w) && !!w.coverStory;
-
-function LeadCard({ w, wide }: { w: Item; wide: boolean }) {
-  const href = hrefOf(w);
-  const ext = href?.startsWith("http");
-  const title = href
-    ? ext ? <a href={href} target="_blank" rel="noopener noreferrer" className="hover:underline">{w.name}</a> : <Link to={href} className="hover:underline">{w.name}</Link>
-    : w.name;
-  const visual = FRAMES[w.slug] ? <ScreenFrame slug={w.slug} /> : <TextCover slug={w.slug} />;
+/** One piece of work: its label, its name, one line, and its real picture. The whole card opens it. */
+function WorkCard({ w, size, end, order }: { w: Item; size: Size | "short"; end: boolean; order: number }) {
+  const href = hrefOf(w), first = order < 2;
+  const name = <span className="weigh" data-name={w.name}>{w.name}</span>;
   return (
-    <li className={cx(wide && "lg:col-span-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10")}>
-      {/* content-visibility: Chrome lays out (and so fetches) the screenshot only as the visitor nears it, so
-          the images far down the page no longer compete with the first paint on a phone */}
-      <div className={cx(wide && "lg:col-span-6", !FRAMES[w.slug] && !hasCover(w) && "max-sm:hidden", "[content-visibility:auto] [contain-intrinsic-size:auto_300px]")}>{visual}</div>
-      <div className={cx(FRAMES[w.slug] || hasCover(w) ? "mt-5" : "sm:mt-5", wide && "lg:col-span-5 lg:col-start-8 lg:mt-0")}>
-        <p className="mono-label text-muted">{metaLine(w)}<ProofMark id={`project:${w.slug}`} /></p>
-        <h3 className={cx("mt-2 font-display", "text-section")}>{title}{/\d/.test(w.name) && <ProofMark id={`project:${w.slug}`} />}</h3>
-        {!FRAMES[w.slug] && !hasCover(w) && <NoShotLine slug={w.slug} />}
-        <p className="mt-2 max-w-[60ch] text-ink-soft"><Proved>{w.oneLine}</Proved></p>
+    <Arrive as="li" order={order % 3} className={cx("color-card work-card", first && "arrive-first")} data-color={cardColor(w.slug)} data-size={size} data-end={end || undefined} data-testid="work-card" data-group={w.group}>
+      <div className="work-words" data-proof-scope>
+        <p className="text-small text-muted">{metaLine(w)}<ProofMark id={`project:${w.slug}`} /></p>
+        <h2 className="mt-1 text-section">
+          {!href ? name : href.startsWith("http") ? <a href={href} target="_blank" rel="noopener noreferrer" className="work-open">{name}<span className="sr-only"> (opens in a new tab)</span></a> : <Link to={href} className="work-open">{name}</Link>}
+        </h2>
+        <p className="mt-2 max-w-[44ch] text-ink-soft">{line(w)}</p>
         {!isProject(w) && w.linkNote && <p className="mt-2 text-small text-muted">{w.linkNote}</p>}
       </div>
-    </li>
-  );
-}
-
-function Row({ w }: { w: Item }) {
-  const href = hrefOf(w);
-  const name = href
-    ? href.startsWith("http") ? <a href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink hover:underline">{w.name}</a>
-      : <Link to={href} className="font-semibold text-ink hover:underline">{w.name}</Link>
-    : <span className="font-semibold text-ink">{w.name}</span>;
-  return (
-    <li className="grid gap-1 py-4 sm:grid-cols-[minmax(9rem,12rem)_1fr] sm:items-baseline sm:gap-x-6 lg:grid-cols-[minmax(10rem,14rem)_1fr_minmax(0,20rem)]">
-      <p className="text-body">{name}{/\d/.test(w.name) && <ProofMark id={`project:${w.slug}`} />}</p>
-      <p className="text-small text-muted"><Proved>{sub(w)}</Proved>{!isProject(w) && w.linkNote && <span className="block text-small">{w.linkNote}</span>}</p>
-      <p className="mono-label text-muted sm:col-start-2 lg:col-start-auto lg:text-right">{metaLine(w)}<ProofMark id={`project:${w.slug}`} /></p>
-    </li>
+      <div className="work-shot" data-shot><WorkPicture slug={w.slug} eager={first} narrow={size === "third"} /></div>
+    </Arrive>
   );
 }

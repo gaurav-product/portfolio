@@ -1,14 +1,16 @@
 import { useOpenOnHash } from "~/lib/useOpenOnHash";
-import { AiUseLine } from "~/components/AiUseLine";
 import { CORPUS_SLUG } from "~/lib/immersive";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { aiUse } from "~/content/ai-use";
 import { projects } from "~/content/projects";
 import { capabilityById } from "~/content/capabilities";
 import { Container, Pill, Blocks, ButtonLink, cx, evidenceTone } from "~/components/ui";
-import { ScreenFrame, TextCover, statusText } from "~/components/premium";
-import { FRAMES } from "~/content/frames";
+import { labelLine, statusText } from "~/components/premium";
+import { WorkPicture } from "~/components/WorkPicture";
+import { DEMOS } from "~/content/demos";
+import { cardColor } from "~/content/project-color";
+import { FUNNEL, SHOTS } from "~/content/shots";
+import { aiUse, aiUseProofId } from "~/content/ai-use";
 import { source } from "~/content/sources";
 import { Icon } from "~/components/Icon";
 import { Screenshots } from "~/components/Screenshots";
@@ -30,7 +32,7 @@ export default function ProjectDetail() {
   const i = projects.findIndex((x) => x.slug === slug);
   const p = projects[i];
   if (!p) throw new Response("Not found", { status: 404 });
-  const proofId = caseProof(p.slug);
+  const proofId = caseProof(p.slug), demo = DEMOS.find((d) => d.slug === p.slug), ai = aiUse(p.slug), aiProof = aiUseProofId(p.slug);
   const prev = projects[(i - 1 + projects.length) % projects.length], next = projects[(i + 1) % projects.length];
   const [active, setActive] = useState<string | undefined>(p.sections[0]?.key);
   const moreRef = useOpenOnHash();
@@ -44,32 +46,36 @@ export default function ProjectDetail() {
 
   return (
     <article>
-      {/* first screen: the problem, my role, the key decision and the result or honest status */}
-      <header className="border-b border-line-soft">
-        <Container wide className="pb-14 pt-10 sm:pb-16 sm:pt-14">
-          <Link to="/projects" viewTransition className="inline-flex min-h-8 items-center gap-2 text-small text-muted hover:text-ink"><Icon name="back" size={16} />All work</Link>
-          <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-6">
-              <p className="mono-label text-muted">{statusText(p.status)} · {p.kindLabel}{p.kindLabel.includes(p.period) ? "" : ` · ${p.period}`}</p>
-              <h1 className="mt-4 font-display text-title">{p.name}</h1>
-              <p className="mt-3 max-w-3xl text-lead text-muted">{p.subtitle}</p>
+      {/* first screen: what it is, one main action and the picture, which grows out of the card that was opened */}
+      <header>
+        <Container wide className="pb-14 pt-12 sm:pb-16 lg:pt-16">
+          <Link to="/projects" className="-mt-10 mb-2 flex h-8 w-fit items-center gap-2 text-small text-muted hover:text-ink"><Icon name="back" size={16} />All work</Link>
+          <div className="project-top">
+            <div>
+              <h1 className="text-title">{p.name}</h1>
+              <p className="mt-4 max-w-[34ch] text-lead text-muted">{p.subtitle}</p>
+              <p className="mt-4 text-small text-muted">{labelLine(statusText(p.status), p.kindLabel, p.kindLabel.includes(p.period) ? "" : p.period)}</p>
+              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2">
+                {demo && <ButtonLink to={demo.external ? demo.to : "#try"} variant="primary" newTab={demo.external} aria-label={`Open the demo: ${p.name}`}>Open the demo</ButtonLink>}
+                {p.repo && <a href={p.repo.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4" aria-label={`View repository: ${p.repo.label} (opens in a new tab)`}><Icon name="github" size={18} />View repository</a>}
+              </div>
             </div>
-            <div className="lg:col-span-6" style={{ viewTransitionName: `shot-${p.slug}` }}>
-              {FRAMES[p.slug] ? <ScreenFrame slug={p.slug} eager label={`${p.slug} · ${FRAMES[p.slug].from.includes("demo") ? "demo data" : "repository"}`} /> : <TextCover slug={p.slug} />}
-              {FRAMES[p.slug] && <p className="mt-2 text-small text-muted">{FRAMES[p.slug].from}</p>}
+            <div>
+              <div className="color-card project-shot" data-color={cardColor(p.slug)}><WorkPicture slug={p.slug} eager /></div>
+              <p className="mt-3 text-small text-muted">{SHOTS[p.slug]?.from ?? (p.slug === FUNNEL.slug ? FUNNEL.from : p.privateNote)}</p>
             </div>
           </div>
           <div {...(proofId ? { "data-proof-scope": "" } : {})}>
-          <h2 className="mt-12 mono-label text-muted">In short{proofId && <ProofMark id={proofId} />}</h2>
+          <h2 className="mt-16 text-card">In short{proofId && <ProofMark id={proofId} />}</h2>
           <dl className="mt-4 grid gap-x-10 border-t border-line-soft md:grid-cols-2" data-testid="project-brief">
-            {([p.brief?.problem ? ["Problem", p.brief.problem] : ["What it is", p.oneLine], ["What I did", p.brief?.did ?? aiUse(p.slug).me], ["The decision that mattered", p.brief?.decision], ["Where it stands", p.brief?.result ?? statusText(p.status)]] as const)
-              .filter(([, v]) => v).map(([k, v]) => (
-              <div key={k} className="border-b border-line-soft py-5"><dt className="mono-label text-muted">{k}</dt><dd className="mt-2 text-body text-ink-soft">{proofId ? <Proved>{String(v)}</Proved> : v}</dd></div>
+            {([p.brief?.problem ? ["Problem", p.brief.problem] : ["What it is", p.oneLine], ["What I did", p.brief?.did ?? ai.me], ["The decision that mattered", p.brief?.decision], ["Where it stands", p.brief?.result ?? statusText(p.status)]] as const)
+              .filter(([k, v]) => v || (k === "What I did" && ai.ai)).map(([k, v]) => (
+              <div key={k} className="border-b border-line-soft py-5" {...(k === "What I did" && ai.ai ? { "data-testid": "ai-use", "data-proof-scope": "" } : {})}>
+                {v && <><dt className="mono-label text-muted">{k}</dt><dd className="mt-2 text-body text-ink-soft">{proofId ? <Proved>{String(v)}</Proved> : v}{k === "What I did" && ai.meHref && <> <a href={ai.meHref} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">See the record</a></>}</dd></>}
+                {k === "What I did" && ai.ai && <><dt className={cx("mono-label text-muted", v && "mt-4")}>What AI helped with{aiProof && <ProofMark id={aiProof} />}</dt><dd className="mt-2 text-body text-ink-soft">{ai.ai}</dd></>}
+              </div>
             ))}
           </dl>
-          </div>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {p.repo && <ButtonLink to={p.repo.href} external icon="github" aria-label={`View repository: ${p.repo.label}`}>View repository</ButtonLink>}
           </div>
         </Container>
       </header>
@@ -90,7 +96,6 @@ export default function ProjectDetail() {
         </nav>
 
         <div className="min-w-0 max-w-3xl">
-          <AiUseLine slug={p.slug} />
           {p.slug === "sehatbench" && <TrySehatBench />}
           <Screenshots project={p.slug} />
 
@@ -109,25 +114,25 @@ export default function ProjectDetail() {
 
           <section id="claims" aria-labelledby="evidence-h" className="mb-12 scroll-mt-24 rounded-[14px] border border-line p-6 sm:p-8" data-testid="evidence-panel" {...(proofId ? { "data-proof-scope": "" } : {})}>
             <h2 id="evidence-h" className="text-card">Evidence{proofId && <ProofMark id={proofId} />}</h2>
-            <p className="mt-2 text-small text-muted">Each claim on this page, how it is backed, and what this work does not show.</p>
+            <p className="mt-2 text-small text-muted">Each claim on this page, how it is backed, and what it doesn't prove.</p>
             <ul className="mt-6 grid gap-4">
               {p.highlights.map((h) => (
                 <li key={h.text} className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-4">
                   <span><Pill tone={evidenceTone(h.status)}>{claimLabel(h.status)}</Pill></span>
                   <span className="text-small text-ink-soft">{proofId ? <Proved>{h.text}</Proved> : h.text}{" "}
-                    {h.sources.map((id) => {
-                      const src = source(id), cls = "mono-label text-muted underline underline-offset-4 [overflow-wrap:anywhere] hover:text-ink";
-                      if (!src.href) return <span key={id} className="mono-label text-muted">{src.label}</span>;
+                    {h.sources.map((id, n) => {
+                      const src = source(id), gap = n > 0 && " · ", cls = "mono-label text-muted underline underline-offset-4 [overflow-wrap:anywhere] hover:text-ink";
+                      if (!src.href) return <span key={id} className="mono-label text-muted">{gap}{src.label}</span>;
                       // site pages go through the router, so they keep the /portfolio/ base path on GitHub Pages
                       return src.href.startsWith("http")
-                        ? <a key={id} href={src.href} target="_blank" rel="noopener noreferrer" className={cls}>{src.label}</a>
-                        : <Link key={id} to={src.href} className={cls}>{src.label}</Link>;
+                        ? <span key={id}>{gap}<a href={src.href} target="_blank" rel="noopener noreferrer" className={cls}>{src.label}</a></span>
+                        : <span key={id}>{gap}<Link to={src.href} className={cls}>{src.label}</Link></span>;
                     })}
                   </span>
                 </li>
               ))}
             </ul>
-            <h3 className="mt-8">What this does not show</h3>
+            <h3 className="mt-8">What this doesn't prove</h3>
             <ul className="mt-3 grid gap-2 text-small text-muted">{p.limits.map((l) => <li key={l} className="flex gap-2"><span aria-hidden>–</span>{l}</li>)}</ul>
           </section>
 

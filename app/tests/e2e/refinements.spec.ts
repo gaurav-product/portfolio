@@ -110,7 +110,9 @@ const ozCovers = () => {
   const oz = document.querySelector<HTMLElement>("[data-testid=oz]");
   if (!oz || oz.hasAttribute("data-stepped-aside")) return false;
   const b = oz.getBoundingClientRect(), hits = (r: DOMRect) => r.width > 1 && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom;
-  for (const e of document.querySelectorAll("main a, main button, main img, main input, footer a")) if (hits(e.getBoundingClientRect()) && getComputedStyle(e).visibility !== "hidden") return `${e.tagName}: ${e.textContent}`;
+  // a screen that runs out of its card: only the part inside the card is on the page
+  const seen = (e: Element) => { const r = e.getBoundingClientRect(), f = e.closest("[data-shot], .project-shot")?.getBoundingClientRect(); return f ? new DOMRect(r.x, r.y, r.width, Math.max(0, Math.min(r.bottom, f.bottom) - r.y)) : r; };
+  for (const e of document.querySelectorAll("main a, main button, main img, main input, footer a")) if (hits(seen(e)) && getComputedStyle(e).visibility !== "hidden") return `${e.tagName}: ${e.textContent}`;
   // the real lines of text, not their boxes: the empty end of a line is free
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), line = document.createRange();
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {

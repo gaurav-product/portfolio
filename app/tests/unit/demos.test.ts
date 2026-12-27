@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { DEMOS } from "~/content/demos";
-import { FRAMES } from "~/content/frames";
+import { SHOTS } from "~/content/shots";
 import { NAV, TRY_NAV } from "~/content/nav";
 import { answerLocally } from "~/guide/brain/local";
 import { replyLang } from "~/guide/lang";
@@ -12,7 +12,7 @@ describe("Try my products (/demos)", () => {
     expect(DEMOS.map((d) => d.slug)).toEqual(["sehatbench", "proofflow", "oauth-setup-navigator", "composio-app-research", "vetready", "careconnect", "ghargyaan", "nexus"]));
   it("each has a real picture, what to try, a time and one honest limit", () => {
     for (const d of DEMOS) {
-      expect(FRAMES[d.slug], d.slug).toBeTruthy();
+      expect(SHOTS[d.slug], d.slug).toBeTruthy();
       expect(d.try.length, d.slug).toBeGreaterThan(20);
       expect(d.minutes, d.slug).toBeGreaterThan(0);
       expect(d.limit.length, d.slug).toBeGreaterThan(20);

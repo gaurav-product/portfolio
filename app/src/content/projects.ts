@@ -24,17 +24,17 @@ export const projects: Project[] = [
     statusTone: "green",
     oneLine: "A wellness platform built by a team. I wrote the PRD, turned research into features and assessments, and designed learning modules.",
     coverStory: {
-      label: "My part",
-      steps: ["The PRD", "Research turned into features and assessments", "Learning and wellness modules"],
-      note: "A team-built platform with a Parent Dashboard, a Child Wellness Assessment and 4 adaptive cognitive games.",
+      steps: ["Research", "PRD", "Features and assessments"],
+      note: "Drawn for this page, not an employer document.",
     },
+    privateNote: "This belongs to the employer, so the screens stay private.",
     categories: ["Healthcare", "Product Management", "Research", "Professional Projects"],
     skills: ["prd", "user-research"],
     district: "product-leadership",
     cover: "/brand/covers/cover-evamastu.svg",
     featured: true,
     brief: {
-      problem: "A wellness programme had research but no digital product. It needed features, assessments and outcomes the team could measure.",
+      problem: "A wellness programme's research had to become features, assessments and outcomes the team could measure.",
       did: "I wrote the PRD, turned research into features and assessments, and designed learning and wellness modules. I also gave input on the UI.",
       result: "The team built the platform, with a Parent Dashboard, a Child Wellness Assessment and 4 adaptive cognitive games. The team's results are self-reported.",
     },
@@ -65,10 +65,10 @@ export const projects: Project[] = [
     statusTone: "amber",
     oneLine: "A wellness guide that explains why, and never diagnoses.",
     coverStory: {
-      label: "The decision that mattered",
       steps: ["Never diagnose."],
       note: "It gives up the most demo-friendly feature in AI health, so the professional stays in charge.",
     },
+    privateNote: "Prototype screens are not public yet.",
     categories: ["Healthcare", "AI", "Product Management", "Independent Builds"],
     skills: ["discovery-interviews", "prd", "ai-product-strategy", "guardrails", "non-diagnostic-design", "consent-onboarding", "north-star", "rice", "moscow", "product-vision"],
     district: "healthtech-innovation",
@@ -245,7 +245,7 @@ export const projects: Project[] = [
     period: "Aug 2026",
     status: "ACADEMIC CASE",
     statusTone: "violet",
-    oneLine: "People saw the insight and did nothing. I designed a 21-day test for that moment. Designed, not run.",
+    oneLine: "People saw the insight but didn't act on it, so I designed a 21-day test for that step. Designed, not run.",
     categories: ["Analytics", "Growth", "Product Management", "Academic"],
     skills: ["funnel-analysis", "ab-testing", "experiment-design", "guardrail-metrics", "rice", "prd", "usability-testing", "hypothesis"],
     district: "research-analytics",
@@ -342,6 +342,7 @@ export const projects: Project[] = [
       { text: "Rules and a list of merchants sort each payment first. An AI model (Llama 3.1, run on Groq) helps only when they can't.", status: "VERIFIED", sources: ["repo-rupee-radar"] },
       { text: "4 automated pipeline tests: description cleaning, date parsing, rule categorisation, recurring detection", status: "VERIFIED", sources: ["repo-rupee-radar"] },
     ],
+    brief: { did: "I built it alone for a challenge. Fixed rules sort the transactions first, and AI helps only when the rules can't." },
     limits: [
       "It isn't live. The server address in the code is still a placeholder.",
       "Built to an AI engineering challenge brief; no users and no outcome data.",
@@ -404,6 +405,7 @@ export const projects: Project[] = [
       { text: "Six researched guides, from GitHub (1/5) to Gmail (5/5)", status: "VERIFIED", sources: ["repo-oauth-navigator"] },
       { text: "Live: gaurav-product.github.io/oauth-setup-navigator", status: "VERIFIED", sources: ["repo-oauth-navigator"] },
     ],
+    brief: { did: "I built a tool that shows how hard an app is to connect, and prepared its first six guides. AI helped with the research and the build." },
     limits: ["A take-home assignment, not a shipped product.", "A guide written by AI can never say \"Tested\"."],
     sections: [
       { key: "summary", title: "Executive summary", sources: ["repo-oauth-navigator"], blocks: [
@@ -437,6 +439,7 @@ export const projects: Project[] = [
       { text: "100 apps; every answer cites a docs URL", status: "VERIFIED", sources: ["repo-composio-research"] },
       { text: "Other agents re-checked a 30-app sample and a new 15-app sample. My own check of 8 apps is still to do.", status: "VERIFIED", sources: ["repo-composio-research"] },
     ],
+    brief: { did: "I set the questions and the rules for a valid answer. AI agents researched the 100 apps, and other agents re-checked two samples." },
     limits: ["A take-home assignment, not a shipped product.", "Accuracy figures come from samples, not every app."],
     sections: [
       { key: "summary", title: "Executive summary", sources: ["repo-composio-research"], blocks: [
@@ -542,12 +545,14 @@ export const projectBySlug = (slug: string) => projects.find((p) => p.slug === s
 export const workNotes: WorkNote[] = [
   {
     slug: "vetready", name: "VetReady", group: "take-home", period: "Sep 2026", status: "TAKE-HOME ASSIGNMENT",
+    card: "Turns a pet's vet documents into a handover card for the next vet.",
     oneLine: "A take-home assignment for a product internship. Pet owners bring scattered vet records into one handover card, and confirm each fact. Fictional data. It gives no diagnosis.",
     // supplied by Gaurav (master prompt, 25 Dec 2026): the take-home prototype, which opens without login
     href: "https://vet-ready-handover.lovable.app",
   },
   {
     slug: "gaurav-os", name: "Gaurav.OS", group: "tools", period: "Sep 2026 – now", status: "THIS SITE",
+    card: "This portfolio, with a guide that answers from the site's own content.",
     oneLine: "This portfolio. It has a guide that answers from the site's own content, and a 3D way to explore the work.",
     href: "https://github.com/gaurav-product/portfolio",
   },

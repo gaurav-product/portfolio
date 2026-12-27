@@ -9,8 +9,8 @@ import { ABILITIES, HOW_I_BUILD } from "~/content/ai-page";
 describe("What AI helped with / What I did", () => {
   it("a project with no record has no line, and never an invented one", () => {
     expect(aiUse("evamastu")).toEqual({});
-    // Gaurav has not said what he did here yet, so the page leaves the line out
-    for (const slug of ["oauth-setup-navigator", "composio-app-research", "rupee-radar"]) { expect(aiUse(slug).ai, slug).toBeTruthy(); expect(aiUse(slug).me, slug).toBeUndefined(); }
+    // no decision record in these repositories: "What I did" is Gaurav's own sentence (27 Dec 2026), in the project's brief
+    for (const slug of ["oauth-setup-navigator", "composio-app-research", "rupee-radar"]) { expect(aiUse(slug).ai, slug).toBeTruthy(); expect(aiUse(slug).me, slug).toBeUndefined(); expect(projects.find((p) => p.slug === slug)!.brief?.did, slug).toBeTruthy(); }
     expect(JSON.stringify(AI_USE)).not.toMatch(/Not recorded/);
   });
   it("only slugs that exist, and each linked line has a proof entry", () => {

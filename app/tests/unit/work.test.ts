@@ -4,6 +4,8 @@ import path from "node:path";
 import { projects, workNotes, IDEAS_NOT_BUILT } from "~/content/projects";
 import { PROJECT_GROUPS } from "~/content/types";
 import { FRAMES } from "~/content/frames";
+import { FUNNEL, SHOTS } from "~/content/shots";
+import { labelLine, rows } from "~/components/premium";
 
 const all = [...projects, ...workNotes];
 const ids = PROJECT_GROUPS.map((g) => g.id) as string[];
@@ -52,8 +54,35 @@ describe("the Work page: seven groups", () => {
   it("ideas not built are listed once", () => expect(IDEAS_NOT_BUILT.map((i) => i.name)).toEqual(["Interview Radar", "Repass"]));
 });
 
+describe("the grid of cards", () => {
+  it("the drawn funnel uses the case numbers", () => {
+    const table = projects.find((p) => p.slug === FUNNEL.slug)!.sections.find((s) => s.key === "analytics")!.blocks.flatMap((b) => ("table" in b && b.table ? b.table.rows : []));
+    expect(table.map((r) => r[2])).toEqual(FUNNEL.steps.map(([, n]) => n.toLocaleString("en-US")));
+  });
+  it("rows of two and three, and never one card alone under others", () => {
+    expect(rows(15)).toEqual([2, 3, 2, 3, 2, 3]);
+    for (let n = 1; n <= 30; n++) { const r = rows(n); expect(r.reduce((a, b) => a + b, 0)).toBe(n); if (n > 1) expect(Math.min(...r), String(n)).toBeGreaterThan(1); }
+  });
+  it("labels are kept, each part once", () => {
+    expect(labelLine("Professional · Team product", "Professional · Adhyatm Sadhna Kendra")).toBe("Professional · Team product · Adhyatm Sadhna Kendra");
+    expect(labelLine("Take-home assignment", "Take-home assignment", "Sep 2026")).toBe("Take-home assignment · Sep 2026");
+  });
+});
+
 describe("screenshots", () => {
   const pub = path.join(__dirname, "../../public");
+  it("every card picture is real, has both sizes, and is wide enough to stay sharp", () => {
+    for (const [slug, s] of Object.entries(SHOTS)) {
+      expect(all.some((p) => p.slug === slug), slug).toBe(true);
+      expect(s.wide[0], slug).toBeGreaterThanOrEqual(1500);
+      expect(s.alt.length, slug).toBeGreaterThan(40);
+      expect(s.from, slug).toMatch(/live|this site|Run locally|repository|study/);
+      for (const k of ["wide", "small"] as const) {
+        const file = fs.readFileSync(path.join(pub, `screenshots/home/${slug}-${k}.webp`)); // VP8 key frame: the size is at byte 26
+        expect([file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff], `${slug} ${k}`).toEqual(s[k]);
+      }
+    }
+  });
   it("every frame is a real file in both sizes, with alt text and a source", () => {
     for (const [slug, fr] of Object.entries(FRAMES)) {
       expect([...projects, ...workNotes].some((p) => p.slug === slug), slug).toBe(true);

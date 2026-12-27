@@ -117,27 +117,41 @@ test("J23 About → How I Think: illustration and interactive loop", async ({ pa
   await expect(panel).toContainText("Stage 1 of 8");
 });
 
-test("J24 Work — seven groups; every piece has a status, and a link or a note saying why not; filters, search and role view stay in the URL", async ({ page }) => {
+test("J24 Work — one grid of labelled cards; every piece has a status, and a link or a note saying why not; filters, search and role view stay in the URL", async ({ page }) => {
   const errs = noErrors(page);
   await page.goto("/projects");
   await expect(page.getByRole("heading", { level: 1, name: "Work you can open" })).toBeVisible();
-  const groups = page.locator("#p-work section[aria-labelledby^='g-']");
-  await expect(groups).toHaveCount(7);
+  const cards = page.getByTestId("work-card");
+  await expect(cards).toHaveCount(15);
+  // each card says what kind of work it is
+  for (const [group, label] of [["professional", /^Professional · Team product/], ["building", /^My product · /], ["challenges", /challenge|Participant/], ["take-home", /^Take-home assignment · /], ["academic", /^Academic/], ["tools", /^Tool for myself/], ["writing", /^Research and writing/]] as const) {
+    const c = page.locator(`[data-testid=work-card][data-group=${group}]`);
+    for (let i = 0; i < await c.count(); i++) await expect(c.nth(i).locator("p").first()).toContainText(label);
+  }
+  const opener = page.getByRole("button", { name: /^Filter/ }); // phones: one button opens the controls
+  if (await opener.isVisible()) await expect(async () => { await opener.click(); await expect(opener).toHaveAttribute("aria-expanded", "true", { timeout: 500 }); }).toPass();
+  const wide = await page.evaluate(() => innerWidth >= 1200);
+  const show = async (label: string, id: string) => wide
+    ? page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: label, exact: true }).click()
+    : page.getByTestId("group-view").selectOption(id);
   // every project page is reachable from Work
   for (const p of projects) await expect(page.locator(p.slug === "90-day-case-studies" ? `#p-work a[href$="/case-studies"]` : `#p-work a[href$="/projects/${p.slug}"]`).first()).toBeAttached();
-  // group filter (Flip-animated), kept in the URL and restored by All
-  await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /^Challenges/ }).click();
+  // group filter, kept in the URL and restored by All
+  await show("Challenges", "challenges");
   await expect(page).toHaveURL(/group=challenges/);
-  await expect(groups).toHaveCount(1);
-  await expect(groups.first()).toContainText("RupeeRadar");
-  await expect(groups.first()).toContainText("Build with Codex · OpenAI × GeeksforGeeks · Dec 2026 · Participant");
-  await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /^All/ }).click();
-  await expect(groups).toHaveCount(7);
+  await expect(cards).toHaveCount(2);
+  await expect(cards.filter({ hasText: "RupeeRadar" })).toContainText("AI engineering challenge · Jun 2026 · Prototype · not deployed");
+  await expect(cards.filter({ hasText: "ProofFlow" })).toContainText("Build with Codex · OpenAI × GeeksforGeeks · Dec 2026 · Participant");
+  await show("All", "");
+  await expect(cards).toHaveCount(15);
   // search
   await page.getByPlaceholder("Search work").fill("sehat");
   await expect(page).toHaveURL(/q=sehat/);
-  await expect(groups).toHaveCount(1);
-  await page.getByPlaceholder("Search work").fill("");
+  await expect(cards).toHaveCount(1);
+  await page.getByPlaceholder("Search work").fill("zzz");
+  await expect(page.locator("#p-work")).toContainText("Nothing matches that yet. Clear the filters to see everything.");
+  await page.getByRole("button", { name: "Clear the filters" }).click();
+  await expect(cards).toHaveCount(15);
   // role view reorders and links to the matching Recruiter Mode view
   await page.getByTestId("role-view").selectOption("analyst");
   await expect(page).toHaveURL(/role=analyst/);

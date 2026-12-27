@@ -202,16 +202,20 @@ test.describe("pages", () => {
     }
   });
 
-  test("Work filter: one row from 768 px up; the group chips scroll sideways, the page does not", async ({ page }) => {
+  test("Work filter: one row, no group is cut off, and the page never scrolls sideways", async ({ page }) => {
     for (const width of [768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/projects");
-      const bar = page.getByTestId("role-view").locator("xpath=ancestor::div[contains(@class,'sticky')][1]");
+      const bar = page.locator("[data-filter-row]");
+      expect(await bar.evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
       const box = (await bar.boundingBox())!;
       expect(box.height, `filter bar height at ${width}px`).toBeLessThanOrEqual(72);
-      const chips = page.getByRole("group", { name: "Show one group" });
-      expect(await chips.evaluate((el) => getComputedStyle(el).flexWrap), `chips wrap at ${width}px`).toBe("nowrap");
-      expect(await chips.evaluate((el) => ["auto", "scroll"].includes(getComputedStyle(el).overflowX))).toBe(true);
+      if (width === 768) await expect(page.getByTestId("group-view").locator("option")).toHaveCount(8); // too narrow for eight buttons: one list
+      else {
+        const chips = page.getByRole("group", { name: "Show one group" }).getByRole("button");
+        await expect(chips).toHaveCount(8);
+        for (let i = 0; i < 8; i++) { const b = (await chips.nth(i).boundingBox())!; expect(b.x).toBeGreaterThanOrEqual(box.x); expect(b.x + b.width, await chips.nth(i).innerText()).toBeLessThanOrEqual(box.x + box.width); }
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `page sideways scroll at ${width}px`).toBeLessThanOrEqual(0);
     }
     await page.setViewportSize({ width: 390, height: 844 });

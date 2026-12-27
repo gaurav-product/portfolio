@@ -199,7 +199,12 @@ test("J9 explore → select district → open content → reset camera", async (
 test("J10 menu → project → back → contact", async ({ page }) => {
   await page.goto("/");
   await openNav(page, "Work");
-  await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /^My products/ }).click();
+  const chips = page.getByRole("group", { name: "Show one group" });
+  await expect(page.getByTestId("work-card").first()).toBeVisible();
+  const opener = page.getByRole("button", { name: /^Filter/ }); // phones: one button opens the controls
+  if (await opener.isVisible()) await expect(async () => { await opener.click(); await expect(opener).toHaveAttribute("aria-expanded", "true", { timeout: 500 }); }).toPass();
+  if (await chips.isVisible()) await chips.getByRole("button", { name: /^My products/ }).click();
+  else await page.getByTestId("group-view").selectOption("building"); // phones and tablets get one list
   await expect(page).toHaveURL(/group=building/);
   await page.locator("#p-work").getByRole("link", { name: "GharGyaan", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "GharGyaan" })).toBeVisible();
@@ -264,11 +269,11 @@ test("Product Thinking: the three best tools first, each with the question it an
   await expect(page.getByTestId("contact-location")).toContainText("New Delhi");
 });
 
-test("Home on phones: three colour cards that stack, no sideways scroll, and nothing that repeats another page", async ({ page }) => {
+test("Home on phones: three colour cards in a normal list, no sideways scroll, and nothing that repeats another page", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 1280) >= 640, "phone layout only");
   await page.goto("/");
   await expect(page.getByTestId("home-demo")).toHaveCount(3);
-  expect(await page.getByTestId("home-demo").first().evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
+  expect(await page.getByTestId("home-demo").first().evaluate((el) => getComputedStyle(el).position)).not.toBe("sticky"); // taller than a phone screen: a normal list
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   // what there is to read stays under 7,500 px; the pinned opening scene adds scrolling, not reading
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(9000);

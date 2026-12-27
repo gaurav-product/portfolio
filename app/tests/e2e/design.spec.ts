@@ -64,6 +64,8 @@ for (const url of TYPE_PAGES) test(`${url} uses only the ten text styles`, async
     for (const el of document.querySelectorAll(".site-top *, .site-nav *, main *, footer *")) {
       if (!el.getClientRects().length || el.closest(".sr-only, svg, [lang=hi]") || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) continue;
       const cs = getComputedStyle(el), k = key(cs);
+      // effect 6, the one that changes a weight: light at rest, bold under the pointer. Its size and spacing are still a style's own
+      if (el.matches(".weigh") && ["560", "680"].includes(cs.fontWeight) && [...allowed].some((a) => a.replace(/ \d+ /, " ") === k.replace(/ \d+ /, " "))) continue;
       if (cs.visibility !== "hidden" && !allowed.has(k)) out.add(`${k}  ${el.tagName} "${el.textContent!.trim().slice(0, 40)}"`);
     }
     return [...out];
