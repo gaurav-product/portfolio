@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ElementType, type ReactNode, type RefObject } from "react";
 import { cx } from "~/lib/cx";
 import { clamp01, onScrollFrame, reducedMotion } from "./scroll";
 
@@ -81,24 +81,6 @@ export function Arrive({ children, as = "div", order = 0, className, ...rest }: 
   useOnView(ref, (el) => el.classList.add("go"));
   const T = as as "div";
   return <T ref={ref as RefObject<HTMLDivElement>} className={cx("arrive", className)} style={{ "--d": order } as CSSProperties} {...rest}>{children}</T>;
-}
-
-/** 4. Names roll: the old name leaves at the top, the new one comes from below. Each name once, then it stops. The
- *  widest name keeps its place from the start. Screen readers get all the names in one sentence. */
-export function Roll({ names }: { names: string[] }) {
-  const [at, setAt] = useState(names.length - 1); // finished without scripts and with reduced motion
-  useBeforePaint(() => { if (!reducedMotion()) setAt(0); }, []);
-  useEffect(() => {
-    if (at >= names.length - 1 || reducedMotion()) return;
-    const t = setTimeout(() => setAt(at + 1), at ? 1700 : 2400); // the title has settled first
-    return () => clearTimeout(t);
-  }, [at, names.length]);
-  return (
-    <>
-      <span className="sr-only">{names.slice(0, -1).join(", ")} and {names.at(-1)}</span>
-      <span className="roll" aria-hidden="true" data-testid="roll">{names.map((n, i) => <span key={n} data-at={i < at ? "past" : i === at ? "now" : "next"}>{n}</span>)}</span>
-    </>
-  );
 }
 
 /** 5. Numbers count: for proven numbers only (put a proof mark beside it). Read aloud once, as the real number. */

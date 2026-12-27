@@ -40,8 +40,9 @@ for (const [slug, ai] of [["careconnect", "10 of 11 saved changes"], ["sehatbenc
     await expect(line).toContainText("What AI helped with");
     await expect(line).toContainText(ai);
     await expect(line).toContainText("What I did");
+    await expect(page.locator("dt", { hasText: /^What I did$/ })).toHaveCount(1); // once, in "In short"
     await expect(line.getByRole("link", { name: "See the record" })).toHaveAttribute("href", /github\.com\/gaurav-product\//);
-    await expect(line.locator("[data-proof]")).toHaveCount(1);
+    await expect(line.locator("dt [data-proof]")).toHaveCount(1); // the AI line has its own proof; numbers in the words have theirs
   });
 }
 

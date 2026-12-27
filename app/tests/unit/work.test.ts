@@ -4,7 +4,7 @@ import path from "node:path";
 import { projects, workNotes, IDEAS_NOT_BUILT } from "~/content/projects";
 import { PROJECT_GROUPS } from "~/content/types";
 import { FRAMES } from "~/content/frames";
-import { SHOTS } from "~/content/shots";
+import { FUNNEL, SHOTS } from "~/content/shots";
 import { labelLine, rows } from "~/components/premium";
 
 const all = [...projects, ...workNotes];
@@ -55,6 +55,10 @@ describe("the Work page: seven groups", () => {
 });
 
 describe("the grid of cards", () => {
+  it("the drawn funnel uses the case numbers", () => {
+    const table = projects.find((p) => p.slug === FUNNEL.slug)!.sections.find((s) => s.key === "analytics")!.blocks.flatMap((b) => ("table" in b && b.table ? b.table.rows : []));
+    expect(table.map((r) => r[2])).toEqual(FUNNEL.steps.map(([, n]) => n.toLocaleString("en-US")));
+  });
   it("rows of two and three, and never one card alone under others", () => {
     expect(rows(15)).toEqual([2, 3, 2, 3, 2, 3]);
     for (let n = 1; n <= 30; n++) { const r = rows(n); expect(r.reduce((a, b) => a + b, 0)).toBe(n); if (n > 1) expect(Math.min(...r), String(n)).toBeGreaterThan(1); }

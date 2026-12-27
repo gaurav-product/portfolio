@@ -1,5 +1,5 @@
 import { projects } from "~/content/projects";
-import { SHOTS } from "~/content/shots";
+import { FUNNEL, SHOTS } from "~/content/shots";
 import { asset } from "~/lib/meta";
 import { Icon } from "./Icon";
 
@@ -29,5 +29,18 @@ export function CoverStory({ slug }: { slug: string }) {
   );
 }
 
+/** The case funnel: five steps, each bar as long as its number. */
+export function Funnel() {
+  const top = FUNNEL.steps[0][1];
+  return (
+    <figure className="cover-story" data-testid="funnel" data-proof-skip>
+      <figcaption className="text-small text-muted">Case data</figcaption>
+      <ol className="funnel">
+        {FUNNEL.steps.map(([name, n]) => <li key={name}><span>{name}</span><b className="font-semibold">{n.toLocaleString("en-US")}</b><i style={{ width: `${(n / top) * 100}%` }} /></li>)}
+      </ol>
+    </figure>
+  );
+}
+
 export const WorkPicture = ({ slug, eager, narrow }: { slug: string; eager?: boolean; narrow?: boolean }) =>
-  SHOTS[slug] ? <Shot slug={slug} eager={eager} narrow={narrow} /> : <CoverStory slug={slug} />;
+  SHOTS[slug] ? <Shot slug={slug} eager={eager} narrow={narrow} /> : slug === FUNNEL.slug ? <Funnel /> : <CoverStory slug={slug} />;

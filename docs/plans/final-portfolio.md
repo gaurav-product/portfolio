@@ -97,13 +97,18 @@ sound like a person, with the proof one tap away; the same product as the page b
 - [x] 3.2 Try my products: large cards stack over each other.
 - [x] 3.3 Project page: the card picture grows into the header; new section labels; Evamastu gets one drawn map with its label.
 - [x] 3.4 Pictures taken again at 1600 px where they are shown larger than they are. GharGyaan's six phone screens were the only ones too small; retaken from its live demo.
-- [ ] **STOP: picture sheet, light and dark, and a recording.**
+- [x] **STOP: picture sheet, light and dark, and a recording.**
+- [x] 3.5 Eight fixes after the stop: no "Now showing" line (the rolling names leave the site); project names in full ink, 560 and
+  680 when pointed at; one Filter button on phones; card texts; a drawn funnel labelled "Case data" for PhonePe, a low Aaroh card
+  and a real Teardown screen; cards stack only when a whole card fits; old text leaves before the new text comes; CareConnect says
+  "What I did" once and starts with the family dashboard.
 
 **Notes from Gaurav, to do on every page when it is redesigned (steps 3, 4 and 7)**
 - [ ] A dark version of the title picture on AI, Experience, Case studies and Contact; in light mode no visible box edge.
 - [ ] On phones the title comes first, then the picture. All main titles start at the same height, in the same size.
 - [ ] No small label above a title that says the same thing. AI cards use Hanken Grotesk.
-- [ ] Work: nothing cuts "Challenges" in the filter. Check my fit: the normal main button, with a note when it needs text first.
+- [x] Work: nothing cuts "Challenges" in the filter.
+- [ ] Check my fit: the normal main button, with a note when it needs text first.
 - [ ] One study: the title once, only this site's day number, and no assumptions file, checks, "(derived)" or word count on top.
 
 ### Step 4: AI, Skills, Proof, About, Experience, Contact. Branch `feat/look-ai-about`

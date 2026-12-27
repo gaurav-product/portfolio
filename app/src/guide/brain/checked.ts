@@ -660,7 +660,7 @@ function projectAnswer(it: Item, q: Q | null, r: Reply, depth: Depth = "overview
   const head = `${it.name} (${it.period}${it.kind ? `, ${it.kind}` : ""}): ${st}.`;
   if (it.brief) {
     const lines = [
-      `${L("Problem", "Problem", "समस्या", r)}: ${it.brief.problem}`,
+      it.brief.problem ? `${L("Problem", "Problem", "समस्या", r)}: ${it.brief.problem}` : "",
       it.brief.did ? `${part}: ${it.brief.did}` : "",
       it.brief.decision ? `${L("Key decision, in his words", "Ahem faisla, unke shabdon mein", "अहम फ़ैसला, उनके शब्दों में", r)}: “${it.brief.decision}”` : "",
       it.brief.result ? `${L("Result", "Result", "नतीजा", r)}: ${it.brief.result}` : `“${it.oneLine}”`,

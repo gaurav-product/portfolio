@@ -134,7 +134,7 @@ for (const w of [390, 1280]) for (const colorScheme of ["light", "dark"] as cons
     expect(far).toBeGreaterThanOrEqual(18);
     if (w > 500) await other.hover(); await page.waitForTimeout(450);
     const weight = (l: typeof here) => l.locator(".weigh").evaluate((e) => Number(getComputedStyle(e).fontWeight));
-    if (w > 500) { expect(await weight(here)).toBeGreaterThanOrEqual(600); expect(await weight(other)).toBeLessThan(500); }
+    if (w > 500) { expect(await weight(here)).toBe(680); expect(await weight(other)).toBe(560); }
     const scrim = await page.locator(".more-scrim").evaluate((e) => { const c = getComputedStyle(e); return { colour: c.backgroundColor, blur: c.backdropFilter || (c as unknown as Record<string, string>).webkitBackdropFilter }; });
     expect(scrim.blur).toMatch(/blur\(/);
     if (colorScheme === "light") expect(Number(/\d+/.exec(scrim.colour)![0])).toBeGreaterThan(200); // a light tint, never a grey one

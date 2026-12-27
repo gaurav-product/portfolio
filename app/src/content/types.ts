@@ -91,7 +91,7 @@ export interface Project {
   sections: CaseSection[];
   featured: boolean;
   /** The first screen of a project page and its homepage card: every line drawn from the case study. */
-  brief?: { problem: string; did?: string; decision?: string; result?: string };
+  brief?: { problem?: string; did?: string; decision?: string; result?: string };
   /** Work-page line for competition entries: event, date and result (never a rank unless Gaurav gave one). */
   workLine?: string;
 }
@@ -116,6 +116,7 @@ export interface WorkNote {
   period: string;
   status: string;
   oneLine: string;
+  card?: string;          // its line on the Work page, when it is not the one above
   href?: string;          // where to see it, when there is a public place
   linkNote?: string;      // why there is no link, when there is none
 }

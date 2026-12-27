@@ -21,10 +21,15 @@ export const SHOTS: Record<string, Shot> = {
     alt: "Composio research report: 58 of 100 apps are ready for agent toolkits, with the counts behind it." },
   vetready: { wide: [1520, 1367], small: [960, 1200], from: "Screenshot of the live prototype, fictional demo data.",
     alt: "VetReady, fictional data: the record of Bruno, a golden retriever, and a form to add a vet document." },
-  "phonepe-smart-spend-coach": { wide: [1600, 1238], small: [960, 611], from: "Page 22 of the capstone file in the repository. The course supplied the numbers.",
-    alt: "A page of the capstone: the pilot funnel in five stages, from 40,000 people to 2,856, with the arithmetic for each step." },
   "90-day-case-studies": { wide: [1600, 953], small: [960, 572], from: "A chart from the Slack study (Day 27).",
     alt: "A chart from the Slack study: three reported revenue figures that do not agree, with a note that no clean Slack-only figure exists." },
+  "the-teardown": { wide: [1600, 820], small: [960, 900], from: "Screenshot of the newsletter's page on this site.",
+    alt: "The Teardown: three editions to start with, about WhatsApp and Arattai, AI that orders food, and Swiggy." },
   "gaurav-os": { wide: [1600, 1164], small: [960, 1200], from: "Screenshot of this site.",
     alt: "The first page of this site: \"I turn research into products you can try.\" beside CareConnect's research note." },
 };
+
+/** The PhonePe case has no app screen of its own, so its funnel is drawn from the case numbers (the "Pilot funnel
+ *  analysis" table of its case study; a test keeps them equal). */
+export const FUNNEL = { slug: "phonepe-smart-spend-coach", from: "Drawn from the case numbers. The course supplied them.",
+  steps: [["Banner shown", 40000], ["Feature opened", 16000], ["Setup finished", 11200], ["First insight seen", 9520], ["Action taken", 2856]] as [string, number][] };

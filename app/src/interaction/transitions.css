@@ -19,13 +19,14 @@ html[data-vt="page"] .site-nav { view-transition-name: site-nav; }
 ::view-transition-new(gos-dot), ::view-transition-new(gos-ring), ::view-transition-new(gos-spot) { animation: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* default: the old page settles back and fades, the new one rises in */
-  ::view-transition-old(root), ::view-transition-old(page-body) { animation: gos-vt-out .22s ease both; }
-  ::view-transition-new(root), ::view-transition-new(page-body) { animation: gos-vt-in .45s var(--settle) both; }
-  /* a card's picture grows into the header of its page */
+  /* the old page fades out first, then the new one comes in: their words are never on top of each other */
+  ::view-transition-old(root), ::view-transition-old(page-body) { animation: gos-vt-out .18s ease both; }
+  ::view-transition-new(root), ::view-transition-new(page-body) { animation: gos-vt-in .42s .18s var(--settle) both; }
+  /* a card's picture grows into the header of its page: only the new picture is drawn, so its words are never doubled */
   ::view-transition-group(shot) { animation-duration: .7s; animation-timing-function: var(--word); }
   ::view-transition-image-pair(shot) { overflow: clip; border-radius: 28px; }
-  ::view-transition-old(shot), ::view-transition-new(shot) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; animation-duration: .35s; }
+  ::view-transition-old(shot) { display: none; }
+  ::view-transition-new(shot) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; animation: none; }
   html[data-vt="page"]::view-transition-old(root), html[data-vt="page"]::view-transition-new(root) { animation: none; }
   /* light and dark: the new light opens as a circle from the button (lib/theme.ts moves it) */
   html[data-vt="theme"]::view-transition-old(root), html[data-vt="theme"]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

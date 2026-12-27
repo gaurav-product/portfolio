@@ -132,23 +132,18 @@
     background: linear-gradient(var(--color-marker), var(--color-marker)) 0 92% / calc(var(--m, 1) * 100%) .4em no-repeat; transition: background-size .9s var(--word), color .3s .25s; }
   [data-theme="dark"] .hl:not(.on-paper *, [data-wait]) { color: #121613; background-size: calc(var(--m, 1) * 100%) 100%; }
   .hl[data-wait] { --m: 0; }
-  /* 6. weight: a name goes from grey to bold ink under the pointer or the keyboard. The bold name keeps its place from the start */
+  /* 6. weight: a name goes from medium to bold ink under the pointer or the keyboard. The bold name keeps its place from the start */
   @media (hover: hover) {
-    .weigh::after { content: attr(data-name); height: 0; overflow: hidden; visibility: hidden; font-weight: 640; }
-    .weigh { display: inline-grid; font-weight: 420; color: var(--color-muted); transition: font-weight .35s var(--word), color .35s; }
-    :is(a, button):is(:hover, :focus-visible, [aria-current="page"]) > .weigh { font-weight: 640; color: var(--color-ink); }
-    .more-link:not([aria-current="page"]):is(:hover, :focus-visible) > .weigh { font-weight: 420; } /* in More, bold means: you are here */
+    .weigh::after { content: attr(data-name); height: 0; overflow: hidden; visibility: hidden; font-weight: 680; }
+    .weigh { display: inline-grid; font-weight: 560; transition: font-weight .35s var(--word); }
+    :is(a, button):is(:hover, :focus-visible, [aria-current="page"]) > .weigh { font-weight: 680; }
+    .more-link:not([aria-current="page"]):is(:hover, :focus-visible) > .weigh { font-weight: 560; } /* in More, bold means: you are here */
   }
   /* on a touch screen: the name nearest the middle (only while scripts run) */
   @media (hover: none) {
-    [data-near] .weigh { font-weight: 420; color: var(--color-muted); transition: font-weight .35s var(--word), color .35s; }
-    [data-near] .weigh[data-on] { font-weight: 640; color: var(--color-ink); }
+    .weigh { font-weight: 560; transition: font-weight .35s var(--word); }
+    [data-near] .weigh[data-on] { font-weight: 680; }
   }
-  /* names roll: the old one leaves at the top, the new one comes from below; the widest name keeps the place */
-  .roll { display: inline-grid; overflow: hidden; vertical-align: bottom; }
-  .roll > span { grid-area: 1 / 1; transition: transform .7s var(--word), opacity .45s; }
-  .roll > [data-at="past"] { transform: translateY(-105%); opacity: 0; }
-  .roll > [data-at="next"] { transform: translateY(105%); opacity: 0; }
   /* cards arrive */
   @media (prefers-reduced-motion: no-preference) {
     .arrive-first:not([data-wait]):not(.go) { animation: arrive-first .9s var(--settle) backwards; animation-delay: calc(var(--d, 0) * 90ms); }
@@ -166,18 +161,28 @@
   /* the whole width of the screen is shown: only its end runs out of the card */
   .stack-card img { position: absolute; left: 0; top: 56px; width: calc(100% - 48px); height: auto; border-radius: 16px; box-shadow: 0 0 0 1px var(--image-edge), var(--shadow-float); }
   .stack-shot { position: relative; overflow: hidden; }
-  @media (prefers-reduced-motion: no-preference) and (min-height: 35em) { .stack-card { position: sticky; top: 100px; } }
+  [data-stack] .stack-card { position: sticky; top: 96px; } /* CardStack.tsx sets it only when every whole card fits */
   @media (max-width: 820px) {
-    .stack-card { grid-template-columns: minmax(0, 1fr); min-height: 0; top: 96px; border-radius: 28px; margin-bottom: 24px; }
+    .stack-card { grid-template-columns: minmax(0, 1fr); min-height: 0; border-radius: 28px; margin-bottom: 24px; }
     .stack-shot { padding: 0 20px 20px; }
     .stack-card img { position: static; width: 100%; max-height: none; }
     /* a tablet: the picture runs out of the card, so a card is never taller than the screen */
     @media (min-width: 560px) { .stack-shot { height: 360px; padding-bottom: 0; } }
-    /* taller than the screen: then the cards simply follow each other */
-    @media (max-height: 780px), (prefers-reduced-motion: reduce) { .stack-card { position: relative; top: 0; } }
   }
 
   /* ------------------------------------------------------------ Work */
+  /* three controls: one button opens them on phones, and they share one row where they fit */
+  .work-tools { display: flex; align-items: center; gap: 12px; margin-top: 24px; }
+  .work-tools .field { min-height: 54px; border-radius: 999px; padding-inline: 20px; }
+  .work-role { width: 220px; } .work-search { width: 200px; }
+  @media (min-width: 640px) and (max-width: 1199px) { .work-filter.work-filter { margin: -54px 0 0 444px; } }
+  @media (min-width: 640px) and (max-width: 767px) { .work-role { width: 168px; } .work-search { width: 148px; } .work-filter.work-filter { margin-left: 340px; } }
+  @media (min-width: 1200px) { .work-tools { float: right; margin-top: -54px; } .work-filter { clear: both; } }
+  @media (max-width: 639px) {
+    .work-tools { flex-direction: column; margin-top: 16px; } .work-tools > label { width: 100%; }
+    .work-tools:not([data-open]), .work-filter.work-filter:not([data-open]) { display: none; }
+    .work-filter.work-filter { margin-top: 12px; }
+  }
   .work-filter { z-index: 20; margin-top: 24px; padding: 5px; border-radius: 999px; width: fit-content; max-width: 100%; }
   @media (min-width: 640px) { .work-filter { position: sticky; top: 80px; } }
   .work-groups { display: none; }
@@ -193,12 +198,13 @@
   .work-card { grid-column: span 2; display: flex; flex-direction: column; min-height: 460px; }
   .work-card[data-size="half"] { grid-column: span 3; min-height: 540px; }
   .work-card[data-size="wide"] { grid-column: span 6; }
+  .work-card[data-size="short"] { grid-column: span 6; min-height: 0; } /* no public screen: one low card */
+  @media (min-width: 640px) { .work-card[data-size="short"] { display: grid; grid-template-columns: 1fr 1fr; align-items: center; } .work-card.work-card[data-size="short"] .work-words { padding-bottom: 32px; } }
   .work-words { padding: 24px 24px 0; }
-  @media (min-width: 1024px) { .work-card:is([data-size="half"], [data-size="wide"]) .work-words { padding: 32px 32px 0; } }
+  @media (min-width: 1024px) { .work-card:is([data-size="half"], [data-size="wide"], [data-size="short"]) .work-words { padding: 32px 32px 0; } }
   .work-open::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; } /* the whole card opens it */
   .work-open:focus-visible { outline: none; } .work-open:focus-visible::after { outline: 3px solid var(--color-ink); outline-offset: -6px; border-radius: 28px; }
   .work-card [data-proof] { position: relative; z-index: 2; }
-  .work-said { margin-top: auto; padding: 32px 24px; }
   .work-shot { position: relative; flex: 1 0 230px; margin: 24px 24px 0; }
   @media (min-width: 1024px) { .work-card:is([data-size="half"], [data-size="wide"]) .work-shot { margin: 32px 32px 0; } }
   .work-shot img, .project-shot img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 0 0 1px var(--image-edge), var(--shadow-float); transition: transform .6s var(--settle); }
@@ -209,17 +215,19 @@
     .work-card[data-size="wide"] { display: grid; grid-template-columns: .8fr 1.2fr; min-height: 460px; }
     .work-card[data-size="wide"] .work-shot { margin: 48px 48px 0 0; }
   }
-  @media (max-width: 1023px) { .work-card, .work-card[data-size="half"] { grid-column: span 3; min-height: 460px; } .work-card[data-size="third"]:last-child:nth-child(odd) { grid-column: span 6; min-height: 0; } }
+  @media (max-width: 1023px) { .work-card, .work-card[data-size="half"] { grid-column: span 3; min-height: 460px; } .work-card:is([data-end], [data-size="short"]) { grid-column: span 6; min-height: 0; } }
   @media (max-width: 639px) {
     .work-grid { grid-template-columns: minmax(0, 1fr); }
     .work-grid > .work-card.work-card.work-card { grid-column: auto; min-height: 0; border-radius: 28px; }
     .work-card .work-words.work-words.work-words { padding: 24px 20px; }
     .work-card .work-shot.work-shot.work-shot { margin: 0 20px; }
-    .work-card .work-said { padding: 8px 20px 32px; }
   }
 
   /* work without a public screen: a map or one decision, drawn for this site */
   .cover-story { display: flex; flex-direction: column; justify-content: flex-end; gap: 24px; height: 100%; padding-bottom: 32px; }
+  .funnel { display: grid; gap: 16px; }
+  .funnel li { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; }
+  .funnel i { grid-column: 1 / -1; height: 16px; border-radius: 10px; background: var(--color-ink); }
   .cover-map { display: grid; gap: 0; }
   .cover-map li { display: grid; justify-items: start; }
   .cover-map li > svg { margin: 8px 0 8px 24px; transform: rotate(90deg); }

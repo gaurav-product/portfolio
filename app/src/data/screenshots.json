@@ -1,17 +1,5 @@
 [
   {
-    "id": "careconnect/01-sign-in",
-    "project": "careconnect",
-    "src": "/screenshots/careconnect--01-sign-in.webp",
-    "panel": "/screenshots/careconnect--01-sign-in-panel.webp",
-    "width": 1280,
-    "height": 900,
-    "alt": "sign in",
-    "caption": "sign in",
-    "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
-    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/01-sign-in.png"
-  },
-  {
     "id": "careconnect/02-family-dashboard",
     "project": "careconnect",
     "src": "/screenshots/careconnect--02-family-dashboard.webp",
@@ -214,6 +202,18 @@
     "caption": "family tablet",
     "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
     "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/18-family-tablet.png"
+  },
+  {
+    "id": "careconnect/01-sign-in",
+    "project": "careconnect",
+    "src": "/screenshots/careconnect--01-sign-in.webp",
+    "panel": "/screenshots/careconnect--01-sign-in-panel.webp",
+    "width": 1280,
+    "height": 900,
+    "alt": "sign in",
+    "caption": "sign in",
+    "data_note": "Demo episode seeded by the repository (fictional patient). No production usage.",
+    "source": "https://github.com/gaurav-product/careconnect/blob/f51d178773102ef48e52dd4888257a7f333ec87a/docs/10-evidence/screenshots/01-sign-in.png"
   },
   {
     "id": "ghargyaan/00-landing-desktop",

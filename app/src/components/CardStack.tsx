@@ -5,8 +5,8 @@ import { WorkPicture } from "./WorkPicture";
 
 const HEAD = 96, FOOT = 100; // the header, and on phones the menu at the bottom
 
-/** Large product cards that stack over each other as you scroll. Without scripts, with reduced motion or on a short
- *  screen they simply follow each other. */
+/** Large product cards that stack over each other as you scroll, only when every whole card fits on the screen: a card
+ *  that is taller would be covered before its picture was seen. Otherwise they simply follow each other. */
 export function CardStack({ children }: { children: ReactNode }) {
   const list = useRef<HTMLUListElement>(null);
   // a later card can lie over a link that gets the keyboard focus: bring its own card back
@@ -20,13 +20,15 @@ export function CardStack({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (reducedMotion()) return;
     const cards = [...list.current!.children] as HTMLElement[], shots = cards.map((c) => c.querySelector<HTMLElement>(".stack-shot img"));
-    // a card taller than the free part of the screen stops when its end is in view, so nothing on it is covered unread
-    const fit = () => cards.forEach((c) => {
-      const small = innerWidth <= 820, room = innerHeight - (small ? FOOT : 24) - c.offsetHeight;
-      c.style.top = getComputedStyle(c).position === "sticky" && room < HEAD ? `${room}px` : "";
-    });
-    fit(); addEventListener("resize", fit);
-    const stop = onScrollNear(list.current!, (_, h) => {
+    const ul = list.current!, stacks = () => ul.hasAttribute("data-stack");
+    const fit = () => {
+      ul.toggleAttribute("data-stack", Math.max(...cards.map((c) => c.offsetHeight)) <= innerHeight - HEAD - (innerWidth <= 820 ? FOOT : 24));
+      if (!stacks()) cards.forEach((c, i) => { c.style.scale = ""; if (shots[i]) shots[i]!.style.transform = ""; });
+    };
+    fit();
+    const watch = new ResizeObserver(fit); watch.observe(ul); addEventListener("resize", fit);
+    const stop = onScrollNear(ul, (_, h) => {
+      if (!stacks()) return;
       const small = innerWidth <= 820;
       const tops = cards.map((c) => c.getBoundingClientRect());
       if (tops[0].top > h * 1.2 || tops.at(-1)!.bottom < 0) return;
@@ -36,7 +38,7 @@ export function CardStack({ children }: { children: ReactNode }) {
         if (shots[i]) shots[i]!.style.transform = small ? "" : `translate3d(0, ${(clamp01(tops[i].top / h) * 70).toFixed(1)}px, 0)`;
       });
     });
-    return () => { stop(); removeEventListener("resize", fit); };
+    return () => { stop(); watch.disconnect(); removeEventListener("resize", fit); };
   }, []);
   return <ul ref={list} data-oz-avoid onFocus={uncover}>{children}</ul>;
 }

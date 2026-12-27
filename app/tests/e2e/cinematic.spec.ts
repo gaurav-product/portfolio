@@ -128,6 +128,8 @@ test("J24 Work — one grid of labelled cards; every piece has a status, and a l
     const c = page.locator(`[data-testid=work-card][data-group=${group}]`);
     for (let i = 0; i < await c.count(); i++) await expect(c.nth(i).locator("p").first()).toContainText(label);
   }
+  const opener = page.getByRole("button", { name: /^Filter/ }); // phones: one button opens the controls
+  if (await opener.isVisible()) await expect(async () => { await opener.click(); await expect(opener).toHaveAttribute("aria-expanded", "true", { timeout: 500 }); }).toPass();
   const wide = await page.evaluate(() => innerWidth >= 1200);
   const show = async (label: string, id: string) => wide
     ? page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: label, exact: true }).click()

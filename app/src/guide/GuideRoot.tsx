@@ -61,6 +61,9 @@ interface Area { left: number; right: number; top: number; bottom: number }
 const meets = (r: Area, a: Area) => r.right > a.left && r.left < a.right && r.bottom > a.top && r.top < a.bottom;
 const THING = "img,picture,video,canvas,a,button,input,select,textarea,label,summary";
 
+/** Points from one edge to the other, both edges included. */
+const across = (from: number, to: number, step: number) => [...Array.from({ length: Math.ceil((to - from) / step) }, (_, i) => from + i * step), to];
+
 /** True when text, a picture, a link or a control lies in this area, or anything a page marks [data-oz-avoid].
  *  It looks at the real lines of text, not at their boxes, so the empty end of a line does not count.
  *  Some environments (jsdom in tests) have no elementsFromPoint: then nothing is found. */
@@ -68,7 +71,7 @@ export function textIn(area: Area, self: HTMLElement | null) {
   if (typeof document === "undefined" || typeof document.elementsFromPoint !== "function") return false;
   for (const el of document.querySelectorAll("[data-oz-avoid]")) { const r = el.getBoundingClientRect(); if (r.width > 0 && meets(r, area)) return true; }
   const seen = new Set<Element>(), line = document.createRange();
-  for (let y = area.top + 2; y < area.bottom; y += 16) for (let x = area.left + 2; x < area.right; x += 20) {
+  for (const y of across(area.top, area.bottom, 16)) for (const x of across(area.left, area.right, 20)) {
     if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
     for (const el of document.elementsFromPoint(x, y)) {
       if (seen.has(el) || self?.contains(el)) continue;
@@ -153,11 +156,12 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
     if (hidden || open) { done(""); return; }
     const small = matchMedia(SMALL);
     let on = true, raf = 0, looked = 0, quiet: ReturnType<typeof setTimeout> | undefined;
+    // `lead`: how much free space he needs above and below, so a line that ends a part of a pixel inside him counts too
     const covers = (lead: number) => {
       const b = host.current?.getBoundingClientRect();
       return !!b && b.width > 0 && textIn({ left: b.left, right: b.right, top: b.top - lead, bottom: b.bottom + lead }, host.current);
     };
-    const settle = () => { host.current?.removeAttribute("data-still"); if (!drag.current) done(small.matches && !home ? "menu" : covers(0) ? "text" : ""); };
+    const settle = () => { host.current?.removeAttribute("data-still"); if (!drag.current) done(small.matches && !home ? "menu" : covers(4) ? "text" : ""); };
     const later = () => { clearTimeout(quiet); quiet = setTimeout(settle, 160); };
     const onScroll = () => {
       later(); setBubble(null); host.current?.setAttribute("data-still", ""); // he holds still while the page moves

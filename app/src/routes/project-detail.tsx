@@ -1,5 +1,4 @@
 import { useOpenOnHash } from "~/lib/useOpenOnHash";
-import { AiUseLine } from "~/components/AiUseLine";
 import { CORPUS_SLUG } from "~/lib/immersive";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
@@ -10,7 +9,8 @@ import { labelLine, statusText } from "~/components/premium";
 import { WorkPicture } from "~/components/WorkPicture";
 import { DEMOS } from "~/content/demos";
 import { cardColor } from "~/content/project-color";
-import { SHOTS } from "~/content/shots";
+import { FUNNEL, SHOTS } from "~/content/shots";
+import { aiUse, aiUseProofId } from "~/content/ai-use";
 import { source } from "~/content/sources";
 import { Icon } from "~/components/Icon";
 import { Screenshots } from "~/components/Screenshots";
@@ -32,7 +32,7 @@ export default function ProjectDetail() {
   const i = projects.findIndex((x) => x.slug === slug);
   const p = projects[i];
   if (!p) throw new Response("Not found", { status: 404 });
-  const proofId = caseProof(p.slug), demo = DEMOS.find((d) => d.slug === p.slug);
+  const proofId = caseProof(p.slug), demo = DEMOS.find((d) => d.slug === p.slug), ai = aiUse(p.slug), aiProof = aiUseProofId(p.slug);
   const prev = projects[(i - 1 + projects.length) % projects.length], next = projects[(i + 1) % projects.length];
   const [active, setActive] = useState<string | undefined>(p.sections[0]?.key);
   const moreRef = useOpenOnHash();
@@ -62,15 +62,18 @@ export default function ProjectDetail() {
             </div>
             <div>
               <div className="color-card project-shot" data-color={cardColor(p.slug)}><WorkPicture slug={p.slug} eager /></div>
-              <p className="mt-3 text-small text-muted">{SHOTS[p.slug]?.from ?? p.privateNote}</p>
+              <p className="mt-3 text-small text-muted">{SHOTS[p.slug]?.from ?? (p.slug === FUNNEL.slug ? FUNNEL.from : p.privateNote)}</p>
             </div>
           </div>
           <div {...(proofId ? { "data-proof-scope": "" } : {})}>
           <h2 className="mt-16 text-card">In short{proofId && <ProofMark id={proofId} />}</h2>
           <dl className="mt-4 grid gap-x-10 border-t border-line-soft md:grid-cols-2" data-testid="project-brief">
-            {([p.brief?.problem ? ["Problem", p.brief.problem] : ["What it is", p.oneLine], ["What I did", p.brief?.did], ["The decision that mattered", p.brief?.decision], ["Where it stands", p.brief?.result ?? statusText(p.status)]] as const)
-              .filter(([, v]) => v).map(([k, v]) => (
-              <div key={k} className="border-b border-line-soft py-5"><dt className="mono-label text-muted">{k}</dt><dd className="mt-2 text-body text-ink-soft">{proofId ? <Proved>{String(v)}</Proved> : v}</dd></div>
+            {([p.brief?.problem ? ["Problem", p.brief.problem] : ["What it is", p.oneLine], ["What I did", p.brief?.did ?? ai.me], ["The decision that mattered", p.brief?.decision], ["Where it stands", p.brief?.result ?? statusText(p.status)]] as const)
+              .filter(([k, v]) => v || (k === "What I did" && ai.ai)).map(([k, v]) => (
+              <div key={k} className="border-b border-line-soft py-5" {...(k === "What I did" && ai.ai ? { "data-testid": "ai-use", "data-proof-scope": "" } : {})}>
+                {v && <><dt className="mono-label text-muted">{k}</dt><dd className="mt-2 text-body text-ink-soft">{proofId ? <Proved>{String(v)}</Proved> : v}{k === "What I did" && ai.meHref && <> <a href={ai.meHref} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">See the record</a></>}</dd></>}
+                {k === "What I did" && ai.ai && <><dt className={cx("mono-label text-muted", v && "mt-4")}>What AI helped with{aiProof && <ProofMark id={aiProof} />}</dt><dd className="mt-2 text-body text-ink-soft">{ai.ai}</dd></>}
+              </div>
             ))}
           </dl>
           </div>
@@ -93,7 +96,6 @@ export default function ProjectDetail() {
         </nav>
 
         <div className="min-w-0 max-w-3xl">
-          <AiUseLine slug={p.slug} />
           {p.slug === "sehatbench" && <TrySehatBench />}
           <Screenshots project={p.slug} />
 
