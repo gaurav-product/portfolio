@@ -12,8 +12,8 @@ export function askCopy(aiConnected: boolean) {
         intro: "Oz answers from checked answers built from the CV and project repositories, and unsupported asks are refused first. When no checked answer fits, he can ask Google's AI, but only if you agree. The AI sees only what this site says, and an AI answer that names a figure or name the site doesn't have is refused.",
       }
     : {
-        meta: "Ask Oz about Gaurav's work: checked answers from his CV and project repositories. No live AI model; unsupported questions are refused.",
-        intro: "Oz answers from checked answers built from the CV and project repositories. No language model is connected. Your question is checked for unsupported asks first; if nothing matches, Oz says so and suggests where to look.",
+        meta: "Ask about Gaurav's work, in English or Hindi. Every answer is checked. If there's no answer, the guide says so.",
+        intro: "The guide picks from answers Gaurav has checked. No AI model is connected. If nothing fits, it says so and shows you where to look.",
       };
 }
 

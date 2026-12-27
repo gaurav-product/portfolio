@@ -91,10 +91,10 @@ const STATUS_LABEL: Record<string, string> = {
 const PLACE: Record<string, { cluster: Cluster; building: BuildingSpec }> = {
   "evamastu": { cluster: "Healthcare", building: { archetype: "pavilion", floors: 3, palette: { body: "#2B2A24", glass: "#9FE8C4", light: "#F2C14E", accent: "#B7FF35" }, idea: "A calm wellness pavilion: timber-toned fins around a still water court, lit like early morning." } },
   "aaroh": { cluster: "Healthcare", building: { archetype: "retreat", floors: 2, palette: { body: "#20302A", glass: "#B9F3D6", light: "#FFB36B", accent: "#B7FF35" }, idea: "A low healing retreat: curved terraces with green roofs and a warm interior glow." } },
-  "careconnect": { cluster: "Healthcare", building: { archetype: "campus", floors: 5, palette: { body: "#1B2A27", glass: "#7FE0D8", light: "#35D6D0", accent: "#B7FF35" }, idea: "A glass care campus: two linked wings — family and attendant — joined by a handover bridge." } },
+  "careconnect": { cluster: "Healthcare", building: { archetype: "campus", floors: 5, palette: { body: "#1B2A27", glass: "#7FE0D8", light: "#35D6D0", accent: "#B7FF35" }, idea: "A glass care campus. The family wing and the attendant wing meet at a handover bridge." } },
   "ghargyaan": { cluster: "Healthcare", building: { archetype: "house", floors: 3, palette: { body: "#2C2620", glass: "#FFD9A0", light: "#FFB36B", accent: "#B7FF35" }, idea: "A home-scale knowledge house: stacked library volumes with lantern windows." } },
   "nexus": { cluster: "AI", building: { archetype: "facility", floors: 4, palette: { body: "#141C22", glass: "#8FD8FF", light: "#35D6D0", accent: "#A98BFF" }, idea: "A research facility: a lit core inside orbiting decision rings, with data-wall screens." } },
-  "phonepe-smart-spend-coach": { cluster: "Fintech", building: { archetype: "tower", floors: 7, palette: { body: "#1A1B26", glass: "#B7A6FF", light: "#A98BFF", accent: "#35D6D0" }, idea: "The Financial Intelligence Tower: seven floors, one per stage of the case study, each a different form — a glass drum, persona wedges, five screens, a detection disc, five bars, a cantilever, twin A/B volumes. The forms are design devices, not data." } },
+  "phonepe-smart-spend-coach": { cluster: "Fintech", building: { archetype: "tower", floors: 7, palette: { body: "#1A1B26", glass: "#B7A6FF", light: "#A98BFF", accent: "#35D6D0" }, idea: "A tower with seven floors, one for each part of the case study. The shapes are design, not data." } },
   "rupee-radar": { cluster: "Fintech", building: { archetype: "station", floors: 2, palette: { body: "#18211E", glass: "#9CF0C8", light: "#B7FF35", accent: "#35D6D0" }, idea: "A low radar station: a dish array beside statement-ledger screens." } },
   "the-teardown": { cluster: "Research & writing", building: { archetype: "workshop", floors: 2, palette: { body: "#221E1A", glass: "#FFD9A0", light: "#F2C14E", accent: "#B7FF35" }, idea: "A teardown workshop: product panels pulled apart and laid out for inspection." } },
   "interview-radar": { cluster: "Emerging Ventures", building: { archetype: "command", floors: 4, palette: { body: "#161D24", glass: "#8FE7FF", light: "#35D6D0", accent: "#B7FF35" }, idea: "Concept: a glass recruitment command centre with live opportunity boards and interview pods." } },
@@ -117,13 +117,13 @@ function galleryFor(slug: string, name: string): GalleryItem[] {
     title: s.caption.replace(/^./, (c) => c.toUpperCase()), label: "Actual product screenshot · demo data", note: s.data_note, source: s.source,
   }));
   if (hasCinematic(`brand-${slug}`)) g.push({ kind: "brand", src: cine(`brand-${slug}`), panel: cine(`brand-${slug}`), ...dims(`brand-${slug}`), title: `${name} brand artwork`, label: "Brand artwork · illustration, not a screenshot" });
-  if (hasCinematic(`render-project-${slug}`)) g.push({ kind: "render", src: cine(`render-project-${slug}`), panel: cine(`render-project-${slug}`), ...dims(`render-project-${slug}`), title: `${name} — original 3D render`, label: "Original 3D render · not a screenshot" });
+  if (hasCinematic(`render-project-${slug}`)) g.push({ kind: "render", src: cine(`render-project-${slug}`), panel: cine(`render-project-${slug}`), ...dims(`render-project-${slug}`), title: `${name}, original 3D render`, label: "Original 3D render · not a screenshot" });
   if (!NO_SCREENS_EXPECTED.has(slug) && !g.some((x) => x.kind === "screenshot")) g.push({ kind: "missing", title: "Product screens not supplied", label: "Placeholder · real screens only", lines: ["Product screens", "to be added", "", "Only real screens will appear here.", "Nothing is mocked up in their place."] });
   return g;
 }
 
 /** Highlights that state what a project is NOT (no users, demo mode, academic, not deployed): shown first on arrival. */
-const HONESTY = /no (live )?users|0 live users|demo mode|not deployed|not employment|no traction/i;
+const HONESTY = /no (live )?users|0 live users|demo mode|not deployed|didn't work at|no traction/i;
 
 /**
  * CareConnect's 18 screenshots as its documented story (case study: the family's screen, the attendant's
@@ -161,7 +161,7 @@ const projectDest: Destination[] = projects.filter((p) => p.slug !== CORPUS && P
 });
 
 const teardown: Destination = {
-  slug: "the-teardown", name: newsletter.name, cluster: "Research & writing", category: `${newsletter.cadence} ${newsletter.platform} newsletter — ${newsletter.tagline.toLowerCase()}`,
+  slug: "the-teardown", name: newsletter.name, cluster: "Research & writing", category: `${newsletter.cadence} ${newsletter.platform} newsletter on products, strategy and lessons`,
   status: "PUBLISHED", statusLabel: "Product teardowns · newsletter", tone: "green",
   oneLine: `A ${newsletter.cadence.toLowerCase()} newsletter on ${newsletter.platform} that takes products apart. ${newsletter.subscribers} subscribers (${newsletter.subscribersNote}).`,
   art: art("the-teardown"), href: newsletter.url ?? newsletter.profileUrl, external: true, concept: false,
@@ -174,10 +174,10 @@ const ventureDest: Destination[] = ventures.map((v) => ({
   oneLine: `${v.vision} ${VENTURES_NOTE}`, art: null, href: `/ventures/${v.slug}`, concept: true,
   worldPath: `/ventures/${v.slug}/world`, back: { to: `/ventures/${v.slug}`, label: v.name }, building: PLACE[v.slug].building, sectionOrder: [],
   gallery: [
-    { kind: "concept", title: `${v.name} — vision`, label: "Concept visual · not a product screen", lines: [v.name.toUpperCase(), "", `“${v.vision}”`, "", v.category, "Concept in development"] },
-    { kind: "concept", title: `${v.name} — proposed features`, label: "Concept visual · not a product screen", lines: ["PROPOSED FEATURES", "", ...v.features.slice(0, 6).map((f) => `• ${f.name}`)] },
-    { kind: "concept", title: `${v.name} — business model hypotheses`, label: "Concept visual · not a product screen", lines: ["BUSINESS MODEL — HYPOTHESES", "", ...v.model.map((m) => `• ${m}`), "", "Not validated"] },
-    ...(v.example ? [{ kind: "concept" as const, title: `${v.name} — illustrative example`, label: "Concept visual · illustrative numbers, not transaction data", lines: ["ILLUSTRATIVE EXAMPLE", "", ...v.example.rows.map(([k, val]) => `${k}: ${val}`), "", "Not transaction data"] }] : []),
+    { kind: "concept", title: `${v.name}: the idea`, label: "Concept visual · not a product screen", lines: [v.name.toUpperCase(), "", `“${v.vision}”`, "", v.category, "Concept in development"] },
+    { kind: "concept", title: `${v.name}: proposed features`, label: "Concept visual · not a product screen", lines: ["PROPOSED FEATURES", "", ...v.features.slice(0, 6).map((f) => `• ${f.name}`)] },
+    { kind: "concept", title: `${v.name}: business model, not tested`, label: "Concept visual · not a product screen", lines: ["BUSINESS MODEL · NOT TESTED", "", ...v.model.map((m) => `• ${m}`), "", "Not validated"] },
+    ...(v.example ? [{ kind: "concept" as const, title: `${v.name}: an example`, label: "Concept visual · illustrative numbers, not transaction data", lines: ["ILLUSTRATIVE EXAMPLE", "", ...v.example.rows.map(([k, val]) => `${k}: ${val}`), "", "Not transaction data"] }] : []),
   ],
 }));
 

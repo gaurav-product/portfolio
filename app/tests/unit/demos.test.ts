@@ -22,12 +22,12 @@ describe("Try my products (/demos)", () => {
   it("labels stay: take-homes say so, Composio's hand check is not done, ProofFlow has no users", () => {
     const by = (s: string) => DEMOS.find((d) => d.slug === s)!;
     for (const s of ["oauth-setup-navigator", "composio-app-research", "vetready"]) expect(by(s).kind).toBe("Take-home assignment");
-    expect(by("composio-app-research").limit).toMatch(/hand check is not done/);
-    expect(by("proofflow").limit).toMatch(/no users/);
+    expect(by("composio-app-research").limit).toMatch(/My own check is still to do/);
+    expect(by("proofflow").limit).toMatch(/Not tested with users yet/);
     expect(by("vetready").limit).toMatch(/no diagnosis/);
     expect(by("careconnect").limit).toMatch(/No users yet/);
     expect(by("careconnect").to).toBe("https://gaurav-product.github.io/portfolio/live/careconnect/");
-    expect(by("ghargyaan").limit).toMatch(/Not medical advice/);
+    expect(by("ghargyaan").limit).toMatch(/isn't medical advice, and no clinician has reviewed it/);
     expect(by("ghargyaan").limit).toMatch(/112/);
     expect(by("ghargyaan").to).toBe("https://gaurav-product.github.io/portfolio/live/ghargyaan/");
   });
@@ -35,7 +35,7 @@ describe("Try my products (/demos)", () => {
     const by = (slug: string) => DEMOS.find((d) => d.slug === slug)!;
     expect(by("nexus").to).toBe("https://gaurav-product.github.io/portfolio/live/nexus/");
     expect(by("nexus").limit).toMatch(/Fictional data/);
-    expect(by("nexus").limit).toMatch(/no AI/);
+    expect(by("nexus").limit).toMatch(/No AI model is called/);
   });
   it("the menu entry and Oz open /demos; Oz no longer says only two can be tried", () => {
     expect(TRY_NAV.to).toBe("/demos");

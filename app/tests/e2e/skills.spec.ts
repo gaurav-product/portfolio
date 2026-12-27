@@ -4,7 +4,7 @@ test("AI page: five skill cards open to rule, output, real result, full text and
   await page.goto("/ai-lab");
   const cards = page.getByTestId("skill-card");
   await expect(cards).toHaveCount(5);
-  await expect(page.getByTestId("skill-cards")).toContainText("A Claude skill is a written instruction that makes Claude follow the same method every time.");
+  await expect(page.getByTestId("skill-cards")).toContainText("A Claude skill is a written method. Claude follows it the same way every time.");
   await expect(page.getByTestId("skill-cards")).toContainText("Matt Pocock");
   const brief = cards.filter({ has: page.locator("summary span span", { hasText: /^Decision brief$/ }) });
   await brief.locator("summary").first().click();
@@ -33,11 +33,11 @@ test("claim checker taste marks risky words and clears for careful wording", asy
   await expect(taste.getByTestId("claim-flags")).toContainText("Number without a source");
 });
 
-for (const [slug, ai] of [["careconnect", "10 of 11 commits"], ["sehatbench", "47 of 65 commits"], ["aaroh", "2 of 5 commits"]] as const) {
-  test(`/projects/${slug}: What AI did and What I did, with proof and the record`, async ({ page }) => {
+for (const [slug, ai] of [["careconnect", "10 of 11 saved changes"], ["sehatbench", "47 of 65 saved changes"], ["aaroh", "2 of 5 saved changes"]] as const) {
+  test(`/projects/${slug}: What AI helped with and What I did, with proof and the record`, async ({ page }) => {
     await page.goto(`/projects/${slug}`);
     const line = page.getByTestId("ai-use");
-    await expect(line).toContainText("What AI did");
+    await expect(line).toContainText("What AI helped with");
     await expect(line).toContainText(ai);
     await expect(line).toContainText("What I did");
     await expect(line.getByRole("link", { name: "See the record" })).toHaveAttribute("href", /github\.com\/gaurav-product\//);
@@ -45,9 +45,10 @@ for (const [slug, ai] of [["careconnect", "10 of 11 commits"], ["sehatbench", "4
   });
 }
 
-test("a project without records says Not recorded; Case studies carries the AI line", async ({ page }) => {
+test("a project without records shows no AI line; Case studies carries the AI line", async ({ page }) => {
   await page.goto("/projects/evamastu");
-  await expect(page.getByTestId("ai-use")).toContainText("Not recorded");
+  await expect(page.getByTestId("ai-use")).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText("Not recorded");
   await page.goto("/case-studies");
   await expect(page.getByTestId("ai-use")).toContainText("AI helped me research and write the studies.");
 });

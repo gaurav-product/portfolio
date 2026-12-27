@@ -8,7 +8,7 @@ import { seo, asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
 import { Ambient } from "~/lib/ambient";
 
-export const meta = () => seo("Explore Mode", "Explore the Gaurav.OS world: six districts, from Product Leadership to AI & Safety, each opening real portfolio content.", "/explore");
+export const meta = () => seo("Explore Mode", "A small 3D city of my work. Six districts, from product to AI safety.", "/explore");
 
 const Scene = lazy(() => import("~/components/explore/Scene"));
 const AUTO_MS = 6500;
@@ -141,7 +141,7 @@ export default function Explore() {
         <div>
           <p className="eyebrow mb-2">Explore Mode · Gaurav.OS world</p>
           <h1 className="text-3xl font-bold sm:leading-[1.05]">Six districts, one portfolio</h1>
-          <p className="mt-3 max-w-2xl text-muted">Every district opens real content. Nothing essential lives only here — <Link to="/recruiter" className="text-green underline underline-offset-4">Recruiter Mode</Link> has it all on one page.</p>
+          <p className="mt-3 max-w-2xl text-muted">Every district opens real work. In a hurry? <Link to="/recruiter" className="text-green underline underline-offset-4">Recruiter Mode</Link> has it all on one page.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {tour === null && <Button variant="primary" icon="play" onClick={() => goTour(0)}>Guided tour</Button>}

@@ -8,7 +8,7 @@ import { Icon } from "~/components/Icon";
 import { seo, asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
 
-export const meta = () => seo("Contact", `Contact ${profile.name}: email, LinkedIn, GitHub and CV.`, "/contact");
+export const meta = () => seo("Contact", `Email ${profile.name}, or find me on LinkedIn and GitHub. Available to interview now.`, "/contact");
 
 /** No backend and no data collection: the form validates, then opens the
  *  visitor's own email app with the message prefilled. It says so. */
@@ -22,7 +22,7 @@ export default function Contact() {
     e.preventDefault();
     const er: Record<string, string> = {};
     if (form.name.trim().length < 2) er.name = "Please enter your name.";
-    if (form.message.trim().length < 10) er.message = "Please write at least 10 characters.";
+    if (form.message.trim().length < 10) er.message = "Please write a little more, at least 10 characters.";
     setErrors(er);
     if (Object.keys(er).length) { document.getElementById(`c-${Object.keys(er)[0]}`)?.focus(); return; }
     const subject = `Portfolio enquiry from ${form.name.trim()}${form.org.trim() ? ` (${form.org.trim()})` : ""}`;
@@ -36,13 +36,13 @@ export default function Contact() {
 
   return (
     <>
-      <PageHero scene="contact" eyebrow="Contact" title="Let’s build something useful." intro={`${profile.availability}. Email is the fastest route.`} />
+      <PageHero scene="contact" eyebrow="Contact" title="Let's talk about your team." intro="Email is the quickest way to reach me. I'm available to interview now and can join immediately." />
       <Container className="grid gap-10 py-14 lg:grid-cols-[1fr_1.1fr]">
         <section aria-labelledby="direct" className="grid content-start gap-3">
           <h2 id="direct" className="label mb-1">Direct</h2>
           <div className="card flex flex-wrap items-center justify-between gap-3 p-5">
             <a href={`mailto:${profile.contact.email}`} onClick={() => track("contact_click", { via: "email" })} className="inline-flex min-w-0 items-center gap-3 text-body hover:text-ink"><Icon name="mail" className="shrink-0" /><span className="min-w-0 [overflow-wrap:anywhere]">{profile.contact.email}</span></a>
-            <Button onClick={copy} icon="copy" aria-live="polite" className="js-only" data-testid="copy-email">{copied ? "Copied" : "Copy email"}</Button>
+            <Button onClick={copy} icon="copy" aria-live="polite" className="js-only" data-testid="copy-email">{copied ? "Copied. Talk soon." : "Copy email"}</Button>
           </div>
           <a href={profile.contact.linkedin} target="_blank" rel="noopener noreferrer" className="card card-link flex items-center gap-3 p-5"><Icon name="linkedin" />{profile.contact.linkedinLabel}<Icon name="external" size={14} className="ml-auto text-dim" /></a>
           <a href={profile.contact.github} target="_blank" rel="noopener noreferrer" className="card card-link flex items-center gap-3 p-5"><Icon name="github" />{profile.contact.githubLabel}<Icon name="external" size={14} className="ml-auto text-dim" /></a>
@@ -53,12 +53,12 @@ export default function Contact() {
             <ButtonLink to="/cv" icon="arrow">View CV online</ButtonLink>
           </div>
           <p className="flex items-center gap-2 text-ink-soft" data-testid="contact-location"><Icon name="pin" size={20} />Based in {profile.location}</p>
-          <p className="text-small text-dim">The public CV omits the phone number. It is shared on request.</p>
+          <p className="text-small text-dim">My phone number isn't on the public CV. Ask, and I'll share it.</p>
         </section>
 
         <section aria-labelledby="compose" className="card p-6">
           <h2 id="compose" className="font-display text-card">Write a message</h2>
-          <p className="mt-1 text-small text-muted">This opens your email app with the message ready to send. Nothing is stored or sent by this site.</p>
+          <p className="mt-1 text-small text-muted">This opens your email app with the message ready. This site doesn't send or keep it.</p>
           <form noValidate onSubmit={submit} className="mt-6 grid gap-4">
             {([["name", "Your name", "text", true], ["org", "Company or team (optional)", "text", false]] as const).map(([k, l, t, req]) => (
               <div key={k}>

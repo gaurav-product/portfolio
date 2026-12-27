@@ -54,14 +54,14 @@ export function NorthStarTool() {
 }
 
 /* ---------------------------------------------------------- EXPERIMENT */
-type Status = "Proposed" | "Designed — not run" | "Running" | "Completed";
+type Status = "Proposed" | "Designed, not run" | "Running" | "Completed";
 interface Exp { name: string; hypothesis: string; control: string; treatment: string; primary: string; secondary: string[]; guardrails: string[]; sample: string; duration: string; success: string; status: Status; result: string }
 const EXP_BLANK: Exp = { name: "", hypothesis: "We believe that … will result in … because …", control: "", treatment: "", primary: "", secondary: [""], guardrails: [""], sample: "", duration: "", success: "", status: "Proposed", result: "" };
 
 export function ExperimentTool() {
   const [v, setV] = useSessionState<Exp>("experiment", EXP_BLANK);
   const needsResult = v.status === "Completed" && !v.result.trim();
-  const md = () => `# Experiment: ${v.name || "Untitled"}\n\n**Status:** ${v.status}${v.status !== "Completed" ? " — no result exists" : ""}\n\n## Hypothesis\n${v.hypothesis}\n\n## Arms\n- **Control:** ${v.control}\n- **Treatment:** ${v.treatment}\n\n## Metrics\n- **Primary:** ${v.primary}\n\n### Secondary\n${mdList(v.secondary)}\n\n### Guardrails\n${mdList(v.guardrails)}\n\n## Design\n- **Sample size assumptions:** ${v.sample}\n- **Duration:** ${v.duration}\n- **Success criteria:** ${v.success}\n${v.status === "Completed" ? `\n## Result\n${v.result}\n` : ""}`;
+  const md = () => `# Experiment: ${v.name || "Untitled"}\n\n**Status:** ${v.status}${v.status !== "Completed" ? ". No result exists yet" : ""}\n\n## Hypothesis\n${v.hypothesis}\n\n## Arms\n- **Control:** ${v.control}\n- **Treatment:** ${v.treatment}\n\n## Metrics\n- **Primary:** ${v.primary}\n\n### Secondary\n${mdList(v.secondary)}\n\n### Guardrails\n${mdList(v.guardrails)}\n\n## Design\n- **Sample size assumptions:** ${v.sample}\n- **Duration:** ${v.duration}\n- **Success criteria:** ${v.success}\n${v.status === "Completed" ? `\n## Result\n${v.result}\n` : ""}`;
   const text = (k: keyof Exp, label: string, rows = 1, hint?: string) => (
     <Field id={`x-${k}`} label={label} hint={hint}>
       {rows > 1 ? <textarea id={`x-${k}`} rows={rows} value={v[k] as string} onChange={(e) => setV({ ...v, [k]: e.target.value })} className="field" />
@@ -84,15 +84,15 @@ export function ExperimentTool() {
           {text("sample", "Sample size assumptions", 2)}
           {text("duration", "Duration")}
           {text("success", "Success criteria", 2)}
-          <Field id="x-status" label="Status" hint="Proposed and designed experiments have no result. A completed one must state its result.">
+          <Field id="x-status" label="Status" hint="A planned experiment has no result. A finished one must say what happened.">
             <select id="x-status" value={v.status} onChange={(e) => setV({ ...v, status: e.target.value as Status })} className="field">
-              {(["Proposed", "Designed — not run", "Running", "Completed"] as Status[]).map((s) => <option key={s}>{s}</option>)}
+              {(["Proposed", "Designed, not run", "Running", "Completed"] as Status[]).map((s) => <option key={s}>{s}</option>)}
             </select>
           </Field>
           {v.status === "Completed" && (
             <Field id="x-result" label="Result (required when completed)">
               <textarea id="x-result" rows={3} value={v.result} aria-invalid={needsResult} aria-describedby="x-result-err" onChange={(e) => setV({ ...v, result: e.target.value })} className="field" />
-              {needsResult && <p id="x-result-err" className="mt-1 text-small text-red">A completed experiment needs its result before it can be exported.</p>}
+              {needsResult && <p id="x-result-err" className="mt-1 text-small text-red">Add the result first. Then you can save a finished experiment.</p>}
             </Field>
           )}
         </div>
@@ -112,7 +112,7 @@ export function PrdTool() {
   const lists: [keyof Prd, string, string][] = [["nonGoals", "Non-goals", "Explicitly out of scope"], ["requirements", "Requirements", "The system must…"], ["stories", "User stories", "As a …"], ["criteria", "Acceptance criteria", "Given … when … then …"], ["dependencies", "Dependencies", "Team, system or decision"], ["risks", "Risks", "Risk and mitigation"], ["metrics", "Success metrics", "Metric and target"]];
   return (
     <ToolShell slug="prd" actions={<><Button icon="download" variant="primary" disabled={missing} title={missing ? "Add a title and a problem first" : undefined} onClick={() => { download(`prd-${(v.title || "untitled").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.md`, md(), "text/markdown"); track("export_downloaded", { tool: "prd" }); }}>Export Markdown</Button><Button icon="reset" variant="ghost" onClick={() => setV(PRD_BLANK)}>Reset</Button></>}>
-      {missing && <p role="status" className="mb-4 text-small text-amber">Add a title and a problem statement to enable export.</p>}
+      {missing && <p role="status" className="mb-4 text-small text-amber">Add a title and a problem first. Then you can save it.</p>}
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card grid content-start gap-4 p-5">
           <Field id="p-title" label="Title"><input id="p-title" value={v.title} onChange={(e) => setV({ ...v, title: e.target.value })} className="field" /></Field>

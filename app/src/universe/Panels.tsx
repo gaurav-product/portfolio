@@ -1,3 +1,4 @@
+import { claimLabel, sentenceLabel } from "~/lib/label";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { Destination, GalleryItem } from "~/content/universe";
@@ -71,12 +72,12 @@ export function CaseStudyPanel({ d, section, onSection, onGallery, onBack, backL
                 <dt className="label pt-0.5">Role</dt><dd>{p.role}</dd>
                 <dt className="label pt-0.5">Period</dt><dd>{p.period}</dd>
                 <dt className="label pt-0.5">Type</dt><dd>{p.kindLabel}</dd>
-                <dt className="label pt-0.5">Status</dt><dd>{p.status}</dd>
+                <dt className="label pt-0.5">Status</dt><dd>{sentenceLabel(p.status)}</dd>
               </dl>
               <p className="text-ink-soft">{p.oneLine}</p>
               {THIRD_PARTY_MARK[p.slug] && <p className="text-sm text-dim">{THIRD_PARTY_MARK[p.slug]}</p>}
               <div><h2 className="label mb-2">Evidence-backed highlights</h2>
-                <ul className="grid gap-2">{p.highlights.map((h) => <li key={h.text} className="flex gap-2"><Icon name="check" size={18} className="mt-0.5 shrink-0 text-green" /><span>{h.text} <Pill tone={evidenceTone(h.status)} className="ml-1 align-middle">{h.status}</Pill></span></li>)}</ul></div>
+                <ul className="grid gap-2">{p.highlights.map((h) => <li key={h.text} className="flex gap-2"><Icon name="check" size={18} className="mt-0.5 shrink-0 text-green" /><span>{h.text} <Pill tone={evidenceTone(h.status)} className="ml-1 align-middle">{claimLabel(h.status)}</Pill></span></li>)}</ul></div>
               {p.limits.length > 0 && <div><h2 className="label mb-2">What this does not show</h2><ul className="grid gap-1.5 text-sm text-muted">{p.limits.map((l) => <li key={l}>{l}</li>)}</ul></div>}
             </div>
           ) : (

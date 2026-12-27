@@ -12,14 +12,14 @@ import { SkillCards } from "~/components/SkillCards";
 import { ClaimTaste } from "~/components/ClaimTaste";
 import { ABILITIES, HOW_I_BUILD, LEARNED_USED, LEARNING_NOTE } from "~/content/ai-page";
 
-export const meta = () => seo("How I work with AI", "Six things I do with AI, each with proof: testing AI answers, rules before the model, checking agent research, keeping AI out of decisions, working in the open, and five Claude skills.", "/ai-lab");
+export const meta = () => seo("How I work with AI", "How I use AI, test it and set its limits. Six examples, each with its source.", "/ai-lab");
 
 const PRINCIPLES: [string, string][] = [
-  ["Guardrails before models", "GharGyaan's deterministic safety screen runs before retrieval and before any AI."],
-  ["The model never writes the advice", "In GharGyaan, steps and warnings come from a reviewed knowledge base; the model only frames and maps."],
-  ["Refuse before you match", "Ask Gaurav checks for unsupported questions first — the same pattern as a safety screen."],
-  ["Humans stay in charge", "Aaroh keeps practitioners in authority; Nexus shows evidence and lets the user decide."],
-  ["No fake AI", "Where no model is connected — Nexus demo, Ask Gaurav — the interface says so."],
+  ["Guardrails before models", "GharGyaan's fixed safety check runs before the search and before any AI."],
+  ["The model never writes the advice", "In GharGyaan, steps and warnings come from a set of written guides. The model only helps match your question to a guide."],
+  ["Refuse before you match", "The guide checks for questions it can't support first. It's the same idea as a safety check."],
+  ["Humans stay in charge", "In Aaroh, practitioners stay in charge. Nexus shows the evidence and lets you decide."],
+  ["No fake AI", "Where no model is connected, the screen says so. The Nexus demo and this site's guide both do."],
 ];
 
 export default function AiLab() {
@@ -28,7 +28,7 @@ export default function AiLab() {
   const evals = g.sections.find((s) => s.key === "experimentation")!;
   return (
     <>
-      <PageHero scene="ai-lab" eyebrow="AI" title="How I work with AI" intro="Six things I do with AI, each with its proof. None of these systems is in production with users." />
+      <PageHero scene="ai-lab" eyebrow="AI" title="How I work with AI" intro="I use it, test it, and set its limits. None of these systems has real users yet." />
       <Container wide className="grid gap-20 py-12">
         <section aria-labelledby="abilities-h" data-testid="ai-abilities">
           <h2 id="abilities-h" className="text-section">Six things I do with AI</h2>
@@ -124,7 +124,7 @@ export default function AiLab() {
           </section>
 
           <section aria-labelledby="exp">
-            <SectionHeader id="exp" eyebrow="Experiments" title="AI product experiments" intro="Statuses are as recorded. Concepts have no results." />
+            <SectionHeader id="exp" eyebrow="Experiments" title="AI product experiments" intro="Each label is the real status. A concept has no result yet." />
             <ul className="grid gap-3 md:grid-cols-2">
               {legacy.experiments.map((e) => (
                 <li key={e.id} className="card p-5">
@@ -141,7 +141,7 @@ export default function AiLab() {
         </details>
 
         <section aria-labelledby="try">
-          <SectionHeader id="try" eyebrow="Experiment 001 · running" title="Try Ask Gaurav" intro="Oz answers from a local, checked index — the interface of a retrieval pipeline without a model behind it." />
+          <SectionHeader id="try" eyebrow="Experiment 001 · running" title="Try Ask Gaurav" intro="The guide picks from answers I have checked. No AI model is connected." />
           <AskOz compact />
         </section>
       </Container>

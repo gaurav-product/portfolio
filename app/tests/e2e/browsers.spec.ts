@@ -46,6 +46,6 @@ test("the main menu reaches Work and back Home", async ({ page }) => {
   if (!(await work.count())) await page.getByRole("button", { name: /open menu|menu/i }).first().click();
   await work.first().click();
   await expect(page).toHaveURL(/\/projects\/?$/);
-  await page.getByRole("link", { name: "Gaurav.OS — home" }).click();
+  await page.getByRole("link", { name: "Gaurav.OS, home" }).click();
   await expect(page).toHaveURL(/127\.0\.0\.1:4173\/?$/);
 });

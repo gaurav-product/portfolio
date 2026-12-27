@@ -36,7 +36,7 @@ export function ScreenFrame({ slug, label, eager, className }: { slug: string; l
 /** Why a piece of work has no screenshot, in one line. */
 export function coverReason(slug: string) {
   const w = [...projects, ...workNotes].find((x) => x.slug === slug)!;
-  return slug === "evamastu" ? "Employer work: screens stay private."
+  return slug === "evamastu" ? "This belongs to the employer, so the screens stay private."
     : slug === "aaroh" ? "Prototype screens are not public yet."
     : "linkNote" in w && w.linkNote ? w.linkNote.split(":")[0] + "."
     : "No product screen to show.";
@@ -136,9 +136,9 @@ export function WorkIndex() {
     <section id="p-work" aria-labelledby="p-work-t">
       <div className={"grid-faint"}>
         <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-12 sm:px-6 lg:px-10 lg:pt-16">
-          <h1 id="p-work-t" className={cx("font-display", "text-title")}>Work</h1>
+          <h1 id="p-work-t" className={cx("font-display", "text-title")}>Work you can open</h1>
           <p className={cx("mt-4 max-w-[60ch] text-lead", "text-muted")}>
-            <span data-proof-skip>{ALL.length} pieces in seven groups.</span> Each says what it is: paid work, a product I'm building, a challenge entry or a take-home assignment. <span className="hl">Screenshots are real</span>; where there is none, the cover says why.
+            Paid work, my own products, and challenges. Each one is <span className="hl">labelled</span>, so you know what it was.
           </p>
         </div>
       </div>
@@ -150,8 +150,8 @@ export function WorkIndex() {
             {chip(null, "All", ALL.length)}
             {PROJECT_GROUPS.map((g) => chip(g.id, g.label, ALL.filter((w) => w.group === g.id).length))}
           </div>
-          <label className="flex shrink-0 items-center gap-2 text-small text-muted">
-            <span className="whitespace-nowrap sm:sr-only xl:not-sr-only">View for</span>
+          <label className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-small text-muted sm:shrink-0 sm:flex-nowrap">
+            <span className="whitespace-nowrap sm:sr-only xl:not-sr-only">Show the work that fits</span>
             <select value={role ?? ""} onChange={(e) => set("role", e.target.value || null)} className="field !h-10 !w-auto max-w-[15rem] !py-0" data-testid="role-view">
               <option value="">Any role</option>
               {ROLE_VIEWS.map((id) => <option key={id} value={id}>{lensById(id)!.label.replace(" (applying for)", "")}</option>)}

@@ -9,7 +9,7 @@ export type ProofKind = "number" | "result" | "role" | "project" | "certificate"
 export const LABELS: Record<ProofLabel, { name: string; meaning: string }> = {
   public: { name: "Public proof", meaning: "Anyone can open it now: a certificate page, code, a test run, a live demo or a published article." },
   request: { name: "On request", meaning: "It exists but is private. I can show it when asked." },
-  word: { name: "My word", meaning: "True, but I have nothing to show yet." },
+  word: { name: "My word", meaning: "True, but I have no document to show yet." },
   unproven: { name: "Not proven", meaning: "An idea or a plan. No result yet." },
 };
 
@@ -49,7 +49,7 @@ const NOT_PUBLIC_EMPLOYER = "The work itself belongs to the employer and is not 
 const CLAIMS: Omit<Proof, "checked">[] = [
   /* roles */
   { id: "role-ask", kind: "role", topic: "product", label: "request", claim: `${ASK_TITLE}, Adhyatm Sadhna Kendra, Apr 2025 – Feb 2026`,
-    source: "Experience certificate (private)", limit: `The certificate confirms the title and dates only. The work listed under this role is my word. ${NOT_PUBLIC_EMPLOYER}`,
+    source: "Experience certificate (private)", limit: `The certificate confirms my title and dates. The work listed under this role is my word. ${NOT_PUBLIC_EMPLOYER}`,
     match: ["Apr 2025 – Feb 2026"] },
   { id: "role-intern", kind: "role", topic: "product", label: "word", claim: `${INTERN_TITLE}, Adhyatm Sadhna Kendra, Nov 2024 – Apr 2025`,
     limit: "No document to show yet.", match: ["Nov 2024 – Apr 2025"] },
@@ -77,7 +77,7 @@ const CLAIMS: Omit<Proof, "checked">[] = [
   /* CareConnect */
   { id: "cc-pivot", kind: "result", topic: "product", label: "public", claim: "CareConnect: research rejected my own marketplace brief; the product became a care record for the first 30 days after discharge (decision D-01)",
     href: `${GH}/careconnect/blob/main/docs/05-decisions/decision-log.md`, source: "CareConnect decision log",
-    limit: "Based on desk research. No user interviews have been run yet.", match: ["marketplace brief"] },
+    limit: "Based on desk research. No user interviews have been run yet.", match: ["marketplace brief", "first 30 days after hospital"] },
   { id: "cc-tests", kind: "number", topic: "product", label: "public", claim: `CareConnect: ${careconnectTestTotal} automated tests (${CARECONNECT_TESTS.unit} unit and integration, ${CARECONNECT_TESTS.e2e} end-to-end), all passing`,
     href: `${GH}/careconnect/tree/main/tests`, source: "CareConnect tests, anyone can run them",
     limit: `I counted them by running them on ${CARECONNECT_TESTS.checked} (commit ${CARECONNECT_TESTS.commit}). Tests show the software works, not that anyone uses it.`,
@@ -91,12 +91,12 @@ const CLAIMS: Omit<Proof, "checked">[] = [
     limit: "The interview notes are private: they hold people's health details.", match: ["20+ discovery interviews"] },
   { id: "aaroh-practitioners", kind: "number", topic: "product", label: "word", claim: "Aaroh: 8 consented practitioners",
     href: `${GH}/aaroh/blob/main/docs/repository-architecture.md`, source: "Aaroh repository, where the directory is listed",
-    limit: "The consent forms are private. The repository lists the folder, not the people.", match: ["8 consented practitioners"] },
+    limit: "The consent forms are private. The repository lists the folder, not the people.", match: ["8 consented practitioners", "8 practitioners with their consent"] },
   { id: "aaroh-prototype", kind: "number", topic: "product", label: "word", claim: "Aaroh: a 37-screen interactive prototype",
     href: `${GH}/aaroh#readme`, source: "Aaroh README, milestone M1",
     limit: "The prototype itself is not public. The README records the count.", match: ["37-screen"] },
   { id: "aaroh-users", kind: "number", topic: "product", label: "word", claim: "Aaroh: pre-launch, 0 live users",
-    limit: "A product with no users has nothing to show yet; this is a plain statement of where it stands.", match: ["0 live users"] },
+    limit: "There's nothing to show for this yet. It says where the product stands.", match: ["0 live users"] },
 
   /* SehatBench */
   { id: "sb-scenarios", kind: "number", topic: "ai", label: "public", claim: "SehatBench: 160 public scenarios (480 test items) in four topic packs",
@@ -110,9 +110,9 @@ const CLAIMS: Omit<Proof, "checked">[] = [
   { id: "gg-heldout", kind: "result", topic: "ai", label: "public", claim: "GharGyaan: 100% on tuned tests, then 37 of 42 (88%) and 21 of 28 (75%) on new questions",
     href: `${GH}/ghargyaan/blob/main/docs/16-learnings.md`, source: "GharGyaan learnings",
     limit: "I wrote and scored the questions myself. No doctor has reviewed them.", match: ["New questions said 75%", "37 of 42"] },
-  { id: "gg-tests", kind: "number", topic: "ai", label: "public", claim: "GharGyaan: 214 of 214 tests pass, held-out rounds 37/42 and 21/28, 0 accessibility violations on 9 pages",
+  { id: "gg-tests", kind: "number", topic: "ai", label: "public", claim: "GharGyaan: 214 of 214 tests pass, new-question rounds 37/42 and 21/28, 0 accessibility problems on 9 pages",
     href: `${GH}/ghargyaan#results`, source: "GharGyaan README, results",
-    limit: "Counts as the repository reports them; I did not re-run them for this page. Most suites were used while tuning.", match: ["214 / 214", "214/214"] },
+    limit: "These counts come from the repository. I didn't run the tests again for this page. I used most of them while tuning.", match: ["214 / 214", "214/214"] },
   { id: "gg-rules", kind: "number", topic: "ai", label: "public", claim: "GharGyaan: 21 red-flag emergency rules run before any AI",
     href: `${GH}/ghargyaan#readme`, source: "GharGyaan README and code",
     limit: "The rules have not been reviewed by a doctor.", match: ["Red-flag rules (21)", "21 emergency"] },
@@ -125,7 +125,7 @@ const CLAIMS: Omit<Proof, "checked">[] = [
   { id: "corpus", kind: "number", topic: "research", label: "public", claim: "90 product case studies, written in public",
     href: `${GH}/product-management-case-studies`, source: "The case-study repository",
     limit: "They study other companies' products. They are not products I launched, and their evidence levels vary.",
-    match: ["90 product case studies", "90 daily product case studies", "90-Day Product Case Studies"] },
+    match: ["90 studies of other companies' products", "90 product case studies", "90 product case studies, one a day", "90-Day Product Case Studies"] },
   { id: "newsletter", kind: "number", topic: "research", label: "word", claim: `The Teardown: ${newsletter.subscribers} subscribers and ${newsletter.snapshot.editions} editions`,
     href: newsletter.page, source: "The Teardown on LinkedIn (sign-in needed)",
     limit: `LinkedIn shows the subscriber count only to signed-in members, and it changes. Copied on ${newsletter.snapshot.asOf}.`, match: ["subscribers"] },
@@ -133,27 +133,27 @@ const CLAIMS: Omit<Proof, "checked">[] = [
   /* take-home and course work */
   { id: "composio-apps", kind: "number", topic: "ai", label: "public", claim: "Composio research: auth, credentials, API surface and MCP support for 100 apps, each answer with a docs link",
     href: `${GH}/composio-app-research`, source: "The research repository",
-    limit: "A take-home assignment, not a job. An agent did the research and verifier agents checked it. My own hand check of 8 apps is not done yet.", match: ["100 apps"] },
+    limit: "A take-home assignment, not a job. An agent did the research and verifier agents checked it. My own hand check of 8 apps is still to do.", match: ["100 apps"] },
   { id: "pf-charter", kind: "result", topic: "ai", label: "public", claim: "ProofFlow's charter: no AI decision-making in the core approval record",
     href: `${GH}/proofflow/blob/main/docs/product-charter.md`, source: "ProofFlow product charter",
     limit: "A rule in the charter of a challenge entry. ProofFlow has no users." },
   { id: "nexus-no-model", kind: "result", topic: "ai", label: "public", claim: "Nexus: in demo mode it calls no AI model; any AI rephrasing must add nothing that is not in the evidence",
     href: `${GH}/nexus#readme`, source: "Nexus README and PRD (FR-21)",
-    limit: "Demo mode with fictional data. The AI rephrasing rule is written in the PRD; it is not switched on." },
+    limit: "The demo uses fictional data. The AI rule is written in the PRD, and it isn't switched on." },
   { id: "site-open", kind: "result", topic: "ai", label: "public", claim: "This site's plans, tests and pull requests are public",
     href: `${GH}/portfolio`, source: "This site's repository",
     limit: "Public work shows how the site was built. It does not show anyone has used it." },
   { id: "oauth-score", kind: "result", topic: "ai", label: "public", claim: "OAuth Setup Navigator: for any app, a 1–5 difficulty score, time to production and what could block you",
     href: `${GH}/oauth-setup-navigator`, source: "The tool's repository",
-    limit: "A take-home assignment, not a job. The code shows the tool, not how accurate its scores are.", match: ["1–5 difficulty score"] },
+    limit: "A take-home assignment, not a job. The code shows the tool, not how accurate its scores are.", match: ["1–5 difficulty score", "from 1 to 5"] },
   { id: "phonepe-test", kind: "result", topic: "product", label: "public", claim: "PhonePe capstone: a 21-day A/B test designed to target the insight-to-action step",
     href: `${GH}/phonepe-smart-spend-coach-capstone/blob/main/capstone/part-c/part-c-full.md`, source: "Capstone, part C",
-    limit: "Course case data. The test was designed and never run, so there is no result.", match: ["21-day A/B test"] },
+    limit: "Course case data. The test was designed and never run, so there is no result.", match: ["21-day A/B test", "21-day test"] },
 ];
 
 const LIMIT_BY_GROUP: Record<string, string> = {
   professional: NOT_PUBLIC_EMPLOYER,
-  building: "The code is public. It does not show users or results beyond what the project page states.",
+  building: "The code is public. It doesn't show users or results.",
   academic: "A course case on supplied data, not production work.",
   challenges: "A challenge entry, not a job. Participation is not a win.",
   "take-home": "A take-home assignment, not a job.",
@@ -203,7 +203,7 @@ const CERT_PROOF: Proof[] = [
   { id: "cert:programme", kind: "certificate", topic: "learning", label: "public", claim: `${PROGRAMME}, iHUB DivyaSampark, IIT Roorkee, taught with Masai School (23 Dec 2025 – 23 Aug 2026)`,
     href: CERT_PICTURE, source: "See the certificate (ID MSTIH-FRPM2611050)",
     also: { href: "https://tih.iitr.ac.in/contact", text: "iHUB DivyaSampark can confirm this ID" },
-    limit: "There is no public check page; the institute confirms the ID when asked. One certificate course, not an IIT degree.", checked: CHECKED,
+    limit: "There's no public check page, but the institute confirms the ID when asked. It's one certificate course, not an IIT degree.", checked: CHECKED,
     match: [PROGRAMME] },
   ...CERTIFICATES.filter((c) => c.id !== "programme").map((c): Proof => ({
     id: `cert:${c.id}`, kind: "certificate", topic: "learning", label: "public", claim: `${c.name}, ${c.issuer}, ${c.date}`,
@@ -220,7 +220,7 @@ const EXPERIMENT_PROOF: Proof[] = legacy.experiments.map((e) => {
     id: `experiment:${e.num}`, kind: "result", topic: "ai", checked: CHECKED, claim: `Experiment ${e.num}: ${e.name} (${e.status.toLowerCase()})`,
     label: running ? "public" : e.status === "CONCEPT" ? "unproven" : "word",
     ...(running ? { href: "/ask", source: "Ask Oz on this site" } : {}),
-    limit: running ? "It shows the answers work; there is no measure yet of whether they help a visitor."
+    limit: running ? "It shows that the answers work. I haven't measured whether they help a visitor."
       : e.status === "CONCEPT" ? "A plan only. Nothing has been run, so there is no result." : "In use, but not written up and not measured.",
   } satisfies Proof;
 });
@@ -231,12 +231,12 @@ const IDEA_PROOF: Proof[] = IDEAS_NOT_BUILT.map((i) => ({
   href: i.href, source: "The idea page", limit: "An idea on paper. No product, no users and no result.",
 }));
 
-/** "What AI did" lines on project pages: commit counts open the commit history. */
+/** "What AI helped with" lines on project pages: commit counts open the commit history. */
 const AI_USE_PROOF: Proof[] = Object.entries(AI_USE).filter(([, u]) => u.href).map(([slug, u]) => ({
   id: `ai-use:${slug}`, kind: "result", topic: "ai", label: "public", checked: CHECKED, claim: `What AI did: ${u.ai}`,
   href: u.href, source: u.href!.endsWith("AGENTS.md") ? "The instructions for Codex" : "The commit history",
   limit: u.href!.endsWith("AGENTS.md") ? "Shows Codex was given instructions. It does not show which code Codex wrote."
-    : "Counts only commits whose message names Claude as co-author. Others may also have used AI. It does not show how much each of us wrote." }));
+    : "This counts only the saved changes that name Claude as co-author. Others may also have used AI. It doesn't show how much each of us wrote." }));
 
 export const PROOF: Proof[] = [...CLAIMS.map((c) => ({ ...c, checked: CHECKED })), ...PROJECT_PROOF, ...CASE_PROOF, ...CERT_PROOF, ...EXPERIMENT_PROOF, ...IDEA_PROOF, ...AI_USE_PROOF];
 

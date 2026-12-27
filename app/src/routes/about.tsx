@@ -12,6 +12,8 @@ import { legacy } from "~/content/data";
 import { PageHero, Container, SectionHeader, Pill, ButtonLink, cx } from "~/components/ui";
 import { seo, asset } from "~/lib/meta";
 import { ProofMark } from "~/components/Proof";
+import { LABELS, type ProofLabel } from "~/content/proof";
+import { claimLabel } from "~/lib/label";
 import { OperatingLoop } from "~/components/OperatingLoop";
 import { CinematicImage } from "~/components/CinematicImage";
 import { NowGrid } from "~/components/NowGrid";
@@ -19,17 +21,9 @@ import { NOW_UPDATED } from "~/content/now";
 import { learningByBuilding } from "~/content/experience";
 import { STORY } from "~/content/story";
 
-export const meta = () => seo("About", `About ${profile.name}: background, education, certifications and how evidence is labelled on this site.`, "/about");
+export const meta = () => seo("About", "How I went from yoga and breathing practice to user research, and then to product. Education and certificates too.", "/about");
 
-const LEVELS: [string, string, string][] = [
-  ["VERIFIED", "green", "Checked against a primary artefact — a public repository or the corpus."],
-  ["CV", "cyan", "Stated in the CV; the underlying artefact (e.g. employer data) is not public."],
-  ["CASE DATA", "violet", "Supplied by a course. Not production data."],
-  ["DESIGNED, NOT RUN", "violet", "An experiment with a design and no result."],
-  ["SELF-REPORTED", "amber", "Owner-stated with no public artefact."],
-  ["NOT DOCUMENTED", "dim", "No evidence exists. Said plainly rather than filled in."],
-];
-
+const LABEL_TONE = { public: "green", request: "cyan", word: "amber", unproven: "dim" } as const;
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** "9 Jul 2026" or "Jul 2026" → a sortable number (a month without a day counts as its 1st) */
@@ -69,7 +63,7 @@ export default function About() {
   const moreRef = useOpenOnHash();
   return (
     <>
-      <PageHero eyebrow="About" title="Behavioural research first. Product second. AI where it earns its place."
+      <PageHero eyebrow="About" title="Research first. Then product."
         intro={profile.summary}>
         <div className="flex flex-wrap gap-3">
           <ButtonLink to="/experience" variant="primary" icon="experience">Experience</ButtonLink>
@@ -78,11 +72,11 @@ export default function About() {
         </div>
       </PageHero>
       <Container className="grid gap-16 py-16">
-        {/* My story in five short parts (Gaurav's own words): one drawn line with five stops */}
+        {/* My story in four short parts: one drawn line with four stops */}
         <section aria-labelledby="story-h" id="story" data-testid="about-story">
           <div className="grid gap-10 lg:grid-cols-[1fr_18rem] lg:items-start">
           <div>
-          <h2 id="story-h" className="text-section">My story in five parts</h2>
+          <h2 id="story-h" className="text-section">From research to product</h2>
           <ol className="relative mt-8 grid gap-9 pl-9 before:absolute before:bottom-2 before:left-[7px] before:top-2 before:w-0.5 before:rounded-full before:bg-ink" data-testid="story-line">
             {STORY.map((p, i) => (
               <li key={p.id} className="relative" data-testid="story-stop">
@@ -102,7 +96,7 @@ export default function About() {
 
         {/* Now (was its own page, /now, which redirects here) */}
         <section aria-labelledby="now-h" id="now" className="scroll-mt-24" data-testid="about-now">
-          <SectionHeader id="now-h" eyebrow={`Now · updated ${NOW_UPDATED}`} title="What I am working on"
+          <SectionHeader id="now-h" eyebrow={`Now · updated ${NOW_UPDATED}`} title="What I'm working on"
             intro={`${learningByBuilding.title} (${learningByBuilding.period}). ${learningByBuilding.label}: ${learningByBuilding.summary}`} />
           <NowGrid headingLevel={3} />
         </section>
@@ -112,7 +106,7 @@ export default function About() {
         </section>
 
         <section aria-labelledby="roles">
-          <SectionHeader id="roles" eyebrow="Open to" title="Roles" intro="Positioning, not a claim of seniority. Role fit follows the evidence on this site." />
+          <SectionHeader id="roles" eyebrow="Roles I'm looking for" title="Roles" intro="These are roles I'm applying for. I haven't held a product manager title." />
           <ul className="flex flex-wrap gap-2">{profile.roles.map((r) => <li key={r}><Pill tone="green">{r}</Pill></li>)}</ul>
         </section>
 
@@ -139,14 +133,14 @@ export default function About() {
           </summary>
           <div className="mt-10 grid gap-20">
           <section aria-labelledby="how-i-think-h" id="how-i-think">
-            <SectionHeader id="how-i-think-h" eyebrow="How I think" title="Observe → frame → research → hypothesize → build → measure → learn → iterate."
-              intro="The loop I run on every problem. Select a stage to see where it shows up in real work on this site." />
+            <SectionHeader id="how-i-think-h" eyebrow="How I think" title="Observe, frame, research, form a hypothesis, build, measure, learn, repeat."
+              intro="I use the same eight steps on every problem. Choose one to see where it shows up in my work." />
             <OperatingLoop idPrefix="about-loop" figure={<CinematicImage id="how-i-think" tag sizes="(min-width: 1024px) 460px, 100vw" className="mb-4 overflow-hidden rounded-xl border border-line" />} />
           </section>
 
         <section aria-labelledby="certifications-h" id="certifications">
           <SectionHeader id="certifications-h" eyebrow="Certifications" title="Certificates"
-            intro={`Seven of ${certCount}. Course completions, under the name printed on each certificate.`} />
+            intro={`Seven of my ${certCount} certificates. Each one shows I finished the course.`} />
           <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="top-certs">
             {topSeven.map((c) => <CertCard key={c.id} c={c} />)}
           </ul>
@@ -171,7 +165,7 @@ export default function About() {
               ))}
             </div>
           </details>
-          <p className="mt-3 text-small text-dim">Each certificate opens on the issuer's own page, which shows my name. The IIT Roorkee course has no public check page, so it opens the certificate itself. Logos are trademarks of their owners, shown only to identify the issuer.</p>
+          <p className="mt-3 text-small text-dim">Each certificate opens on the issuer's own page, which shows my name. The IIT Roorkee course has no public check page, so you see the certificate itself. Logos belong to their owners.</p>
         </section>
 
         <section aria-labelledby="learning-h" id="learning">
@@ -197,7 +191,7 @@ export default function About() {
             {writing.filter((w) => w.title !== newsletter.name).map((w) => (
               <li key={w.title} className="grid gap-1 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-6">
                 <span>
-                  <span className="font-semibold">{w.title}</span> <Pill tone={w.status === "VERIFIED" ? "green" : "amber"} className="ml-1 align-middle">{w.status}</Pill>
+                  <span className="font-semibold">{w.title}</span> <Pill tone={w.status === "VERIFIED" ? "green" : "amber"} className="ml-1 align-middle">{claimLabel(w.status)}</Pill>
                   <span className="mt-1 block text-small text-muted">{w.detail}</span>
                 </span>
                 {w.href.startsWith("http") ? <a href={w.href} target="_blank" rel="noopener noreferrer" className="text-small text-ink underline underline-offset-4">Open on LinkedIn</a>
@@ -217,17 +211,17 @@ export default function About() {
         </section>
 
         <section aria-labelledby="evidence-h" id="evidence">
-          <SectionHeader id="evidence-h" eyebrow="Evidence system" title="How claims are labelled" intro="The site makes unsupported claims hard to state. Every highlight carries one of these labels." />
+          <SectionHeader id="evidence-h" eyebrow="Evidence system" title="How claims are labelled" intro="Every claim on this site carries one of four labels." />
           <dl className="divide-y divide-line border-y border-line">
-            {LEVELS.map(([k, tone, d]) => (
-              <div key={k} className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr] sm:items-baseline sm:gap-6"><dt><Pill tone={tone as "green"}>{k}</Pill></dt><dd className="text-ink-soft">{d}</dd></div>
+            {(Object.keys(LABELS) as ProofLabel[]).map((k) => (
+              <div key={k} className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr] sm:items-baseline sm:gap-6"><dt><Pill tone={LABEL_TONE[k]}>{LABELS[k].name}</Pill></dt><dd className="text-ink-soft">{LABELS[k].meaning}</dd></div>
             ))}
           </dl>
         </section>
 
         <section aria-labelledby="credits-h">
           <SectionHeader id="credits-h" eyebrow="Credits" title="Third-party assets" />
-          <p className="max-w-3xl text-muted">The 3D Earth of case studies uses textures by <a href={EARTH_CREDIT.href} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">Solar System Scope</a>, licensed <a href={EARTH_CREDIT.license} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">CC BY 4.0</a> and based on NASA imagery, as distributed with three.js; resized for the web. All sound is synthesised in the browser and original.</p>
+          <p className="max-w-3xl text-muted">The 3D Earth uses pictures by <a href={EARTH_CREDIT.href} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">Solar System Scope</a> (<a href={EARTH_CREDIT.license} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">CC BY 4.0</a>), based on NASA images and resized for the web. I made all the sounds in the browser.</p>
         </section>
           </div>
         </details>

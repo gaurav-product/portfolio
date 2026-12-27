@@ -88,7 +88,7 @@ describe("local brain is grounded", () => {
     // a named project: the refusal says what is recorded instead (its status), never a figure
     const aaroh = answerLocally("What is Aaroh's revenue?", "en");
     expect(aaroh.kind).toBe("refused");
-    expect(aaroh.text).toMatch(/^I don't have verified information about that\. No user, revenue or funding figures are recorded for Aaroh/);
+    expect(aaroh.text).toMatch(/^I don't have checked information on that\. No user, revenue or funding figures are recorded for Aaroh/);
     // salary and phone: "Not shared here. Email me" (owner-confirmed, 25 Dec 2026)
     const pay = answerLocally("Gaurav ki salary kitni hai", "hinglish");
     expect(pay.kind).toBe("refused");

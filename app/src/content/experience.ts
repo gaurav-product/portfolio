@@ -37,10 +37,9 @@ export const experience: Role[] = [
     scope: "Product, research and analysis for Evamastu, a digital wellness platform built by a team.",
     work: [
       "Wrote the PRD for Evamastu, a digital wellness platform built by a team.",
-      "Turned research into features, assessment parts and measurable outcomes.",
+      "Turned research into features, assessments and measurable outcomes.",
       "Designed learning and wellness modules, and gave input on the UI.",
-      "Worked on programme structure and documentation.",
-      "Worked on research methods and evidence.",
+      "Supported programme structure, documentation, research methods and evidence.",
     ],
     outcomes: [],
     tools: ["PRD writing", "Research synthesis", "Assessment design", "Module design", "Documentation"],
@@ -73,9 +72,10 @@ export const experience: Role[] = [
     type: "Remote role",
     scope: "Product research for a US wellness company.",
     work: [
-      "Led multiple product research projects end to end and developed research-backed wellness modules.",
-      "Conducted 30+ structured user interviews; synthesised behavioural patterns and onboarding drop-offs into recommendations adopted across 3 major feature iterations.",
-      "Ran competitive analysis and A/B tests on feature and content variants; tracked engagement for 500+ users and delivered weekly insight reports that shaped sprint prioritisation.",
+      "Led product research projects from start to finish, and developed wellness modules based on research.",
+      "Ran 30+ structured user interviews and found where people dropped off during onboarding. The recommendations were used in 3 major feature iterations.",
+      "Compared competitors, ran A/B tests on features and content, and followed engagement for 500+ users.",
+      "Wrote weekly insight reports that shaped sprint priorities.",
     ],
     outcomes: [
       { value: "30+", label: "structured user interviews" },
@@ -93,7 +93,7 @@ export const learningByBuilding = {
   title: "Learning product by building",
   period: "Mar 2026 – present",
   label: "Independent work, not a job",
-  summary: "Building and testing my own products in public: Aaroh, SehatBench, CareConnect and take-home assignments, plus this site.",
+  summary: "I build and test my own products in public: Aaroh, SehatBench, CareConnect, take-home assignments and this site.",
 } as const;
 
 export const education = [
@@ -124,7 +124,7 @@ import { newsletter } from "./newsletter";
 export { newsletter };
 
 export const writing = [
-  { title: "90 daily product case studies", detail: "Jul – Sep 2026 · public repository", href: "/case-studies", status: "VERIFIED" },
+  { title: "90 product case studies, one a day", detail: "Jul – Sep 2026 · public repository", href: "/case-studies", status: "VERIFIED" },
   // derived from the dated snapshot, so updating `newsletter` updates this line too
   { title: newsletter.name, detail: `${newsletter.cadence} ${newsletter.platform} newsletter · ${newsletter.snapshot.subscribers} subscribers, ${newsletter.snapshot.editions} editions (self-reported, ${newsletter.snapshot.asOf})`, href: newsletter.url ?? newsletter.page, status: "SELF-REPORTED" },
 ] as const;

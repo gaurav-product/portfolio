@@ -9,8 +9,8 @@ test("J12 hero: who, what, and the two actions — Try my products and the job l
   await page.goto("/");
   const hero = page.locator('section[aria-labelledby="hero-title"]');
   await expect(hero.getByRole("heading", { level: 1 })).toHaveAccessibleName("I turn research into products you can try.");
-  await expect(hero).toContainText("Gaurav Singh.");
-  await expect(page.locator("main").getByRole("link", { name: "Make this page about your job" })).toHaveAttribute("href", /\/fit$/);
+  await expect(hero).toContainText("I'm Gaurav.");
+  await expect(page.locator("main").getByRole("link", { name: "Match my work to your role" })).toHaveAttribute("href", /\/fit$/);
   await hero.getByRole("link", { name: "Try my products" }).click();
   await expect(page).toHaveURL(/\/demos$/);
   const cv = page.locator('header a[download="Gaurav-Kumar-Singh-CV.pdf"]').first();
@@ -29,12 +29,13 @@ test("J13 reduced motion: nothing on Home moves or waits, and every section is f
   await ctx.close();
 });
 
-test("J13b the research note: the one green mark on Home, and the CareConnect demo to open", async ({ page }) => {
+test("J13b the research note: the one green mark on Home, and three demos to open", async ({ page }) => {
   await page.goto("/?nointro");
   // the same note is drawn on the three parts of the sheet; it is one mark to look at
-  for (const t of await page.locator("main .hl").allTextContents()) expect(t).toBe("Proving the day's care happened");
+  for (const t of await page.locator("main .hl").allTextContents()) expect(t).toBe("Knowing the day's care had happened");
   await expect(page.locator("main .fold-sheet .hl")).toHaveCount(await page.locator("main .hl").count());
-  await expect(page.getByRole("link", { name: /Open the demo: CareConnect/ })).toHaveAttribute("href", /\/live\/careconnect\//);
+  for (const [name, href] of [["ProofFlow", /\/proofflow\/$/], ["Nexus", /\/live\/nexus\//], ["VetReady", /^https:\/\/vet-ready-handover\.lovable\.app/]] as const)
+    await expect(page.getByRole("link", { name: `Open the demo: ${name}` })).toHaveAttribute("href", href);
 });
 
 test("J14 recruiter mode loads no film, 3D or diagram code", async ({ page }) => {

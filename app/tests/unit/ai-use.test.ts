@@ -6,10 +6,12 @@ import { PROOF } from "~/content/proof";
 const proofById = (id: string) => PROOF.find((p) => p.id === id);
 import { ABILITIES, HOW_I_BUILD } from "~/content/ai-page";
 
-describe("What AI did / What I did", () => {
-  it("every project page has both lines, or says Not recorded", () => {
-    for (const p of projects) { const u = aiUse(p.slug); expect(u.ai, p.slug).toBeTruthy(); expect(u.me, p.slug).toBeTruthy(); }
-    expect(aiUse("evamastu")).toEqual({ ai: "Not recorded", me: "Not recorded" });
+describe("What AI helped with / What I did", () => {
+  it("a project with no record has no line, and never an invented one", () => {
+    expect(aiUse("evamastu")).toEqual({});
+    // Gaurav has not said what he did here yet, so the page leaves the line out
+    for (const slug of ["oauth-setup-navigator", "composio-app-research", "rupee-radar"]) { expect(aiUse(slug).ai, slug).toBeTruthy(); expect(aiUse(slug).me, slug).toBeUndefined(); }
+    expect(JSON.stringify(AI_USE)).not.toMatch(/Not recorded/);
   });
   it("only slugs that exist, and each linked line has a proof entry", () => {
     const slugs = new Set([...projects, ...workNotes].map((p) => p.slug));
@@ -19,14 +21,14 @@ describe("What AI did / What I did", () => {
     }
   });
   it("never claims time saved or a share of the code written", () => {
-    for (const u of Object.values(AI_USE)) expect(`${u.ai} ${u.me}`).not.toMatch(/saved|faster|% of|percent/i);
+    for (const u of Object.values(AI_USE)) expect(`${u.ai} ${u.me}`).not.toMatch(/(time|hours?|days?|minutes?) saved|sav(ed|es|ing) (me )?(time|hours?|days?|\d)|faster|% of|percent/i);
   });
 });
 
 describe("AI page sections", () => {
   it("six abilities, Composio's hand check stated as not done, every proof id real", () => {
     expect(ABILITIES).toHaveLength(6);
-    expect(ABILITIES.find((a) => a.id === "check")!.text).toContain("My own hand check of 8 apps is not done yet.");
+    expect(ABILITIES.find((a) => a.id === "check")!.text).toContain("My own check of 8 apps is still to do.");
     for (const a of ABILITIES) for (const id of a.proof) expect(proofById(id), id).toBeTruthy();
   });
   it("section D is the owner's words exactly", () => {

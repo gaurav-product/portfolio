@@ -44,7 +44,7 @@ export function DecisionsTool() {
         <label><span className="sr-only">Status</span><select value={fs} onChange={(e) => setFs(e.target.value as "All" | St)} className="field">{["All", "Proposed", "Decided", "Revisited"].map((s) => <option key={s}>{s}</option>)}</select></label>
       </div>
       <p role="status" className="label mb-3">{shown.length} of {list.length} decisions</p>
-      {!shown.length ? <Empty title="No decisions match">Change the filter or add a decision.</Empty> : (
+      {!shown.length ? <Empty title="Nothing matches that yet. Clear the filters to see everything.">You can also add a decision of your own.</Empty> : (
         <ul className="grid gap-3">
           {shown.map((d) => (
             <li key={d.id} className="card p-5" data-testid="decision">

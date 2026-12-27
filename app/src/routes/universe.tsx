@@ -1,3 +1,5 @@
+import { studyTitle } from "~/lib/study-title";
+import { readingTime } from "~/lib/text";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { corpus } from "~/content/corpus";
@@ -21,7 +23,7 @@ const byDay = new Map(studies.map((s) => [s.day, s]));
 const { pins, regions } = studyLayout(studies);
 const CATS = categoriesOf(studies);
 
-export const meta = () => seo("The Gaurav.OS solar system in 3D", `The portfolio as a solar system: Gaurav.OS at the centre, one planet for each of the seven actual projects, and the Earth holding all ${studies.length} published product-management case studies — searchable and filterable.`, "/universe");
+export const meta = () => seo("The Gaurav.OS solar system in 3D", `My work as a solar system. Each project is a planet, and the Earth holds ${studies.length} case studies you can search.`, "/universe");
 
 /**
  * /universe: the Gaurav.OS solar system, and inside it the Earth of the 90 individual case studies.
@@ -311,7 +313,7 @@ function PreviewCard({ s }: { s: Study }) {
     <div className="rounded-2xl border border-white/15 bg-[#080B09]/90 p-3.5 shadow-2xl backdrop-blur-xl">
       <p className="flex items-center gap-2 tabular-nums text-sm text-white/60"><span className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />Day {s.day} · {s.category}</p>
       <p className="mt-1.5 font-display text-lg font-bold leading-tight">{s.company}</p>
-      <p className="mt-1 line-clamp-2 text-sm text-white/80">{s.title}</p>
+      {studyTitle(s) && <p className="mt-1 line-clamp-2 text-sm text-white/80">{studyTitle(s)}</p>}
       <div className="mt-2"><Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill></div>
     </div>
   );
@@ -328,20 +330,20 @@ function StudyPanel({ s, index, total, filtered, onPrev, onNext, onClose }: { s:
       className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 flex max-h-[56svh] flex-col rounded-t-3xl border-t border-white/10 bg-[#080B09]/92 text-ink shadow-2xl backdrop-blur-xl side:inset-x-auto side:bottom-4 side:right-[max(1rem,env(safe-area-inset-right))] side:top-[76px] side:max-h-none side:w-[min(440px,40vw)] side:rounded-3xl side:border">
       <header className="flex items-start justify-between gap-3 border-b border-white/10 px-5 pb-4 pt-4">
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2 tabular-nums text-sm text-white/60"><span className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />Day {s.day} · {s.category} (derived)</p>
+          <p className="flex flex-wrap items-center gap-2 tabular-nums text-sm text-white/60"><span className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />Day {s.day} · {s.category}</p>
           <h2 ref={head} tabIndex={-1} className="mt-2 font-display text-2xl font-bold outline-none sm:text-3xl">{s.company}</h2>
-          <p className="mt-1 text-sm text-white/80">{s.title}</p>
+          {studyTitle(s) && <p className="mt-1 text-sm text-white/80">{studyTitle(s)}</p>}
         </div>
         <button type="button" onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-lg border border-white/15 hover:bg-white/10" data-testid="close-study"><Icon name="close" size={16} /><span className="sr-only">Close the study and return to the Earth</span></button>
       </header>
       <div className="oz-clear flex-1 overflow-y-auto px-5 py-4">
-        <p className="tabular-nums text-sm text-amber">Case study (research) — not a launched product</p>
+        <p className="tabular-nums text-sm text-amber">A case study, not a product I launched</p>
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill>
           {flags.map((k) => <Pill key={k}>{HAS[k]}</Pill>)}
           {s.flags.map((f) => <Pill key={f}>{f}</Pill>)}
         </div>
-        <p className="mt-2 text-xs text-white/60">{LEVEL_NOTE[s.evidence_level]} Evidence score {s.evidence_score}/8 · {s.words.toLocaleString("en-IN")} words · {s.sources} sources.</p>
+        <p className="mt-2 text-xs text-white/60">{LEVEL_NOTE[s.evidence_level]} {s.sources} sources, {readingTime(s.words)}.</p>
         <p className="mt-4 text-sm leading-relaxed text-ink-soft">{s.summary}</p>
         <div className="mt-5 flex flex-wrap gap-2">
           <Link to={`/research/${s.day}`} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-green px-4 text-sm font-semibold text-green-ink">Read the full study<Icon name="arrow" size={16} /></Link>
@@ -410,14 +412,14 @@ function StudyBrowser({ flat, why, filter, shown, selected, onFilter, onPick, on
               <span className="mt-0.5 w-12 shrink-0 tabular-nums text-sm text-white/55">Day {s.day}</span>
               <span className="min-w-0">
                 <span className="block font-semibold leading-snug">{s.company}</span>
-                <span className="block truncate text-xs text-white/65">{s.title}</span>
+                {studyTitle(s) && <span className="block truncate text-xs text-white/65">{studyTitle(s)}</span>}
                 <span className="mt-1 flex items-center gap-2 text-sm text-white/55"><span aria-hidden className="size-2 rounded-full" style={{ background: CAT_COLOR[s.category] }} />{s.category} · {LEVEL_LABEL(s.evidence_level)}</span>
               </span>
             </button>
           </li>
         ))}
       </ol>
-      {!shown.length && <p className="p-4 text-sm text-white/70">No study matches. <button type="button" className="underline underline-offset-4" onClick={() => { setQ(""); onFilter({ q: "", cats: [], levels: [], has: [] }); }}>Clear filters</button></p>}
+      {!shown.length && <p className="p-4 text-sm text-white/70">Nothing matches that yet. Clear the filters to see everything. <button type="button" className="underline underline-offset-4" onClick={() => { setQ(""); onFilter({ q: "", cats: [], levels: [], has: [] }); }}>Clear filters</button></p>}
       {flat && <p className="mt-10 text-sm text-white/60"><Link to="/case-studies" className="underline underline-offset-4">Case studies list</Link> · <Link to="/atlas" className="underline underline-offset-4">Atlas (2D map)</Link> · <Link to="/worlds" className="underline underline-offset-4">Project worlds</Link></p>}
     </section>
   );

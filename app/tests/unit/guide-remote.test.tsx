@@ -55,10 +55,10 @@ describe("remote brain", () => {
   });
 
   it("gives the site's own honest reply when the AI has nothing it can check", async () => {
-    fetchMock.mockResolvedValueOnce(reply({ text: "I don't have verified information about that yet.", kind: "refused", links: [] }));
+    fetchMock.mockResolvedValueOnce(reply({ text: "I don't have checked information on that yet.", kind: "refused", links: [] }));
     const r = await ask(remoteBrain(URL), NO_CHECKED_ANSWER, "on");
     expect(r).toMatchObject({ kind: "none", source: "local" });
-    expect(r.text).toMatch(/^I don't have verified information/);
+    expect(r.text).toMatch(/^I don't have checked information/);
   });
 
   it.each([
@@ -137,7 +137,7 @@ describe("Oz conversation with the AI configured", () => {
     expect((screen.getByRole("checkbox", { name: "Checked answers only" }) as HTMLInputElement).checked).toBe(true);
 
     askQuestion("Kya unhe cricket pasand hai?");
-    expect(await screen.findByText(/^Iske baare mein mere paas abhi verified jaankari nahi hai/, {}, { timeout: 3000 })).toBeTruthy();
+    expect(await screen.findByText(/^Iski checked jaankari mere paas nahi hai/, {}, { timeout: 3000 })).toBeTruthy();
     expect(screen.queryByTestId("oz-ai-offer")).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });

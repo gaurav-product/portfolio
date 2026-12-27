@@ -5,6 +5,8 @@ import { projects } from "~/content/projects";
 import { Container, Pill, evidenceTone, ButtonLink, cx } from "~/components/ui";
 import { Icon } from "~/components/Icon";
 import { seo } from "~/lib/meta";
+import { studyTitle } from "~/lib/study-title";
+import { readingTime } from "~/lib/text";
 import type { Route } from "./+types/research-detail";
 
 interface StudyText {
@@ -24,7 +26,7 @@ export async function loader({ params }: Route.LoaderArgs): Promise<StudyText> {
 
 export const meta = ({ params }: Route.MetaArgs) => {
   const s = studyByDay(Number(params.day));
-  return s ? seo(`Day ${s.day} — ${s.company}`, s.summary.slice(0, 155), `/research/${s.day}`) : seo("Not found", "Study not found", "/case-studies");
+  return s ? seo(`Day ${s.day} · ${s.company}`, s.summary.slice(0, 155), `/research/${s.day}`) : seo("Not found", "Study not found", "/case-studies");
 };
 
 export default function Study() {
@@ -38,11 +40,6 @@ export default function Study() {
   const body = useRef<HTMLDivElement>(null);
   const toc = (tab === "study" ? text.toc : text.assumptions?.toc ?? []).filter((t) => t.level >= 2);
   const related = projects.filter((p) => p.categories.some((c) => c.toLowerCase() === s.category.toLowerCase())).slice(0, 3);
-  const facts: [string, string][] = [
-    ["Evidence level", `${s.evidence_level} · score ${s.evidence_score}/8`], ["Category", `${s.category} (derived)`],
-    ["Words", s.words.toLocaleString("en-IN")], ["References", String(s.sources)],
-    ["ASSUMPTIONS file", s.has_assumptions ? "Yes" : "No"], ["Programmatic checks", s.checks != null ? String(s.checks) : "None stated"],
-  ];
 
   useMermaid(body, `${day}-${tab}`);
   useMissingImages(body, `${day}-${tab}`);
@@ -53,16 +50,14 @@ export default function Study() {
         <Container wide className="py-10">
           <Link to="/case-studies" className="inline-flex min-h-8 items-center gap-2 text-small text-muted hover:text-ink"><Icon name="back" size={16} />All case studies</Link>
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="tabular-nums text-ink">DAY {String(s.day).padStart(2, "0")}</span>
+            <span className="tabular-nums text-ink">Day {s.day}</span>
             <Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill>
-            {s.flags.map((f) => <Pill key={f}>{f}</Pill>)}
           </div>
           <h1 className="mt-3 max-w-4xl text-title">{s.company}</h1>
-          <p className="mt-2 max-w-4xl text-lead text-muted">{s.title}</p>
-          {s.internal_day && s.internal_day !== s.day && <p className="mt-3 text-small text-amber">This study numbers itself Day {s.internal_day}. Directory order is canonical, so it is listed as Day {s.day}.</p>}
-          <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{facts.map(([k, v]) => <div key={k} className="card px-4 py-3"><dt className="label">{k}</dt><dd className="mt-1 text-small">{v}</dd></div>)}</dl>
+          {studyTitle(s) && <p className="mt-2 max-w-4xl text-lead text-muted">{studyTitle(s)}</p>}
+          <p className="mt-4 text-small text-muted" data-testid="study-facts">{s.category} · {readingTime(s.words)}</p>
           <p className="mt-4 text-small text-dim">
-            Full original text, rendered from <a href={text.source.readme_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{text.source.path}</a> at commit <code className="tabular-nums text-small">{text.source.commit.slice(0, 7)}</code>. Text and citations are unedited.
+            The original text, unchanged. Source on GitHub: <a href={text.source.readme_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{text.source.path}</a> at commit <code className="tabular-nums text-small">{text.source.commit.slice(0, 7)}</code>.
           </p>
         </Container>
       </header>
@@ -91,7 +86,7 @@ export default function Study() {
             dangerouslySetInnerHTML={{ __html: tab === "study" || !text.assumptions ? text.html : text.assumptions.html }} />
           <div className="mt-12 flex flex-wrap gap-3 border-t border-line pt-6">
             <ButtonLink to={text.source.readme_url} external icon="github">View source on GitHub</ButtonLink>
-            {text.assumptions && <ButtonLink to={text.assumptions.url} external variant="ghost">ASSUMPTIONS source</ButtonLink>}
+            {text.assumptions && <ButtonLink to={text.assumptions.url} external variant="ghost">Assumptions on GitHub</ButtonLink>}
             <ButtonLink to={`/atlas?day=${s.day}`} variant="ghost">Show on Atlas</ButtonLink>
           </div>
           {related.length > 0 && <section className="mt-10"><h2 className="label mb-3">Related projects</h2><ul className="flex flex-wrap gap-2">{related.map((p) => <li key={p.slug}><Link to={`/projects/${p.slug}`} className="inline-block rounded-lg border border-line px-3 py-1.5 text-small hover:border-green/60">{p.name}</Link></li>)}</ul></section>}

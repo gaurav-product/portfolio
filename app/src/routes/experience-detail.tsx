@@ -18,14 +18,14 @@ export const meta = ({ params }: Route.MetaArgs) => {
     ...(SITE_URL ? [{ tagName: "link", rel: "canonical", href: SITE_URL + pagePath(`/experience/${moved}`) }] : []),
   ];
   const r = experience.find((x) => x.id === params.id);
-  return r ? seo(`${r.role} — ${r.employer}`, r.scope, `/experience/${r.id}`) : seo("Not found", "Role not found", "/experience");
+  return r ? seo(`${r.role} · ${r.employer}`, r.scope, `/experience/${r.id}`) : seo("Not found", "Role not found", "/experience");
 };
 
 /** An old role address (the role was retitled): move on to the new one. */
 function Moved({ to }: { to: string }) {
   const navigate = useNavigate();
   useEffect(() => { navigate(to, { replace: true }); }, [to, navigate]);
-  return <Container className="py-24 text-center" data-testid="moved"><h1 className="text-section">This page has moved</h1><p className="mt-3 text-muted"><Link to={to} className="underline underline-offset-4">Continue to the new page</Link></p></Container>;
+  return <Container className="py-24 text-center" data-testid="moved"><h1 className="text-section">This page has moved. Here's the new one.</h1><p className="mt-3 text-muted"><Link to={to} className="underline underline-offset-4">Continue to the new page</Link></p></Container>;
 }
 
 export default function RoleDetail() {

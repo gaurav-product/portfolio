@@ -9,15 +9,15 @@ import { OperatingLoop } from "~/components/OperatingLoop";
 import { seo } from "~/lib/meta";
 import { track } from "~/lib/analytics";
 
-export const meta = () => seo("Product Thinking", "The operating loop, principles, product challenges with reasoning revealed after you answer, and seven working PM tools.", "/product-thinking");
+export const meta = () => seo("Product Thinking", "The steps I follow, seven tools you can use, and three product decisions to try.", "/product-thinking");
 
 const SECTIONS: [string, string][] = [["s-tools", "Working tools"], ["s-loop", "Operating loop"], ["s-orbit", "Product Orbit"], ["s-challenges", "Challenges"], ["s-principles", "Principles"]];
 
 export default function ProductThinking() {
   return (
     <>
-      <PageHero eyebrow="Product Thinking" title="Discover → define → decide → measure → learn."
-        intro="How the work gets done, with the evidence for each step — then tools you can use and challenges you can answer." />
+      <PageHero eyebrow="Product Thinking" title="How I think through a product"
+        intro="The steps I follow, tools you can use, and three decisions to try." />
       {/* section navigator: the page is long, so every part is one tap away (sticky under the header) */}
       <nav aria-label="On this page" data-filter-row="always" className="glass sticky top-[80px] z-20 mx-4 rounded-full sm:mx-6 lg:mx-10" data-testid="pt-nav">
         <Container wide>
@@ -31,7 +31,7 @@ export default function ProductThinking() {
       </nav>
       <Container wide className="grid gap-20 py-14">
         <section aria-labelledby="tools" id="s-tools" className="scroll-mt-32">
-          <SectionHeader id="tools" eyebrow="Interactive tools" title="Working PM tools" intro="They calculate for real and keep your entries in this browser tab only. Nothing is sent anywhere." />
+          <SectionHeader id="tools" eyebrow="Interactive tools" title="Working PM tools" intro="They do the real sums. Your entries stay in this browser tab." />
           <ul className="grid gap-4 md:grid-cols-3" data-testid="top-tools">
             {TOP_TOOLS.map((slug) => TOOLS.find((t) => t.slug === slug)!).map((t) => (
               <li key={t.slug}><Link to={`/product-thinking/${t.slug}`} onClick={() => track("tool_used", { tool: t.slug })} className="card card-link flex h-full flex-col p-6">
@@ -53,19 +53,19 @@ export default function ProductThinking() {
         </section>
 
         <section aria-labelledby="loop" id="s-loop" className="scroll-mt-32">
-          <SectionHeader id="loop" eyebrow="Operating loop" title="Eight stages, each backed by real work" />
+          <SectionHeader id="loop" eyebrow="Operating loop" title="Eight steps, each shown in real work" />
           {/* the ring is the diagram: it lights up the stage being read (the old static picture never changed) */}
           <OperatingLoop />
         </section>
 
         <section aria-labelledby="orbit" id="s-orbit" className="scroll-mt-32">
-          <SectionHeader id="orbit" eyebrow="Product Orbit" title="Five domains, one loop" intro="The frame the work runs on — use the arrow keys or select a domain." />
+          <SectionHeader id="orbit" eyebrow="Product Orbit" title="Five domains, one loop" intro="Five subjects I bring together. Choose one, or use the arrow keys." />
           <ProductOrbit />
         </section>
 
 
         <section aria-labelledby="challenges" id="s-challenges" className="scroll-mt-32">
-          <SectionHeader id="challenges" eyebrow="Challenge Gaurav" title="Commit to an answer, then see the reasoning" intro="Three real product scenarios. The approach is drawn from documented work — no answer is graded as right or wrong." />
+          <SectionHeader id="challenges" title="What would you decide?" intro="Pick an answer, then see how I'd think about it. There's no score." />
           <div className="grid gap-6">
             <Challenge c={legacy.challenges[0]} />
             {legacy.challenges.length > 1 && (

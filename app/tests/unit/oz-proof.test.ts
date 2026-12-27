@@ -11,11 +11,11 @@ const unproven = PROOF.filter((p) => p.label === "unproven");
 
 describe("Oz answers from the proof file", () => {
   it.each([
-    ["What AI work has he done?", ["SehatBench", "GharGyaan", "Composio", "not done yet"], "/ai-lab"],
+    ["What AI work has he done?", ["SehatBench", "GharGyaan", "Composio", "My own check of 8 apps is still to do"], "/ai-lab"],
     ["Did AI write this?", ["Claude Code and Codex write most of the code", "I choose the problem"], "/ai-lab"],
     ["Which claims are not proven?", [...unproven.map((p) => p.claim.split(":")[0]), "My word"], "/proof"],
     ["Show me his certificates", ["iHUB DivyaSampark", "MSTIH-FRPM2611050", "Anthropic", String(certCount)], "/proof"],
-    ["What are Claude skills?", ["written instruction", "Claim checker", "Release check"], "/ai-lab#skills"],
+    ["What are Claude skills?", ["written method", "Claim checker", "Release check"], "/ai-lab#skills"],
   ])("%s", (q, has, link) => {
     const a = ask(q);
     expect(a.kind).toBe("answer");

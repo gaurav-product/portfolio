@@ -13,9 +13,9 @@ test.describe("home hero", () => {
     const hero = page.locator('section[aria-labelledby="hero-title"]');
     await expect(hero.getByRole("heading", { level: 1 })).toHaveAccessibleName("I turn research into products you can try.");
     // innerText leaves out the closed proof slips beside the words
-    expect((await hero.locator("p").filter({ hasText: "Available now" }).first().innerText()).replace(/\u00A0|\s*\n\s*/g, " ").replace(/ +·/g, " ·")).toBe("Gaurav Singh. AI and product New Delhi · Available now");
+    expect((await hero.locator("p").filter({ hasText: "Available now" }).first().innerText()).replace(/\u00A0|\s*\n\s*/g, " ").replace(/ +·/g, " ·")).toBe("I'm Gaurav. I study the problem, test the idea, and build what holds up. 3+ years across research and product · New Delhi · Available now");
     await expect(hero.getByRole("link", { name: "Try my products" })).toHaveAttribute("href", /\/demos$/);
-    await expect(page.locator("main").getByRole("link", { name: "Make this page about your job" })).toHaveAttribute("href", /\/fit$/);
+    await expect(page.locator("main").getByRole("link", { name: "Match my work to your role" })).toHaveAttribute("href", /\/fit$/);
     await expect(hero.getByRole("link").filter({ visible: true })).toHaveCount(1); // nothing else competes for the first click; the CV stays in the header
     expect(errs).toEqual([]);
   });
@@ -38,7 +38,9 @@ test.describe("home hero", () => {
     for (const card of await page.getByTestId("home-demo").all()) {
       const slug = await card.getAttribute("data-slug");
       await expect(card.getByRole("link", { name: /^(Open the demo|Pick the unsafe answer)/ })).toHaveCount(1);
-      await expect(card.getByRole("link", { name: /^How I built/ })).toHaveAttribute("href", new RegExp(`/projects/${slug}$`));
+      const built = card.getByRole("link", { name: /^How I built/ });
+      if (slug === "vetready") await expect(built).toHaveCount(0); // no case study yet, so no link to a missing page
+      else await expect(built).toHaveAttribute("href", new RegExp(`/projects/${slug}$`));
       await expect(card.locator("[data-proof]")).toHaveCount(1); // one dot, one proof
     }
   });
@@ -106,7 +108,7 @@ test.describe("final corrections", () => {
 
   test("wording stays factual: the decision, CareConnect summary, no certificate without proof", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("#p-hero")).toContainText("CareConnect, decision D-01");
+    await expect(page.locator("#p-hero")).toContainText("CareConnect, my first decision");
     await expect(page.locator("#p-hero")).toContainText("Demo data, no users yet");
     await page.locator('#p-hero [data-proof="cc-pivot"]').click(); // the dot opens the decision log
     await expect(page.locator("[data-proof-slip]:popover-open").getByRole("link").first()).toHaveAttribute("href", /careconnect\/blob\/main\/docs\/05-decisions\/decision-log\.md/);
@@ -189,7 +191,7 @@ test.describe("guided tour", () => {
 
   test("Skip tour goes to the project list; the research chapter says these are not launched products", async ({ page }) => {
     await page.goto("/tour?stage=research");
-    await expect(page.getByTestId("tour-stage")).toContainText("not products I launched");
+    await expect(page.getByTestId("tour-stage")).toContainText("I didn't launch them");
     await page.getByTestId("tour-skip").click();
     await expect(page).toHaveURL(/\/projects$/);
   });

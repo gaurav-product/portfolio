@@ -5,14 +5,14 @@ import { PageHero, Container, Pill, ButtonLink } from "~/components/ui";
 import { CLUSTER_COLOR_DOM } from "~/universe/colors";
 import { seo } from "~/lib/meta";
 
-export const meta = () => seo("Project worlds", `${worlds.length} actual projects, each as a 3D world: its building, the approved screenshots and the case study floor by floor.`, "/worlds");
+export const meta = () => seo("Project worlds", "Seven projects as 3D buildings, with real screenshots and the case study on each floor.", "/worlds");
 
 /** /worlds: the hub of the actual project worlds. Concepts, the newsletter and the 90 studies live elsewhere. */
 export default function Worlds() {
   return (
     <>
-      <PageHero eyebrow={`Project worlds · ${worlds.length} actual projects`} title="Walk through the work"
-        intro={<>Each project is a 3D building holding its approved screenshots and its case study, floor by floor. The same case studies are on <Link to="/projects" className="underline underline-offset-4">the project list</Link> as ordinary pages.</>}>
+      <PageHero eyebrow="Project worlds" title="Walk through the work"
+        intro={<>Each project is a building, with real screenshots and a part of the case study on each floor. You can also <Link to="/projects" className="underline underline-offset-4">read them as normal pages</Link>.</>}>
         <div className="mt-6 flex flex-wrap gap-3">
           <ButtonLink to="/projects" variant="primary" icon="arrow">Project list</ButtonLink>
           <ButtonLink to="/universe" icon="explore">Solar system in 3D</ButtonLink>

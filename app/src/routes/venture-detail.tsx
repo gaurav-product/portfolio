@@ -8,7 +8,7 @@ import type { Route } from "./+types/venture-detail";
 
 export const meta = ({ params }: Route.MetaArgs) => {
   const v = ventureBySlug(params.slug ?? "");
-  return v ? seo(`${v.name} — concept in development`, `${v.vision} ${v.category}. ${VENTURES_NOTE}`, `/ventures/${v.slug}`) : seo("Not found", "", "/ventures");
+  return v ? seo(`${v.name} · An idea, not built`, `${v.vision} ${v.category}. ${VENTURES_NOTE}`, `/ventures/${v.slug}`) : seo("Not found", "", "/ventures");
 };
 
 export default function VentureDetail() {

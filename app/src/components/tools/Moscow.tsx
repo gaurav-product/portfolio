@@ -41,7 +41,7 @@ export function MoscowTool() {
         <div><label htmlFor="m-col" className="mb-1.5 block text-small font-semibold">Column</label><select id="m-col" value={draftCol} onChange={(e) => setDraftCol(e.target.value as Col)} className="field">{COLS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></div>
         <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-green px-4 font-semibold text-green-ink"><Icon name="plus" />Add item</button>
       </form>
-      <p className="mb-3 text-small text-dim">Drag cards between columns, or use the arrow buttons (keyboard and touch). <SampleBadge /></p>
+      <p className="mb-3 text-small text-dim">Drag the cards, or use the arrow buttons. <SampleBadge /></p>
       <p role="status" aria-live="polite" className="sr-only">{msg}</p>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {COLS.map((c, ci) => {
@@ -70,7 +70,7 @@ export function MoscowTool() {
                     </div>
                   </li>
                 ))}
-                {!list.length && <li className="rounded-xl border border-dashed border-line-soft p-4 text-center text-small text-dim">Empty — drop or move an item here</li>}
+                {!list.length && <li className="rounded-xl border border-dashed border-line-soft p-4 text-center text-small text-dim">Empty. Drop or move an item here.</li>}
               </ul>
             </section>
           );

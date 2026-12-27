@@ -3,6 +3,7 @@ import type { ReactNode, ButtonHTMLAttributes } from "react";
 import { underHeader } from "~/lib/under-header";
 import type { Block, Claim, EvidenceStatus, ProjectStatus } from "~/content/types";
 import { SOURCES } from "~/content/sources";
+import { claimLabel } from "~/lib/label";
 import { sentenceLabel } from "~/lib/label";
 import { PaperSceneWide, PaperScenePhone, type SceneId } from "./PaperScene";
 import { Icon, type IconName } from "./Icon";
@@ -163,7 +164,7 @@ export function ClaimList({ claims }: { claims: Claim[] }) {
       {claims.map((c) => (
         <li key={c.text} className="flex gap-3">
           <Icon name="check" size={18} className="mt-1 shrink-0 text-green" />
-          <span className="text-ink-soft">{c.text} <Pill tone={evidenceTone(c.status)} className="ml-1 align-middle">{c.status}</Pill></span>
+          <span className="text-ink-soft">{c.text} <Pill tone={evidenceTone(c.status)} className="ml-1 align-middle">{claimLabel(c.status)}</Pill></span>
         </li>
       ))}
     </ul>

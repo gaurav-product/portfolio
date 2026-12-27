@@ -9,7 +9,7 @@ import { corpus } from "~/content/corpus";
 import { Icon } from "~/components/Icon";
 import { seo } from "~/lib/meta";
 
-export const meta = () => seo("Case studies", `Case studies from my own products, and ${corpus.counts.written} daily product case studies with search, filters and evidence levels.`, "/case-studies");
+export const meta = () => seo("Case studies", `Case studies of my own products, and ${corpus.counts.written} studies of other companies' products. Search by company, topic or evidence.`, "/case-studies");
 
 
 /** The five most detailed of my own case studies (by number of sections) are featured; the rest are listed under them. */
@@ -21,12 +21,12 @@ export default function CaseStudies() {
   return (
     <>
       <PageHero scene="research" eyebrow="Case studies" title="Case studies"
-        intro={<>My own product case studies first, then {corpus.counts.written} company teardowns: studies of other companies' products, written one a day. Every study keeps its own address.</>} />
+        intro={<>My own products first. Then {corpus.counts.written} studies of other companies' products, written one a day from July to September 2026.</>} />
       <Container wide>
         <div className="pt-8"><AiUseLine slug="90-day-case-studies" /></div>
         <section aria-labelledby="own-h" className="py-10" data-testid="own-case-studies">
           <h2 id="own-h" className="text-card">From my own work</h2>
-          <p className="mt-3 max-w-2xl text-muted">The five with the most detail. Each shows only the parts it has evidence for. Gaps are left as gaps.</p>
+          <p className="mt-3 max-w-2xl text-muted">The five with the most detail. If I don't have evidence for a part, I leave it out.</p>
           <ul className="mt-6 divide-y divide-line border-y border-line">
             {list.map((p) => {
               return (

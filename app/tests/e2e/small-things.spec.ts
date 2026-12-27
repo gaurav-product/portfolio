@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
 
 // Stage 3.5 small things (design add-on).
-test("404: the sheet isn't in the drawer, with search and three ways on", async ({ page }) => {
+test("404: says what happened, with search and three ways on", async ({ page }) => {
   await page.goto("/no-such-sheet");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This sheet isn't in the drawer.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page has moved or never existed. Here's the work instead.");
   const main = page.locator("main");
   for (const [name, href] of [["Work", /\/projects$/], ["Case studies", /\/case-studies$/], ["Contact", /\/contact$/]] as const)
     await expect(main.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);

@@ -46,9 +46,9 @@ const LIMITS = { message: 500, historyTurns: 6, historyText: 600, body: 8 * 1024
 const DAILY = { site: 200, visitor: 20 };
 
 const REFUSAL = {
-  en: "I don't have verified information about that yet. You can explore Gaurav's portfolio or contact him directly.",
-  hinglish: "Iske baare mein mere paas abhi verified jaankari nahi hai. Aap Gaurav ka portfolio dekh sakte hain ya unse seedha contact kar sakte hain.",
-  hi: "इसके बारे में मेरे पास अभी सत्यापित जानकारी नहीं है। आप गौरव का पोर्टफ़ोलियो देख सकते हैं या उनसे सीधे संपर्क कर सकते हैं।",
+  en: "I don't have checked information on that. You can ask Gaurav directly.",
+  hinglish: "Iski checked jaankari mere paas nahi hai. Aap Gaurav se seedha pooch sakte hain.",
+  hi: "इसकी जाँची हुई जानकारी मेरे पास नहीं है। आप गौरव से सीधे पूछ सकते हैं।",
 } as const;
 const HEALTH = {
   en: "I can't give health or medical advice. Please talk to a doctor or a qualified health professional.",

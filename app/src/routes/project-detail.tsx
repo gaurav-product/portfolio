@@ -3,6 +3,7 @@ import { AiUseLine } from "~/components/AiUseLine";
 import { CORPUS_SLUG } from "~/lib/immersive";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+import { aiUse } from "~/content/ai-use";
 import { projects } from "~/content/projects";
 import { capabilityById } from "~/content/capabilities";
 import { Container, Pill, Blocks, ButtonLink, cx, evidenceTone } from "~/components/ui";
@@ -13,6 +14,7 @@ import { Icon } from "~/components/Icon";
 import { Screenshots } from "~/components/Screenshots";
 import { TrySehatBench } from "~/components/TrySehatBench";
 import { seo } from "~/lib/meta";
+import { claimLabel } from "~/lib/label";
 import { ProofMark, Proved } from "~/components/Proof";
 import { caseProof } from "~/content/proof";
 import type { Route } from "./+types/project-detail";
@@ -20,7 +22,7 @@ import type { Route } from "./+types/project-detail";
 export const meta = ({ params }: Route.MetaArgs) => {
   const p = projects.find((x) => x.slug === params.slug);
   // each actual project has its own share card (scripts/build-og-projects.mjs); the research corpus uses the site card
-  return p ? seo(`${p.name} — case study`, `${p.name}: ${p.oneLine}`, `/projects/${p.slug}`, p.slug === CORPUS_SLUG ? undefined : `/og/${p.slug}.png`) : seo("Not found", "Project not found", "/projects");
+  return p ? seo(`${p.name} · Case study`, `${p.name}: ${p.oneLine}`, `/projects/${p.slug}`, p.slug === CORPUS_SLUG ? undefined : `/og/${p.slug}.png`) : seo("Not found", "Project not found", "/projects");
 };
 
 export default function ProjectDetail() {
@@ -58,9 +60,9 @@ export default function ProjectDetail() {
             </div>
           </div>
           <div {...(proofId ? { "data-proof-scope": "" } : {})}>
-          <h2 className="mt-12 mono-label text-muted">The 60-second version{proofId && <ProofMark id={proofId} />}</h2>
+          <h2 className="mt-12 mono-label text-muted">In short{proofId && <ProofMark id={proofId} />}</h2>
           <dl className="mt-4 grid gap-x-10 border-t border-line-soft md:grid-cols-2" data-testid="project-brief">
-            {([["Problem", p.brief?.problem ?? p.oneLine], ["My role", p.role], ["Key decision", p.brief?.decision], ["Result or status", p.brief?.result ?? statusText(p.status)]] as const)
+            {([p.brief?.problem ? ["Problem", p.brief.problem] : ["What it is", p.oneLine], ["What I did", p.brief?.did ?? aiUse(p.slug).me], ["The decision that mattered", p.brief?.decision], ["Where it stands", p.brief?.result ?? statusText(p.status)]] as const)
               .filter(([, v]) => v).map(([k, v]) => (
               <div key={k} className="border-b border-line-soft py-5"><dt className="mono-label text-muted">{k}</dt><dd className="mt-2 text-body text-ink-soft">{proofId ? <Proved>{String(v)}</Proved> : v}</dd></div>
             ))}
@@ -111,7 +113,7 @@ export default function ProjectDetail() {
             <ul className="mt-6 grid gap-4">
               {p.highlights.map((h) => (
                 <li key={h.text} className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-4">
-                  <span><Pill tone={evidenceTone(h.status)}>{h.status}</Pill></span>
+                  <span><Pill tone={evidenceTone(h.status)}>{claimLabel(h.status)}</Pill></span>
                   <span className="text-small text-ink-soft">{proofId ? <Proved>{h.text}</Proved> : h.text}{" "}
                     {h.sources.map((id) => {
                       const src = source(id), cls = "mono-label text-muted underline underline-offset-4 [overflow-wrap:anywhere] hover:text-ink";
@@ -149,7 +151,7 @@ export default function ProjectDetail() {
 /** One part of a project's case study, with its sources line. */
 function CaseSection({ s, proofId }: { s: (typeof projects)[number]["sections"][number]; proofId?: string }) {
   return (
-    <section id={s.key} aria-labelledby={`${s.key}-h`} className="mb-12 scroll-mt-24" {...(proofId ? { "data-proof-scope": "" } : {})}>
+    <section id={s.key} aria-labelledby={`${s.key}-h`} data-case-text className="mb-12 scroll-mt-24" {...(proofId ? { "data-proof-scope": "" } : {})}>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <h2 id={`${s.key}-h`} className="text-card">{s.title}{proofId && <ProofMark id={proofId} />}</h2>
         {s.tag && <Pill tone="amber">{s.tag}</Pill>}

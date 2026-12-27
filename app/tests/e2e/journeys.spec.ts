@@ -15,19 +15,19 @@ test("J1 home → try my products → the decision → case study → next → h
   await page.locator("main").getByRole("link", { name: "Try my products" }).click();
   await expect(page).toHaveURL(/\/demos$/);
   await page.goBack();
-  const built = page.getByRole("link", { name: "How I built it: CareConnect" });
-  await built.focus(); // the cards stack: focus brings the right one on top
+  const built = page.getByRole("link", { name: "Read the CareConnect story" });
+  await built.focus();
   await page.waitForTimeout(700); // the page change after Back takes half a second
   await built.click();
   await expect(page.getByRole("heading", { level: 1, name: "CareConnect" })).toBeVisible();
   // the first screen answers problem, role, key decision and result before any scrolling
-  for (const label of ["Problem", "My role", "Key decision", "Result"]) await expect(page.getByTestId("project-brief")).toContainText(label);
+  for (const label of ["Problem", "What I did", "The decision that mattered", "Where it stands"]) await expect(page.getByTestId("project-brief")).toContainText(label);
   await page.getByTestId("case-more").locator(":scope > summary").click(); // the case study after its first section is folded
   await expect(page.getByRole("heading", { name: "Key decisions and trade-offs" })).toBeVisible();
   await page.getByRole("link", { name: /Next project/ }).click();
   await expect(page).toHaveURL(/\/projects\/[a-z0-9-]+$/);
   await expect(page).not.toHaveURL(/\/projects\/careconnect$/);
-  await page.getByRole("link", { name: "Gaurav.OS — home" }).click();
+  await page.getByRole("link", { name: "Gaurav.OS, home" }).click();
   await expect(page).toHaveURL(/\/$/);
   expect(errs).toEqual([]);
 });
@@ -38,7 +38,8 @@ test("J2 home → recruiter mode → experience → projects → CV download", a
   await expect(page.getByText("Recruiter Mode · 30-second overview")).toBeVisible();
   await page.getByRole("button", { name: "Product Analyst" }).click();
   await expect(page).toHaveURL(/role=analyst/);
-  await expect(page.getByRole("heading", { name: /ordered for “Product Analyst”/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Product Analyst" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "Three to look at first" })).toBeVisible();
   await page.getByRole("button", { name: "Show the detailed profile" }).click();
   await expect(page.getByRole("button", { name: "Show the 30-second view" })).toBeVisible();
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download CV" }).first().click()]);
@@ -146,11 +147,11 @@ test("J8 Ask Gaurav → Oz gives a checked answer, refuses an unsupported ask, a
   const input = page.locator("#oz-input");
   await input.fill("Tell me about Evamastu.");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(log).toContainText("Wrote the PRD");
+  await expect(log).toContainText("wrote the PRD");
   await expect(log).toContainText("self-reported");
   await input.fill("What is Aaroh's revenue?");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(log).toContainText("I don't have verified information about that");
+  await expect(log).toContainText("I don't have checked information on that");
   await expect(page.getByTestId("oz-ask").locator("svg.oz")).toHaveAttribute("data-expr", "sorry");
   await input.press("Enter");
   await expect(page.getByRole("alert")).toHaveText("Type or say a question first.");
@@ -163,7 +164,7 @@ test("J8b Oz follows up on the last topic and answers in Hinglish", async ({ pag
   const send = page.getByRole("button", { name: "Send" });
   await input.fill("Tell me about CareConnect");
   await send.click();
-  await expect(log).toContainText("D-01");
+  await expect(log).toContainText("marketplace");
   await input.fill("tell me more");
   await send.click();
   await expect(log).toContainText("More on CareConnect");
@@ -198,7 +199,7 @@ test("J9 explore → select district → open content → reset camera", async (
 test("J10 menu → project → back → contact", async ({ page }) => {
   await page.goto("/");
   await openNav(page, "Work");
-  await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /Products I.m building/ }).click();
+  await page.getByRole("group", { name: "Show one group" }).getByRole("button", { name: /^My products/ }).click();
   await expect(page).toHaveURL(/group=building/);
   await page.locator("#p-work").getByRole("link", { name: "GharGyaan", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "GharGyaan" })).toBeVisible();
@@ -269,6 +270,10 @@ test("Home on phones: three colour cards that stack, no sideways scroll, and not
   await expect(page.getByTestId("home-demo")).toHaveCount(3);
   expect(await page.getByTestId("home-demo").first().evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  // what there is to read stays under 7,500 px; the pinned opening scene adds scrolling, not reading
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(9000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(7500);
 });
 
@@ -285,9 +290,9 @@ test("The Teardown page: count with its date, latest edition, three to start wit
   await expect(page.locator("body")).not.toContainText("about 22 Dec");
 });
 
-test("About: five-part story on one line, Gaurav's photo, folded detail opens from a link", async ({ page }) => {
+test("About: four-part story on one line, Gaurav's photo, folded detail opens from a link", async ({ page }) => {
   await page.goto("/about");
-  await expect(page.getByTestId("story-stop")).toHaveCount(5);
+  await expect(page.getByTestId("story-stop")).toHaveCount(4);
   await expect(page.getByTestId("about-story")).toContainText("I can join immediately.");
   await expect(page.getByTestId("about-photo")).toHaveAttribute("alt", "Photo of Gaurav Singh");
   expect(await page.getByTestId("about-photo").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
@@ -304,8 +309,8 @@ test("AI page: A abilities, B skills, C what failed, D how I build, E learning; 
   await expect(failed).toContainText("No doctor has reviewed GharGyaan or SehatBench.");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How I work with AI");
   await expect(page.getByTestId("ai-ability")).toHaveCount(6);
-  await expect(page.getByTestId("ai-abilities")).toContainText("My own hand check of 8 apps is not done yet.");
-  await expect(page.getByTestId("ai-abilities")).toContainText("The live AI mode is written but not deployed.");
+  await expect(page.getByTestId("ai-abilities")).toContainText("My own check of 8 apps is still to do.");
+  await expect(page.getByTestId("ai-abilities")).toContainText("The AI mode is written but not live yet.");
   await expect(page.getByTestId("ai-how")).toContainText("Claude Code and Codex write most of the code.");
   await expect(page.getByTestId("ai-learning")).toContainText("Introduction to agent skills");
   const ys = await Promise.all(["ai-abilities", "skill-cards", "ai-failed", "ai-how", "ai-learning"].map(async (t) => (await page.getByTestId(t).boundingBox())!.y));
@@ -314,10 +319,10 @@ test("AI page: A abilities, B skills, C what failed, D how I build, E learning; 
   await expect(page.getByTestId("ai-more")).not.toHaveAttribute("open", "");
 });
 
-test("Recruiter: joining, three proofs, and Make this page about your job", async ({ page }) => {
+test("Recruiter: joining, three proofs, and Match my work to your role", async ({ page }) => {
   await page.goto("/recruiter");
   await expect(page.getByTestId("recruiter-joining")).toContainText("Can join immediately");
-  await expect(page.getByRole("link", { name: "Make this page about your job" })).toHaveAttribute("href", "/fit");
+  await expect(page.getByRole("link", { name: "Match my work to your role" })).toHaveAttribute("href", "/fit");
   await expect(page.locator("section[aria-labelledby=proj-h] > ol > li")).toHaveCount(3);
 });
 

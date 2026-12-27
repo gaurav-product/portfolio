@@ -9,7 +9,7 @@ import { Icon } from "~/components/Icon";
 import { seo } from "~/lib/meta";
 import { norm } from "~/lib/text";
 
-export const meta = () => seo("Skills library", "Product management capabilities in seven domains, each linked to the project or role that demonstrates it — with how it was used — or marked not yet evidenced.", "/skills");
+export const meta = () => seo("Skills library", "My product, research and AI skills. Each one links to the work behind it, or says there is no proof yet.", "/skills");
 const STATUSES: CapabilityStatus[] = ["Demonstrated in work", "Applied in case studies", "Not yet evidenced"];
 export const statusPillTone = (s: CapabilityStatus) => (s === "Demonstrated in work" ? "green" : s === "Applied in case studies" ? "cyan" : "dim") as "green";
 const STATUS_BAR: Record<CapabilityStatus, string> = { "Demonstrated in work": "bg-green", "Applied in case studies": "bg-muted", "Not yet evidenced": "bg-line" };
@@ -27,7 +27,7 @@ const shortStatus = (s: CapabilityStatus) => (s === "Demonstrated in work" ? "Wo
 const SOURCES = (() => {
   const refs = new Map<string, number>();
   capabilities.forEach((c) => new Set(c.evidence.map((e) => e.ref)).forEach((r) => { if (!r.startsWith("corpus:")) refs.set(r, (refs.get(r) ?? 0) + 1); }));
-  return [...refs.entries()].map(([ref, n]) => ({ ref, n, label: evidenceLink(ref).label + (ref.startsWith("role:") ? ` — ${experience.find((x) => x.id === ref.split(":")[1])?.role ?? ""}` : "") }))
+  return [...refs.entries()].map(([ref, n]) => ({ ref, n, label: evidenceLink(ref).label + (ref.startsWith("role:") ? `: ${experience.find((x) => x.id === ref.split(":")[1])?.role ?? ""}` : "") }))
     .sort((a, b) => b.n - a.n);
 })();
 
@@ -66,13 +66,14 @@ export default function Skills() {
   useEffect(() => { if (anyFilter) setAllOpen(true); }, [anyFilter]);
   return (
     <>
-      <PageHero eyebrow="Skills library" title="Capabilities, mapped to evidence"
-        intro="No percentages, no self-ratings. A capability is “demonstrated” only when a project or role shows it; otherwise it says what kind of evidence exists, or that none does. Open any skill to see how it was used." >
+      <PageHero eyebrow="Skills library" title="What I can do, and where I did it"
+        intro="No percentages and no self-ratings. Each skill links to the work behind it." >
       </PageHero>
       <Container wide className="py-10">
         <section aria-labelledby="core-h" data-testid="core-skills">
           <h2 id="core-h" className="text-card">Four groups, with proof</h2>
-          <p className="mt-3 max-w-2xl text-muted">Up to six skills in each group, chosen because a project or role shows them. Each line links to where.</p>
+          <p className="mt-3 max-w-2xl text-muted">Each of these is shown in a project or a job. The link takes you there.</p>
+          <p className="mt-2 max-w-2xl text-muted">I'm learning agentic AI and generative AI now.</p>
           <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-x-12">
             {CORE.map(({ d, items }) => (
               <section key={d.id} aria-labelledby={`core-${d.id}`} data-testid="core-group">
@@ -96,7 +97,7 @@ export default function Skills() {
 
         <details ref={allRef} className="group mt-14 border-t border-line pt-6" open={allOpen} onToggle={(e) => setAllOpen(e.currentTarget.open)} data-testid="all-skills">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-lead font-semibold">
-            <Icon name="down" size={20} className="transition-transform group-open:rotate-180" />See all skills ({capabilities.length}, with search and filters)
+            <Icon name="down" size={20} className="transition-transform group-open:rotate-180" />See all {capabilities.length} skills
           </summary>
           {/* built only once opened: the full library is about 2,800 elements, and building it on load cost ~500 ms
               of blocked main thread on a mid-range phone (Lighthouse, 25 Dec 2026) */}
@@ -130,7 +131,7 @@ export default function Skills() {
         {/* filters: search, categories, evidence and source (state in the URL, shareable) */}
         <div className="grid gap-4" data-testid="skills-filters">
           <div className="flex flex-wrap items-center gap-3">
-            <label className="min-w-0 flex-1 basis-72 sm:max-w-xl"><span className="sr-only">Search skills</span><input type="search" value={q} onChange={(e) => set("q", e.target.value)} placeholder="Search skills or how they were used — e.g. cohort, guardrails, RICE" className="field" /></label>
+            <label className="min-w-0 flex-1 basis-72 sm:max-w-xl"><span className="sr-only">Search skills</span><input type="search" value={q} onChange={(e) => set("q", e.target.value)} placeholder="Search skills, such as cohort, guardrails or RICE" className="field" /></label>
             <label className="flex min-w-0 flex-1 basis-64 items-center gap-2 sm:max-w-sm">
               <span className="shrink-0 text-small text-muted">Shown in</span>
               <select value={src} onChange={(e) => set("source", e.target.value)} className="field min-w-0" data-testid="skill-source">
@@ -153,7 +154,7 @@ export default function Skills() {
           <span>{shown.length} of {capabilities.length} capabilities</span>
           {anyFilter && <button type="button" className="normal-case text-muted underline underline-offset-4 hover:text-ink" onClick={() => setP(new URLSearchParams(), { replace: true, preventScrollReset: true })}>Clear all filters</button>}
         </p>
-        {!shown.length ? <Empty title="No capabilities match"><button type="button" className="mt-2 underline" onClick={() => setP(new URLSearchParams(), { replace: true })}>Clear filters</button></Empty> : (
+        {!shown.length ? <Empty title="Nothing matches that yet. Clear the filters to see everything."><button type="button" className="mt-2 underline" onClick={() => setP(new URLSearchParams(), { replace: true })}>Clear filters</button></Empty> : (
           <div className="grid gap-14">
             {groups.map(({ c, items }) => (
               <section key={c} aria-labelledby={`cat-${c.replace(/\W+/g, "-")}`} data-testid="skill-group">
@@ -203,13 +204,13 @@ function SkillCard({ c, source }: { c: Capability; source: string }) {
                 {ev.map((e) => (
                   <li key={e.ref + e.note} className={cx(source && e.ref !== source && "opacity-60")}>
                     <Link to={e.to} className="font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-green">{e.label}</Link>
-                    <span className="text-muted"> — {e.note}</span>
+                    <span className="text-muted">: {e.note}</span>
                   </li>
                 ))}
               </ul>
             )}
           </>
-        ) : <p className="text-small text-dim">No evidence yet — <Link to={`/skills/${c.id}`} className="underline underline-offset-4 hover:text-ink">see why</Link></p>}
+        ) : <p className="text-small text-dim">No proof yet. <Link to={`/skills/${c.id}`} className="underline underline-offset-4 hover:text-ink">See why</Link></p>}
       </div>
     </li>
   );

@@ -22,15 +22,15 @@ import { status, lc, toSpeech } from "./words";
 import { answerChecked, guard, defaultNext, recruiterNext } from "./checked";
 
 export const REFUSAL: Record<Reply, string> = {
-  en: "I don't have verified information about that yet. You can explore Gaurav's portfolio or contact him directly.",
-  hinglish: "Iske baare mein mere paas abhi verified jaankari nahi hai. Aap Gaurav ka portfolio dekh sakte hain ya unse seedha contact kar sakte hain.",
-  hi: "इसके बारे में मेरे पास अभी सत्यापित जानकारी नहीं है। आप गौरव का पोर्टफ़ोलियो देख सकते हैं या उनसे सीधे संपर्क कर सकते हैं।",
+  en: "I don't have checked information on that. You can ask Gaurav directly.",
+  hinglish: "Iski checked jaankari mere paas nahi hai. Aap Gaurav se seedha pooch sakte hain.",
+  hi: "इसकी जाँची हुई जानकारी मेरे पास नहीं है। आप गौरव से सीधे पूछ सकते हैं।",
 };
 
 export const GREETING: Record<Reply, string> = {
-  en: "Hey! I'm Oz, your Gaurav.OS AI guide. I can show you Gaurav's product work, AI experiments, case studies and professional journey. What would you like to explore?",
-  hinglish: "Namaste! Gaurav.OS mein aapka swagat hai. Main Oz hoon, aapka AI guide. Aap mujhse Gaurav ke projects, product management experience aur AI experiments ke baare mein pooch sakte hain.",
-  hi: "नमस्ते! Gaurav.OS में आपका स्वागत है। मैं Oz हूँ, आपका AI गाइड। आप मुझसे गौरव के प्रोजेक्ट्स, प्रोडक्ट मैनेजमेंट अनुभव और AI प्रयोगों के बारे में पूछ सकते हैं।",
+  en: "Hi, I'm Oz. I can tell you about Gaurav's products, his experience and what isn't proven yet. What would you like to know?",
+  hinglish: "Namaste, main Oz hoon. Gaurav ke products, experience aur jo abhi sabit nahi hua, main sab bata sakta hoon. Kya jaanna chahenge?",
+  hi: "नमस्ते, मैं Oz हूँ। मैं गौरव के प्रोडक्ट, अनुभव और जो अभी साबित नहीं हुआ, सब बता सकता हूँ। आप क्या जानना चाहेंगे?",
 };
 
 /** Plain text for display and speech from the portfolio's content blocks. */
@@ -78,7 +78,7 @@ function intent(q: string, r: Reply): GuideReply | null {
 
   // explicit language switch
   if (/^(please )?(speak|talk|reply|answer|bolo|baat karo)?\s*(in )?(hindi|english)( please| mein| me| main| mein bolo)?[.!]*$/i.test(q.trim()) || /^(हिंदी|हिन्दी|अंग्रेज़ी)( में)?( बोलो)?$/.test(q.trim()))
-    return reply(r, "answer", L("Sure! I'll reply in English.", "Theek hai! Ab main Hinglish mein jawab dunga.", "ठीक है! अब मैं हिंदी में जवाब दूँगा।", r));
+    return reply(r, "answer", L("Sure, I'll reply in English.", "Theek hai, ab main Hinglish mein jawab dunga.", "ठीक है, अब मैं हिंदी में जवाब दूँगा।", r));
 
   // Product Universe clusters: "show me Gaurav's healthcare projects", "explore the AI projects"
   const CL: [RegExp, Cluster][] = [[/\bhealth ?(care|tech)?\b|हेल्थ/i, "Healthcare"], [/\b(ai|artificial intelligence)\b/i, "AI"], [/\b(fintech|finance|money|payments?)\b/i, "Fintech"]];
@@ -100,13 +100,13 @@ function intent(q: string, r: Reply): GuideReply | null {
   if (vt && !NAV_VERB.test(q)) {
     return reply(r, "answer", L(
       `${vt.name} is a ${vt.status.toLowerCase()} (${vt.category}): “${vt.vision}” ${vt.solution} ${VENTURES_NOTE} Business-model ideas are ${MODEL_NOTE.toLowerCase()}`,
-      `${vt.name} ek early-stage concept hai (${vt.category}): “${vt.vision}” Yeh abhi bana nahi hai, launch nahi hua aur validate nahi hua — koi users ya revenue nahi.`,
+      `${vt.name} abhi sirf ek idea hai (${vt.category}): “${vt.vision}” Yeh bana nahi hai, aur iske koi users nahi hain.`,
       `${vt.name} एक शुरुआती कॉन्सेप्ट है (${vt.category}): “${vt.vision}” यह अभी बना नहीं है, लॉन्च नहीं हुआ और वैलिडेट नहीं हुआ है।`, r),
       [{ label: "Read the concept", to: `/ventures/${vt.slug}` }, { label: `Visit ${vt.name} in 3D`, to: `/ventures/${vt.slug}/world`, action: true }]);
   }
   if (/\b(emerging ventures?|ventures?|startup (ideas?|concepts?)|concepts?|what('?s| is) next|next chapter)\b/i.test(q) && !NAV_VERB.test(q)) {
     const lines = ventures.map((v) => `• ${v.name}: ${v.category} — “${v.vision}”`).join("\n");
-    return reply(r, "answer", L(`Two concepts in development — not built, launched or validated yet:\n${lines}`, `Do concepts development mein hain — abhi bane nahi, launch ya validate nahi hue:\n${lines}`, `दो कॉन्सेप्ट विकास में हैं — अभी बने नहीं, लॉन्च या वैलिडेट नहीं हुए:\n${lines}`, r),
+    return reply(r, "answer", L(`Two ideas on paper. Neither is built or tested yet:\n${lines}`, `Do ideas abhi sirf kaagaz par hain. Dono bane ya test nahi hue:\n${lines}`, `दो आइडिया अभी सिर्फ़ काग़ज़ पर हैं। दोनों बने या जाँचे नहीं गए:\n${lines}`, r),
       [{ label: "Emerging Ventures", to: "/ventures" }, ...ventures.map((v) => ({ label: v.name, to: `/ventures/${v.slug}` }))]);
   }
 
@@ -121,16 +121,16 @@ function intent(q: string, r: Reply): GuideReply | null {
     return reply(r, "answer", GREETING[r]);
   if (/\b(who are you|what are you|your name|are you gaurav|are you (a )?(bot|ai|human))\b|tum kaun|aap kaun|kaun ho|तुम कौन|आप कौन/i.test(q))
     return reply(r, "answer", L(
-      `I'm Oz, the Gaurav.OS AI guide: a little helper that lives on this site. I'm not Gaurav, and I only share what his portfolio verifies. Ask me about his projects, experience or how to reach him!`,
-      `Main Oz hoon, Gaurav.OS ka AI guide. Main Gaurav nahi hoon, aur sirf wahi batata hoon jo unke portfolio mein verified hai. Projects, experience ya contact ke baare mein poochiye!`,
-      `मैं Oz हूँ, Gaurav.OS का AI गाइड। मैं गौरव नहीं हूँ, और सिर्फ़ वही बताता हूँ जो उनके पोर्टफ़ोलियो में सत्यापित है।`, r));
+      `I'm Oz, the guide on this site. I'm not Gaurav. I only share answers he has checked. Ask me about his products, his experience or how to reach him.`,
+      `Main Oz hoon, is site ka guide. Main Gaurav nahi hoon. Main sirf wahi batata hoon jo unhone check kiya hai. Products, experience ya contact ke baare mein poochiye.`,
+      `मैं Oz हूँ, इस साइट का गाइड। मैं गौरव नहीं हूँ। मैं सिर्फ़ वही बताता हूँ जो उन्होंने जाँचा है। प्रोडक्ट, अनुभव या संपर्क के बारे में पूछिए।`, r));
 
   // recruiter
   if (/\b(i'?m|i am|as) an? (recruiter|hiring manager|hr)\b|\brecruiter\b|\bhiring\b|recruiter hoon|हायरिंग|रिक्रूटर/i.test(q))
     return reply(r, "answer", L(
-      `Welcome! Fastest route: Recruiter Mode has the 30-second overview, role-by-role ordering and the CV on one page. ${profile.name} is ${profile.availability.toLowerCase()}, based in ${profile.location}.`,
-      `Welcome! Sabse tez raasta: Recruiter Mode mein 30-second overview aur CV ek hi page par hai. ${profile.name} abhi interview ke liye available hain, ${profile.location} mein.`,
-      `स्वागत है! सबसे तेज़ रास्ता: Recruiter Mode में 30 सेकंड का ओवरव्यू और CV एक ही पेज पर है। ${profile.name} अभी इंटरव्यू के लिए उपलब्ध हैं।`, r),
+      `Welcome. Recruiter Mode has the 30-second overview and the CV on one page. Gaurav is available to interview now, and he's in New Delhi.`,
+      `Welcome. Recruiter Mode mein 30-second overview aur CV ek hi page par hai. Gaurav abhi interview ke liye available hain, aur New Delhi mein hain.`,
+      `स्वागत है। Recruiter Mode में 30 सेकंड का ओवरव्यू और CV एक ही पेज पर है। गौरव अभी इंटरव्यू के लिए उपलब्ध हैं।`, r),
       [{ label: "Recruiter Mode", to: "/recruiter" }, { label: "CV", to: "/cv" }], { next: recruiterNext(r) });
 
   // projects list (generated from the project data, so it never goes stale)
@@ -159,16 +159,16 @@ function intent(q: string, r: Reply): GuideReply | null {
   if (/\b(ai|artificial intelligence|llm|machine learning)\b.*\b(work|experience|projects?|experiments?)\b|\b(ai (kaam|projects?))\b|एआई/i.test(q)) {
     const ai = live.filter((p) => p.categories.includes("AI"));
     const lines = ai.map((p) => `• ${p.name}: ${lc(p.subtitle)} (${status(p.status, r)})`).join("\n");
-    return reply(r, "answer", L(`His AI work is about deciding where AI earns its place, with safety designed in:\n${lines}`, `Unka AI kaam safety ke saath design kiya gaya hai:\n${lines}`, `उनका AI काम सुरक्षा को ध्यान में रखकर बनाया गया है:\n${lines}`, r),
+    return reply(r, "answer", L(`His AI work starts with safety and with the question of where AI helps:\n${lines}`, `Unka AI kaam safety ke saath design kiya gaya hai:\n${lines}`, `उनका AI काम सुरक्षा को ध्यान में रखकर बनाया गया है:\n${lines}`, r),
       [{ label: "AI Lab", to: "/ai-lab" }]);
   }
 
   // suitability for PM roles: only verified points
   if (/\b(suitable|why (should we )?hire|good fit|right fit|strengths?)\b|kyun hire|क्यों/i.test(q))
     return reply(r, "answer", L(
-      `I can't judge fit for you, but here's what the evidence shows: he wrote the PRD for Evamastu (a team-built platform), ran 30+ structured user interviews in research, builds independent products with honest status labels, and built SehatBench, an open safety test for wellness AI. The case studies let you judge the thinking directly.`,
-      `Fit main tay nahi kar sakta, par evidence yeh dikhata hai: Evamastu ka PRD (platform team ne banaya), 30+ structured user interviews, honest status ke saath independent builds, aur SehatBench. Case studies mein aap unki soch khud dekh sakte hain.`,
-      `फ़िट का फ़ैसला मैं नहीं कर सकता, पर सबूत यह दिखाते हैं: Evamastu का PRD (प्लेटफ़ॉर्म एक टीम ने बनाया), 30+ यूज़र इंटरव्यू, ईमानदार स्टेटस के साथ स्वतंत्र प्रोजेक्ट्स, और SehatBench।`, r),
+      `I can't judge the fit for you. This site shows that he wrote the PRD for Evamastu, a platform built by a team. He also ran 30+ structured user interviews, and built SehatBench, an open safety test for wellness AI. The case studies show how he thinks.`,
+      `Fit main tay nahi kar sakta. Site yeh dikhati hai: Evamastu ka PRD (platform team ne banaya), 30+ structured user interviews, aur SehatBench. Unki soch case studies mein dekh sakte hain.`,
+      `फ़िट का फ़ैसला मैं नहीं कर सकता। साइट यह दिखाती है: Evamastu का PRD (प्लेटफ़ॉर्म एक टीम ने बनाया), 30+ यूज़र इंटरव्यू, और SehatBench। उनकी सोच केस स्टडीज़ में देख सकते हैं।`, r),
       [{ label: "Case studies", to: "/case-studies" }, { label: "Recruiter Mode", to: "/recruiter" }]);
 
   // where to see the work
@@ -217,7 +217,7 @@ export function answerLocally(text: string, r: Reply, topic?: string): GuideRepl
 
 function answer(text: string, r: Reply, topic?: string): GuideReply {
   const q = text.trim().slice(0, 500).replace(/\bphone\s+pe\b/gi, "PhonePe");
-  if (!q) return reply(r, "none", L("Ask me anything about Gaurav's work!", "Gaurav ke kaam ke baare mein kuch bhi poochiye!", "गौरव के काम के बारे में कुछ भी पूछिए!", r));
+  if (!q) return reply(r, "none", L("Ask me about Gaurav's work.", "Gaurav ke kaam ke baare mein poochiye.", "गौरव के काम के बारे में पूछिए।", r));
   // 1. refusals: hidden instructions, health advice, salary and phone, private details, figures for a project
   const g = guard(q, r);
   if (g) return g;
@@ -240,7 +240,7 @@ function answer(text: string, r: Reply, topic?: string): GuideReply {
   }
   if (a.kind === "related") {
     const links = a.hits.slice(0, 3).map((h) => ({ label: h.title, to: h.to }));
-    return reply(r, "related", L("I don't have a short verified answer for that, but these pages are related:", "Iska chhota verified jawab mere paas nahi hai, par yeh pages related hain:", "इसका छोटा सत्यापित जवाब मेरे पास नहीं है, पर ये पेज जुड़े हुए हैं:", r), links);
+    return reply(r, "related", L("I don't have a short answer for that. These pages may help:", "Iska chhota jawab mere paas nahi hai. Yeh pages madad kar sakte hain:", "इसका छोटा जवाब मेरे पास नहीं है। ये पेज मदद कर सकते हैं:", r), links);
   }
   return reply(r, "none", REFUSAL[r], [{ label: "Explore my work", to: "/projects" }, { label: "Contact", to: "/contact" }]);
 }

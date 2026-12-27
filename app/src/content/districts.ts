@@ -24,7 +24,7 @@ export interface District {
 
 export const districts: District[] = [
   { id: "product-leadership", index: "01", name: "Product Leadership", icon: "product", tone: "green",
-    summary: "Product requirements, prioritisation and the tools I use to think: the Evamastu PRD and my own builds.",
+    summary: "PRDs, priorities and the tools I think with, from Evamastu to my own products.",
     represents: ["Product strategy and discovery", "Roadmaps and PRDs", "Prioritisation with RICE and MoSCoW"],
     image: "product-leadership", background: "/brand/districts/district-01-product-leadership.svg", pos: [-6, -8], world: [26.3, 31.5],
     destinations: [
@@ -34,8 +34,8 @@ export const districts: District[] = [
       { label: "RICE calculator", to: "/product-thinking/rice", note: "Working tool" },
     ] },
   { id: "healthtech-innovation", index: "02", name: "HealthTech Innovation", icon: "health", tone: "green",
-    summary: "Health products designed with safety in mind — prototypes and an MVP, none presented as more than it is.",
-    represents: ["Aaroh — a wellness guide that explains, and never diagnoses", "CareConnect — post-discharge care record", "Healthcare product design"],
+    summary: "Health products designed with safety first. They are prototypes and one MVP, with no users yet.",
+    represents: ["Aaroh: a wellness guide that explains why, and never diagnoses", "CareConnect: a shared care record after hospital", "Healthcare product design"],
     image: "gaurav-world-hero", background: "/brand/districts/district-02-healthtech-innovation.svg", pos: [6, -8], world: [78.1, 31.3],
     destinations: [
       { label: "Aaroh", to: "/projects/aaroh", note: "Pre-launch · interactive prototype" },
@@ -43,7 +43,7 @@ export const districts: District[] = [
       { label: "Healthcare projects", to: "/projects?q=health", note: "Work, searched for health" },
     ] },
   { id: "ai-safety-lab", index: "03", name: "AI & Safety Lab", icon: "shield", tone: "cyan",
-    summary: "Responsible AI: safety screening before models, evaluation suites, evidence labels and refusals.",
+    summary: "How I keep AI safe: fixed rules first, tests, labels and refusals.",
     represents: ["GharGyaan safety architecture", "AI evaluation", "Guardrails and evidence classification", "AI-assisted workflows"],
     image: "ai-safety-lab", background: "/brand/districts/district-03-ai-safety-lab.svg", pos: [11, 1], world: [90.4, 51.5],
     destinations: [
@@ -55,8 +55,8 @@ export const districts: District[] = [
       { label: "Nexus", to: "/projects/nexus", note: "Evidence-first AI · demo mode" },
     ] },
   { id: "research-analytics", index: "04", name: "Research & Analytics", icon: "research", tone: "cyan",
-    summary: "User research, funnel and cohort analysis, experiment design and 90 published case studies.",
-    represents: ["LYBL user research", "PhonePe capstone — funnel and experiment design", "Competitive research", "90 case studies"],
+    summary: "User interviews, funnels, experiment design and 90 published case studies.",
+    represents: ["LYBL user research", "PhonePe capstone: funnel and experiment design", "Competitive research", "90 case studies"],
     image: "research-analytics", background: "/brand/districts/district-04-research-analytics.svg", pos: [-6, 9], world: [21.3, 74.1],
     destinations: [
       { label: "Composio app research agent", to: "/projects/composio-app-research", note: "Take-home assignment" },
@@ -68,8 +68,8 @@ export const districts: District[] = [
       { label: "Funnel explorer", to: "/product-thinking/funnel", note: "Working tool" },
     ] },
   { id: "professional-experience", index: "05", name: "Professional Experience", icon: "experience", tone: "green",
-    summary: "Three roles in order: research at Live Your Best Life, then product at Adhyatm Sadhna Kendra.",
-    represents: [`Adhyatm Sadhna Kendra — ${ASK_TITLE}`, `Adhyatm Sadhna Kendra — ${INTERN_TITLE}`, "Live Your Best Life — Research Expert"],
+    summary: "Three roles: research at Live Your Best Life, then two at Adhyatm Sadhna Kendra.",
+    represents: [`Adhyatm Sadhna Kendra: ${ASK_TITLE}`, `Adhyatm Sadhna Kendra: ${INTERN_TITLE}`, "Live Your Best Life: Research Expert"],
     image: "professional-experience", background: "/brand/districts/district-05-professional-experience.svg", pos: [-11, 1], world: [13.5, 51.5],
     destinations: [
       { label: "Experience timeline", to: "/experience", note: "All roles" },

@@ -181,9 +181,9 @@ test.describe("pages", () => {
     await expect(n.getByTestId("newsletter-stats")).toContainText(String(s.editions));
     await expect(n.getByTestId("newsletter-latest")).toContainText(s.latest.title);
     await expect(n.getByTestId("newsletter-latest")).toContainText(s.latest.date);
-    await expect(n.getByTestId("newsletter-source")).toContainText(`as of ${s.asOf}`);
+    await expect(n.getByTestId("newsletter-source")).toContainText(`on ${s.asOf}`);
     await expect(n.getByTestId("newsletter-source")).toContainText("Self-reported");
-    await expect(n.getByTestId("newsletter-source")).toContainText("not a live feed");
+    await expect(n.getByTestId("newsletter-source")).toContainText("don't update on their own");
     await expect(n.getByRole("link", { name: /^Subscribe/ })).toHaveAttribute("href", newsletter.url!);
     await expect(n.getByRole("link", { name: new RegExp(`Read the ${s.editions} editions`) })).toHaveAttribute("href", /linkedin\.com\/newsletters\//);
   });

@@ -25,7 +25,7 @@ export default function SearchPage() {
       <Container className="py-10">
         {!q && <div className="flex flex-wrap gap-2"><span className="label mr-2 self-center">Try</span>{SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => set(s)} className="rounded-lg border border-line px-3 py-1 text-small text-muted hover:text-ink">{s}</button>)}</div>}
         {q && <p role="status" className="label mb-4">{hits.length} result{hits.length === 1 ? "" : "s"} for “{q}”</p>}
-        {q && !hits.length && <Empty title="No results">Try a project name, a capability such as “RICE”, or a company from the case studies.</Empty>}
+        {q && !hits.length && <Empty title="No results">Try a project name, a skill such as “RICE”, or a company from the case studies.</Empty>}
         <ul className="grid gap-2">
           {hits.map((h) => (
             <li key={h.id}><Link to={h.to} className="card card-link flex gap-4 p-4">

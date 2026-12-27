@@ -8,7 +8,7 @@ const SB = "https://github.com/gaurav-product/sehatbench/blob/main";
 
 export const FAILURES = [
   { id: "held-out", title: "My test said 100%. New questions said 75%.",
-    text: "GharGyaan passed every test while I was tuning it. Then I tried questions it had never seen. It got 37 of 42 right in the first round and 21 of 28 in the second. It missed four serious cases: signs of a stroke, an acid burn, a seizure, and a message from someone in emotional crisis. I fixed all four and made them permanent tests. Simple word rules can still miss new ways of saying things.",
+    text: "GharGyaan passed every test while I was tuning it. Then I tried questions it had never seen. It got 37 of 42 right in the first round and 21 of 28 in the second. It missed four serious cases: signs of a stroke, an acid burn, a seizure, and a message from someone in emotional crisis. I fixed all four and made them permanent tests. Word rules can still miss new ways of saying things.",
     sources: [{ label: "ghargyaan README.md", href: `${GG}/README.md` }, { label: "ghargyaan docs/16-learnings.md", href: `${GG}/docs/16-learnings.md` }] },
   { id: "one-fix", title: "One fix broke something else.",
     text: "\"I burned my finger while cooking\" was treated as motion sickness. I added the missing word, and that broke a different question about hot chai on a wrist. I changed the rule itself, and now every test runs on every change.",

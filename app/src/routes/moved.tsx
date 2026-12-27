@@ -26,7 +26,7 @@ export default function Moved() {
   return (
     <div className="grid min-h-[60svh] place-items-center p-6 text-center" data-testid="moved">
       <div>
-        <h1 className="text-section">This page has moved</h1>
+        <h1 className="text-section">This page has moved. Here's the new one.</h1>
         <p className="mt-3 text-muted"><Link to={to ?? "/"} className="underline underline-offset-4">Continue to the new page</Link></p>
       </div>
     </div>

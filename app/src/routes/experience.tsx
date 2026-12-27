@@ -8,7 +8,7 @@ export const meta = () => seo("Experience", `Experience: ${ASK_TITLE} and ${INTE
 export default function Experience() {
   return (
     <>
-      <PageHero scene="experience" eyebrow="Experience" title="Professional experience" intro="3+ years across research and product, internship included. Independent work since March 2026 is marked as independent, never as a job." />
+      <PageHero scene="experience" eyebrow="Experience" title="Experience" intro="3+ years across research and product, internship included. My independent work is marked as independent." />
       <Container className="py-16">
         <h2 className="sr-only">Roles, newest first</h2>
         <ExperienceList />

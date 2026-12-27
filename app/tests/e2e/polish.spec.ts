@@ -11,7 +11,7 @@ test("the 404 shell has a title and readable content before JavaScript, and no d
   const logs: string[] = [];
   page.on("console", (m) => logs.push(m.text()));
   await page.goto("/no-such-page");
-  await expect(page.getByRole("heading", { name: "This sheet isn't in the drawer." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This page has moved or never existed. Here's the work instead." })).toBeVisible();
   await expect(page).toHaveTitle(/not found/i);
   expect(logs.filter((l) => l.includes("HydrateFallback"))).toEqual([]);
   const ctx = await browser.newContext({ javaScriptEnabled: false });
@@ -95,7 +95,7 @@ test("without JavaScript: Home, Work and project pages show everything, and no c
   const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   // content is all there and visible: nothing waits for an animation to reveal it
-  for (const [url, h1] of [["/", /^I\sturn research into products you\scan\stry\.$/], ["/projects", /^Work$/], ["/projects/careconnect", /^CareConnect$/]] as const) {
+  for (const [url, h1] of [["/", /^I\sturn research into products you\scan\stry\.$/], ["/projects", /^Work you can open$/], ["/projects/careconnect", /^CareConnect$/]] as const) {
     await page.goto(url);
     await expect(page.locator("h1")).toHaveText(h1);
     const hidden = await page.evaluate(() => [...document.querySelectorAll("main h2, main h3, main p, main figure")].filter((e) => {
@@ -113,7 +113,7 @@ test("without JavaScript: Home, Work and project pages show everything, and no c
   await expect(page.getByTestId("copy-email")).toBeHidden();
   await page.goto("/fit");
   await expect(page.getByTestId("fit-nojs")).toBeVisible();
-  await expect(page.getByTestId("fit-nojs").getByRole("link", { name: "skills library" })).toHaveAttribute("href", /\/skills$/);
+  await expect(page.getByTestId("fit-nojs").getByRole("link", { name: "Skills page" })).toHaveAttribute("href", /\/skills$/);
   await expect(page.getByLabel("Job description")).toBeHidden();
   await page.goto("/projects/sehatbench");
   const answer = page.getByTestId("sehat-nojs").first();

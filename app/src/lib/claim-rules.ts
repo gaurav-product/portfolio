@@ -1,4 +1,4 @@
-/** "A small taste of my claim checker": fixed rules that mark risky words. No AI, and the text never leaves the
+/** "Try a small version of my claim checker": fixed rules that mark risky words. No AI, and the text never leaves the
  *  browser. It is a taste of the method, not the skill itself: the skill reads meaning, these rules read words. */
 export interface ClaimFlag { start: number; end: number; text: string; rule: string; why: string }
 
