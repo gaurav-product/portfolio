@@ -122,8 +122,8 @@
   --tint-about-1: #F3E1CB; --tint-about-2: #D8E7D6; --tint-about-3: #F0DAD6;
   --tint-read-1: #D5E8DB; --tint-read-2: #F3E6D2; --tint-read-3: #EBE7F4;
 }
-/* .space is the Playground's sky: black in both lights, so its words use the dark set. */
-html[data-theme="dark"], .space {
+/* .space is the Playground's sky: black in both lights, so its words, and the menu while it is over it, use the dark set. */
+html[data-theme="dark"], .space, body:has(.space:not([data-past-top])) :is(.site-top, .site-nav) {
   --color-bg: #0F1211; --color-surface: #171C19; --color-raise: #212824; --color-line: #343D37; --color-line-soft: #242B27;
   --color-ink: #F1F4F0; --color-ink-soft: #D3DAD4; --color-muted: #A9B3AC; --color-dim: #A9B3AC; --color-unread: #97A19A;
   --color-green: #F1F4F0; --color-green-ink: #121613; --color-good: #A5D67A; --color-amber: #F2C14E; --color-red: #FF8A80;

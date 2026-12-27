@@ -4,6 +4,7 @@ body:has(.space) footer { margin-top: 0; }
 html:has(.space) { scroll-snap-type: y proximity; }
 /* the menu's soft fade is for text that passes under it. Space has none; the footer below it does */
 body:has(.space) :is(.top-fade, .low-fade) { opacity: 0; transition: opacity .25s; }
+body:has(.space:not([data-past-top])) :is(.site-top, .site-nav) { color: var(--color-ink); }
 body:has(.space[data-past-top]) .top-fade, body:has(.space[data-past-low]) .low-fade { opacity: 1; }
 
 .space { display: grid; background: #000; color: var(--color-ink); color-scheme: dark; }

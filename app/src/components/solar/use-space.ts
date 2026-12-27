@@ -54,7 +54,7 @@ export function useSpace(root: RefObject<HTMLDivElement | null>) {
         dots.forEach((d, i) => (i === n ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")));
       }
       words.forEach((w, i) => {
-        const o = live ? Math.max(0, 1 - Math.max(0, Math.abs(t - i) - 0.12) * 3.4) : 1;
+        const o = live ? Math.max(0, 1 - Math.max(0, Math.abs(t - i) - 0.12) * 5.5) : 1;
         const next = o === 1 ? "" : o.toFixed(2);
         if (next === shown[i]) return; // most words are far away: leave them alone
         shown[i] = next; w.style.opacity = next; w.toggleAttribute("data-off", o < 0.3);
