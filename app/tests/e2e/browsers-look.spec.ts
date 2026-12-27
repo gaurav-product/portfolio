@@ -114,6 +114,11 @@ for (const w of [390, 1280]) for (const colorScheme of ["light", "dark"] as cons
       const h = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       for (let i = 0; i <= 8; i++) { await page.evaluate((y) => scrollTo(0, y), (h * i) / 8); await page.waitForTimeout(420); await expect.poll(covered, { message: `${url} ${i}/8`, timeout: 2500 }).toBe(""); }
     }
+    if (w > 500) { // one small digit is text too, even between the points he looks at
+      await page.goto("/about"); await page.waitForFunction(() => (window as unknown as { __gosMenuReady?: boolean }).__gosMenuReady); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(600); await expect(page.getByTestId("oz")).not.toHaveAttribute("data-stepped-aside", /.*/);
+      await page.evaluate(() => { const b = document.querySelector(".oz-root")!.getBoundingClientRect(), d = document.createElement("div"); d.textContent = "1"; d.style.cssText = `position:fixed;left:${b.left + 28}px;top:${b.top + 22}px;font:9px/9px sans-serif`; document.querySelector("main")!.append(d); });
+      await expect(page.getByTestId("oz")).toHaveAttribute("data-stepped-aside", /.*/);
+    }
     await page.goto("/"); await page.waitForTimeout(700); await expect.poll(covered, { timeout: 2500 }).toBe("");
     if (w < 500) { await page.goto("/about"); await page.getByRole("button", { name: "More", exact: true }).click(); await page.getByTestId("oz-tab").click(); await expect(page.getByTestId("oz-panel")).toBeVisible(); }
     await shot(page, info.project.name, name("oz"));

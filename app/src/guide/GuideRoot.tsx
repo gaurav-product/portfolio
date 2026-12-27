@@ -75,10 +75,15 @@ export function textIn(area: Area, self: HTMLElement | null) {
       if (seen.has(el) || self?.contains(el)) continue;
       seen.add(el);
       if (el.closest(THING)) return true;
-      for (const n of el.childNodes) {
-        if (n.nodeType !== Node.TEXT_NODE || !n.textContent!.trim()) continue;
-        line.selectNodeContents(n);
-        if ([...line.getClientRects()].some((r) => meets(r, area))) return true;
+      if (el.matches("html,body")) continue;
+      // its own words, and those of its children: a single digit can lie between two points
+      for (const box of [el, ...el.children]) {
+        if (box !== el && (seen.has(box) || self?.contains(box) || !meets(box.getBoundingClientRect(), area))) continue;
+        for (const n of box.childNodes) {
+          if (n.nodeType !== Node.TEXT_NODE || !n.textContent!.trim()) continue;
+          line.selectNodeContents(n);
+          if ([...line.getClientRects()].some((r) => meets(r, area))) return true;
+        }
       }
     }
   }

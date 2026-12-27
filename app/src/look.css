@@ -99,8 +99,9 @@
     .site-top { padding: 0 var(--edge); }
     .site-nav { top: auto; bottom: max(var(--edge), env(safe-area-inset-bottom)); left: var(--edge); width: calc(100% - 32px); height: 64px; margin: 0; }
     .more-panel { top: auto; bottom: max(var(--edge), env(safe-area-inset-bottom)); left: var(--edge); width: calc(100% - 32px); margin: 0; transform-origin: 87% calc(100% - 32px); }
-    .more-link { padding: 0 12px; gap: 10px; }
-    @media (max-width: 379px) { .more-panel { padding: 12px 6px; } .more-link { padding: 0 6px; gap: 6px; font-size: .9375rem; } .more-link svg { width: 16px; height: 16px; } }
+    .more-panel ul { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); } /* "Recruiter Mode" is the longest */
+    .more-link { padding: 0 12px; gap: 9px; }
+    @media (max-width: 429px) { .more-panel { padding: 12px 6px; } .more-link { padding: 0 6px; gap: 6px; font-size: .9375rem; } .more-link svg { width: 16px; height: 16px; } }
     @media (max-width: 339px) { .more-link { padding: 0 5px; gap: 5px; font-size: .875rem; } }
     /* the menu floats over the end of the page: leave room to read the last line */
     .page-body { padding-top: 80px; padding-bottom: 96px; }
