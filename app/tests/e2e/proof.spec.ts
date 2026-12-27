@@ -51,8 +51,7 @@ test("/proof shows the real count of each label and filters by label and topic",
   await page.getByRole("button", { name: "Every label" }).click();
   await page.getByRole("button", { name: "Learning", exact: true }).click();
   const rows = page.locator('[data-testid="proof-table"] tbody tr');
-  expect(await rows.count()).toBeGreaterThan(0);
-  expect(await rows.count()).toBeLessThan(total);
+  await expect.poll(async () => { const n = await rows.count(); return n > 0 && n < total; }).toBe(true); // the list redraws after the click
 });
 
 test("no horizontal scroll on /proof at 390, 768 and 1280 px", async ({ page }) => {

@@ -233,4 +233,4 @@
   .glass, .btn-glass, .more-panel { background: var(--color-surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .loupe { display: none !important; }
 }
-@media print { .site-top, .site-nav, .fold-scene { display: none !important; } .page-body { padding: 0 !important; } .fold { height: auto !important; margin: 0 !important; padding: 0 !important; } .rise .wd, .arrive { opacity: 1 !important; transform: none !important; } }
+@media print { .skip-link, .site-top, .site-nav, .fold-scene { display: none !important; } .page-body { padding: 0 !important; } .fold { height: auto !important; margin: 0 !important; padding: 0 !important; } .rise .wd, .arrive { opacity: 1 !important; transform: none !important; } }

@@ -15,8 +15,13 @@ test("CV: an AI work part with three proofs, each with its repository link and p
   await expect(page.locator("#cv")).not.toContainText(/\+91|81275/);
 });
 
-test("CV prints on one A4 page", async ({ page }) => {
-  await page.goto("/cv", { waitUntil: "networkidle" });
-  const pdf = await page.pdf({ format: "A4", printBackground: true, margin: { top: "0", bottom: "0", left: "0", right: "0" }, preferCSSPageSize: true });
-  expect((Buffer.from(pdf).toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length).toBe(1);
+test("CV prints on one A4 page, every time", async ({ page }) => {
+  // the off-screen skip link used to take an empty first page in some prints, so nothing outside the CV may print
+  for (let i = 0; i < 5; i++) {
+    await page.goto("/cv", { waitUntil: "networkidle" });
+    const pdf = await page.pdf({ format: "A4", printBackground: true, margin: { top: "0", bottom: "0", left: "0", right: "0" }, preferCSSPageSize: true });
+    expect((Buffer.from(pdf).toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length).toBe(1);
+  }
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".skip-link")).toBeHidden();
 });
