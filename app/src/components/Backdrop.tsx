@@ -15,14 +15,14 @@ export function Backdrop() {
   useEffect(() => {
     if (reducedMotion()) return;
     const sets = [field, fade].map((f) => [...f.current!.children] as HTMLElement[]);
-    return onScrollFrame((y) => sets.forEach((set) => set.forEach((s, i) => { s.style.transform = `translate(${(Math.sin(y / 900 + i * 2) * 9).toFixed(2)}vmax, ${(Math.cos(y / 1100 + i) * 7).toFixed(2)}vmax)`; })));
+    return onScrollFrame((y) => sets.forEach((set) => set.forEach((s, i) => { s.style.transform = `translate3d(${(Math.sin(y / 900 + i * 2) * 9).toFixed(2)}vmax, ${(Math.cos(y / 1100 + i) * 7).toFixed(2)}vmax, 0)`; })));
   }, []);
   const look = { "data-field": fieldFor(pathname), "data-quiet": isLongRead(pathname) ? "" : undefined };
   return (
     <>
       <div ref={field} aria-hidden="true" className="soft-field page-field print:hidden" {...look}><i /><i /><i /></div>
-      {/* the same field once more, under the menu: page text fades into it (look.css, .top-fade) */}
-      <div aria-hidden="true" className="top-fade print:hidden"><div ref={fade} className="soft-field" {...look}><i /><i /><i /></div></div>
+      {/* the same field once more, under the menu: page text fades into it (look.css, .top-fade). Only the first shape ever reaches the top */}
+      <div aria-hidden="true" className="top-fade print:hidden"><div ref={fade} className="soft-field" {...look}><i /></div></div>
     </>
   );
 }
