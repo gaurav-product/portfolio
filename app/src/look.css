@@ -212,7 +212,9 @@
   @media (min-width: 1024px) { .work-card:is([data-size="half"], [data-size="wide"]) .work-shot { margin: 32px 32px 0; } }
   .work-shot img, .project-shot img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 0 0 1px var(--image-edge), var(--shadow-float); transition: transform .6s var(--settle); }
   .work-shot img { position: absolute; top: 0; left: 0; }
-  .work-shot:has(.cover-story) { flex-basis: auto; }
+  .work-shot:has(.cover-story, [data-whole]) { flex-basis: auto; }
+  .work-shot.work-shot:has([data-whole]) { padding-bottom: 32px; }
+  .work-shot img[data-whole] { position: static; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) { .work-card:hover .work-shot img { transform: translateY(-10px); } }
   @media (min-width: 1024px) {
     .work-card[data-size="wide"] { display: grid; grid-template-columns: .8fr 1.2fr; min-height: 460px; }

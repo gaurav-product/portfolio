@@ -9,7 +9,7 @@ export function Shot({ slug, eager, narrow }: { slug: string; eager?: boolean; n
   return (
     <picture>
       <source media={narrow ? "all" : "(max-width: 820px)"} srcSet={asset(`${file}-small.webp`)} width={s.small[0]} height={s.small[1]} />
-      <img src={asset(`${file}-wide.webp`)} alt={s.alt} width={s.wide[0]} height={s.wide[1]} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />
+      <img data-whole={s.whole || undefined} src={asset(`${file}-wide.webp`)} alt={s.alt} width={s.wide[0]} height={s.wide[1]} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />
     </picture>
   );
 }
