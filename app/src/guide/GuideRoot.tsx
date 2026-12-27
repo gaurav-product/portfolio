@@ -6,11 +6,12 @@ import { Os } from "./Os";
 import { next, type GuideEvent, type GuideState } from "./machine";
 import type { Turn } from "./brain/types";
 import type { AiChoice, GuideReply } from "./brain/types";
-import type { LangPref } from "./lang";
+import { replyLang, type LangPref, type Reply } from "./lang";
 import { track } from "~/lib/analytics";
 import { play } from "~/lib/sound";
 import { textIn } from "./textIn";
 import { TOUR_STOPS } from "./tour";
+import { tourButton } from "./suggest";
 import type { Picked } from "./AskLine";
 import "./guide.css";
 
@@ -44,8 +45,8 @@ interface Ctx {
   docked: boolean; setDocked: (v: boolean) => void;
   /** OS opens the page a proof is written on and stands beside the sentence */
   showProof: (id: string) => void;
-  /** the quick tour: four stops on real pages. The panel closes and he goes there. */
-  startTour: () => void;
+  /** the quick tour: four stops on real pages, in the language it was asked for in. The panel closes and he goes there. */
+  startTour: (r?: Reply) => void;
   /** words a visitor selected on a page and asked about; the conversation answers them once */
   picked: Picked | null; setPicked: (p: Picked | null) => void;
 }
@@ -77,10 +78,10 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   const [ai, setAiRaw] = useState<AiChoice>("ask");
   const [docked, setDockedRaw] = useState(false);
   const [shown, setPoint] = useState<string | null>(null);
-  const [tour, setTour] = useState<number | null>(null);
+  const [tour, setTour] = useState<{ step: number; r: Reply } | null>(null);
   const [rate, setRateRaw] = useState(1);
   /** the proof he stands beside on the page: one the visitor asked for, or a stop of the tour */
-  const point = tour !== null ? TOUR_STOPS[tour] : shown;
+  const point = tour !== null ? TOUR_STOPS[tour.step] : shown;
   const [picked, setPicked] = useState<Picked | null>(null);
   const [selects, setSelects] = useState(false);
   const host = useRef<HTMLDivElement | null>(null);
@@ -110,8 +111,8 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   }, []);
   const showProof = useCallback((id: string) => { shows.current = true; setOpenRaw((o) => { if (o) setClosing(true); return false; }); setPoint(id); track("guide_navigate"); }, []);
   const donePointing = useCallback(() => { setPoint(null); setTour(null); dispatch({ type: "CLOSE" }); }, []);
-  const startTour = () => { shows.current = open; if (open) { setOpenRaw(false); setClosing(true); } setPoint(null); setTour(0); track("guide_tour"); };
-  const finishTour = (turn: ChatTurn) => { setTurns((t) => [...t, { id: turn.id - 1, role: "visitor", text: "Quick tour" }, turn]); setOpen(true); };
+  const startTour = (r: Reply = replyLang("", lang)) => { shows.current = open; if (open) { setOpenRaw(false); setClosing(true); } setPoint(null); setTour({ step: 0, r }); track("guide_tour"); };
+  const finishTour = (turn: ChatTurn) => { setTurns((t) => [...t, { id: turn.id - 1, role: "visitor", text: tourButton(turn.reply!.lang) }, turn]); setOpen(true); };
   const askLine = (p: Picked) => { setPicked(p); if (docked) document.getElementById("oz-input")?.scrollIntoView({ block: "center" }); else setOpen(true); };
   // the button for selected words loads at the first selection
   useEffect(() => {
@@ -312,7 +313,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
             <Os state={open ? state : tour !== null ? "speaking" : point ? "proud" : "idle"} live={open || near || label || !!point} />
           </button>
         </div>}
-        {tour !== null && !open && <Suspense fallback={null}><Tour key={tour} step={tour} host={host} onStep={setTour} onStop={donePointing} onFinish={finishTour} /></Suspense>}
+        {tour !== null && !open && <Suspense fallback={null}><Tour key={tour.step} step={tour.step} r={tour.r} host={host} onStep={(step) => setTour({ ...tour, step })} onStop={donePointing} onFinish={finishTour} /></Suspense>}
         {shown && tour === null && !open && <Suspense fallback={null}><Point key={shown} id={shown} host={host} onDone={donePointing} /></Suspense>}
         {selects && !open && !hidden && <Suspense fallback={null}><AskLine onAsk={askLine} /></Suspense>}
         {(open || closing) && !docked && (

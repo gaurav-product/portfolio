@@ -11,6 +11,8 @@ import { profile } from "~/content/profile";
 beforeEach(() => {
   // jsdom has no matchMedia; Oz reads reduced motion and screen size with it
   vi.stubGlobal("matchMedia", (media: string) => ({ media, matches: false, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }));
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+  vi.stubGlobal("scrollTo", () => {});
   localStorage.clear(); sessionStorage.clear();
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -173,5 +175,50 @@ describe("OS: voice", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Ask with your voice" }));
     expect(screen.getByRole("alert").textContent).toContain("Please type. This browser can't listen.");
     ask("Can he join immediately?"); await answered();
+  });
+});
+
+describe("OS: the language of the request, and his voice", () => {
+  /** the whole site around the conversation, so that the tour can run */
+  const site = () => {
+    const Page = () => <GuideRoot><Conversation variant="page" /></GuideRoot>;
+    const Stub = createRoutesStub(["/", "/projects/careconnect", "/ai-lab", "/projects/sehatbench", "/experience"].map((path) => ({ path, Component: Page })));
+    return render(<Stub initialEntries={["/projects/careconnect"]} />);
+  };
+  it.each([
+    ["Give me a tour", "He starts with research", "Next", "Stop", "1 of 4"],
+    ["tour dikhao", "Woh research se shuru", "Aage", "Rokiye", "4 mein se 1"],
+    ["टूर दिखाओ", "वे रिसर्च से शुरू", "आगे", "रोकिए", "4 में से 1"],
+  ])("%s: the stop, its buttons and its count are in that language", async (q, says, next, stop, count) => {
+    site(); ask(q);
+    const bar = await screen.findByTestId("oz-tour", {}, { timeout: 3000 });
+    expect(bar.textContent).toContain(says);
+    expect(bar.textContent).toContain(count);
+    expect(within(bar).getByRole("button", { name: next })).toBeTruthy();
+    expect(within(bar).getByRole("button", { name: stop })).toBeTruthy();
+  });
+
+  it("the first buttons follow the chosen language", () => {
+    localStorage.setItem("oz-lang", "hi");
+    mount();
+    for (const b of within(screen.getByTestId("oz-quick")).getAllByRole("button")) expect(b.textContent).toMatch(/[ऀ-ॿ]/);
+  });
+
+  it("'Call Gaurav' offers the email and Contact, and says he can't call", async () => {
+    mount(); ask("Call Gaurav"); await answered();
+    expect(screen.getByTestId("oz-mail")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Contact/ }).getAttribute("href")).toBe("/contact");
+    expect([...document.querySelectorAll(".os-answer")].at(-1)!.textContent).toMatch(/can't call him or book a time/);
+  });
+
+  it("'Stop talking' turns his voice off, and he says so without speaking", async () => {
+    const speak = vi.fn();
+    vi.stubGlobal("SpeechSynthesisUtterance", class { constructor(public text: string) {} });
+    vi.stubGlobal("speechSynthesis", { speak, cancel: vi.fn(), getVoices: () => [], addEventListener() {}, removeEventListener() {}, speaking: false, pending: false });
+    localStorage.setItem("oz-sound", "on");
+    mount(); ask("Stop talking"); await answered();
+    expect([...document.querySelectorAll(".os-answer")].at(-1)!.textContent).toContain("My voice is off.");
+    expect(localStorage.getItem("oz-sound")).toBe("off");
+    expect(speak).not.toHaveBeenCalled();
   });
 });

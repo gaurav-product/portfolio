@@ -14,6 +14,7 @@ import type { LangPref, Reply } from "./lang";
 import { splitReply, ProjectCardView, Evidence, LinkChip } from "./ReplyParts";
 import { ProofCard, CompareTable, ComparePick, JobForm, JobResult, MailForm } from "./Things";
 import { ASKS_TOUR } from "./tour";
+import { quickPaths, tourButton } from "./suggest";
 import { smallJob, type Job } from "./jobs";
 import { chooseTheme } from "~/lib/theme";
 import { jobReply } from "./brain/job";
@@ -31,8 +32,6 @@ import { track } from "~/lib/analytics";
    the guide state machine here (TYPING, ASK, ANSWER, SPEECH_*, OPENED, ...).
 --------------------------------------------------------------------------- */
 
-/** Quick paths: what most visitors come for, after the quick tour. */
-const QUICK = ["I'm a recruiter", "Match a job", "Compare two products", "Show me a demo"];
 const CHIP = "os-chip";
 const PRIMARY = "os-chip font-semibold";
 /** Set once the visitor has read the line about the microphone. */
@@ -49,6 +48,11 @@ const voiceCount = () => (typeof window !== "undefined" && "speechSynthesis" in 
 async function doJob(job: Job, r: Reply, copied: Promise<boolean> | null): Promise<GuideReply> {
   const email = profile.contact.email;
   const done = (text: string, more: Partial<GuideReply> = {}): GuideReply => ({ text, speech: text, lang: r, kind: "answer", links: [], source: "local", topic: "job", next: defaultNext("answer", r), ...more });
+  if (job.do === "voice") return done(job.on ? L("My voice is on.", "Meri awaaz on hai.", "मेरी आवाज़ चालू है।", r) : L("My voice is off.", "Meri awaaz band hai.", "मेरी आवाज़ बंद है।", r));
+  if (job.do === "mail" && job.meet) return done(L(
+    "I can't call him or book a time. An email works: say when suits you, and he can reply. You send it from your own email app.",
+    "Main unhe call ya meeting book nahi kar sakta. Email theek rahega: likhiye ki aapko kab theek lagega. Send aap apne email app se karenge.",
+    "मैं उन्हें कॉल या मीटिंग बुक नहीं कर सकता। ईमेल ठीक रहेगा: लिखिए कि आपको कब ठीक लगेगा। भेजेंगे आप, अपने ईमेल ऐप से।", r), { mail: true, links: [{ label: "Contact", to: "/contact" }] });
   if (job.do === "mail") return done(L(
     "Here is a start. Change what you like. I can't send it: it opens in your own email app, and you press Send.",
     "Yeh ek shuruaat hai. Jo chahein badal lijiye. Main ise bhej nahi sakta: yeh aapke email app mein khulega, aur Send aap dabayenge.",
@@ -92,6 +96,9 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
   const list = useRef<HTMLDivElement>(null);
   /** a "no" is shown before it is said */
   const later = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** his voice as it is now: a request to turn it off counts for its own answer too */
+  const aloud = useRef(sound);
+  useEffect(() => { aloud.current = sound; }, [sound]);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inflight = useRef<AbortController | null>(null);
 
@@ -129,10 +136,10 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
     send({ type: "ANSWER", kind: reply.kind });
     if (reply.navigate) { track("guide_navigate"); setTimeout(() => { navigate(reply.navigate!); send({ type: "OPENED" }); }, 600); }
     clearTimeout(later.current);
-    if (!sound) settleSoon(); // he speaks only when the visitor has turned his voice on
+    if (!aloud.current) settleSoon(); // he speaks only when the visitor has turned his voice on
     else if (reply.kind !== "answer" && reply.kind !== "related") later.current = setTimeout(() => speak(id, reply), 1000);
     else speak(id, reply);
-  }, [setTurns, send, navigate, sound, speak, settleSoon]);
+  }, [setTurns, send, navigate, speak, settleSoon]);
 
   /** `again`: ask the last question once more, now with the visitor's AI choice (no second visitor bubble). */
   const askOz = useCallback(async (raw: string, via: "text" | "voice" | "prompt", again?: { ai: AiChoice }) => {
@@ -141,8 +148,9 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
     if (text.length > MAX) { setError(`Please keep questions under ${MAX} characters.`); return; }
     setError(""); if (!again) setDraft("");
     setMicLine(false);
-    if (ASKS_TOUR.test(text)) { startTour(); return; }
+    if (ASKS_TOUR.test(text)) { startTour(replyLang(text, lang)); return; }
     const job = smallJob(text);
+    if (job?.do === "voice") { aloud.current = job.on; setSound(job.on); }
     // the copy starts at once: a browser allows it only right after a press
     const copied = job?.do === "copy" ? navigator.clipboard?.writeText(profile.contact.email).then(() => true, () => false) ?? Promise.resolve(false) : null;
     clearTimeout(later.current); tts.stop(); stt.abort(); inflight.current?.abort();
@@ -165,7 +173,7 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
       if (ctl.signal.aborted) return;
       send({ type: "FAIL" }); setError("I couldn't get an answer just now. Please try again."); settleSoon(3000);
     }
-  }, [lang, turns, setTurns, brain, send, settleSoon, tts, stt, ai, deliver]);
+  }, [lang, turns, setTurns, brain, send, settleSoon, tts, stt, ai, deliver, setSound]);
 
   /** A short stop to think, then an answer that needs no brain: a matched job, or the proof behind a sentence. */
   const deliverSoon = (reply: GuideReply) => {
@@ -309,16 +317,17 @@ export function Conversation({ variant, autoFocus = false }: { variant: "panel" 
     </div>
   );
 
+  const first = replyLang("", lang);
   const quick = turns.length === 0 && (
     <ul className="os-chips" aria-label="Quick paths" data-testid="oz-quick">
-      <li className="contents"><button type="button" onClick={startTour} className={CHIP}>Quick tour</button></li>
-      {QUICK.map((q) => <li key={q} className="contents"><button type="button" onClick={() => void askOz(q, "prompt")} className={CHIP}>{q}</button></li>)}
+      <li className="contents"><button type="button" onClick={() => startTour(first)} className={CHIP}>{tourButton(first)}</button></li>
+      {quickPaths(first).map((q) => <li key={q} className="contents"><button type="button" onClick={() => void askOz(q, "prompt")} className={CHIP}>{q}</button></li>)}
     </ul>
   );
   const next = latest && state !== "thinking" && !!latest.reply?.next?.length && (
     <ul className="os-chips os-next" aria-label="Ask next" data-testid="oz-next">
       {latest.reply.next.map((q) => <li key={q} className="contents"><button type="button" onClick={() => void askOz(q, "prompt")} className={CHIP}>{q}</button></li>)}
-      {latest.reply.topic === "sixty" && <li className="contents"><button type="button" onClick={startTour} className={PRIMARY}>Quick tour</button></li>}
+      {latest.reply.topic === "sixty" && <li className="contents"><button type="button" onClick={() => startTour(latest.reply!.lang)} className={PRIMARY}>{tourButton(latest.reply.lang)}</button></li>}
     </ul>
   );
   const composer = (
@@ -379,7 +388,7 @@ function ReplyBody({ t, onAsk, onMatch }: { t: ChatTurn; onAsk: (q: string) => v
   if (!r) return <Text text={t.text} />;
   const chips = (links: GuideLink[]) => !!links.length && <span className="mt-3 flex flex-wrap gap-2">{links.map((l) => <LinkChip key={l.to} link={l} primary />)}</span>;
   if (r.tool) return <><Text text={r.text} />{r.tool === "compare" ? <ComparePick onAsk={onAsk} /> : <JobForm onMatch={onMatch} />}</>;
-  if (r.mail) return <><Text text={r.text} /><MailForm /></>;
+  if (r.mail) return <><Text text={r.text} /><MailForm />{chips(r.links)}</>;
   if (r.compare) return <><Text text={splitReply(r).short} /><CompareTable c={r.compare} />{chips(r.links)}</>;
   if (r.job?.length) return <><Text text={r.text} /><JobResult job={r.job} />{chips(r.links)}</>;
   if (r.kind !== "answer") return <><Text text={r.text} />{chips(r.links)}</>;

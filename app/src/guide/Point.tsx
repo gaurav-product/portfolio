@@ -17,8 +17,8 @@ interface Line { left: number; top: number; width: number }
  * stands beside it. A small bar says the label, what the proof does not show, and opens it. He never stands on words:
  * when there is no free place beside the sentence, he waits inside the bar. The quick tour puts its own words in the bar.
  */
-export default function Point({ id, host, onDone, label = "OS shows the proof", onReady, children }: {
-  id: string; host: RefObject<HTMLElement | null>; onDone: () => void; label?: string; onReady?: () => void; children?: (done: () => void) => ReactNode;
+export default function Point({ id, host, onDone, label = "OS shows the proof", line = "The line on this page", onReady, children }: {
+  id: string; host: RefObject<HTMLElement | null>; onDone: () => void; label?: string; line?: string; onReady?: () => void; children?: (done: () => void) => ReactNode;
 }) {
   const p = proof(id), place = placeOf(id), at = useLocation(), go = useNavigate();
   const bar = useRef<HTMLDivElement>(null), range = useRef<Range | null>(null), mark = useRef<HTMLElement | null>(null);
@@ -88,10 +88,10 @@ export default function Point({ id, host, onDone, label = "OS shows the proof", 
     <>
       <div aria-hidden="true" data-testid="oz-green">{lines.map((l, i) => <i key={`${i}-${lines.length}`} className="os-green" style={{ left: l.left, top: l.top, width: l.width, animationDelay: `${0.45 + i * 0.35}s` }} />)}</div>
       <div ref={bar} role="region" aria-label={label} aria-describedby="oz-bar-says" tabIndex={-1} className="os-bar glass" data-ball={inBar ? "" : undefined} data-testid="oz-bar">
-        {children ? <>{children(done)}{said && <p className="sr-only">The line on this page: {said}</p>}</> : <><div id="oz-bar-says">
+        {children ? <>{children(done)}{said && <p className="sr-only">{line}: {said}</p>}</> : <><div id="oz-bar-says">
           <p className="flex items-center gap-2 text-small font-semibold text-ink"><ProofGlyph label={p.label} /><span className="whitespace-nowrap">{LABELS[p.label].name}</span></p>
           {p.source && <p className="text-small text-muted">{p.source}</p>}
-          {said && <p className="sr-only">The line on this page: {said}</p>}
+          {said && <p className="sr-only">{line}: {said}</p>}
           <p className="mt-1 text-small text-ink">What it doesn't show: {p.limit}</p>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">

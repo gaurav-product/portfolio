@@ -20,6 +20,7 @@ import type { Reply } from "../lang";
 import type { Brain, GuideLink, GuideReply } from "./types";
 import { status, lc, toSpeech } from "./words";
 import { YES_NO, yes } from "./direct";
+import { pageAsked } from "../pages";
 import { answerChecked, guard, defaultNext, recruiterNext } from "./checked";
 
 export const REFUSAL: Record<Reply, string> = {
@@ -226,6 +227,9 @@ function answer(text: string, r: Reply, topic?: string): GuideReply {
   // 2. refuse other unsupported asks before anything is matched
   if (NO_EVIDENCE_TERMS.some((t) => !GUARDED.has(t) && hasTerm(q, t)) || /revenue|users? count|salary|कमाई|सैलरी|kitna kamate/i.test(q))
     return reply(r, "refused", REFUSAL[r], [{ label: "Contact", to: "/contact" }]);
+  // a page asked for by its name: "take me to proof"
+  const page = pageAsked(q);
+  if (page) return reply(r, "answer", L(`Opening ${page.label} for you.`, `${page.label} khol raha hoon.`, `${page.label} खोल रहा हूँ।`, r), [page], { navigate: page.to });
   // 3. checked answers for the questions recruiters ask most
   const c = answerChecked(q, r, topic);
   if (c) return c;

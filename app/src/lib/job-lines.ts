@@ -14,17 +14,24 @@ const ASKING = /\b(?:years?|yrs?|experience|preferred|required|must|with|work|wr
 const PROSE = /^(?:we|we're|we are|our|at [A-Z]|join|this role|the role|this is|you will (?:join|support|be part)|you'll (?:join|be part)|as an? |founded|headquartered)\b/i;
 const WANTS = /\b(?:look(?:ing)? for|years?|yrs?|experience (?:in|with)|must|required|skills in|knowledge of)\b/i;
 
+/** "We are looking for a product manager to join our team": who they hire, not what they ask for. */
+const HIRING = /\b(?:looking for|seeking|hiring|searching for|in search of|need|want)\s+(?:an?|our|the|\d+)\b/i;
+const ASKS_MORE = /\b(?:with|who|whose|years?|yrs?|experienced? (?:in|with)|must|skills?|able to|knowledge|has|have)\b/i;
+/** Two sentences on one line. "B. Tech" and "Sr. Product Manager" stay whole. */
+const SENTENCES = /(?<=[A-Za-z0-9)+/%]{2}[.;!])(?<!\b(?:Sr|Jr|Dr|Mr|Ms|Mrs|St|No|Pvt|Ltd|Inc|Co|vs|etc|Tech|Sc|Com)\.)\s+(?=[A-Z])/;
+
 const SKILL = /\b(?:sql|excel|python|figma|notion|miro|jira|tableau|power bi|agile|scrum|analytics|research)\b/i;
 const PLACE = /^(?:[A-Z][\w ]+, )?(?:India|USA|Remote|Hybrid|Bengaluru|Bangalore|New Delhi|Delhi(?: NCR)?|Gurugram|Gurgaon|Noida|Mumbai|Pune|Hyderabad|Chennai)(?:, India)?(?: \((?:hybrid|remote|on-?site)\))?$|\b(?:Pvt\.? Ltd|Private Limited|Ltd|LLP|Inc|Corp)\b\.?/i;
 const NAME = /^[A-Z][\w.&-]*(?: [A-Z][\w.&-]*){0,2}$/;
 
 /** The lines of a post that ask for something, in order. Short ones count too: "Run A/B tests", "MBA preferred", "SQL". */
 export function requirements(text: string): string[] {
-  const lines = text.replace(/\s+[•▪●]\s+/g, "\n• ").split(/\r?\n|(?<=[a-z)][.;])\s+(?=[A-Z])/);
+  const lines = text.replace(/\s+[•▪●]\s+/g, "\n• ").split(/\r?\n/)
+    .flatMap((line) => line.split(SENTENCES).map((part, i) => ({ part, bullet: BULLET.test(line), more: i > 0 })));
   const out: string[] = [];
   let company = false, first = true, title = false; // title: the line before was the job title
-  for (const raw of lines) {
-    const bullet = BULLET.test(raw), l = raw.replace(BULLET, "").replace(/^[#*_\s]+|[*_\s]+$/g, "").trim();
+  for (const { part, bullet, more } of lines) {
+    const l = part.replace(BULLET, "").replace(/^[#*_\s]+|[*_\s]+$/g, "").trim();
     if (!/[a-z]{2}/i.test(l)) continue;
     const opening = first, afterTitle = title; first = false; title = false;
     const head = plain(l.replace(/:$/, ""));
@@ -33,10 +40,11 @@ export function requirements(text: string): string[] {
       if (ASKS.test(head) || /:$/.test(l)) { company = false; continue; }
     }
     if (company || LABEL.test(l) || (!bullet && NOISE.test(l))) continue;
+    if (HIRING.test(l) && ROLE.test(l) && !ASKS_MORE.test(l)) continue;
     if (!bullet && ROLE.test(l) && l.split(/\s+/).length <= 9 && !ASKING.test(l)) { title = true; continue; }
     if (!bullet && opening && ROLE.test(l) && l.split(/\s+/).length <= 9 && !/\d/.test(l)) { title = true; continue; }
     if (!bullet && (PLACE.test(l) || (afterTitle && NAME.test(l) && !SKILL.test(l)))) continue; // the company and the city
-    if (!bullet && PROSE.test(l) && !WANTS.test(l)) continue;
+    if ((!bullet || more) && PROSE.test(l) && !WANTS.test(l)) continue;
     if (!bullet && / · /.test(l) && !SKILL.test(l)) continue; // "Company · City (Hybrid)"
     const asks = l.replace(/^(?:nice to have|good to have|must have|preferred|bonus|requirements?|qualifications?|responsibilities)\s*[:–-]\s*/i, "");
     if (asks.length > 2 && !out.includes(asks)) out.push(asks);

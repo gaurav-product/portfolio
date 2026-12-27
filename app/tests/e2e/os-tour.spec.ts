@@ -9,7 +9,7 @@ async function open(page: Page, path: string) {
   await expect(page.getByTestId("oz-panel")).toBeVisible();
 }
 const ask = async (page: Page, q: string) => { await page.locator("#oz-input").fill(q); await page.keyboard.press("Enter"); };
-const STOPS = [["/projects/careconnect", "rejected his own first idea"], ["/ai-lab", "88%, then 75%"], ["/projects/sehatbench", "160 public test scenarios"], ["/experience", "product, research and analysis"]];
+const STOPS = [["/projects/careconnect", "rejected his own first idea"], ["/ai-lab", "37 of 42, then 21 of 28"], ["/projects/sehatbench", "160 public test scenarios"], ["/experience", "product, research and analysis"]];
 const bar = (page: Page) => page.getByTestId("oz-bar");
 
 test("the quick tour: four real pages, the green line under each sentence, then what next", async ({ page }) => {
@@ -24,6 +24,9 @@ test("the quick tour: four real pages, the green line under each sentence, then 
     await expect(bar(page)).toBeFocused();
     if (i === 3) await expect(bar(page)).toContainText("The line on this page: Product Associate"); // the role, not only its dates
     await expect(page.locator(".os-green").first()).toBeVisible();
+    // every number he says stands in the line he marks
+    const [says, line] = await bar(page).evaluate((b) => [b.querySelector(".text-body")!.textContent!, b.querySelector(".sr-only")!.textContent!]);
+    for (const n of says.match(/\d+/g) ?? []) expect(line).toContain(n);
     // the marked line is on the screen, above the bar
     await expect.poll(async () => { const g = (await page.locator(".os-green").first().boundingBox())!, b = (await bar(page).boundingBox())!; return g.y > 56 && g.y < b.y; }).toBe(true);
     await bar(page).getByRole("button", { name: i < 3 ? "Next" : "Finish" }).click();
@@ -33,8 +36,33 @@ test("the quick tour: four real pages, the green line under each sentence, then 
   await expect(page.getByTestId("oz-next").getByRole("button")).toHaveText(["Match a job", "What can't he do yet?", "Write to Gaurav"]);
   await page.getByTestId("oz-next").getByRole("button", { name: "What can't he do yet?" }).click();
   await expect(page.locator(".os-answer")).toHaveCount(2);
-  await expect(page.locator(".os-answer").last()).not.toContainText("I don't have checked information");
+  await expect(page.locator(".os-answer").last()).toContainText("The gaps this site records");
   expect(errors).toEqual([]);
+});
+
+test("a tour asked for in Hindi is in Hindi, from the first stop to the last line", async ({ page }) => {
+  await open(page, "/about");
+  await ask(page, "टूर दिखाओ");
+  for (const i of [1, 2, 3, 4]) {
+    await expect(bar(page)).toContainText(`4 में से ${i}`);
+    await expect(bar(page).getByRole("button")).toHaveText([i < 4 ? "आगे" : "समाप्त", "रोकिए"]);
+    await expect(page.locator(".os-green").first()).toBeVisible();
+    await bar(page).getByRole("button", { name: i < 4 ? "आगे" : "समाप्त" }).click();
+  }
+  await expect(page.getByTestId("oz-log")).toContainText("अब क्या देखना है?");
+  await expect(page.getByTestId("oz-next").getByRole("button")).toHaveText(["नौकरी से मिलाओ", "वे अभी क्या नहीं कर सकते?", "गौरव को ईमेल लिखो"]);
+});
+
+test("a page opens by its name, a call becomes an email, and he stops talking when told", async ({ page }) => {
+  await open(page, "/about");
+  await ask(page, "Book a meeting with him");
+  await expect(page.getByTestId("oz-mail")).toBeVisible();
+  await expect(page.getByTestId("oz-log").getByRole("link", { name: "Contact" })).toBeVisible();
+  await page.getByRole("button", { name: "Speak replies aloud" }).click();
+  await ask(page, "Stop talking");
+  await expect(page.getByRole("button", { name: "Speak replies aloud" })).toHaveAttribute("aria-pressed", "false");
+  await ask(page, "Take me to proof");
+  await expect(page).toHaveURL(/\/proof\/?$/);
 });
 
 test("the tour moves on by itself, waits under the pointer, and stops when asked", async ({ page }) => {
