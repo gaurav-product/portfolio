@@ -86,7 +86,7 @@ test("Contact fits a 320px phone: the long email address wraps instead of wideni
   const ctx = await browser.newContext({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   await page.goto("/contact");
-  await expect(page.getByRole("heading", { name: "Direct" })).toBeVisible();
+  await expect(page.getByTestId("email-address")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - 320)).toBeLessThanOrEqual(1);
   await ctx.close();
 });

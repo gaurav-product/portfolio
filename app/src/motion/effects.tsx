@@ -7,14 +7,13 @@ import { clamp01, onScrollFrame, reducedMotion } from "./scroll";
 
 export const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-/** Hold an element back until it comes into view, once. What is already on screen is left as it is, unless `always`: for
- *  a page's one big moment, whose words stay readable while it waits. */
-export function useOnView(ref: RefObject<HTMLElement | null>, onView: (el: HTMLElement) => void, off = false, always = false) {
+/** Hold an element back until it comes into view, once. What is already on screen is left as it is. */
+export function useOnView(ref: RefObject<HTMLElement | null>, onView: (el: HTMLElement) => void, off = false) {
   const run = useRef(onView); run.current = onView;
   useBeforePaint(() => {
     const el = ref.current;
     if (!el || off || reducedMotion() || typeof IntersectionObserver === "undefined") return;
-    if (!always && el.getBoundingClientRect().top < innerHeight * 0.92) return;
+    if (el.getBoundingClientRect().top < innerHeight * 0.92) return;
     el.dataset.wait = "";
     const show = () => { io.disconnect(); if ("wait" in el.dataset) { delete el.dataset.wait; run.current(el); } };
     const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting || x.boundingClientRect.top < 0)) show(); }, { threshold: 0.15 });

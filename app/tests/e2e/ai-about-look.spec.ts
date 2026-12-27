@@ -102,7 +102,7 @@ test("AI: the 3D code loads only near the scene, draws only while scrolling, and
   await sceneAt(page, 1);
   await expect(page.locator(".vast-step[data-on] h2")).toHaveAttribute("aria-label", "And this is AI.");
   await page.waitForTimeout(3500);
-  expect(await page.locator(".vast-last .wd").evaluateAll((w) => w.map((x) => getComputedStyle(x).opacity)), "the title has arrived").toEqual(Array(4).fill("1"));
+  expect(await page.locator(".vast-last .wd").evaluateAll((w) => w.map((x) => getComputedStyle(x).opacity)), "the title has arrived").toEqual(["1", "1", "1"]);
   const frames = () => page.evaluate(() => new Promise<number>((done) => { // drawings in one second without a scroll
     let n = 0; const P = WebGL2RenderingContext.prototype, d = P.drawArrays; P.drawArrays = function (...a) { n++; return d.apply(this, a); };
     setTimeout(() => { P.drawArrays = d; done(n); }, 1000);
@@ -218,4 +218,29 @@ test("Contact: the main button copies the address and says so", async ({ browser
 test("Recruiter: what I'm learning now stands apart from the proven skills", async ({ page }) => {
   await page.goto("/recruiter");
   await expect(page.getByTestId("learning-now")).toContainText("Agentic AI and generative AI");
+});
+
+test("each page's one moment starts by itself when it is on screen, and waits when it is further down", async ({ browser }) => {
+  for (const [path, part, height] of [["/proof", ".dots i", 900], ["/skills", ".part:nth-child(3)", 900], ["/about", ".p2p > :last-child", 560]] as const) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height } });
+    const page = await ctx.newPage();
+    await page.goto(path, { waitUntil: "commit" });
+    const now = () => page.locator(part).first().evaluate((e) => { const a = e.getAnimations()[0]; return e.closest("[data-wait]") ? "waits" : a ? a.playState : "none"; });
+    await page.waitForLoadState("load"); await page.waitForTimeout(400);
+    if (path === "/about") { expect(await now()).toBe("waits"); await page.locator(".story-title").scrollIntoViewIfNeeded(); }
+    await expect.poll(now, { message: path }).toBe("finished"); // it ran to its end; it wasn't cancelled
+    await ctx.close();
+  }
+});
+
+test("nothing moves down while a page with a title picture loads", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => { const w = window as unknown as { moved: number }; w.moved = 0;
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) w.moved += (e as unknown as { value: number }).value; }).observe({ type: "layout-shift", buffered: true }); });
+  for (const p of ["/ai-lab", "/experience", "/case-studies", "/contact", "/about"]) {
+    await page.goto(p); await page.waitForTimeout(700);
+    expect(await page.evaluate(() => (window as unknown as { moved: number }).moved), p).toBeLessThan(0.02);
+  }
+  await ctx.close();
 });

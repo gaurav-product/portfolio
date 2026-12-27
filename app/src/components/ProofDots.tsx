@@ -8,7 +8,7 @@ const from = (i: number) => ({ "--x": `${((i * 197) % 101) - 50}cqw`, "--y": `${
 /** Proof's one big moment: one dot for each claim, and all of them gather into their four groups. */
 export function ProofDots({ order, all }: { order: ProofLabel[]; all: Record<ProofLabel, number> }) {
   const ref = useRef<HTMLDListElement>(null);
-  useOnView(ref, (el) => el.classList.add("go"), false, true);
+  useOnView(ref, (el) => el.classList.add("go"));
   return (
     <dl ref={ref} className="proof-dots" data-testid="proof-counts">
       {order.map((l, g) => {

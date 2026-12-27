@@ -17,7 +17,7 @@ const first = month(STOPS[0].start), all = month(END) - first;
  *  the real ones, in months; the names take turns above and below it. */
 export function CareerLine() {
   const ref = useRef<HTMLDivElement>(null);
-  useOnView(ref, (el) => el.classList.add("go"), false, true);
+  useOnView(ref, (el) => el.classList.add("go"));
   return (
     <div ref={ref} className="career">
       <ol>

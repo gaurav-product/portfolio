@@ -66,6 +66,8 @@ for (const url of TYPE_PAGES) test(`${url} uses only the ten text styles`, async
       const cs = getComputedStyle(el), k = key(cs);
       // effect 6, the one that changes a weight: light at rest, bold under the pointer. Its size and spacing are still a style's own
       if (el.matches(".weigh") && ["560", "680"].includes(cs.fontWeight) && [...allowed].some((a) => a.replace(/ \d+ /, " ") === k.replace(/ \d+ /, " "))) continue;
+      // effect 7, once on the site: a word in my note's font and weight, inside a section title
+      if (el.matches(".story-title .on-note") && cs.fontWeight === "480" && Math.abs(parseFloat(cs.letterSpacing) / parseFloat(cs.fontSize) + 0.015) < 0.001) continue;
       if (cs.visibility !== "hidden" && !allowed.has(k)) out.add(`${k}  ${el.tagName} "${el.textContent!.trim().slice(0, 40)}"`);
     }
     return [...out];
@@ -80,7 +82,7 @@ for (const url of ["/experience", "/case-studies", "/ai-lab", "/contact"]) {
     const img = page.getByTestId("hero-scene").locator("img:visible");
     await expect(img).toBeVisible();
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
-    expect(await img.evaluate((i: HTMLImageElement) => i.currentSrc)).toMatch(/\/scenes\/[a-z-]+-(800|1600)\.(avif|webp)$/);
+    expect(await img.evaluate((i: HTMLImageElement) => i.currentSrc)).toMatch(/\/scenes\/[a-z-]+-(light|dark)\.webp$/);
     await expect(page.locator("header [data-cinematic]")).toHaveCount(0);
   });
 }

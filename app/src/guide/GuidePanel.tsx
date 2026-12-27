@@ -6,6 +6,7 @@ import { STATE_LABEL } from "./machine";
 import type { LangPref } from "./lang";
 import { Icon } from "~/components/Icon";
 import { cx } from "~/components/ui";
+import { NO_HINDI_FONT } from "./select-font";
 
 /** The floating conversation panel. Lazy-loaded the first time Oz is opened; the conversation itself is shared with the Ask page. */
 export default function GuidePanel({ anchorLeft }: { anchorLeft: boolean }) {
@@ -37,7 +38,7 @@ export default function GuidePanel({ anchorLeft }: { anchorLeft: boolean }) {
           </p>
         </div>
         <label className="sr-only" htmlFor="oz-lang">Reply language</label>
-        <select id="oz-lang" value={lang} onChange={(e) => setLang(e.target.value as LangPref)} className="h-9 w-[84px] rounded-lg border border-line bg-bg px-2 text-small text-ink">
+        <select style={NO_HINDI_FONT} id="oz-lang" value={lang} onChange={(e) => setLang(e.target.value as LangPref)} className="h-9 w-[84px] rounded-lg border border-line bg-bg px-2 text-small text-ink">
           <option value="auto">Auto</option><option value="en">English</option><option value="hi">हिंदी</option>
         </select>
         <button type="button" onClick={() => setSound(!sound)} aria-pressed={sound} aria-label="Speak replies aloud" title={sound ? "Voice on" : "Voice off"}

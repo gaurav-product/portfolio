@@ -82,7 +82,7 @@ export function AiField() {
     const frame = () => {
       const start = performance.now();
       const b = root.getBoundingClientRect(), p = part(-b.top, 0, b.height - innerHeight), step = stepAt(p, !!field);
-      if (!asked) load();
+      if (!asked && (scrollY > 0 || b.top < innerHeight)) load(); // never before the first scroll, unless it is on screen
       if (step !== shown) { shown = step; steps.forEach((s, i) => s.toggleAttribute("data-on", i === step)); if (step === 2) root.dataset.calm = ""; }
       if (!field || p === drawn || b.top > innerHeight || b.bottom < 0) return;
       drawn = p;
