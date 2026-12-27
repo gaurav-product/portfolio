@@ -25,7 +25,12 @@ describe("effects", () => {
   it("scroll helpers stay between 0 and 1", () => { expect(part(0.2, 0.3, 0.5)).toBe(0); expect(part(0.4, 0.3, 0.5)).toBeCloseTo(0.5); expect(ease(0)).toBe(0); expect(ease(1)).toBe(1); });
 });
 
-it("a project has the same card colour on Home as everywhere else", () => { for (const c of OPEN_NOW) expect(c.color).toBe(cardColor(c.slug)); });
+it("every piece of work has one card colour, and the five main ones keep theirs", () => {
+  const main = { careconnect: "sage", nexus: "lilac", ghargyaan: "sand", sehatbench: "mist", proofflow: "stone" };
+  for (const [slug, color] of Object.entries(main)) expect(cardColor(slug)).toBe(color);
+  // the colour comes from one list only: no page sets its own
+  for (const c of OPEN_NOW) expect(c).not.toHaveProperty("color");
+});
 
 it("a title of any length has settled after 1.2 seconds", () => {
   for (const words of [1, 2, 8, 9, 14, 20]) expect(wordGap(words) * (words - 1) + 800, `${words} words`).toBeLessThanOrEqual(1200);

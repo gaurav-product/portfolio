@@ -139,7 +139,21 @@
     :is(a, button):is(:hover, :focus-visible, [aria-current="page"]) > .weigh { font-weight: 640; color: var(--color-ink); }
     .more-link:not([aria-current="page"]):is(:hover, :focus-visible) > .weigh { font-weight: 420; } /* in More, bold means: you are here */
   }
+  /* on a touch screen: the name nearest the middle (only while scripts run) */
+  @media (hover: none) {
+    [data-near] .weigh { font-weight: 420; color: var(--color-muted); transition: font-weight .35s var(--word), color .35s; }
+    [data-near] .weigh[data-on] { font-weight: 640; color: var(--color-ink); }
+  }
+  /* names roll: the old one leaves at the top, the new one comes from below; the widest name keeps the place */
+  .roll { display: inline-grid; overflow: hidden; vertical-align: bottom; font-weight: 600; }
+  .roll > span { grid-area: 1 / 1; transition: transform .7s var(--word), opacity .45s; }
+  .roll > [data-at="past"] { transform: translateY(-105%); opacity: 0; }
+  .roll > [data-at="next"] { transform: translateY(105%); opacity: 0; }
   /* cards arrive */
+  @media (prefers-reduced-motion: no-preference) {
+    .arrive-first:not([data-wait]):not(.go) { animation: arrive-first .9s var(--settle) backwards; animation-delay: calc(var(--d, 0) * 90ms); }
+    .work-changed { animation: cards-in .4s var(--settle); }
+  }
   .arrive[data-wait] { opacity: 0; transform: translateY(46px) scale(.985); }
   .arrive.go { transition: opacity .8s var(--settle), transform .9s var(--settle); transition-delay: calc(var(--d, 0) * 80ms); }
 
@@ -157,9 +171,65 @@
     .stack-card { grid-template-columns: minmax(0, 1fr); min-height: 0; top: 96px; border-radius: 28px; margin-bottom: 24px; }
     .stack-shot { padding: 0 20px 20px; }
     .stack-card img { position: static; width: 100%; max-height: none; }
+    /* a tablet: the picture runs out of the card, so a card is never taller than the screen */
+    @media (min-width: 560px) { .stack-shot { height: 360px; padding-bottom: 0; } }
     /* taller than the screen: then the cards simply follow each other */
     @media (max-height: 780px), (prefers-reduced-motion: reduce) { .stack-card { position: relative; top: 0; } }
   }
+
+  /* ------------------------------------------------------------ Work */
+  .work-filter { z-index: 20; margin-top: 24px; padding: 5px; border-radius: 999px; width: fit-content; max-width: 100%; }
+  @media (min-width: 640px) { .work-filter { position: sticky; top: 80px; } }
+  .work-groups { display: none; }
+  .work-groups button { min-height: 44px; padding: 0 16px; border-radius: 999px; color: var(--color-muted); white-space: nowrap; font-size: var(--text-small); cursor: pointer; }
+  .work-groups button:hover { color: var(--color-ink); }
+  .work-groups button[aria-pressed="true"] { background: var(--color-ink); color: var(--color-bg); font-weight: 600; }
+  .work-group-list select { min-height: 44px; padding: 0 20px; border-radius: 999px; background: transparent; color: var(--color-ink); font-weight: 600; cursor: pointer; }
+  .work-group-list option { background: var(--color-surface); color: var(--color-ink); }
+  @media (min-width: 1200px) { .work-groups { display: flex; } .work-group-list { display: none; } }
+  @media (max-width: 639px) { .work-filter { width: 100%; } .work-group-list select { width: 100%; } }
+
+  .work-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
+  .work-card { grid-column: span 2; display: flex; flex-direction: column; min-height: 460px; }
+  .work-card[data-size="half"] { grid-column: span 3; min-height: 540px; }
+  .work-card[data-size="wide"] { grid-column: span 6; }
+  .work-words { padding: 24px 24px 0; }
+  @media (min-width: 1024px) { .work-card:is([data-size="half"], [data-size="wide"]) .work-words { padding: 32px 32px 0; } }
+  .work-open::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; } /* the whole card opens it */
+  .work-open:focus-visible { outline: none; } .work-open:focus-visible::after { outline: 3px solid var(--color-ink); outline-offset: -6px; border-radius: 28px; }
+  .work-card [data-proof] { position: relative; z-index: 2; }
+  .work-said { margin-top: auto; padding: 32px 24px; }
+  .work-shot { position: relative; flex: 1 0 230px; margin: 24px 24px 0; }
+  @media (min-width: 1024px) { .work-card:is([data-size="half"], [data-size="wide"]) .work-shot { margin: 32px 32px 0; } }
+  .work-shot img, .project-shot img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 0 0 1px var(--image-edge), var(--shadow-float); transition: transform .6s var(--settle); }
+  .work-shot img { position: absolute; top: 0; left: 0; }
+  .work-shot:has(.cover-story) { flex-basis: auto; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .work-card:hover .work-shot img { transform: translateY(-10px); } }
+  @media (min-width: 1024px) {
+    .work-card[data-size="wide"] { display: grid; grid-template-columns: .8fr 1.2fr; min-height: 460px; }
+    .work-card[data-size="wide"] .work-shot { margin: 48px 48px 0 0; }
+  }
+  @media (max-width: 1023px) { .work-card, .work-card[data-size="half"] { grid-column: span 3; min-height: 460px; } .work-card[data-size="third"]:last-child:nth-child(odd) { grid-column: span 6; min-height: 0; } }
+  @media (max-width: 639px) {
+    .work-grid { grid-template-columns: minmax(0, 1fr); }
+    .work-grid > .work-card.work-card.work-card { grid-column: auto; min-height: 0; border-radius: 28px; }
+    .work-card .work-words.work-words.work-words { padding: 24px 20px; }
+    .work-card .work-shot.work-shot.work-shot { margin: 0 20px; }
+    .work-card .work-said { padding: 8px 20px 32px; }
+  }
+
+  /* work without a public screen: a map or one decision, drawn for this site */
+  .cover-story { display: flex; flex-direction: column; justify-content: flex-end; gap: 24px; height: 100%; padding-bottom: 32px; }
+  .cover-map { display: grid; gap: 0; }
+  .cover-map li { display: grid; justify-items: start; }
+  .cover-map li > svg { margin: 8px 0 8px 24px; transform: rotate(90deg); }
+  .cover-map li > span { width: 100%; padding: 14px 20px; border-radius: 16px; background: var(--color-surface); box-shadow: 0 0 0 1px var(--image-edge); }
+
+  /* ------------------------------------------------------------ one project */
+  .project-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; }
+  .project-shot { max-height: 480px; padding: 40px; } /* a tall screen runs out of the card, a short one keeps its edge */
+  .project-shot .cover-story { padding-bottom: 0; }
+  @media (max-width: 820px) { .project-top { grid-template-columns: minmax(0, 1fr); } .project-shot { max-height: 380px; padding: 20px; border-radius: 28px; } }
 
   /* ----------------------------------------------- Home: the note that folds */
   .fold { padding: 104px 0 64px; margin-top: -88px; }
@@ -237,6 +307,8 @@
 
 @keyframes rise { from { opacity: 0; transform: translateY(.45em); filter: blur(9px); } }
 @keyframes rise-first { from { transform: translateY(.45em); filter: blur(5px); } }
+@keyframes arrive-first { from { transform: translateY(46px) scale(.985); } }
+@keyframes cards-in { from { opacity: 0; transform: translateY(16px); } }
 @keyframes more-in { from { opacity: 0; transform: scale(.24, .14); } 40% { opacity: 1; } }
 @keyframes more-out { to { opacity: 0; transform: scale(.24, .14); } }
 @keyframes scrim-in { from { opacity: 0; } }

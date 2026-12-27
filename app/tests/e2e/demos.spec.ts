@@ -9,7 +9,7 @@ test("Try my products lists the live demos, each with a picture, what to try, a 
   await expect(cards.locator("h2")).toHaveText(["SehatBench", "ProofFlow", "OAuth Setup Navigator", "Composio app research", "VetReady", "CareConnect", "GharGyaan", "Nexus"]);
   for (let i = 0; i < 8; i++) {
     const c = cards.nth(i);
-    await expect(c.locator("figure img")).toHaveAttribute("alt", /.{40,}/);
+    await expect(c.locator("[data-shot] img")).toHaveAttribute("alt", /.{40,}/);
     await expect(c.getByText("Try this")).toBeVisible();
     await expect(c.getByText(/^\d+ minutes$/)).toBeVisible();
     await expect(c.getByTestId("demo-limit")).not.toBeEmpty();

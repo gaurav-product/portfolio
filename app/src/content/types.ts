@@ -66,9 +66,10 @@ export interface CaseSection {
 
 export interface Project {
   slug: string;
-  /** For a project without a screenshot: what its text cover shows instead of repeating the name.
+  /** For a project without a screenshot: a map (several steps) or one decision, drawn in place of a picture.
    *  Only phrases already in the project's own text (tests/unit/covers.test.tsx checks this). */
-  coverStory?: { label: string; steps: string[]; note: string };
+  privateNote?: string; // why there are no screens
+  coverStory?: { steps: string[]; note: string };
   name: string;
   subtitle: string;
   kind: ProjectKind;

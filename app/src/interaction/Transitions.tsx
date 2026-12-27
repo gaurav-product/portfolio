@@ -17,6 +17,7 @@ import "./transitions.css";
  *  - Back/Forward (popstate) and direct URLs are never intercepted.
  * A new click while a transition runs simply starts a new navigation; the
  * browser skips the unfinished transition, so nothing can get stuck.
+ * Opening a project from its card: the card's picture grows into the page's header.
  * Entering a full-screen 3D page (the study Earth or a 3D world) uses a circular reveal from the click point.
  * The `data-vt` flag that selects the animation is removed when the browser's
  * own transition finishes (ViewTransition.finished), with a 5 s safety
@@ -35,7 +36,9 @@ export function Transitions() {
     let clear: ReturnType<typeof setTimeout> | undefined;
     let pending = 0; // id of the click whose transition has not started yet
     let latest = 0;  // id of the newest click; an older transition never clears a newer flag
-    const finish = (id: number) => { if (id === latest) { delete html.dataset.vt; clearTimeout(clear); } };
+    let grown: HTMLElement | null = null; // the card picture that grows into a project page's header
+    const still = () => { if (grown) grown.style.viewTransitionName = ""; grown = null; delete html.dataset.grow; };
+    const finish = (id: number) => { if (id === latest) { delete html.dataset.vt; still(); clearTimeout(clear); } };
 
     // React Router starts the transition through document.startViewTransition: observe it to learn
     // when the browser's real transition (including our CSS animation) has finished or was skipped.
@@ -65,6 +68,9 @@ export function Transitions() {
       e.preventDefault(); // the Link's own handler sees this and stands down; its onClick (analytics) has still run
       const reveal = isImmersive(path) && !isImmersive(here);
       html.dataset.vt = reveal ? "reveal" : "page";
+      still();
+      const shot = /^\/projects\/./.test(path) && a.closest("li")?.querySelector<HTMLElement>("[data-shot]");
+      if (shot) { grown = shot; shot.style.viewTransitionName = "shot"; html.dataset.grow = ""; }
       html.style.setProperty("--vt-x", `${e.clientX}px`);
       html.style.setProperty("--vt-y", `${e.clientY}px`);
       const id = ++latest; pending = id;
