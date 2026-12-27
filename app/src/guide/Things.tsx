@@ -99,7 +99,8 @@ export function JobResult({ job }: { job: Match[] }) {
                     <Link to={l.to} className="text-ink underline underline-offset-4">{l.label}</Link>: {l.note} <span className="whitespace-nowrap"><ProofGlyph label={l.proof} /> {l.proof === "word" ? "My word, no document yet" : LABELS[l.proof].name}</span>
                   </span>
                 ))}
-                {level === "none" && <span className="mt-1 block text-small text-muted">Ask Gaurav about this.</span>}
+                {m.note && <span className="mt-1 block text-small text-muted">{m.note}</span>}
+                {level === "none" && !m.note && <span className="mt-1 block text-small text-muted">Ask Gaurav about this.</span>}
               </li>
             ))}</ul>
           </section>

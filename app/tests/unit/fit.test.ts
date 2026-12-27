@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
-import { checkFit, requirements, ALIAS_IDS } from "~/lib/fit";
+import { checkFit, mine, requirements, ALIAS_IDS } from "~/lib/fit";
 import { capabilityById } from "~/content/capabilities";
 
 const JD = `About the role:
@@ -27,21 +27,80 @@ describe("Check my fit", () => {
   });
   it("says plainly when there is no evidence, and never invents a match", () => {
     const sql = checkFit(JD).find((x) => /SQL/.test(x.requirement))!;
-    expect(sql.level).toBe("none");
+    expect(sql.level).toBe("cv"); // SQL is on his CV with no level; Tableau is nowhere
     expect(sql.links).toEqual([]);
+    expect(sql.note).toMatch(/Not on this site: Tableau/);
+    expect(checkFit("- Hands-on with Tableau")[0]).toMatchObject({ level: "none", links: [], skills: [] });
   });
   it("every alias points at a real skill", () => {
     ALIAS_IDS.forEach((id) => expect(capabilityById(id), id).toBeTruthy());
   });
   it("computes no score", () => {
     const m = checkFit(JD) as unknown as Record<string, unknown>[];
-    m.forEach((x) => expect(Object.keys(x).sort()).toEqual(["level", "links", "requirement", "skills"]));
+    m.forEach((x) => expect(Object.keys(x).sort()).toEqual(["level", "links", "note", "requirement", "skills"]));
   });
   it("sends nothing: the matcher and page make no network or storage calls", () => {
     for (const f of ["src/lib/fit.ts", "src/routes/fit.tsx"]) {
       const src = fs.readFileSync(f, "utf8");
       expect(src, f).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|track\(|navigator\.clipboard\.read/);
     }
+  });
+});
+
+import { POSTS } from "../fixtures/job-posts";
+
+describe("ten realistic job posts", () => {
+  it.each(POSTS.map((p) => [p.role, p] as const))("%s: only the requirements, each in its right group", (_, p) => {
+    const got = checkFit(p.text);
+    expect(got.map((m) => `${p.expect.find(([s]) => m.requirement.startsWith(s))?.[0] ?? `NOT A REQUIREMENT: ${m.requirement}`} | ${m.level}`)).toEqual(p.expect.map(([s, l]) => `${s} | ${l}`));
+    p.expect.forEach(([, , note], i) => { if (note) expect(got[i].note).toMatch(note); });
+    // nothing shows as his work without a link to it
+    got.filter((m) => m.level === "work").forEach((m) => expect(m.links.length, m.requirement).toBeGreaterThan(0));
+  });
+});
+
+describe("the owner's rules for matching", () => {
+  const one = (l: string) => checkFit(`- ${l}`)[0];
+  it("skills that are only on the CV have their own group", () => {
+    for (const s of ["SQL", "Strong SQL skills", "Python", "Notion", "Stakeholder interviews"]) expect(one(s).level, s).toBe("cv");
+  });
+  it("healthcare and wellness point to Evamastu, Live Your Best Life and his own health projects", () => {
+    const to = one("Background in healthcare or wellness").links.map((l) => l.to);
+    expect(to).toEqual(["/projects/evamastu", "/experience/research-expert-lybl", "/projects/careconnect", "/projects/sehatbench"]);
+  });
+  it.each(["Evaluate AI outputs", "Test LLM features before launch", "Experience with LLM evaluation", "Assess chatbot answers for safety", "Build evals for generative AI"])("“%s” starts with SehatBench", (l) => {
+    const m = one(l);
+    expect(m.level).toBe("work");
+    expect(m.links[0].to).toBe("/projects/sehatbench");
+    expect(JSON.stringify(m.links)).not.toContain("never writes advice");
+  });
+  it("years: says what he has, and what he hasn't", () => {
+    expect(one("3+ years of experience")).toMatchObject({ level: "work", note: "3+ years across research and product, internship included." });
+    expect(one("Minimum three years of professional experience").level).toBe("work");
+    expect(one("7+ years of experience")).toMatchObject({ level: "part", note: "He has 3+ years across research and product, internship included. The job asks for 7." });
+    expect(one("2+ years as a Product Manager").note).toBe("He hasn't held a product manager title. He has 3+ years across research and product, internship included.");
+    expect(one("5 years managing a sales team").level).toBe("none");
+    expect(one("3+ years in supply chain").level).toBe("none");
+  });
+  it("a match that stands only on course work or the case studies says so", () => {
+    expect(one("Run moderated usability tests").note).toMatch(/Shown in course work, not in a job/);
+    expect(one("Run A/B tests").note).toBe("");
+    expect(one("Experience in fintech")).toMatchObject({ level: "part", note: "Not in a job." });
+  });
+  it("the page speaks in his own voice", () => {
+    expect(mine("He hasn't held a product manager title. He has 3+ years.")).toBe("I haven't held a product manager title. I have 3+ years.");
+    expect(mine("His degrees: MCA.")).toBe("My degrees: MCA.");
+  });
+  it("keeps short lines, and drops the title and headings", () => {
+    expect(requirements("Product Manager\nRequirements\nRun A/B tests\nMBA preferred\nSQL\nNice to have\nFigma\nWhat you'll do\nWrite PRDs")).toEqual(["Run A/B tests", "MBA preferred", "SQL", "Figma", "Write PRDs"]);
+    expect(requirements("**Requirements**\n• SQL • Python • Run A/B tests")).toEqual(["SQL", "Python", "Run A/B tests"]);
+    expect(requirements("Experience: 3-5 years\nSkills: SQL, Excel")).toEqual(["Experience: 3-5 years", "Skills: SQL, Excel"]);
+  });
+  it("leaves out the company, the city and the benefits", () => {
+    expect(requirements("Product Manager\nAcme\nBengaluru, India\nWrite PRDs\nWhat we offer\nESOPs\nWhat we're looking for\nCurious people")).toEqual(["Write PRDs", "Curious people"]);
+  });
+  it.each(["Manage a retail sales team", "Onboard new employees", "Build financial models in Excel", "Lead content strategy", "Clinical experience as a registered nurse", "Report to the regional manager", "Test mobile hardware in the lab", "Manage a P&L", "Own pricing", "Health insurance", "Discovery of oil and gas fields", "Experiment with new lab reagents", "Privacy law expertise", "Health and wellness content writing", "3+ years in product design", "4 years of product marketing", "Coordinate releases", "Improve retention", "Team player"])("“%s” is never shown as his work", (l) => {
+    expect(["none", undefined]).toContain(one(l)?.level);
   });
 });
 
