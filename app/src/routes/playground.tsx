@@ -39,8 +39,8 @@ export default function Playground() {
         <section aria-labelledby="ideas-h" className="mt-12" data-testid="playground-ideas">
           <h2 id="ideas-h" className="text-card">Two ideas, not built</h2>
           <p className="mt-3 text-muted">Written up as concepts; no product exists. {IDEAS_NOT_BUILT.map((i, n) => (
-            <span key={i.name}>{n > 0 && " and "}<Link to={i.href} className="text-ink underline underline-offset-4">{i.name}</Link><ProofMark id={`idea:${i.name}`} /></span>
-          ))}. Both are on <Link to="/ventures" className="text-ink underline underline-offset-4">Emerging Ventures</Link>.</p>
+            <span key={i.name}>{n > 0 && " and "}<Link to={i.href} className="text-ink underline underline-offset-4">{i.name}</Link></span>
+          ))}.{IDEAS_NOT_BUILT.map((i) => <ProofMark key={i.name} id={`idea:${i.name}`} />)} Both are on <Link to="/ventures" className="text-ink underline underline-offset-4">Emerging Ventures</Link>.</p>
         </section>
         <h2 className="mt-12 text-card">Districts of the 3D city</h2>
         <ul className="mt-4 flex flex-wrap gap-2">

@@ -36,6 +36,9 @@
   /* a page with its own filter row: nothing shows in the gap above the row either */
   body:has([data-filter-row="always"]) .top-fade { height: 104px; -webkit-mask-image: linear-gradient(#000 92px, transparent); mask-image: linear-gradient(#000 92px, transparent); }
   @media (min-width: 640px) { body:has([data-filter-row="wide"]) .top-fade { height: 104px; -webkit-mask-image: linear-gradient(#000 92px, transparent); mask-image: linear-gradient(#000 92px, transparent); } }
+  /* while that row is held under the menu, the fade ends below it: no text beside, behind or just under the row */
+  html[data-row-stuck] body:has([data-filter-row="always"]) .top-fade { height: 172px; -webkit-mask-image: linear-gradient(#000 142px, transparent); mask-image: linear-gradient(#000 142px, transparent); }
+  @media (min-width: 640px) { html[data-row-stuck] body:has([data-filter-row="wide"]) .top-fade { height: 164px; -webkit-mask-image: linear-gradient(#000 136px, transparent); mask-image: linear-gradient(#000 136px, transparent); } }
   .top-fade .soft-field { position: absolute; z-index: 0; inset: auto; left: -10vw; top: -10vh; width: 120vw; height: 120vh; }
 
   .low-fade { display: none; }
@@ -340,7 +343,7 @@
   }
   /* the scene: a pinned stage, moved only by the visitor's scroll */
   @media (prefers-reduced-motion: no-preference) and (min-height: 35em) {
-    .js .vast:not([data-still]) { height: 430vh; margin-block: 0; }
+    .js .vast:not([data-still]) { height: 400vh; margin-block: 0; }
     .js .vast:not([data-still]) {
       .vast-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
       canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s linear;
@@ -358,9 +361,11 @@
       &[data-calm] .light-pass { color: transparent; background: linear-gradient(100deg, var(--color-ink) 42%, var(--light-pass) 50%, var(--color-ink) 58%) 100% 0 / 260% 100%; -webkit-background-clip: text; background-clip: text;
         animation: light-pass 1.6s cubic-bezier(.4, 0, .2, 1) 1.3s both; }
     }
+    .js .vast:not([data-still], [data-pictures]) .vast-picture, .js .vast[data-pictures="first"]:not([data-still]) .vast-step:not([data-step="0"]) .vast-picture { display: none; } /* not downloaded until someone needs them */
     .js .vast[data-live]:not([data-still]) { canvas { opacity: 1; } .vast-picture { display: none; } .vast-last { padding-bottom: 12svh; align-content: end; }
       .vast-last .vast-words { display: grid; } .vast-small { order: -1; margin: 0 0 24px; } } /* under the ball it speaks about */
-    @media (max-width: 899px) { .js .vast[data-live]:not([data-still]) .vast-last { align-content: start; padding-block: 45svh 96px; } }
+    /* phones: the ball stays below the words in every step, so it never crosses them */
+    @media (max-width: 899px) { .js .vast[data-live]:not([data-still]) .vast-last { align-content: start; padding-block: 104px 96px; .vast-small { order: 1; margin: 20px 0 0; } } }
   }
 
   /* ---- one big moment on each page. Without motion or scripts: the finished picture ---- */
@@ -370,7 +375,7 @@
   .part { padding: 24px; border-radius: 16px; background: var(--color-surface); }
   /* Proof: one dot for each claim, gathered into four groups */
   .proof-dots { display: grid; gap: 40px 32px; container-type: inline-size; margin-inline: -20px; padding-inline: 20px; overflow-x: clip; } /* the dots come from far away, and never widen the page */
-  .dots { display: flex; flex-wrap: wrap; gap: 7px; align-content: start; max-width: 256px; margin-top: 16px; }
+  .dots { display: flex; flex-wrap: wrap; gap: 7px; align-content: start; max-width: calc(var(--row) * 20px - 7px); margin-top: 16px; }
   .dots i { width: 13px; height: 13px; }
   @media (min-width: 640px) { .proof-dots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1024px) { .proof-dots { grid-template-columns: 1.35fr 1fr 1fr 1fr; } .dots { min-height: 93px; } .method { padding: 40px; } .method-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -383,20 +388,23 @@
     .claims td[data-name]::before { content: attr(data-name); display: block; color: var(--color-muted); }
   }
   /* Experience: one line from the first role to today */
-  .career { position: relative; padding-left: 28px; }
+  .career { position: relative; padding-left: 28px; container-type: inline-size; }
   .career::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--color-ink); transform-origin: 0 0; }
   .career li { position: relative; padding-bottom: 32px; }
   .career li::before { content: ""; position: absolute; left: -27px; top: 5px; width: 13px; height: 13px; border-radius: 50%; background: var(--color-bg); border: 3px solid var(--color-ink); }
+  .career li[data-gap]::after { content: ""; position: absolute; left: -22px; bottom: -5px; width: 3px; height: 30%; background: color-mix(in srgb, var(--color-ink) 22%, var(--color-bg)); } /* no job in these months */
   .career-today { position: relative; display: block; }
   .career-today::before { content: ""; position: absolute; left: -30px; top: 2px; width: 19px; height: 19px; border-radius: 50%; background: var(--color-marker); box-shadow: 0 0 0 1px var(--hair); }
   @media (min-width: 1024px) {
     .career { height: 340px; padding: 0; }
-    .career::before { left: 0; right: 0; top: 168px; bottom: auto; width: auto; height: 3px; }
+    .career::before { left: 0; right: 0; top: 168px; bottom: auto; width: auto; height: 3px; --light: color-mix(in srgb, var(--color-ink) 22%, var(--color-bg));
+      background: linear-gradient(90deg, var(--color-ink) var(--gap-from), var(--light) var(--gap-from), var(--light) var(--gap-to), var(--color-ink) var(--gap-to)); }
+    .career li[data-gap]::after { content: none; }
     .career li { position: absolute; left: calc(var(--at) * 100%); width: 262px; padding: 0; }
     .career li:nth-child(odd) { bottom: 200px; } .career li:nth-child(even) { top: 200px; }
-    .career li::before { left: 0; } .career li:nth-child(odd)::before { top: auto; bottom: -38px; } .career li:nth-child(even)::before { top: -38px; }
-    .career li:nth-child(4) { left: auto; right: 0; } .career li:nth-child(4)::before { left: calc(262px - (1 - var(--at)) * min(1200px, 100vw - 80px)); }
-    .career-today { position: absolute; right: 0; bottom: 192px; } .career-today::before { left: auto; right: 0; top: 34px; }
+    .career li::before { left: 0; } .career li:nth-child(odd)::before { top: auto; bottom: -36px; } .career li:nth-child(even)::before { top: -37px; }
+    .career li:nth-child(4) { left: auto; right: 0; } .career li:nth-child(4)::before { left: calc(262px - (1 - var(--at)) * 100cqw); }
+    .career-today { position: absolute; right: 0; bottom: 192px; } .career-today::before { left: auto; right: 0; top: auto; bottom: -31px; }
   }
   .role-row { display: grid; gap: 12px; padding-block: 28px; }
   @media (min-width: 1024px) { .role-row { grid-template-columns: 240px minmax(0, 1fr); gap: 40px; padding-block: 40px; } }

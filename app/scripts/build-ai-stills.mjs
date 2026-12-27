@@ -16,7 +16,7 @@ const { outputFiles: [{ text }] } = await build({ stdin: { contents: 'import { c
 
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
-await page.setContent('<style>body{margin:0}canvas{display:block;width:1200px;height:900px}</style><canvas></canvas>');
+await page.setContent('<style>html,body{margin:0;background:transparent}canvas{display:block;width:1200px;height:900px}</style><canvas></canvas>');
 await page.addScriptTag({ content: text });
 await page.evaluate(() => { window.field = window.createField(document.querySelector("canvas"), true); window.field.size(); });
 for (const light of ["light", "dark"]) {
@@ -24,8 +24,8 @@ for (const light of ["light", "dark"]) {
   for (const [i, p] of STEPS.entries()) {
     const png = path.join(OUT, `ai-field-${i + 1}-${light}.png`), webp = png.replace(".png", ".webp");
     await page.evaluate((at) => window.field.draw(at), p);
-    await page.locator("canvas").screenshot({ path: png });
-    execFileSync("convert", [png, "-quality", "82", "-define", "webp:method=6", webp]);
+    await page.locator("canvas").screenshot({ path: png, omitBackground: true });
+    execFileSync("convert", [png, "-resize", "900x675", "-quality", "62", "-define", "webp:method=6", "-define", "webp:alpha-quality=55", webp]);
     fs.rmSync(png);
     console.log(path.basename(webp), Math.round(fs.statSync(webp).size / 1024), "KB");
   }

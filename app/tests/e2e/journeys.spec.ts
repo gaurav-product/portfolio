@@ -341,13 +341,13 @@ test("Product Thinking: one challenge open, the rest behind See more; principles
   await expect(page.getByTestId("principles").locator("li")).toHaveCount(7);
 });
 
-test("Project page: first section and evidence open, the rest folded; a section link opens the fold", async ({ page, isMobile }) => {
+test("Project page: first section and evidence open, the rest folded; a section link opens the fold", async ({ page }) => {
   await page.goto("/projects/careconnect");
   const more = page.getByTestId("case-more");
   await expect(more).not.toHaveAttribute("open", "");
   await expect(page.getByTestId("evidence-panel")).toBeVisible();
   const second = await more.locator("section").first().getAttribute("id");
-  if (isMobile) await page.getByRole("navigation", { name: "Case study sections" }).locator("summary").click();
+  await page.getByTestId("all-sections").locator("summary").click();
   await page.getByRole("navigation", { name: "Case study sections" }).locator(`a[href="#${second}"]`).filter({ visible: true }).click();
   await expect(more).toHaveAttribute("open", "");
   await expect(page.locator(`#${second}`)).toBeInViewport();

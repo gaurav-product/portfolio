@@ -255,12 +255,15 @@ export function proofsIn(text: string): Proof[] {
   return PROOF.filter((p) => p.match?.some((m) => text.includes(m)));
 }
 
-/** Where each mark goes in a text: right after the first words it proves, so a mark never seems to cover a
- *  later part of the sentence. Ids given without words go at the end. */
+/** Where the sentence around `at` ends: after its full stop, before the dot between two parts of a list, or at the end. */
+const sentenceEnd = (text: string, at: number) => { const m = /[.!?]["”’)]*(?=\s|$)|(?= · )/.exec(text.slice(at)); return m ? at + m.index + m[0].length : text.length; };
+
+/** Where each mark goes in a text: at the end of the sentence it proves, so a mark never breaks a sentence.
+ *  Ids given without words go at the end. */
 export function markPlaces(text: string, ids: string[] = []): { at: number; id: string }[] {
   const out = proofsIn(text).map((p) => {
     const ends = p.match!.filter((m) => text.includes(m)).map((m) => text.indexOf(m) + m.length);
-    return { at: Math.min(...ends), id: p.id };
+    return { at: sentenceEnd(text, Math.min(...ends) - 1), id: p.id };
   });
   for (const id of ids) if (!out.some((o) => o.id === id)) out.push({ at: text.length, id });
   return out.sort((a, b) => a.at - b.at);

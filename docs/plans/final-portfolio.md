@@ -115,7 +115,10 @@ sound like a person, with the proof one tap away; the same product as the page b
 - [x] 4.1 AI: the scene "AI is a vast field" with `three`, loaded only near it, drawn only while scrolling; three still pictures in
   both modes for reduced motion, no WebGL and slow phones; 45 frames per second or the stills.
 - [x] 4.2 One big moment on each other page. Paper to product on About; light passes on AI, after the points are calm.
+- [x] 4.3 Twelve fixes after the first look: clear glass, a vast field, no strips, no empty screen between two texts; proof marks at
+  the end of a sentence, the filter row, study titles on the card, the gap in the career line, two rows of seven, "All sections".
 - [ ] **STOP: pictures, and a recording of the scene.**
+- Unused pictures, to delete only after a yes: `public/screenshots/home/90-day-case-studies-{wide,small}.webp`.
 
 ### Step 5: OS, the new guide. Branch `feat/os-guide`
 - [ ] 5.1 Name, glass body, states and panel. At most 15 KB more on first load. **STOP: recording.**

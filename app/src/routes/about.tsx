@@ -139,7 +139,7 @@ export default function About() {
                   <ul className="mt-3 divide-y divide-line border-y border-line">
                     {CERTIFICATES.filter((c) => c.topic === t).map((c) => (
                       <li key={c.id} className="grid gap-1 py-3 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6" data-testid="cert-row">
-                        <span className="text-ink-soft"><b className="font-semibold text-ink">{c.name}</b><ProofMark id={certProofId(c)} /> <span className="text-muted">· {c.issuer}</span></span>
+                        <span className="text-ink-soft"><b className="font-semibold text-ink">{c.name}</b> <span className="text-muted">· {c.issuer}</span><ProofMark id={certProofId(c)} /></span>
                         <span className="flex items-baseline gap-4 text-small"><span className="tabular-nums text-muted">{c.date}</span><OpenCert c={c} /></span>
                       </li>
                     ))}

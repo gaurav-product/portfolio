@@ -11,8 +11,10 @@ import type { Field, Quiet } from "./field";
 /** "1": this device could not draw the scene well, remembered until the tab closes. "0": draw it however slow it is (tests). */
 const SLOW = "gos-ai-pictures";
 const remembered = () => { try { return sessionStorage.getItem(SLOW); } catch { return null; } };
-/** Where each step's words come and go. In between, the field moves and nobody reads. */
-const STEPS = [[0, 0.26], [0.26, 0.56], [0.76, 1]] as const;
+/** Where each step's words come and go. Between the last two the camera starts to leave, for a short moment. */
+const STEPS = [[0, 0.26], [0.26, 0.55], [0.59, 1]] as const;
+/** The field makes room before new words come, and closes only after the old words have gone (look.css: .16 s each). */
+const ROOM = { open: 140, wait: 200, close: 320 };
 const stepAt = (p: number, moving: boolean) => (p < STEPS[0][1] ? 0 : p < STEPS[1][1] ? 1 : p >= STEPS[2][0] || !moving ? 2 : -1);
 
 /** Who gets the still pictures: no WebGL, very little memory, data saving, or a screen too low for the pinned scene. */
@@ -28,7 +30,7 @@ function weak(): boolean {
 function Picture({ step }: { step: number }) {
   return (
     <div className="vast-picture" aria-hidden="true">
-      <ByLight src={(t) => `/scenes/ai-field-${step + 1}-${t}.webp`} width={1200} height={900} />
+      <ByLight src={(t) => `/scenes/ai-field-${step + 1}-${t}.webp`} width={900} height={675} />
     </div>
   );
 }
@@ -45,16 +47,17 @@ export function AiField() {
   useBeforePaint(() => {
     const root = stage.current!, pin = root.querySelector<HTMLElement>(".vast-pin")!, steps = [...root.querySelectorAll<HTMLElement>(".vast-step")];
     if (reducedMotion() || weak()) { root.dataset.still = ""; return; }
-    let field: Field | null = null, canvas: HTMLCanvasElement | null = null, asked = false, gone = false, shown = -2, drawn = -1, seen = 0;
-    let quiet: (Quiet | undefined)[] = [];
+    let field: Field | null = null, canvas: HTMLCanvasElement | null = null, asked = false, gone = false, shown = -2, drawn = -1, seen = 0, before = 0, moving = 0, open = -1;
+    const quiet: Quiet[] = steps.map(() => ({ x: 0, y: 0, w: 0, h: 0, on: 0 })), left = steps.map(() => 0);
     const times: number[] = [];
 
     const measure = () => {
       const o = pin.getBoundingClientRect();
-      quiet = steps.map((s) => { const b = s.querySelector(".vast-words")!.getBoundingClientRect(); return { x: b.left - o.left, y: b.top - o.top, w: b.width, h: b.height }; });
+      steps.forEach((s, i) => { const b = s.querySelector(".vast-words")!.getBoundingClientRect(); Object.assign(quiet[i], { x: b.left - o.left, y: b.top - o.top, w: b.width, h: b.height }); });
       field?.size();
     };
-    const stop = () => { field?.dispose(); field = null; canvas?.remove(); canvas = null; delete root.dataset.live; };
+    /** The still pictures are needed after all: no scene, or too slow a one. */
+    const stop = () => { root.dataset.pictures = "all"; field?.dispose(); field = null; canvas?.remove(); canvas = null; delete root.dataset.live; };
     /** Under 45 pictures a second: the still pictures take over, here and for the rest of the visit. A picture's time is
      *  from its drawing to the next chance to draw, so slow scrolling is not taken for a slow device. */
     const time = (start: number) => requestAnimationFrame(() => {
@@ -64,8 +67,17 @@ export function AiField() {
       try { sessionStorage.setItem(SLOW, "1"); } catch { /* private mode */ }
       stop(); frame();
     });
+    /** Move each step's calm area towards open or closed. True while one of them is still moving. */
+    const makeRoom = (step: number) => {
+      const t = performance.now(), dt = Math.min(50, t - before); before = t;
+      if (step !== open) { if (open >= 0) left[open] = t; open = step; }
+      quiet.forEach((q, i) => {
+        if (i === step) q.on = Math.min(1, q.on + dt / ROOM.open); else if (t - left[i] > ROOM.wait) q.on = Math.max(0, q.on - dt / ROOM.close);
+      });
+      return quiet.some((q, i) => q.on !== (i === step ? 1 : 0));
+    };
     const load = async () => {
-      asked = true;
+      asked = true; root.dataset.pictures = "first"; // something to look at while the scene loads
       try {
         const { createField } = await import("./field");
         if (gone) return;
@@ -84,16 +96,18 @@ export function AiField() {
       const b = root.getBoundingClientRect(), p = part(-b.top, 0, b.height - innerHeight), step = stepAt(p, !!field);
       if (!asked && (scrollY > 0 || b.top < innerHeight)) load(); // never before the first scroll, unless it is on screen
       if (step !== shown) { shown = step; steps.forEach((s, i) => s.toggleAttribute("data-on", i === step)); if (step === 2) root.dataset.calm = ""; }
-      if (!field || p === drawn || b.top > innerHeight || b.bottom < 0) return;
+      if (!field || b.top > innerHeight || b.bottom < 0) return;
+      const more = makeRoom(step);
+      if (p === drawn && !more && !moving) return;
+      cancelAnimationFrame(moving); moving = more ? requestAnimationFrame(frame) : 0;
       drawn = p;
-      const [from, to] = STEPS[Math.max(0, step)], edge = step < 0 ? 0 : Math.min(step ? part(p, from, from + 0.03) : 1, step < 2 ? 1 - part(p, to - 0.03, to) : 1);
-      field.draw(p, quiet[step], edge);
+      field.draw(p, quiet);
       time(start);
     };
     const theme = (e: Event) => field?.theme((e as CustomEvent<string>).detail === "dark");
     addEventListener("gos:theme", theme); addEventListener("resize", measure);
     const off = onScrollNear(root, frame);
-    return () => { gone = true; off(); removeEventListener("gos:theme", theme); removeEventListener("resize", measure); canvas?.removeEventListener("webglcontextlost", stop); stop(); };
+    return () => { gone = true; cancelAnimationFrame(moving); off(); removeEventListener("gos:theme", theme); removeEventListener("resize", measure); canvas?.removeEventListener("webglcontextlost", stop); stop(); };
   }, []);
 
   // the keyboard reaches a link in another step: go to that step

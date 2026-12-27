@@ -5,11 +5,11 @@ import { Icon } from "./Icon";
 
 /** The real screen of one piece of work: laid out for a wide card, or for a phone and a narrow card. */
 export function Shot({ slug, eager, narrow }: { slug: string; eager?: boolean; narrow?: boolean }) {
-  const s = SHOTS[slug];
+  const s = SHOTS[slug], file = `/screenshots/home/${s.file ?? slug}`;
   return (
     <picture>
-      <source media={narrow ? "all" : "(max-width: 820px)"} srcSet={asset(`/screenshots/home/${slug}-small.webp`)} width={s.small[0]} height={s.small[1]} />
-      <img src={asset(`/screenshots/home/${slug}-wide.webp`)} alt={s.alt} width={s.wide[0]} height={s.wide[1]} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />
+      <source media={narrow ? "all" : "(max-width: 820px)"} srcSet={asset(`${file}-small.webp`)} width={s.small[0]} height={s.small[1]} />
+      <img src={asset(`${file}-wide.webp`)} alt={s.alt} width={s.wide[0]} height={s.wide[1]} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />
     </picture>
   );
 }

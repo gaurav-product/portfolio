@@ -93,14 +93,19 @@ test("AI: the 3D code loads only near the scene, draws only while scrolling, and
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/ai-lab"); await page.waitForTimeout(800);
   expect(code).toHaveLength(0);
+  const stills = () => page.evaluate(() => performance.getEntriesByType("resource").filter((r) => /scenes\/ai-field-/.test(r.name)).length);
+  expect(await stills(), "no still picture is downloaded before it is needed").toBe(0);
   await sceneAt(page, 0.1);
   await expect(page.locator(".vast canvas")).toHaveCount(1, { timeout: 30_000 });
   await expect(page.locator(".vast[data-live]")).toHaveCount(1, { timeout: 30_000 });
   await expect(page.locator(".vast-step[data-on] h2")).toHaveText("What I can show today");
   await sceneAt(page, 0.42);
   await expect(page.locator(".vast-step[data-on] h2")).toHaveText("What I'm learning now");
-  await sceneAt(page, 1);
+  await sceneAt(page, 0.6); // the last text comes soon after the second one
   await expect(page.locator(".vast-step[data-on] h2")).toHaveAttribute("aria-label", "And this is AI.");
+  await sceneAt(page, 1);
+  expect(await stills()).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => { const c = document.querySelector<HTMLCanvasElement>(".vast canvas")!; return [c.getContext("webgl2")!.getContextAttributes()!.alpha, getComputedStyle(c).backgroundColor]; }), "the page's own colours show behind the scene").toEqual([true, "rgba(0, 0, 0, 0)"]);
   await page.waitForTimeout(3500);
   expect(await page.locator(".vast-last .wd").evaluateAll((w) => w.map((x) => getComputedStyle(x).opacity)), "the title has arrived").toEqual(["1", "1", "1"]);
   const frames = () => page.evaluate(() => new Promise<number>((done) => { // drawings in one second without a scroll

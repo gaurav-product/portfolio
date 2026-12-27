@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { legacy } from "~/content/data";
 import { TOOLS, TOP_TOOLS } from "~/content/nav";
@@ -7,6 +7,7 @@ import { Icon } from "~/components/Icon";
 import { ProductOrbit } from "~/components/ProductOrbit";
 import { OperatingLoop } from "~/components/OperatingLoop";
 import { seo } from "~/lib/meta";
+import { useStuckRow } from "~/lib/useStuckRow";
 import { track } from "~/lib/analytics";
 
 export const meta = () => seo("Product Thinking", "The steps I follow, seven tools you can use, and three product decisions to try.", "/product-thinking");
@@ -14,12 +15,14 @@ export const meta = () => seo("Product Thinking", "The steps I follow, seven too
 const SECTIONS: [string, string][] = [["s-tools", "Working tools"], ["s-loop", "Operating loop"], ["s-orbit", "Product Orbit"], ["s-challenges", "Challenges"], ["s-principles", "Principles"]];
 
 export default function ProductThinking() {
+  const row = useRef<HTMLElement>(null);
+  useStuckRow(row);
   return (
     <>
       <PageHero title="How I think through a product"
         intro="The steps I follow, tools you can use, and three decisions to try." />
       {/* section navigator: the page is long, so every part is one tap away (sticky under the header) */}
-      <nav aria-label="On this page" data-filter-row="always" className="glass sticky top-[80px] z-20 mx-4 rounded-full sm:mx-6 lg:mx-10" data-testid="pt-nav">
+      <nav aria-label="On this page" ref={row} data-filter-row="always" className="glass sticky top-[80px] z-20 mx-4 rounded-full sm:mx-6 lg:mx-10" data-testid="pt-nav">
         <Container wide>
           <ol className="-mx-4 flex gap-1 overflow-x-auto px-4 py-2 text-small sm:mx-0 sm:px-0">
             {SECTIONS.map(([id, label]) => (

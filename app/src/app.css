@@ -428,6 +428,11 @@ html.gos-cursor .intro-gate button { cursor: pointer !important; }
   }
   /* the word is drawn here, so copied text and titles stay clean; screen readers hear the button's own name */
   .proof-mark::after { content: "Proof"; }
+  /* a second proof for the same sentence: its dot alone, beside the first one's word */
+  .proof-slip + .proof-mark { min-width: 28px; justify-content: center; margin-left: 2px; padding: 0; }
+  .proof-slip + .proof-mark::after { content: none; }
+  .proof-slip + .proof-mark::before, .proof-mark:has(+ .proof-slip + .proof-mark)::before { width: 100%; } /* neighbours never share a target */
+  .cv .proof-mark.proof-mark::before { height: 100%; } /* the CV has close lines: a mark never covers the one above it */
   /* the finger's target: 44 px, whatever the label's size */
   .proof-mark::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
   .proof-mark:hover { color: var(--color-ink); }

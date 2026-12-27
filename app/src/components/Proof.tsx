@@ -55,16 +55,17 @@ export function ProofLink({ href, className = "", children }: { href: string; cl
   );
 }
 
-/** Text with a mark right after the words each proof entry matches, plus any ids given at the end. */
+/** Text with a mark at the end of each sentence that a proof entry matches, plus any ids given at the end. */
 export function Proved({ children, ids = [] }: { children: string; ids?: string[] }): ReactNode {
   const places = markPlaces(children, ids);
   const parts: ReactNode[] = [];
   let from = 0;
   for (const { at, id } of places) {
+    if (places.find((x) => x.at === at)!.id !== id) continue; // drawn with the first mark of the same sentence
     // the last word before a mark stays on its line with the mark, so a mark never starts the next line
     const text = children.slice(from, at), cut = text.search(/\S+$/);
     if (cut > 0) parts.push(text.slice(0, cut));
-    parts.push(<span key={id} className="whitespace-nowrap">{cut >= 0 ? text.slice(cut) : ""}<ProofMark id={id} /></span>);
+    parts.push(<span key={id} className="whitespace-nowrap">{cut >= 0 ? text.slice(cut) : ""}{places.filter((x) => x.at === at).map((x) => <ProofMark key={x.id} id={x.id} />)}</span>);
     from = at;
   }
   parts.push(children.slice(from));

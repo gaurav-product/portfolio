@@ -7,11 +7,14 @@ import { Icon } from "~/components/Icon";
 import { Arrive, Fill } from "~/motion/effects";
 import { Proved, ProofMark } from "~/components/Proof";
 import { FAILURES, NOT_PROVEN } from "~/content/ai-failures";
-import { seo } from "~/lib/meta";
+import { asset, seo } from "~/lib/meta";
 import { SkillCards } from "~/components/SkillCards";
 import { ClaimTaste } from "~/components/ClaimTaste";
 import { AiField } from "~/components/ai-field/AiField";
 import { ABILITIES, KEPT_BACK, HOW_I_BUILD, LEARNED_USED, LEARNING_NOTE } from "~/content/ai-page";
+
+/** The first picture is the largest thing on a phone's first screen, so it starts loading with the page. */
+export const links = () => (["light", "dark"] as const).map((t) => ({ rel: "preload", as: "image", href: asset(`/scenes/ai-lab-${t}.webp`), media: `(prefers-color-scheme: ${t})`, fetchPriority: "high" as const }));
 
 export const meta = () => seo("How I work with AI", "How I use AI, test it and set its limits. Six examples, each with its source.", "/ai-lab");
 
