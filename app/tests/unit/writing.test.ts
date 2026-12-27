@@ -42,7 +42,7 @@ describe("small text helpers", () => {
   });
   it("reading time is 200 words a minute, at least one minute", () => { expect(readingTime(3571)).toBe("18 min read"); expect(readingTime(20)).toBe("1 min read"); });
   it("the guide says what he is learning, in three languages", () => {
-    expect(answerLocally("What is he learning now?", "en").text).toMatch(/^He's learning agentic AI and generative AI now\./);
+    expect(answerLocally("What is he learning now?", "en").text).toMatch(/^He is learning agentic AI and generative AI now\./);
     expect(answerLocally("Abhi woh kya seekh rahe hain?", "hinglish").text).toMatch(/^Abhi woh agentic AI/);
     expect(answerLocally("अभी वे क्या सीख रहे हैं?", "hi").text).toMatch(/^अभी वे एजेंटिक AI/);
   });

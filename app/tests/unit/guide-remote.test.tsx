@@ -124,7 +124,7 @@ describe("Oz conversation with the AI configured", () => {
     expect(localStorage.getItem("oz-ai")).toBe("on");
     expect(screen.queryByTestId("oz-ai-offer")).toBeNull();
     expect(screen.getByText("Some answers use Google's AI. Don't type personal details.")).toBeTruthy();
-    expect(screen.getAllByTestId("oz-tag").map((t) => t.textContent)).toEqual(["Checked answer", "AI answer"]);
+    expect(screen.getAllByTestId("oz-tag").map((t) => t.textContent)).toEqual(["AI answer"]); // no label under "I don't have checked information"
   });
 
   it("'Checked answers only' keeps every question on the site, and is remembered", async () => {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { checkFit, type Match } from "~/lib/fit";
+import { checkFit, mine, type Match } from "~/lib/fit";
 import { Container } from "~/components/ui";
 import { seo } from "~/lib/meta";
 
@@ -8,6 +8,8 @@ export const meta = () => seo("Check my fit", "Paste a job description. See whic
 
 const GROUPS: { level: Match["level"]; title: string; note: string }[] = [
   { level: "work", title: "Evidence in my work", note: "Each links to the project or role that shows it." },
+  { level: "part", title: "Partly", note: "Each line says what I have and what I don't." },
+  { level: "cv", title: "On my CV, no level given", note: "My CV lists these. No project here shows how well I know them, so ask me." },
   { level: "case-studies", title: "Seen only in my case studies", note: "I studied these in other companies' products. I didn't ship them." },
   { level: "none", title: "No evidence on this site", note: "My work here doesn't show these. Ask me about them." },
 ];
@@ -42,7 +44,7 @@ export default function Fit() {
         {result && !result.length && <p className="mt-10 text-lead">No requirement lines found. Paste the list of requirements, one per line.</p>}
         {result && result.length > 0 && (
           <div className="mt-12 grid gap-12">
-            <p className="text-muted">{result.length} requirements read: {GROUPS.map((g) => `${result.filter((m) => m.level === g.level).length} ${g.title.toLowerCase()}`).join(", ")}.</p>
+            <p className="text-muted">{result.length} requirements read: {GROUPS.map((g) => `${result.filter((m) => m.level === g.level).length} ${g.title[0].toLowerCase()}${g.title.slice(1)}`).filter((x) => !x.startsWith("0 ")).join("; ")}.</p>
             {GROUPS.map((g) => {
               const items = result.filter((m) => m.level === g.level);
               if (!items.length) return null;
@@ -55,9 +57,10 @@ export default function Fit() {
                       <li key={m.requirement} className="py-4">
                         <p className="text-small text-ink">{m.requirement}</p>
                         {m.skills.length > 0 && <p className="mono-label mt-2 text-muted">Matched: {m.skills.map((s) => s.name).join(", ")}</p>}
+                        {m.note && <p className="mt-2 text-small text-muted">{mine(m.note)}</p>}
                         {m.links.length > 0 && (
                           <ul className="mt-2 grid gap-1">
-                            {m.links.map((l) => <li key={l.to} className="text-small"><Link to={l.to} className="text-ink underline underline-offset-4">{l.label}</Link> <span className="text-muted">{l.note}</span></li>)}
+                            {m.links.map((l) => <li key={l.to} className="text-small"><Link to={l.to} className="text-ink underline underline-offset-4">{l.label}</Link> <span className="text-muted">{mine(l.note)}</span></li>)}
                           </ul>
                         )}
                       </li>

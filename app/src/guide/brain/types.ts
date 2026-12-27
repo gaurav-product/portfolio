@@ -1,5 +1,6 @@
 import type { AnswerKind } from "../machine";
 import type { Reply } from "../lang";
+import type { Match } from "~/lib/fit";
 
 /** `action`: a way to try or open something (a live demo, a 3D world). It is shown as a button, never folded into the evidence. */
 export interface GuideLink { label: string; to: string; action?: boolean }
@@ -27,7 +28,17 @@ export interface GuideReply {
   card?: ProjectCard;
   /** No checked answer: Google's AI could try, once the visitor has seen the notice and agreed. */
   aiOffer?: boolean;
+  /** Entries of the proof file behind this answer, shown as proof cards. */
+  proof?: string[];
+  /** Two products, the same facts side by side. */
+  compare?: Compare;
+  /** Something for the visitor to fill in: which two products, or a job to match. */
+  tool?: "compare" | "job";
+  /** The result of matching a job. It is worked out in the browser and stays there. */
+  job?: Match[];
 }
+
+export interface Compare { names: [string, string]; /** [fact, first product, second product] */ rows: [string, string, string][]; tryIt: [GuideLink?, GuideLink?] }
 
 /** Whether Oz may send a question without a checked answer to Google's AI: not asked yet, yes, or checked answers only. */
 export type AiChoice = "ask" | "on" | "off";

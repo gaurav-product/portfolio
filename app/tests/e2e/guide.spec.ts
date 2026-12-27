@@ -194,7 +194,7 @@ test("the panel is nearly solid glass and the page behind is soft, so page text 
 test("quick paths, then a project card with a real screenshot, the evidence and three next questions", async ({ page }) => {
   await page.goto("/?nointro");
   await openOz(page);
-  await expect(page.getByTestId("oz-quick").getByRole("button")).toHaveText(["I'm a recruiter", "Give me 60 seconds", "Show me a demo", "Check my fit", "Take the 60-second tour"]);
+  await expect(page.getByTestId("oz-quick").getByRole("button")).toHaveText(["Quick tour", "I'm a recruiter", "Match a job", "Compare two products", "Show me a demo"]);
   await page.locator("#oz-input").fill("Tell me about CareConnect");
   await page.keyboard.press("Enter");
   const shot = page.getByTestId("oz-card").getByRole("img");
@@ -223,10 +223,10 @@ test("'Check my fit' opens the tool, and 'Show me a demo' offers the demos that 
   await expect(page).toHaveURL(/\/fit\/?$/);
 });
 
-test("the 60-second tour walks through three projects with Next and Stop", async ({ page }) => {
+test("the quick tour walks through three projects with Next and Stop", async ({ page }) => {
   await page.goto("/?nointro");
   await openOz(page);
-  await page.getByRole("button", { name: "Take the 60-second tour" }).click();
+  await page.getByRole("button", { name: "Quick tour" }).click();
   const log = page.getByTestId("oz-log"), tour = page.getByTestId("oz-tour");
   await expect(log).toContainText("project 1 of 3");
   await expect(page.getByTestId("oz-card").last()).toContainText("CareConnect");
@@ -271,9 +271,9 @@ test.describe("mobile", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   test("panel fits the screen with no horizontal overflow", async ({ page }) => {
     await page.goto("/?nointro");
-    // on a phone, he steps aside while it would cover the homepage introduction (inert, not tappable) …
-    await expect(page.getByTestId("oz")).toHaveAttribute("data-stepped-aside", "");
-    // … and "Ask OS" in More keeps it two taps away
+    // on a phone's Home he stands where there is free space (os-answers.spec.ts checks that he covers no words) …
+    await expect(page.getByTestId("oz")).not.toHaveAttribute("data-stepped-aside");
+    // … and "Ask OS" in More opens him too
     await page.getByRole("button", { name: "More", exact: true }).tap();
     await page.getByTestId("oz-tab").tap();
     const panel = page.getByTestId("oz-panel");

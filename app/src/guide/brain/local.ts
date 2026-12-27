@@ -19,6 +19,7 @@ import type { Block } from "~/content/types";
 import type { Reply } from "../lang";
 import type { Brain, GuideLink, GuideReply } from "./types";
 import { status, lc, toSpeech } from "./words";
+import { YES_NO, yes } from "./direct";
 import { answerChecked, guard, defaultNext, recruiterNext } from "./checked";
 
 export const REFUSAL: Record<Reply, string> = {
@@ -91,7 +92,8 @@ function intent(q: string, r: Reply): GuideReply | null {
       : worlds.filter((d) => d.cluster === cl[1]).map((d) => ({ name: d.name, what: `: ${lc(d.category)}`, st: d.status, to: d.worldPath }));
     const lines = items.map((d) => `• ${d.name}${d.what} (${status(d.st, r)})`).join("\n");
     const name = { Healthcare: ["healthcare", "healthcare", "हेल्थकेयर"], AI: ["AI", "AI", "AI"], Fintech: ["fintech", "fintech", "फ़िनटेक"] }[cl[1] as "Healthcare" | "AI" | "Fintech"];
-    return reply(r, "answer", L(`His ${name[0]} work, each with its real status:\n${lines}`, `Unka ${name[1]} kaam, asli status ke saath:\n${lines}`, `उनका ${name[2]} काम, हर एक अपने असली स्टेटस के साथ:\n${lines}`, r),
+    const built = YES_NO.test(q) && /\b(built|build|made|make|created)\b/i.test(q) && items.length ? `${yes(r)} ` : "";
+    return reply(r, "answer", built + L(`His ${name[0]} work, each with its real status:\n${lines}`, `Unka ${name[1]} kaam, asli status ke saath:\n${lines}`, `उनका ${name[2]} काम, हर एक अपने असली स्टेटस के साथ:\n${lines}`, r),
       items.map((d) => ({ label: d.name, to: d.to })).slice(0, 4));
   }
 
@@ -178,7 +180,7 @@ function intent(q: string, r: Reply): GuideReply | null {
 
   // newsletter
   if (/\b(newsletter|teardown|write|writing|linkedin posts?)\b/i.test(q))
-    return reply(r, "answer", L(`He writes ${newsletter.name}, a ${newsletter.cadence.toLowerCase()} ${newsletter.platform} newsletter on ${newsletter.tagline.toLowerCase()}. ${newsletter.subscribers} subscribers, as he reports it.`, `Woh ${newsletter.name} likhte hain, ${newsletter.platform} par ek weekly newsletter. ${newsletter.subscribers} subscribers, unke bataye anusaar.`, `वे ${newsletter.name} लिखते हैं, ${newsletter.platform} पर एक साप्ताहिक न्यूज़लेटर।`, r),
+    return reply(r, "answer", (/^does (he|gaurav) (write|blog)\b/i.test(q) ? `${yes(r)} ` : "") + L(`He writes ${newsletter.name}, a ${newsletter.cadence.toLowerCase()} ${newsletter.platform} newsletter on ${newsletter.tagline.toLowerCase()}. ${newsletter.subscribers} subscribers, as he reports it.`, `Woh ${newsletter.name} likhte hain, ${newsletter.platform} par ek weekly newsletter. ${newsletter.subscribers} subscribers, unke bataye anusaar.`, `वे ${newsletter.name} लिखते हैं, ${newsletter.platform} पर एक साप्ताहिक न्यूज़लेटर।`, r),
       newsletter.url ? [{ label: `Subscribe to ${newsletter.name}`, to: newsletter.url }] : []);
 
   // contact

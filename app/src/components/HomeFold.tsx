@@ -120,7 +120,7 @@ export function HomeFold() {
       stop(); stop = () => {};
       if (still.matches) { reset(); return; }
       const step = (y: number, win: number) => { if (y < start0 + run + win) draw(clamp01((y - start0) / run)); };
-      const again = () => { size(); step(scrollY, innerHeight); };
+      const again = () => { if (!sheet.offsetWidth) return; /* the visitor has just left Home */ size(); step(scrollY, innerHeight); };
       size();
       const ro = new ResizeObserver(again); ro.observe(scene); ro.observe(top);
       document.fonts?.ready.then(() => { if (!still.matches) again(); });
@@ -136,7 +136,7 @@ export function HomeFold() {
     <section ref={stage} id="p-hero" aria-labelledby="hero-title" className="fold" data-hero data-proof-scope>
       <div className="fold-pin">
         <div className="fold-in mx-auto max-w-[1240px] px-5 min-[821px]:px-8">
-          <div data-oz-avoid className="fold-words">
+          <div className="fold-words">
             <div className="fold-top">
               <Rise as="h1" first id="hero-title" className="text-hero max-w-[9.6em]">{profile.tagline}</Rise>
               <p className="text-lead pt-3 pb-4 text-muted min-[821px]:pt-5 min-[821px]:pb-7"><span className="block text-ink">{HOME_INTRO}</span><span className="mt-1.5 block text-body">{HOME_LINE}</span></p>

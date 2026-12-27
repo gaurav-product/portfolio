@@ -1,7 +1,8 @@
 /** The real screen of each piece of work, as it is shown on the colour cards: one picture for wide cards (1520 or
  *  1600 px) and one for phones (laid out for a small screen). `from` says where the picture comes from. */
 /** `file` is the picture's name when it is not the slug. */
-export interface Shot { file?: string; alt: string; from: string; wide: [number, number]; small: [number, number] }
+/** `whole`: the picture is a short list, so its card is as tall as it needs: no row is cut off. */
+export interface Shot { file?: string; whole?: boolean; alt: string; from: string; wide: [number, number]; small: [number, number] }
 
 export const SHOTS: Record<string, Shot> = {
   careconnect: { wide: [1520, 1360], small: [960, 1214], from: "Screenshot of the live demo, fictional patient.",
@@ -22,9 +23,9 @@ export const SHOTS: Record<string, Shot> = {
     alt: "Composio research report: 58 of 100 apps are ready for agent toolkits, with the counts behind it." },
   vetready: { wide: [1520, 1367], small: [960, 1200], from: "Screenshot of the live prototype, fictional demo data.",
     alt: "VetReady, fictional data: the record of Bruno, a golden retriever, and a form to add a vet document." },
-  "90-day-case-studies": { file: "90-day-titles", wide: [1600, 820], small: [960, 900], from: "Three titles from the studies on this site.",
+  "90-day-case-studies": { file: "90-day-titles", whole: true, wide: [1600, 694], small: [960, 750], from: "Three titles from the studies on this site.",
     alt: "Three of the studies: Zepto, Profitable Stores, Unprofitable Company. Lenskart, Priced for the 943 Million It Hasn't Met Yet. Delhivery, The Density Worked. The Price Gave It Back." },
-  "the-teardown": { wide: [1600, 820], small: [960, 900], from: "Screenshot of the newsletter's page on this site.",
+  "the-teardown": { whole: true, wide: [1600, 820], small: [960, 900], from: "Screenshot of the newsletter's page on this site.",
     alt: "The Teardown: three editions to start with, about WhatsApp and Arattai, AI that orders food, and Swiggy." },
   "gaurav-os": { wide: [1600, 1164], small: [960, 1200], from: "Screenshot of this site.",
     alt: "The first page of this site: \"I turn research into products you can try.\" beside CareConnect's research note." },

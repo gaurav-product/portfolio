@@ -58,7 +58,7 @@ describe("checked answers: recruiter facts", () => {
 
 describe("checked answers: questions found in a wider probe", () => {
   it.each([
-    ["What does Gaurav do?", "sixty", /in 60 seconds/],
+    ["What does Gaurav do?", "sixty", /in short:/],
     ["What did he do at LYBL?", "experience", /Research Expert, Live Your Best Life/],
     ["Does he know Python?", "tools", /Yes: Python is on his CV/],
     ["Is he a fresher?", "experience", /isn't a fresher/],
