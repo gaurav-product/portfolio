@@ -31,23 +31,16 @@ test("the custom cursor is gone: the native cursor shows everywhere, on desktop 
   expect(errs).toEqual([]);
 });
 
-test("Home's three AI proofs each link to their project page", async ({ page }) => {
-  await page.goto("/"); await ready(page);
-  const links = page.getByTestId("home-ability").getByRole("link");
-  await expect(links).toHaveCount(3);
-  for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")))) expect(href).toMatch(/^\/(projects\/[a-z0-9-]+|ai-lab)/);
-});
-
 test.describe("Phase 2 — page transitions", () => {
   test("internal links animate; Back, Forward and direct URLs still work", async ({ page }) => {
     await page.addInitScript(countTransitions);
     await page.goto("/about"); await ready(page);
-    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Experience" }).click();
-    await expect(page).toHaveURL(/\/experience$/);
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Work" }).click();
+    await expect(page).toHaveURL(/\/projects$/);
     await expect(page.locator("h1").first()).toBeVisible();
     await expect.poll(() => vtCount(page)).toBe(1); // the router updates the URL first, then starts the transition
     await page.goBack(); await expect(page).toHaveURL(/\/about$/);
-    await page.goForward(); await expect(page).toHaveURL(/\/experience$/);
+    await page.goForward(); await expect(page).toHaveURL(/\/projects$/);
     await page.goto("/research/12"); await expect(page.locator("h1").first()).toBeVisible(); // direct URL
   });
 
@@ -101,10 +94,10 @@ test.describe("Phase 2 — page transitions", () => {
     await page.addInitScript(countTransitions);
     await page.goto("/about"); await ready(page);
     const nav = page.getByRole("navigation", { name: "Primary" });
-    await nav.getByRole("link", { name: "Experience" }).click({ noWaitAfter: true });
-    await nav.getByRole("link", { name: "Case studies" }).click({ noWaitAfter: true });
-    await nav.getByRole("link", { name: "Contact" }).click();
-    await expect(page).toHaveURL(/\/contact$/);
+    await nav.getByRole("link", { name: "Work" }).click({ noWaitAfter: true });
+    await nav.getByRole("link", { name: "About" }).click({ noWaitAfter: true });
+    await nav.getByRole("link", { name: "AI" }).click();
+    await expect(page).toHaveURL(/\/ai-lab$/);
     await expect(page.locator("h1").first()).toBeVisible();
     await page.getByRole("link", { name: "Gaurav.OS — home" }).click(); // still interactive afterwards
     await expect(page).toHaveURL(/\/$/);
@@ -132,8 +125,8 @@ test.describe("Phase 2 — page transitions", () => {
     await page.addInitScript(countTransitions);
     await page.goto("/about"); await ready(page);
     const nav = page.getByRole("navigation", { name: "Primary" });
-    for (const name of ["Experience", "Case studies", "Work", "Contact"]) await nav.getByRole("link", { name }).click({ noWaitAfter: true });
-    await expect(page).toHaveURL(/\/contact$/);
+    for (const name of ["Work", "About", "Work", "AI"]) await nav.getByRole("link", { name }).click({ noWaitAfter: true });
+    await expect(page).toHaveURL(/\/ai-lab$/);
     const started = await vtCount(page);
     expect(started).toBeGreaterThanOrEqual(1);
     // interrupted transitions are skipped by the router; skipped ones still settle, so done catches up with started

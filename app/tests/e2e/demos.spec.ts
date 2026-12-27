@@ -28,6 +28,6 @@ test("Home's Try my products and the menu open /demos", async ({ page }) => {
   await page.goto("/");
   await page.locator("main").getByRole("link", { name: "Try my products" }).click();
   await expect(page).toHaveURL(/\/demos\/?$/);
-  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Site menu" }).getByRole("link", { name: "Try my products" })).toHaveAttribute("href", /\/demos$/);
 });

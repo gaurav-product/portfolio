@@ -51,18 +51,18 @@ export default function Study() {
     <article>
       <header className="border-b border-line-soft">
         <Container wide className="py-10">
-          <Link to="/case-studies" className="inline-flex min-h-8 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="back" size={16} />All case studies</Link>
+          <Link to="/case-studies" className="inline-flex min-h-8 items-center gap-2 text-small text-muted hover:text-ink"><Icon name="back" size={16} />All case studies</Link>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <span className="tabular-nums text-ink">DAY {String(s.day).padStart(2, "0")}</span>
             <Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill>
             {s.flags.map((f) => <Pill key={f}>{f}</Pill>)}
           </div>
-          <h1 className="mt-3 max-w-4xl text-4xl font-bold sm:text-5xl">{s.company}</h1>
-          <p className="mt-2 max-w-4xl text-lg text-muted">{s.title}</p>
-          {s.internal_day && s.internal_day !== s.day && <p className="mt-3 text-sm text-amber">This study numbers itself Day {s.internal_day}. Directory order is canonical, so it is listed as Day {s.day}.</p>}
-          <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{facts.map(([k, v]) => <div key={k} className="card px-4 py-3"><dt className="label">{k}</dt><dd className="mt-1 text-sm">{v}</dd></div>)}</dl>
-          <p className="mt-4 text-sm text-dim">
-            Full original text, rendered from <a href={text.source.readme_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{text.source.path}</a> at commit <code className="tabular-nums text-xs">{text.source.commit.slice(0, 7)}</code>. Text and citations are unedited.
+          <h1 className="mt-3 max-w-4xl text-title">{s.company}</h1>
+          <p className="mt-2 max-w-4xl text-lead text-muted">{s.title}</p>
+          {s.internal_day && s.internal_day !== s.day && <p className="mt-3 text-small text-amber">This study numbers itself Day {s.internal_day}. Directory order is canonical, so it is listed as Day {s.day}.</p>}
+          <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{facts.map(([k, v]) => <div key={k} className="card px-4 py-3"><dt className="label">{k}</dt><dd className="mt-1 text-small">{v}</dd></div>)}</dl>
+          <p className="mt-4 text-small text-dim">
+            Full original text, rendered from <a href={text.source.readme_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{text.source.path}</a> at commit <code className="tabular-nums text-small">{text.source.commit.slice(0, 7)}</code>. Text and citations are unedited.
           </p>
         </Container>
       </header>
@@ -73,16 +73,16 @@ export default function Study() {
             <div role="tablist" aria-label="Document" className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-line p-1">
               {(["study", "assumptions"] as const).map((t) => (
                 <button key={t} type="button" role="tab" aria-selected={tab === t} aria-controls="study-body" onClick={() => { setTab(t); window.scrollTo({ top: 0 }); }}
-                  className={cx("min-h-9 rounded-lg text-sm", tab === t ? "bg-green font-semibold text-green-ink" : "text-muted hover:text-ink")}>{t === "study" ? "Case study" : "Assumptions"}</button>
+                  className={cx("min-h-9 rounded-lg text-small", tab === t ? "bg-green font-semibold text-green-ink" : "text-muted hover:text-ink")}>{t === "study" ? "Case study" : "Assumptions"}</button>
               ))}
             </div>
           )}
-          <details className="card lg:hidden"><summary className="cursor-pointer px-4 py-3 font-medium">Contents ({toc.length})</summary>
-            <ol className="grid gap-0.5 px-2 pb-3">{toc.map((t) => <li key={t.id}><a href={`#${t.id}`} className={cx("block rounded px-2 py-1.5 text-sm text-muted hover:text-ink", t.level === 3 && "pl-5")}>{t.text}</a></li>)}</ol>
+          <details className="card lg:hidden"><summary className="cursor-pointer px-4 py-3 font-semibold">Contents ({toc.length})</summary>
+            <ol className="grid gap-0.5 px-2 pb-3">{toc.map((t) => <li key={t.id}><a href={`#${t.id}`} className={cx("block rounded px-2 py-1.5 text-small text-muted hover:text-ink", t.level === 3 && "pl-5")}>{t.text}</a></li>)}</ol>
           </details>
           <nav aria-label="Contents" className="hidden lg:block">
             <p className="label mb-2">Contents</p>
-            <ol className="grid gap-0.5 border-l border-line">{toc.map((t) => <li key={t.id}><a href={`#${t.id}`} className={cx("-ml-px block border-l-2 border-transparent py-1 text-sm text-dim hover:border-green hover:text-ink", t.level === 3 ? "pl-7" : "pl-4")}>{t.text}</a></li>)}</ol>
+            <ol className="grid gap-0.5 border-l border-line">{toc.map((t) => <li key={t.id}><a href={`#${t.id}`} className={cx("-ml-px block border-l-2 border-transparent py-1 text-small text-dim hover:border-green hover:text-ink", t.level === 3 ? "pl-7" : "pl-4")}>{t.text}</a></li>)}</ol>
           </nav>
         </aside>
 
@@ -94,7 +94,7 @@ export default function Study() {
             {text.assumptions && <ButtonLink to={text.assumptions.url} external variant="ghost">ASSUMPTIONS source</ButtonLink>}
             <ButtonLink to={`/atlas?day=${s.day}`} variant="ghost">Show on Atlas</ButtonLink>
           </div>
-          {related.length > 0 && <section className="mt-10"><h2 className="label mb-3">Related projects</h2><ul className="flex flex-wrap gap-2">{related.map((p) => <li key={p.slug}><Link to={`/projects/${p.slug}`} className="inline-block rounded-lg border border-line px-3 py-1.5 text-sm hover:border-green/60">{p.name}</Link></li>)}</ul></section>}
+          {related.length > 0 && <section className="mt-10"><h2 className="label mb-3">Related projects</h2><ul className="flex flex-wrap gap-2">{related.map((p) => <li key={p.slug}><Link to={`/projects/${p.slug}`} className="inline-block rounded-lg border border-line px-3 py-1.5 text-small hover:border-green/60">{p.name}</Link></li>)}</ul></section>}
           <nav aria-label="Adjacent studies" className="mt-10 grid gap-3 sm:grid-cols-2">
             {prev ? <Link to={`/research/${prev.day}`} className="card card-link p-4"><span className="label">Previous</span><span className="mt-1 block">Day {prev.day} · {prev.company}</span></Link> : <span />}
             {next && <Link to={`/research/${next.day}`} className="card card-link p-4 sm:text-right"><span className="label">Next</span><span className="mt-1 block">Day {next.day} · {next.company}</span></Link>}
@@ -113,7 +113,7 @@ function useMissingImages(ref: React.RefObject<HTMLDivElement | null>, key: stri
     const replace = (img: HTMLImageElement) => {
       if (!img.isConnected) return;
       const note = document.createElement("span");
-      note.className = "my-2 inline-block rounded-md border border-line-soft px-2.5 py-1 text-xs text-dim";
+      note.className = "my-2 inline-block rounded-md border border-line-soft px-2.5 py-1 text-small text-dim";
       note.dataset.missingImage = "";
       note.textContent = `Image unavailable at its source${img.alt ? `: ${img.alt}` : ""}`;
       img.replaceWith(note);

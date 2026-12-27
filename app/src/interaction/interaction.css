@@ -7,7 +7,7 @@
 .gos-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9999px; background: var(--color-ink); z-index: 2147483602; transition: opacity .2s, width .2s, height .2s, margin .2s; }
 .gos-ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; z-index: 2147483601; transition: opacity .25s; display: grid; place-items: center; }
 .gos-ring-circle { position: absolute; inset: 0; border-radius: 9999px; border: 1px solid color-mix(in srgb, var(--color-ink) 50%, transparent); transition: transform .32s cubic-bezier(.2,.8,.2,1), border-color .25s, background-color .25s; }
-.gos-label { position: relative; font: 600 15px/1 var(--font-sans); color: #080B09; opacity: 0; transition: opacity .2s; white-space: nowrap; }
+.gos-label { position: relative; font: 600 var(--text-small)/1 var(--font-sans); color: #080B09; opacity: 0; transition: opacity .2s; white-space: nowrap; }
 
 /* states */
 .gos-ring[data-state="hover"] .gos-ring-circle { transform: scale(1.45); border-color: var(--color-ink); }

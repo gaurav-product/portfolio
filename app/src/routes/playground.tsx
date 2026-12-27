@@ -29,7 +29,7 @@ export default function Playground() {
           {ITEMS.map((i) => (
             <li key={i.to}>
               <Link to={i.to} className="group grid gap-1 py-5 sm:grid-cols-[14rem_1fr_auto] sm:items-baseline sm:gap-6">
-                <span className="text-xl font-semibold">{i.name}</span>
+                <span className="text-card">{i.name}</span>
                 <span className="text-muted">{i.line}</span>
                 <Icon name="arrow" size={20} className="hidden transition-transform group-hover:translate-x-1 sm:block" />
               </Link>
@@ -37,15 +37,15 @@ export default function Playground() {
           ))}
         </ul>
         <section aria-labelledby="ideas-h" className="mt-12" data-testid="playground-ideas">
-          <h2 id="ideas-h" className="text-xl font-semibold">Two ideas, not built</h2>
+          <h2 id="ideas-h" className="text-card">Two ideas, not built</h2>
           <p className="mt-3 text-muted">Written up as concepts; no product exists. {IDEAS_NOT_BUILT.map((i, n) => (
             <span key={i.name}>{n > 0 && " and "}<Link to={i.href} className="text-ink underline underline-offset-4">{i.name}</Link><ProofMark id={`idea:${i.name}`} /></span>
           ))}. Both are on <Link to="/ventures" className="text-ink underline underline-offset-4">Emerging Ventures</Link>.</p>
         </section>
-        <h2 className="mt-12 text-xl font-semibold">Districts of the 3D city</h2>
+        <h2 className="mt-12 text-card">Districts of the 3D city</h2>
         <ul className="mt-4 flex flex-wrap gap-2">
           {districts.map((d) => (
-            <li key={d.id}><Link to={`/districts/${d.id}`} className="inline-flex min-h-11 items-center rounded-[10px] border border-line px-4 text-sm hover:border-ink">{d.name}</Link></li>
+            <li key={d.id}><Link to={`/districts/${d.id}`} className="inline-flex min-h-11 items-center rounded-[10px] border border-line px-4 text-small hover:border-ink">{d.name}</Link></li>
           ))}
         </ul>
       </Container>

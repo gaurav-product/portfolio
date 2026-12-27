@@ -16,7 +16,7 @@ export default function VentureDetail() {
   if (!v) return <NotFound />;
   return (
     <Container className="py-12 sm:py-16">
-      <nav aria-label="Breadcrumb" className="mb-6 text-sm text-dim"><Link to="/ventures" className="hover:text-ink">Emerging Ventures</Link> / {v.name}</nav>
+      <nav aria-label="Breadcrumb" className="mb-6 text-small text-dim"><Link to="/ventures" className="hover:text-ink">Emerging Ventures</Link> / {v.name}</nav>
       <VentureBody v={v} headingLevel={1} />
       <div className="mt-10 flex flex-wrap gap-3">
         <ButtonLink to={`/ventures/${v.slug}/world`} variant="primary" icon="explore">Visit in 3D</ButtonLink>
@@ -33,35 +33,35 @@ export function VentureBody({ v, headingLevel = 2, bare = false }: { v: Venture;
   return (
     <article>
       {!bare && <>
-        <div className="flex flex-wrap items-center gap-2"><Pill tone="amber">{v.status}</Pill><span className="text-sm text-dim">{v.category}</span></div>
-        <H className="mt-4 text-4xl font-bold sm:text-5xl">{v.name}</H>
+        <div className="flex flex-wrap items-center gap-2"><Pill tone="amber">{v.status}</Pill><span className="text-small text-dim">{v.category}</span></div>
+        <H className="mt-4 text-title">{v.name}</H>
       </>}
-      <p className={bare ? "text-lg text-ink-soft" : "mt-3 text-xl text-ink-soft"}>“{v.vision}”</p>
-      <p role="note" className="mt-5 rounded-xl border border-amber/40 bg-amber/10 px-4 py-3 text-sm text-ink">{VENTURES_NOTE}</p>
+      <p className={bare ? "text-lead text-ink-soft" : "mt-3 text-lead text-ink-soft"}>“{v.vision}”</p>
+      <p role="note" className="mt-5 rounded-xl border border-amber/40 bg-amber/10 px-4 py-3 text-small text-ink">{VENTURES_NOTE}</p>
 
-      <section className="mt-10"><S className="text-2xl font-bold">Problem</S><ul className="mt-3 grid gap-2 text-muted">{v.problem.map((p) => <li key={p}>{p}</li>)}</ul></section>
-      <section className="mt-8"><S className="text-2xl font-bold">Proposed solution</S><p className="mt-3 text-muted">{v.solution}</p></section>
+      <section className="mt-10"><S className="text-card">Problem</S><ul className="mt-3 grid gap-2 text-muted">{v.problem.map((p) => <li key={p}>{p}</li>)}</ul></section>
+      <section className="mt-8"><S className="text-card">Proposed solution</S><p className="mt-3 text-muted">{v.solution}</p></section>
       {v.market?.map((m) => (
-        <section key={m.label} className="mt-8"><S className="text-2xl font-bold">{m.label}</S>
-          <ul className="mt-3 flex flex-wrap gap-2">{m.items.map((i) => <li key={i} className="rounded-lg border border-line px-3 py-1 text-sm text-muted">{i}</li>)}</ul></section>
+        <section key={m.label} className="mt-8"><S className="text-card">{m.label}</S>
+          <ul className="mt-3 flex flex-wrap gap-2">{m.items.map((i) => <li key={i} className="rounded-lg border border-line px-3 py-1 text-small text-muted">{i}</li>)}</ul></section>
       ))}
-      <section className="mt-8"><S className="text-2xl font-bold">Proposed features</S>
+      <section className="mt-8"><S className="text-card">Proposed features</S>
         <ol className="mt-3 grid gap-3 sm:grid-cols-2">{v.features.map((f, i) => (
-          <li key={f.name} className="card p-4"><p className="font-semibold">{i + 1}. {f.name}</p><p className="mt-1 text-sm text-muted">{f.detail}</p></li>
+          <li key={f.name} className="card p-4"><p className="font-semibold">{i + 1}. {f.name}</p><p className="mt-1 text-small text-muted">{f.detail}</p></li>
         ))}</ol></section>
-      <section className="mt-8"><S className="text-2xl font-bold">Proposed business model</S>
-        <p className="mt-2 text-sm text-amber">{MODEL_NOTE}</p>
+      <section className="mt-8"><S className="text-card">Proposed business model</S>
+        <p className="mt-2 text-small text-amber">{MODEL_NOTE}</p>
         <ul className="mt-3 grid gap-2 text-muted">{v.model.map((m) => <li key={m} className="flex gap-2"><Icon name="check" size={18} className="mt-0.5 shrink-0 text-dim" />{m}</li>)}</ul></section>
       {v.example && (
-        <section className="mt-8"><S className="text-2xl font-bold">{v.example.label}</S>
-          <table className="mt-3 w-full max-w-md text-left text-sm"><tbody>{v.example.rows.map(([k, val]) => <tr key={k} className="border-b border-line-soft"><th scope="row" className="py-2 font-normal text-muted">{k}</th><td className="py-2 tabular-nums">{val}</td></tr>)}</tbody></table>
-          <p className="mt-2 text-sm text-dim">{v.example.note}</p></section>
+        <section className="mt-8"><S className="text-card">{v.example.label}</S>
+          <table className="mt-3 w-full max-w-md text-left text-small"><tbody>{v.example.rows.map(([k, val]) => <tr key={k} className="border-b border-line-soft"><th scope="row" className="py-2 font-normal text-muted">{k}</th><td className="py-2 tabular-nums">{val}</td></tr>)}</tbody></table>
+          <p className="mt-2 text-small text-dim">{v.example.note}</p></section>
       )}
       {v.trust && (
-        <section className="mt-8"><S className="text-2xl font-bold">Legal and trust requirements</S>
+        <section className="mt-8"><S className="text-card">Legal and trust requirements</S>
           <ul className="mt-3 grid gap-2 text-muted">{v.trust.map((t) => <li key={t} className="flex gap-2"><Icon name="shield" size={18} className="mt-0.5 shrink-0 text-muted" />{t}</li>)}</ul></section>
       )}
-      <section className="mt-8"><S className="text-2xl font-bold">Open questions</S><ul className="mt-3 grid gap-2 text-muted">{v.openQuestions.map((q) => <li key={q}>{q}</li>)}</ul></section>
+      <section className="mt-8"><S className="text-card">Open questions</S><ul className="mt-3 grid gap-2 text-muted">{v.openQuestions.map((q) => <li key={q}>{q}</li>)}</ul></section>
     </article>
   );
 }

@@ -1,23 +1,19 @@
 import { test, expect } from "@playwright/test";
 
 // Design add-on, per-page rules: at most ten text styles, no text under 15 px, no green text or
-// icons on paper (green is only the highlighter there), at most one main button per section,
-// and the paper-first look (paper pages and black product pages).
-const PAGES: [string, "paper" | "dark"][] = [
-  ["/", "paper"], ["/experience", "paper"], ["/about", "paper"], ["/contact", "paper"], ["/case-studies", "paper"], ["/research/12", "paper"],
-  ["/projects/careconnect", "paper"], ["/projects", "dark"],
-];
+// icons (green is only the marker line and one small dot), and at most one main button per section, in light and dark.
+const PAGES = ["/", "/experience", "/about", "/contact", "/case-studies", "/research/12", "/projects/careconnect", "/projects"];
 
-for (const [url, tone] of PAGES) {
-  test(`${url} follows the design rules`, async ({ page }) => {
+for (const url of PAGES) for (const light of ["light", "dark"] as const) {
+  test(`${url} follows the design rules, ${light}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: light });
     await page.addInitScript(() => { try { localStorage.setItem("gos-intro-seen", "1"); sessionStorage.setItem("gos-intro-seen", "1"); } catch { /* storage off */ } });
     await page.goto(url);
-    await expect(page.locator("html")).toHaveClass(new RegExp(`tone-${tone}`));
+    await expect(page.locator("html")).toHaveAttribute("data-theme", light);
     const r = await page.evaluate(() => {
       const visible = (el: Element) => { const cs = getComputedStyle(el); return cs.display !== "none" && cs.visibility !== "hidden" && el.getClientRects().length > 0; };
-      const styles = new Set<string>(); const small: string[] = []; const greenOnPaper: string[] = [];
-      const onPaper = (el: Element) => (el.closest(".tone-paper, .tone-dark, .paper")?.matches(".tone-paper, .paper")) ?? false;
-      for (const el of document.querySelectorAll("header *, main *, footer *")) {
+      const styles = new Set<string>(); const small: string[] = []; const greenText: string[] = [];
+      for (const el of document.querySelectorAll(".site-top *, .site-nav *, main *, footer *")) {
         if (!visible(el) || el.closest("[aria-hidden='true'], .screen, svg.oz, .oz-launch")) continue;
         const cs = getComputedStyle(el);
         const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
@@ -25,26 +21,55 @@ for (const [url, tone] of PAGES) {
           styles.add([cs.fontFamily.split(",")[0], cs.fontSize, cs.fontWeight].join(" "));
           if (parseFloat(cs.fontSize) < 15 && !el.closest(".sr-only")) small.push(`${el.tagName} ${cs.fontSize} "${el.textContent!.trim().slice(0, 30)}"`);
         }
-        if (onPaper(el) && (hasText || el.tagName === "svg") && /rgb\(183, 255, 53/.test(cs.color)) greenOnPaper.push(`${el.tagName} "${el.textContent!.trim().slice(0, 30)}"`);
+        if ((hasText || el.tagName === "svg") && /rgb\(183, 255, 53/.test(cs.color)) greenText.push(`${el.tagName} "${el.textContent!.trim().slice(0, 30)}"`);
       }
+      // the main button colour of this light, as the browser writes it
+      const probe = document.body.appendChild(document.createElement("i")); probe.style.background = "var(--color-green)";
+      document.documentElement.style.setProperty("--test-main", getComputedStyle(probe).backgroundColor); probe.remove();
       const mainButtons: string[] = [];
-      for (const s of document.querySelectorAll("main section")) {
+      for (const s of document.querySelectorAll("main section, main .stack-card")) {
         const n = [...s.querySelectorAll(":scope a, :scope button")].filter((b) => {
-          if (!visible(b) || b.closest("section") !== s) return false;
+          if (!visible(b) || b.closest("section, .stack-card") !== s) return false;
           const bg = getComputedStyle(b).backgroundColor;
-          const paper = onPaper(b);
-          return paper ? bg === "rgb(8, 11, 9)" : bg === "rgb(183, 255, 53)";
+          return bg === getComputedStyle(document.documentElement).getPropertyValue("--test-main");
         }).length;
         if (n > 1) mainButtons.push(`${s.getAttribute("aria-labelledby") ?? s.id ?? "section"}: ${n}`);
       }
-      return { styles: [...styles], small, greenOnPaper, mainButtons };
+      return { styles: [...styles], small, greenText, mainButtons };
     });
     expect(r.styles.length, r.styles.join("\n")).toBeLessThanOrEqual(10);
     expect(r.small).toEqual([]);
-    expect(r.greenOnPaper).toEqual([]);
+    expect(r.greenText).toEqual([]);
     expect(r.mainButtons).toEqual([]);
   });
 }
+
+// Every visible text is one of the ten styles, as the browser sets it: size, weight and letter spacing together.
+// Bold words, labels and buttons are the lead, body or small style at 600; code has its own size.
+const TYPE_PAGES = [...PAGES, "/ai-lab", "/skills", "/proof", "/demos", "/recruiter", "/product-thinking", "/fit", "/writing/the-teardown", "/projects/nexus", "/experience/lybl", "/nowhere"];
+for (const url of TYPE_PAGES) test(`${url} uses only the ten text styles`, async ({ page }) => {
+  await page.goto(url);
+  const odd = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("span")), allowed = new Set<string>();
+    const key = (cs: CSSStyleDeclaration, w = cs.fontWeight) => { const px = parseFloat(cs.fontSize), ls = parseFloat(cs.letterSpacing) || 0; return `${px.toFixed(1)} / ${w} / ${(ls / px).toFixed(3)}`; };
+    const css = document.documentElement;
+    for (const n of ["hero", "title", "section", "statement", "card", "lead", "body", "small", "number", "sheet", "code"]) {
+      const v = (k: string) => getComputedStyle(css).getPropertyValue(`--text-${n}--${k}`).trim();
+      probe.style.cssText = `font-size: var(--text-${n}); font-weight: ${v("font-weight") || 400}; letter-spacing: ${v("letter-spacing") || 0}`;
+      const cs = getComputedStyle(probe);
+      allowed.add(key(cs)); if (["lead", "body", "small", "code"].includes(n)) allowed.add(key(cs, "600"));
+    }
+    probe.remove();
+    const out = new Set<string>();
+    for (const el of document.querySelectorAll(".site-top *, .site-nav *, main *, footer *")) {
+      if (!el.getClientRects().length || el.closest(".sr-only, svg, [lang=hi]") || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) continue;
+      const cs = getComputedStyle(el), k = key(cs);
+      if (cs.visibility !== "hidden" && !allowed.has(k)) out.add(`${k}  ${el.tagName} "${el.textContent!.trim().slice(0, 40)}"`);
+    }
+    return [...out];
+  });
+  expect(odd).toEqual([]);
+});
 
 // Paper pictures (2.1): pages with their own paper object show it; no dark 3D render sits on a paper header.
 for (const url of ["/experience", "/case-studies", "/ai-lab", "/contact"]) {
@@ -55,7 +80,6 @@ for (const url of ["/experience", "/case-studies", "/ai-lab", "/contact"]) {
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
     expect(await img.evaluate((i: HTMLImageElement) => i.currentSrc)).toMatch(/\/scenes\/[a-z-]+-(800|1600)\.(avif|webp)$/);
     await expect(page.locator("header [data-cinematic]")).toHaveCount(0);
-    await expect(page.locator("header.tone-dark")).toHaveCount(0);
   });
 }
 

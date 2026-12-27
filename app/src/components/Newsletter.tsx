@@ -25,20 +25,20 @@ export function NewsletterFeature({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
       </div>
       <div className="flex flex-col justify-center p-7 sm:p-10">
         <p className="eyebrow">My newsletter · {newsletter.cadence} on {newsletter.platform}</p>
-        <H className="mt-3 text-4xl font-bold sm:text-5xl">{newsletter.name}</H>
-        <p className="mt-4 max-w-md text-lg leading-relaxed text-muted">{newsletter.description}</p>
-        <p className="mt-4 inline-flex w-fit items-center gap-2 rounded-lg border border-green/40 bg-green/10 px-3 py-1 text-sm text-ink" data-testid="newsletter-latest">
+        <H className="mt-3 text-title">{newsletter.name}</H>
+        <p className="mt-4 max-w-md text-lead text-muted">{newsletter.description}</p>
+        <p className="mt-4 inline-flex w-fit items-center gap-2 rounded-lg border border-green/40 bg-green/10 px-3 py-1 text-small text-ink" data-testid="newsletter-latest">
           <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-green" /><span>Latest edition, {s.latest.date}: <a href={s.latest.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{s.latest.title}</a></span>
         </p>
         <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="newsletter-stats">
           {stats.map(([v, l]) => (
             <div key={l} className="rounded-xl border border-line-soft bg-raise/40 px-3 py-2.5">
               <dt className="sr-only">{l}</dt>
-              <dd><span className="block font-display text-2xl font-bold leading-none">{v}</span><span className="mt-1 block text-xs text-dim">{l}</span></dd>
+              <dd><span className="block font-display text-card">{v}</span><span className="mt-1 block text-small text-dim">{l}</span></dd>
             </div>
           ))}
         </dl>
-        <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-dim" data-testid="newsletter-source">
+        <p className="mt-3 flex flex-wrap items-center gap-2 text-small text-dim" data-testid="newsletter-source">
           <Pill tone="amber">{s.verification}</Pill>
           <span>Snapshot as of {s.asOf}, read from my LinkedIn newsletter page. Updated by hand — not a live feed.</span>
         </p>

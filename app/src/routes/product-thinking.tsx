@@ -1,4 +1,3 @@
-import { heroArt } from "~/components/CinematicImage";
 import { useState } from "react";
 import { Link } from "react-router";
 import { legacy } from "~/content/data";
@@ -17,12 +16,12 @@ const SECTIONS: [string, string][] = [["s-tools", "Working tools"], ["s-loop", "
 export default function ProductThinking() {
   return (
     <>
-      <PageHero {...heroArt("render-product-thinking")} eyebrow="Product Thinking" title="Discover → define → decide → measure → learn."
+      <PageHero eyebrow="Product Thinking" title="Discover → define → decide → measure → learn."
         intro="How the work gets done, with the evidence for each step — then tools you can use and challenges you can answer." />
       {/* section navigator: the page is long, so every part is one tap away (sticky under the header) */}
-      <nav aria-label="On this page" className="sticky top-[72px] z-20 border-y border-line-soft bg-bg/85 backdrop-blur-md" data-testid="pt-nav">
+      <nav aria-label="On this page" data-filter-row="always" className="glass sticky top-[80px] z-20 mx-4 rounded-full sm:mx-6 lg:mx-10" data-testid="pt-nav">
         <Container wide>
-          <ol className="-mx-4 flex gap-1 overflow-x-auto px-4 py-2 text-sm sm:mx-0 sm:px-0">
+          <ol className="-mx-4 flex gap-1 overflow-x-auto px-4 py-2 text-small sm:mx-0 sm:px-0">
             {SECTIONS.map(([id, label]) => (
               <li key={id} className="shrink-0"><a href={`#${id}`} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3.5 text-muted hover:bg-raise hover:text-ink">
 {label}</a></li>
@@ -36,18 +35,18 @@ export default function ProductThinking() {
           <ul className="grid gap-4 md:grid-cols-3" data-testid="top-tools">
             {TOP_TOOLS.map((slug) => TOOLS.find((t) => t.slug === slug)!).map((t) => (
               <li key={t.slug}><Link to={`/product-thinking/${t.slug}`} onClick={() => track("tool_used", { tool: t.slug })} className="card card-link flex h-full flex-col p-6">
-                <span className="text-xl font-semibold">{t.name}</span>
+                <span className="text-card">{t.name}</span>
                 <span className="mt-2 text-ink-soft">{t.question}</span>
-                <span className="mt-2 text-sm text-muted">{t.blurb}</span>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-ink">Open the {t.name} <Icon name="arrow" size={16} /></span>
+                <span className="mt-2 text-small text-muted">{t.blurb}</span>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-small font-semibold text-ink">Open the {t.name} <Icon name="arrow" size={16} /></span>
               </Link></li>
             ))}
           </ul>
-          <h3 className="mt-10 text-lg font-semibold">More tools</h3>
+          <h3 className="mt-10 text-card">More tools</h3>
           <ul className="mt-3 divide-y divide-line border-y border-line" data-testid="more-tools">
             {TOOLS.filter((t) => !(TOP_TOOLS as readonly string[]).includes(t.slug)).map((t) => (
               <li key={t.slug}><Link to={`/product-thinking/${t.slug}`} onClick={() => track("tool_used", { tool: t.slug })} className="grid gap-1 py-3 sm:grid-cols-[13rem_1fr] sm:gap-6">
-                <span className="font-medium text-ink underline-offset-4 hover:underline">{t.name}</span><span className="text-muted">{t.question}</span>
+                <span className="font-semibold text-ink underline-offset-4 hover:underline">{t.name}</span><span className="text-muted">{t.question}</span>
               </Link></li>
             ))}
           </ul>
@@ -71,7 +70,7 @@ export default function ProductThinking() {
             <Challenge c={legacy.challenges[0]} />
             {legacy.challenges.length > 1 && (
               <details className="group" data-testid="more-challenges">
-                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line px-5 text-sm font-medium hover:border-ink [&::-webkit-details-marker]:hidden">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line px-5 text-small font-semibold hover:border-ink [&::-webkit-details-marker]:hidden">
                   See {legacy.challenges.length - 1} more challenges <Icon name="down" size={16} className="transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="mt-6 grid gap-6">{legacy.challenges.slice(1).map((c) => <Challenge key={c.id} c={c} />)}</div>
@@ -86,7 +85,7 @@ export default function ProductThinking() {
           <ul className="divide-y divide-line border-y border-line" data-testid="principles">
             {legacy.principles.map(([t, d]) => (
               <li key={t} className="grid gap-1 py-4 sm:grid-cols-[16rem_1fr] sm:gap-6">
-                <h3 className="font-semibold">{t}</h3>
+                <h3 className="">{t}</h3>
                 <p className="text-ink-soft">{d}</p>
               </li>
             ))}
@@ -102,7 +101,7 @@ function Challenge({ c }: { c: (typeof legacy.challenges)[number] }) {
   return (
     <article className="card p-6" aria-labelledby={`${c.id}-h`}>
       <p className="label">Challenge {c.num} · {c.tag}</p>
-      <h3 id={`${c.id}-h`} className="mt-2 text-xl font-bold">{c.scenario}</h3>
+      <h3 id={`${c.id}-h`} className="mt-2 text-card">{c.scenario}</h3>
       <p className="mt-1 text-muted">{c.ask}</p>
       <fieldset className="mt-4">
         <legend className="sr-only">Your answer</legend>
@@ -110,16 +109,16 @@ function Challenge({ c }: { c: (typeof legacy.challenges)[number] }) {
           {c.options.map((o, i) => (
             <label key={o} className={cx("flex cursor-pointer items-start gap-3 rounded-xl border p-3", pick === i ? "border-green bg-green/5" : "border-line hover:border-green/50")}>
               <input type="radio" name={c.id} checked={pick === i} onChange={() => { setPick(i); track("tool_used", { tool: "challenge", id: c.id }); }} className="mt-0.5 size-5 shrink-0 accent-[#B7FF35]" />
-              <span><span className="tabular-nums text-xs text-dim">{"ABCD"[i]}</span> {o}</span>
+              <span><span className="tabular-nums text-small text-dim">{"ABCD"[i]}</span> {o}</span>
             </label>
           ))}
         </div>
       </fieldset>
-      {pick === null ? <p className="mt-4 text-sm text-dim">Choose an option to reveal the reasoning.</p> : (
+      {pick === null ? <p className="mt-4 text-small text-dim">Choose an option to reveal the reasoning.</p> : (
         <div className="mt-6 border-t border-line pt-5" aria-live="polite">
           <p className="label mb-3">You chose {"ABCD"[pick]}. Here is how I would approach it:</p>
           <dl className="grid gap-3">{c.approach.map(([k, v]) => <div key={k} className="grid gap-1 sm:grid-cols-[140px_1fr]"><dt className="label pt-1 !text-green">{k}</dt><dd className="text-ink-soft">{stripTags(v)}</dd></div>)}</dl>
-          <button type="button" onClick={() => setPick(null)} className="mt-4 text-sm text-muted underline underline-offset-4 hover:text-ink">Reset this challenge</button>
+          <button type="button" onClick={() => setPick(null)} className="mt-4 text-small text-muted underline underline-offset-4 hover:text-ink">Reset this challenge</button>
         </div>
       )}
     </article>

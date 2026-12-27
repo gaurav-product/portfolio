@@ -22,22 +22,22 @@ export default function GuidePanel({ anchorLeft }: { anchorLeft: boolean }) {
 
   return (
     <div ref={panel} id="oz-panel" role="dialog" aria-modal="false" aria-label="Oz, the Gaurav.OS AI Guide"
-      className={cx("fixed z-[46] flex flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_24px_80px_-20px_rgb(0_0_0/.9)]",
-        "inset-x-2 bottom-2 max-h-[min(82dvh,640px)] sm:inset-x-auto sm:bottom-[104px] sm:w-[380px]", anchorLeft ? "sm:left-4" : "sm:right-4")}
+      className={cx("fixed z-[46] flex flex-col overflow-hidden glass oz-panel rounded-3xl",
+        "inset-x-2 bottom-2 max-h-[min(82dvh,640px)] sm:inset-x-auto sm:bottom-[calc(var(--oz-rest)+88px)] sm:w-[380px]", anchorLeft ? "sm:left-4" : "sm:right-4")}
       data-testid="oz-panel">
       {/* header */}
-      <div className="flex items-center gap-3 border-b border-line-soft px-4 py-3">
-        <Oz state={state} context={ozContext} size={54} />
+      <div className="flex items-center gap-2 border-b border-line-soft px-4 py-3">
+        <Oz state={state} context={ozContext} size={48} />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-lg font-bold leading-tight">Oz</p>
-          <p className="truncate text-sm text-muted">Gaurav.OS AI Guide</p>
-          <p className="flex items-center gap-1.5 text-xs text-dim" role="status" aria-live="polite" data-testid="oz-status">
+          <p className="font-display text-lead font-semibold">Oz</p>
+          <p className="truncate text-small text-muted">Gaurav.OS AI Guide</p>
+          <p className="flex items-center gap-1.5 whitespace-nowrap text-small text-dim" role="status" aria-live="polite" data-testid="oz-status">
             <span aria-hidden className={cx("size-1.5 rounded-full", state === "listening" ? "bg-red" : state === "speaking" ? "bg-muted" : state === "error" ? "bg-amber" : "bg-green")} />
             {STATE_LABEL[state]}
           </p>
         </div>
         <label className="sr-only" htmlFor="oz-lang">Reply language</label>
-        <select id="oz-lang" value={lang} onChange={(e) => setLang(e.target.value as LangPref)} className="h-9 w-[84px] rounded-lg border border-line bg-bg px-2 text-xs text-ink">
+        <select id="oz-lang" value={lang} onChange={(e) => setLang(e.target.value as LangPref)} className="h-9 w-[84px] rounded-lg border border-line bg-bg px-2 text-small text-ink">
           <option value="auto">Auto</option><option value="en">English</option><option value="hi">हिंदी</option>
         </select>
         <button type="button" onClick={() => setSound(!sound)} aria-pressed={sound} aria-label="Speak replies aloud" title={sound ? "Voice on" : "Voice off"}

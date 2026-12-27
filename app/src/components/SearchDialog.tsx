@@ -43,7 +43,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
           <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Search projects, skills, research, notes…"
             aria-label="Search query" role="combobox" aria-expanded={hits.length > 0} aria-controls="search-results" aria-autocomplete="list"
             aria-activedescendant={hits.length ? `sr-${active}` : undefined}
-            className="h-14 w-full bg-transparent text-base outline-none placeholder:text-dim [&::-webkit-search-cancel-button]:hidden" />
+            className="h-14 w-full bg-transparent text-body outline-none placeholder:text-dim [&::-webkit-search-cancel-button]:hidden" />
           {q && <button type="button" onClick={() => { setQ(""); input.current?.focus(); }} className="label hover:text-ink">Clear</button>}
           <button id="search-close" type="button" onClick={onClose} aria-label="Close search" className="inline-flex size-9 items-center justify-center rounded-lg text-muted hover:text-ink"><Icon name="close" /></button>
         </div>
@@ -51,7 +51,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
           {!q && (
             <div className="p-4">
               <p className="label mb-3">Try</p>
-              <div className="flex flex-wrap gap-2">{SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => setQ(s)} className="rounded-lg border border-line px-3 py-1 text-sm text-muted hover:text-ink hover:border-green/60">{s}</button>)}</div>
+              <div className="flex flex-wrap gap-2">{SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => setQ(s)} className="rounded-lg border border-line px-3 py-1 text-small text-muted hover:text-ink hover:border-green/60">{s}</button>)}</div>
             </div>
           )}
           {q && !hits.length && <p role="status" className="p-6 text-center text-muted">No results for “{q}”. Try a project name, a skill, or a company from the case studies.</p>}
@@ -59,12 +59,12 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
             <ul id="search-results" role="listbox" aria-label="Results">
               {hits.map((h, i) => (
                 <li key={h.id} id={`sr-${i}`} role="option" aria-selected={i === active}>
-                  <button type="button" onClick={() => go(h)} onMouseEnter={() => setActive(i)}
+                  <button type="button" onClick={() => go(h)} onMouseMove={() => setActive(i)}
                     className={cx("flex w-full gap-3 rounded-xl px-3 py-2.5 text-left", i === active && "bg-raise")}>
                     <span className="label mt-0.5 w-24 shrink-0 !text-green">{h.type}</span>
                     <span className="min-w-0">
-                      <span className="block font-medium text-ink"><Highlighted text={h.title} query={q} /></span>
-                      <span className="block truncate text-sm text-dim"><Highlighted text={h.snippet} query={q} /></span>
+                      <span className="block font-semibold text-ink"><Highlighted text={h.title} query={q} /></span>
+                      <span className="block truncate text-small text-dim"><Highlighted text={h.snippet} query={q} /></span>
                     </span>
                   </button>
                 </li>
@@ -72,8 +72,8 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
             </ul>
           )}
         </div>
-        <div className="flex items-center justify-between border-t border-line px-4 py-2 text-xs text-dim">
-          <span>↑↓ to move · Enter to open · Esc to close</span>
+        <div className="flex items-center justify-between border-t border-line px-4 py-2 text-small text-dim">
+          <span>Arrow keys to move · Enter to open · Esc to close</span>
           {q && <button type="button" onClick={() => { onClose(); navigate(`/search?q=${encodeURIComponent(q)}`); }} className="underline underline-offset-4 hover:text-ink">All results</button>}
         </div>
       </div>

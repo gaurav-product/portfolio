@@ -27,17 +27,16 @@ for (const old of ["apm-adhyatm-sadhna-kendra", "associate-researcher-adhyatm-sa
   });
 }
 
-test("at 1280 × 600 the name, the first line and both buttons show without scrolling", async ({ browser }) => {
+test("at 1280 × 600 the title, the name line and the one main button show without scrolling", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 600 } });
   const page = await ctx.newPage();
   await page.goto("/");
   const hero = page.locator('section[aria-labelledby="hero-title"]');
-  await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Gaurav Singh.I turn research into products you can try.");
+  await expect(hero.getByRole("heading", { level: 1 })).toHaveAccessibleName("I turn research into products you can try.");
   for (const el of [
     hero.getByRole("heading", { level: 1 }),
     hero.locator("p").filter({ hasText: "Available now" }).first(),
     hero.getByRole("link", { name: "Try my products" }),
-    hero.getByRole("link", { name: "Hiring? Make this page about your job" }),
   ]) await expect(el).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await ctx.close();

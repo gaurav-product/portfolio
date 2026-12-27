@@ -22,16 +22,16 @@ export function StudyLibrary({ headingId }: { headingId: string }) {
     (!q || norm(`${s.company} ${s.title} ${s.summary}`).includes(norm(q)))), [cat, lvl, q, from, to]);
   return (
     <section aria-labelledby={headingId} className="py-10" data-testid="study-library">
-      <h2 id={headingId} className="text-2xl font-semibold">Company teardowns</h2>
+      <h2 id={headingId} className="text-card">Company teardowns</h2>
       <p className="mt-3 max-w-2xl text-muted">{corpus.counts.written} case studies of other companies' products, written one a day from Jul to Sep 2026 and published in <a href={corpus.repo} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">the public repository</a>, checked {corpus.audited}. The evidence label shows how much evidence a study carries, not how good it is.</p>
       <div className="mb-8 mt-5 flex flex-wrap gap-3"><ButtonLink to="/atlas" icon="arrow">Product Atlas (2D)</ButtonLink></div>
         {/* categories as colour-coded chips (the colours of the 3D Earth and the Atlas), with counts */}
         <div role="group" aria-label="Category" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" data-testid="research-categories">
           {["All", ...cats].map((c) => (
             <button key={c} type="button" aria-pressed={cat === c} onClick={() => set("category", c)}
-              className={cx("inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border px-4 text-sm transition-colors", cat === c ? "border-green bg-green/10 text-ink" : "border-line text-muted hover:border-green/50 hover:text-ink")}>
+              className={cx("inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border px-4 text-small transition-colors", cat === c ? "border-green bg-green/10 text-ink" : "border-line text-muted hover:border-green/50 hover:text-ink")}>
               {c !== "All" && <span aria-hidden className="size-2 rounded-full" style={{ background: CAT_COLOR[c] ?? "#A1ADA7" }} />}
-              {c === "All" ? "All categories" : c}<span className="text-xs text-dim">{c === "All" ? corpus.counts.written : corpus.categories[c]}</span>
+              {c === "All" ? "All categories" : c}<span className="text-small text-dim">{c === "All" ? corpus.counts.written : corpus.categories[c]}</span>
             </button>
           ))}
         </div>
@@ -41,16 +41,16 @@ export function StudyLibrary({ headingId }: { headingId: string }) {
           <label><span className="sr-only">Date range</span><select value={range} onChange={(e) => set("range", e.target.value)} className="field">{RANGES.map(([l], i) => <option key={l} value={i}>{l}</option>)}</select></label>
         </div>
         <p className="mb-4 flex flex-wrap items-center gap-3"><span role="status" className="label">{list.length} of {corpus.counts.written} studies{cat !== "All" ? ` · ${cat}` : ""}</span>
-          {[...p.keys()].some((k) => k !== "show") && <button type="button" onClick={() => setP(new URLSearchParams(), { replace: true, preventScrollReset: true })} className="text-sm text-muted underline underline-offset-4 hover:text-ink">Clear filters</button>}</p>
+          {[...p.keys()].some((k) => k !== "show") && <button type="button" onClick={() => setP(new URLSearchParams(), { replace: true, preventScrollReset: true })} className="text-small text-muted underline underline-offset-4 hover:text-ink">Clear filters</button>}</p>
         {!list.length ? <Empty title="No studies match"><button type="button" className="mt-2 underline" onClick={() => setP(new URLSearchParams(), { replace: true })}>Clear filters</button></Empty> : (
           <>
             <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {list.slice(0, shownCount).map((s) => (
                 <li key={s.day}><Link to={`/research/${s.day}`} data-cursor="open" className="card card-link flex h-full flex-col p-5">
-                  <span className="flex items-center justify-between gap-2"><span className="tabular-nums text-sm text-ink">Day {String(s.day).padStart(2, "0")}</span><Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill></span>
-                  <span className="mt-2 font-display text-lg font-bold">{s.company}</span>
-                  <span className="mt-1 line-clamp-2 text-sm text-muted">{s.title}</span>
-                  <span className="mt-3 flex flex-wrap gap-1.5 text-xs text-dim"><span>{s.category} (derived)</span>·<span>{s.words.toLocaleString("en-IN")} words</span>·<span>{s.sources} refs</span></span>
+                  <span className="flex items-center justify-between gap-2"><span className="tabular-nums text-small text-ink">Day {String(s.day).padStart(2, "0")}</span><Pill tone={evidenceTone(s.evidence_level)}>{s.evidence_level}</Pill></span>
+                  <span className="mt-2 font-display text-lead font-semibold">{s.company}</span>
+                  <span className="mt-1 line-clamp-2 text-small text-muted">{s.title}</span>
+                  <span className="mt-3 flex flex-wrap gap-1.5 text-small text-dim"><span>{s.category} (derived)</span>·<span>{s.words.toLocaleString("en-IN")} words</span>·<span>{s.sources} refs</span></span>
                 </Link></li>
               ))}
             </ul>

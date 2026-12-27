@@ -1,14 +1,14 @@
 import { test, expect } from "@playwright/test";
 
-/* N1: a tap on "Open menu" before the app's JavaScript has hydrated the page must not be lost.
+/* N1: a tap on "More" before the app's JavaScript has hydrated the page must not be lost.
    The page's JavaScript bundles are held back, so the click lands on the bare prerendered HTML. */
-test("Open menu tapped before hydration still opens the drawer once the app is live", async ({ page }) => {
+test("More tapped before hydration still opens the drawer once the app is live", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   let release!: () => void;
   const hold = new Promise<void>((r) => { release = r; });
   await page.route(/\/assets\/.*\.js$/, async (route) => { await hold; await route.continue(); });
   await page.goto("/about", { waitUntil: "domcontentloaded" });
-  const btn = page.getByRole("button", { name: "Open menu" });
+  const btn = page.getByRole("button", { name: "More", exact: true });
   await btn.click();
   // proof the click happened before hydration: the header has not mounted, no drawer exists yet
   expect(await page.evaluate(() => !!(window as unknown as { __gosMenuReady?: boolean }).__gosMenuReady)).toBe(false);
@@ -45,11 +45,11 @@ test("storage blocked: no uncaught errors on load, navigation and Back", async (
   page.on("pageerror", (e) => errs.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
   await page.goto("/?nointro");
-  await expect(page.getByRole("heading", { level: 1, name: "Gaurav Singh" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "I turn research into products you can try." })).toBeVisible();
   await page.goto("/projects");
   await expect(page.locator("main h1").first()).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1, name: "Gaurav Singh" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "I turn research into products you can try." })).toBeVisible();
   expect(errs).toEqual([]);
 });
 

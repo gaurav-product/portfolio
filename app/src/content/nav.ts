@@ -1,26 +1,35 @@
 /** Navigation and tool registry — deliberately free of content data so the
  *  header does not pull the corpus into every page. */
-/** Primary navigation: six items, every one a real, prerendered route. The AI page keeps its /ai-lab address. */
+/** The menu: the same three pages and "More" at every size, at the top on computers and at the bottom on phones.
+ *  The AI page keeps its /ai-lab address. */
 export const NAV = [
   { to: "/projects", label: "Work" },
   { to: "/ai-lab", label: "AI" },
-  { to: "/experience", label: "Experience" },
-  { to: "/case-studies", label: "Case studies" },
   { to: "/about", label: "About" },
-  { to: "/contact", label: "Contact" },
 ] as const;
-
-export const PRIMARY_NAV = NAV;
 
 /** Try my products: the demos that open without a login. In the menu, on Home and in Oz. */
 export const TRY_NAV = { to: "/demos", label: "Try my products" } as const;
 
-/** Secondary pages, in the menu drawer only. */
+/** Everything else, in the More panel. */
 export const MORE_NAV = [
-  { to: "/product-thinking", label: "Product Thinking tools" },
-  { to: "/skills", label: "Skills library" },
-  { to: "/ask", label: "Ask Gaurav" },
+  { to: "/", label: "Home" },
+  TRY_NAV,
+  { to: "/experience", label: "Experience" },
+  { to: "/case-studies", label: "Case studies" },
+  { to: "/product-thinking", label: "Product Thinking" },
+  { to: "/skills", label: "Skills" },
+  { to: "/proof", label: "Proof" },
+  { to: "/contact", label: "Contact" },
 ] as const;
+
+/** Which place in the menu a page belongs to: 0 to 2 are NAV, 3 is More, null is Home (nothing marked). */
+export function menuPlace(pathname: string): number | null {
+  const p = pathname.replace(/\/+$/, "") || "/";
+  if (p === "/") return null;
+  const i = NAV.findIndex((n) => p === n.to || p.startsWith(n.to + "/"));
+  return i < 0 ? NAV.length : i;
+}
 /** The three shown first on Product Thinking (master prompt, Stage 3); the rest follow as a list. */
 export const TOP_TOOLS = ["rice", "funnel", "experiment"] as const;
 export const TOOLS = [

@@ -45,16 +45,16 @@ export default function ProjectDetail() {
       {/* first screen: the problem, my role, the key decision and the result or honest status */}
       <header className="border-b border-line-soft">
         <Container wide className="pb-14 pt-10 sm:pb-16 sm:pt-14">
-          <Link to="/projects" viewTransition className="inline-flex min-h-8 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="back" size={16} />All work</Link>
+          <Link to="/projects" viewTransition className="inline-flex min-h-8 items-center gap-2 text-small text-muted hover:text-ink"><Icon name="back" size={16} />All work</Link>
           <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-6">
               <p className="mono-label text-muted">{statusText(p.status)} · {p.kindLabel}{p.kindLabel.includes(p.period) ? "" : ` · ${p.period}`}</p>
-              <h1 className="mt-4 font-display text-5xl font-bold tracking-tight sm:text-7xl">{p.name}</h1>
-              <p className="mt-3 max-w-3xl text-xl text-muted">{p.subtitle}</p>
+              <h1 className="mt-4 font-display text-title">{p.name}</h1>
+              <p className="mt-3 max-w-3xl text-lead text-muted">{p.subtitle}</p>
             </div>
             <div className="lg:col-span-6" style={{ viewTransitionName: `shot-${p.slug}` }}>
               {FRAMES[p.slug] ? <ScreenFrame slug={p.slug} eager label={`${p.slug} · ${FRAMES[p.slug].from.includes("demo") ? "demo data" : "repository"}`} /> : <TextCover slug={p.slug} />}
-              {FRAMES[p.slug] && <p className="mt-2 text-sm text-muted">{FRAMES[p.slug].from}</p>}
+              {FRAMES[p.slug] && <p className="mt-2 text-small text-muted">{FRAMES[p.slug].from}</p>}
             </div>
           </div>
           <div {...(proofId ? { "data-proof-scope": "" } : {})}>
@@ -62,7 +62,7 @@ export default function ProjectDetail() {
           <dl className="mt-4 grid gap-x-10 border-t border-line-soft md:grid-cols-2" data-testid="project-brief">
             {([["Problem", p.brief?.problem ?? p.oneLine], ["My role", p.role], ["Key decision", p.brief?.decision], ["Result or status", p.brief?.result ?? statusText(p.status)]] as const)
               .filter(([, v]) => v).map(([k, v]) => (
-              <div key={k} className="border-b border-line-soft py-5"><dt className="mono-label text-muted">{k}</dt><dd className="mt-2 text-base leading-relaxed text-ink-soft">{proofId ? <Proved>{String(v)}</Proved> : v}</dd></div>
+              <div key={k} className="border-b border-line-soft py-5"><dt className="mono-label text-muted">{k}</dt><dd className="mt-2 text-body text-ink-soft">{proofId ? <Proved>{String(v)}</Proved> : v}</dd></div>
             ))}
           </dl>
           </div>
@@ -75,15 +75,15 @@ export default function ProjectDetail() {
       <Container wide className="grid gap-10 py-12 lg:grid-cols-[240px_1fr]">
         <nav aria-label="Case study sections" className="lg:sticky lg:top-24 lg:self-start">
           <details className="card lg:hidden" open={false}>
-            <summary className="cursor-pointer list-none px-4 py-3 font-medium" data-proof-skip>Sections ({p.sections.length})</summary>
-            <ol className="grid gap-1 px-2 pb-3">{[...(p.slug === "sehatbench" ? [{ key: "try", title: "Try SehatBench" }] : []), ...p.sections, { key: "claims", title: "Evidence" }].map((s) => <li key={s.key}><a href={`#${s.key}`} className="block rounded-lg px-2 py-2 text-sm text-muted hover:bg-raise hover:text-ink">{s.title}</a></li>)}</ol>
+            <summary className="cursor-pointer list-none px-4 py-3 font-semibold" data-proof-skip>Sections ({p.sections.length})</summary>
+            <ol className="grid gap-1 px-2 pb-3">{[...(p.slug === "sehatbench" ? [{ key: "try", title: "Try SehatBench" }] : []), ...p.sections, { key: "claims", title: "Evidence" }].map((s) => <li key={s.key}><a href={`#${s.key}`} className="block rounded-lg px-2 py-2 text-small text-muted hover:bg-raise hover:text-ink">{s.title}</a></li>)}</ol>
           </details>
           <ol className="hidden gap-0.5 border-l border-line lg:grid">
             {p.sections.map((s) => (
               <li key={s.key}><a href={`#${s.key}`} aria-current={active === s.key ? "location" : undefined}
-                className={cx("-ml-px block border-l-2 py-1.5 pl-4 text-sm", active === s.key ? "border-green text-ink" : "border-transparent text-dim hover:text-ink")}>{s.title}</a></li>
+                className={cx("-ml-px block border-l-2 py-1.5 pl-4 text-small", active === s.key ? "border-green text-ink" : "border-transparent text-dim hover:text-ink")}>{s.title}</a></li>
             ))}
-            <li><a href="#claims" className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-sm text-dim hover:text-ink">Evidence</a></li>
+            <li><a href="#claims" className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-small text-dim hover:text-ink">Evidence</a></li>
           </ol>
         </nav>
 
@@ -96,7 +96,7 @@ export default function ProjectDetail() {
           {p.sections.slice(0, 1).map((s) => <CaseSection key={s.key} s={s} proofId={proofId} />)}
           {p.sections.length > 1 && (
             <details ref={moreRef} className="group mb-12" data-testid="case-more">
-              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line px-5 text-sm font-medium hover:border-ink [&::-webkit-details-marker]:hidden">
+              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line px-5 text-small font-semibold hover:border-ink [&::-webkit-details-marker]:hidden">
                 <span data-proof-skip>Read the full case study ({p.sections.length - 1} more sections)</span> <Icon name="down" size={16} className="transition-transform group-open:rotate-180" />
               </summary>
               <div className="mt-8">
@@ -106,13 +106,13 @@ export default function ProjectDetail() {
           )}
 
           <section id="claims" aria-labelledby="evidence-h" className="mb-12 scroll-mt-24 rounded-[14px] border border-line p-6 sm:p-8" data-testid="evidence-panel" {...(proofId ? { "data-proof-scope": "" } : {})}>
-            <h2 id="evidence-h" className="text-2xl font-bold">Evidence{proofId && <ProofMark id={proofId} />}</h2>
-            <p className="mt-2 text-sm text-muted">Each claim on this page, how it is backed, and what this work does not show.</p>
+            <h2 id="evidence-h" className="text-card">Evidence{proofId && <ProofMark id={proofId} />}</h2>
+            <p className="mt-2 text-small text-muted">Each claim on this page, how it is backed, and what this work does not show.</p>
             <ul className="mt-6 grid gap-4">
               {p.highlights.map((h) => (
                 <li key={h.text} className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-4">
                   <span><Pill tone={evidenceTone(h.status)}>{h.status}</Pill></span>
-                  <span className="text-sm leading-relaxed text-ink-soft">{proofId ? <Proved>{h.text}</Proved> : h.text}{" "}
+                  <span className="text-small text-ink-soft">{proofId ? <Proved>{h.text}</Proved> : h.text}{" "}
                     {h.sources.map((id) => {
                       const src = source(id), cls = "mono-label text-muted underline underline-offset-4 [overflow-wrap:anywhere] hover:text-ink";
                       if (!src.href) return <span key={id} className="mono-label text-muted">{src.label}</span>;
@@ -125,20 +125,20 @@ export default function ProjectDetail() {
                 </li>
               ))}
             </ul>
-            <h3 className="mt-8 font-semibold">What this does not show</h3>
-            <ul className="mt-3 grid gap-2 text-sm text-muted">{p.limits.map((l) => <li key={l} className="flex gap-2"><span aria-hidden>–</span>{l}</li>)}</ul>
+            <h3 className="mt-8">What this does not show</h3>
+            <ul className="mt-3 grid gap-2 text-small text-muted">{p.limits.map((l) => <li key={l} className="flex gap-2"><span aria-hidden>–</span>{l}</li>)}</ul>
           </section>
 
           <section aria-labelledby="skills-h" className="mb-12">
-            <h2 id="skills-h" className="mb-4 text-2xl font-bold">Capabilities shown</h2>
+            <h2 id="skills-h" className="mb-4 text-card">Capabilities shown</h2>
             <ul className="flex flex-wrap gap-2">
-              {p.skills.map((id) => { const c = capabilityById(id); return c ? <li key={id}><Link to={`/skills/${id}`} className="inline-block rounded-lg border border-line px-3 py-1.5 text-sm hover:border-green/60">{c.name}</Link></li> : null; })}
+              {p.skills.map((id) => { const c = capabilityById(id); return c ? <li key={id}><Link to={`/skills/${id}`} className="inline-block rounded-lg border border-line px-3 py-1.5 text-small hover:border-green/60">{c.name}</Link></li> : null; })}
             </ul>
           </section>
 
           <nav aria-label="More projects" className="grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
-            <Link to={`/projects/${prev.slug}`} className="card card-link p-5"><span className="label">Previous project</span><span className="mt-1 flex items-center gap-2 font-medium"><Icon name="left" size={16} />{prev.name}</span></Link>
-            <Link to={`/projects/${next.slug}`} className="card card-link p-5 sm:text-right"><span className="label">Next project</span><span className="mt-1 flex items-center gap-2 font-medium sm:justify-end">{next.name}<Icon name="right" size={16} /></span></Link>
+            <Link to={`/projects/${prev.slug}`} className="card card-link p-5"><span className="label">Previous project</span><span className="mt-1 flex items-center gap-2 font-semibold"><Icon name="left" size={16} />{prev.name}</span></Link>
+            <Link to={`/projects/${next.slug}`} className="card card-link p-5 sm:text-right"><span className="label">Next project</span><span className="mt-1 flex items-center gap-2 font-semibold sm:justify-end">{next.name}<Icon name="right" size={16} /></span></Link>
           </nav>
         </div>
       </Container>
@@ -151,11 +151,11 @@ function CaseSection({ s, proofId }: { s: (typeof projects)[number]["sections"][
   return (
     <section id={s.key} aria-labelledby={`${s.key}-h`} className="mb-12 scroll-mt-24" {...(proofId ? { "data-proof-scope": "" } : {})}>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <h2 id={`${s.key}-h`} className="text-2xl font-bold">{s.title}{proofId && <ProofMark id={proofId} />}</h2>
+        <h2 id={`${s.key}-h`} className="text-card">{s.title}{proofId && <ProofMark id={proofId} />}</h2>
         {s.tag && <Pill tone="amber">{s.tag}</Pill>}
       </div>
       <Blocks blocks={s.blocks} proved={Boolean(proofId)} />
-      {s.sources && <p className="mt-4 text-sm"><a href="#claims" className="mono-label text-muted underline decoration-line underline-offset-4 hover:text-ink">Sources: {s.sources.map((id) => source(id).label.split(" — ")[0]).filter((v, n, a) => a.indexOf(v) === n).join(", ")}</a></p>}
+      {s.sources && <p className="mt-4 text-small"><a href="#claims" className="mono-label text-muted underline decoration-line underline-offset-4 hover:text-ink">Sources: {s.sources.map((id) => source(id).label.split(" — ")[0]).filter((v, n, a) => a.indexOf(v) === n).join(", ")}</a></p>}
     </section>
   );
 }

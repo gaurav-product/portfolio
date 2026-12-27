@@ -4,7 +4,7 @@ import fs from "node:fs";
 const noErrors = (page: Page) => { const errs: string[] = []; page.on("pageerror", (e) => errs.push(e.message)); page.on("console", (m) => m.type() === "error" && errs.push(m.text())); return errs; };
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1440) < 1024;
 const openNav = async (page: Page, name: string) => {
-  if ((page.viewportSize()?.width ?? 1440) < 1440) { await page.getByRole("button", { name: "Open menu" }).click(); await page.getByRole("dialog", { name: "Site menu" }).getByRole("link", { name, exact: true }).click(); }
+  if (!["Work", "AI", "About"].includes(name)) { await page.getByRole("button", { name: "More", exact: true }).click(); await page.getByRole("dialog", { name: "Site menu" }).getByRole("link", { name, exact: true }).click(); }
   else await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name, exact: true }).click();
 };
 
@@ -15,8 +15,10 @@ test("J1 home → try my products → the decision → case study → next → h
   await page.locator("main").getByRole("link", { name: "Try my products" }).click();
   await expect(page).toHaveURL(/\/demos$/);
   await page.goBack();
-  await page.getByTestId("home-decision").scrollIntoViewIfNeeded();
-  await page.getByTestId("home-decision").getByRole("link", { name: "Read the case study" }).click();
+  const built = page.getByRole("link", { name: "How I built it: CareConnect" });
+  await built.focus(); // the cards stack: focus brings the right one on top
+  await page.waitForTimeout(700); // the page change after Back takes half a second
+  await built.click();
   await expect(page.getByRole("heading", { level: 1, name: "CareConnect" })).toBeVisible();
   // the first screen answers problem, role, key decision and result before any scrolling
   for (const label of ["Problem", "My role", "Key decision", "Result"]) await expect(page.getByTestId("project-brief")).toContainText(label);
@@ -51,7 +53,8 @@ test("J2 home → recruiter mode → experience → projects → CV download", a
 
 test("J3 search for Evamastu → result → project", async ({ page }) => {
   await page.goto("/?nointro");
-  await page.getByRole("button", { name: "Search the portfolio" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("dialog", { name: "Site menu" }).getByRole("button", { name: "Search" }).click();
   const box = page.getByRole("combobox", { name: "Search query" });
   await box.fill("Evamastu");
   await expect(page.getByRole("option").first()).toContainText("Evamastu");
@@ -260,14 +263,13 @@ test("Product Thinking: the three best tools first, each with the question it an
   await expect(page.getByTestId("contact-location")).toContainText("New Delhi");
 });
 
-test("Home demos on phones: a swipe row with no sideways page scroll, and the page is short", async ({ page }) => {
+test("Home on phones: three colour cards that stack, no sideways scroll, and nothing that repeats another page", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 1280) >= 640, "phone layout only");
-  await page.goto("/?nointro");
-  const row = page.getByTestId("home-try").locator("ul");
-  expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth + 100)).toBe(true);
+  await page.goto("/");
+  await expect(page.getByTestId("home-demo")).toHaveCount(3);
+  expect(await page.getByTestId("home-demo").first().evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
-  // Home was 12,337 px tall at 390 px before step 6; the goal is about 7,500 (footer included)
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(7500); // proof prompt, section 8: about 7,500 px at 390 px wide
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(7500);
 });
 
 test("The Teardown page: count with its date, latest edition, three to start with, Subscribe, and no 3D link (Playground only)", async ({ page }) => {

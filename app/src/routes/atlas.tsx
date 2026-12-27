@@ -1,4 +1,3 @@
-import { heroArt } from "~/components/CinematicImage";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { type Study } from "~/content/data";
@@ -32,7 +31,7 @@ export default function Atlas() {
 
   return (
     <>
-      <PageHero {...heroArt("render-atlas")} eyebrow="Product Atlas" title="The 90-day corpus, mapped"
+      <PageHero eyebrow="Product Atlas" title="The 90-day corpus, mapped"
         intro={`${corpus.counts.written} studies · ${corpus.counts.sources.toLocaleString("en-IN")} references · ${corpus.counts.assumption_files} ASSUMPTIONS files · ${corpus.counts.verified} studies with programmatic checks. Audited ${corpus.audited}.`}>
       </PageHero>
       <Container wide className="grid gap-20 py-12">
@@ -40,7 +39,7 @@ export default function Atlas() {
           <SectionHeader id="const" eyebrow="Constellation" title="One point per study" intro="Colour is the derived category; size is the evidence level. Select a point to open the study." />
           <div role="group" aria-label="Highlight a category" className="mb-4 flex flex-wrap gap-2">
             {["All", ...Object.keys(corpus.categories)].map((c) => (
-              <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={cx("inline-flex min-h-9 items-center gap-2 rounded-lg border px-3 text-sm", cat === c ? "border-green text-ink" : "border-line text-muted")}>
+              <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={cx("inline-flex min-h-9 items-center gap-2 rounded-lg border px-3 text-small", cat === c ? "border-green text-ink" : "border-line text-muted")}>
                 {c !== "All" && <span className="size-2.5 rounded-full" style={{ background: CAT_COLOR[c] }} aria-hidden />}{c}{c !== "All" && <span className="text-dim">{corpus.categories[c]}</span>}
               </button>
             ))}
@@ -56,13 +55,13 @@ export default function Atlas() {
                 );
               })}
             </svg>
-            <div aria-live="polite" className="pointer-events-none absolute left-4 top-4 max-w-xs rounded-xl border border-line bg-bg/90 p-3 text-sm">
+            <div aria-live="polite" className="pointer-events-none absolute left-4 top-4 max-w-xs rounded-xl border border-line bg-bg/90 p-3 text-small">
               {hover ? <><span className="tabular-nums text-green">DAY {hover.day}</span> · {hover.company}<span className="block text-dim">{hover.category} · {hover.evidence_level}</span></> : <span className="text-dim">Hover or tap a point</span>}
             </div>
           </div>
           <details className="mt-4">
-            <summary className="cursor-pointer text-sm text-muted underline underline-offset-4">Accessible list of all {corpus.studies.length} studies</summary>
-            <ol className="mt-3 grid text-sm sm:grid-cols-2 lg:grid-cols-3">
+            <summary className="cursor-pointer text-small text-muted underline underline-offset-4">Accessible list of all {corpus.studies.length} studies</summary>
+            <ol className="mt-3 grid text-small sm:grid-cols-2 lg:grid-cols-3">
               {corpus.studies.filter((s) => cat === "All" || s.category === cat).map((s) => <li key={s.day}><Link to={`/research/${s.day}`} className="inline-flex min-h-8 items-center text-muted hover:text-ink">Day {s.day} — {s.company} ({s.evidence_level})</Link></li>)}
             </ol>
           </details>
@@ -76,10 +75,10 @@ export default function Atlas() {
               return (
                 <figure key={m.key} className="card p-5">
                   <figcaption className="label mb-4">{m.label}</figcaption>
-                  <table className="w-full text-sm"><caption className="sr-only">{m.label} by ten-day block</caption>
+                  <table className="w-full text-small"><caption className="sr-only">{m.label} by ten-day block</caption>
                     <tbody>{corpus.blocks.map((b) => (
-                      <tr key={b.label}><th scope="row" className="w-20 py-1 pr-3 text-left tabular-nums text-xs font-normal text-dim">{b.label}</th>
-                        <td className="py-1"><div className="flex items-center gap-2"><div className="h-4 rounded bg-green/70" style={{ width: `${(Number(b[m.key]) / max) * 100}%`, minWidth: Number(b[m.key]) ? 3 : 0 }} /><span className="tabular-nums text-xs">{m.fmt(Number(b[m.key]))}</span></div></td></tr>
+                      <tr key={b.label}><th scope="row" className="w-20 py-1 pr-3 text-left tabular-nums text-small font-normal text-dim">{b.label}</th>
+                        <td className="py-1"><div className="flex items-center gap-2"><div className="h-4 rounded bg-green/70" style={{ width: `${(Number(b[m.key]) / max) * 100}%`, minWidth: Number(b[m.key]) ? 3 : 0 }} /><span className="tabular-nums text-small">{m.fmt(Number(b[m.key]))}</span></div></td></tr>
                     ))}</tbody>
                   </table>
                 </figure>
@@ -93,10 +92,10 @@ export default function Atlas() {
           <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {corpus.stages.map((s, i) => (
               <li key={s.id} className="card p-5">
-                <span className="tabular-nums text-xs text-dim">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-1 tabular-nums text-sm text-green">{s.label}</h3>
-                <p className="mt-2 font-display text-3xl font-bold">{s.count}<span className="text-base font-normal text-dim"> / {corpus.counts.directories}</span></p>
-                <p className="mt-2 text-sm text-muted">{s.basis}</p>
+                <span className="tabular-nums text-small text-dim">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mt-1 tabular-nums text-small text-green">{s.label}</h3>
+                <p className="mt-2 font-display text-section">{s.count}<span className="text-body font-normal text-dim"> / {corpus.counts.directories}</span></p>
+                <p className="mt-2 text-small text-muted">{s.basis}</p>
               </li>
             ))}
           </ol>
@@ -105,8 +104,8 @@ export default function Atlas() {
         <section aria-labelledby="levels">
           <SectionHeader id="levels" eyebrow="Evidence formula" title="How the evidence level is scored" />
           <div className="grid gap-6 lg:grid-cols-2">
-            <ul className="card grid gap-2 p-5 text-ink-soft">{corpus.evidence_formula.map((f) => <li key={f} className="tabular-nums text-sm">{f}</li>)}</ul>
-            <ul className="grid gap-2">{["VERIFIED", "DOCUMENTED", "SOURCED", "NARRATIVE"].map((l) => <li key={l} className="card flex items-center justify-between p-4"><Pill tone={evidenceTone(l)}>{l}</Pill><Link to={`/research?evidence=${l}`} className="text-sm text-green underline underline-offset-4">{corpus.studies.filter((s) => s.evidence_level === l).length} studies</Link></li>)}</ul>
+            <ul className="card grid gap-2 p-5 text-ink-soft">{corpus.evidence_formula.map((f) => <li key={f} className="tabular-nums text-small">{f}</li>)}</ul>
+            <ul className="grid gap-2">{["VERIFIED", "DOCUMENTED", "SOURCED", "NARRATIVE"].map((l) => <li key={l} className="card flex items-center justify-between p-4"><Pill tone={evidenceTone(l)}>{l}</Pill><Link to={`/research?evidence=${l}`} className="text-small text-green underline underline-offset-4">{corpus.studies.filter((s) => s.evidence_level === l).length} studies</Link></li>)}</ul>
           </div>
         </section>
       </Container>

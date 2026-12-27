@@ -1,0 +1,248 @@
+/* The final look (26 Dec 2026): soft colour field, glass, the menu, and the six effects.
+   Colours come from app.css. Everything here is finished without JavaScript and with reduced motion. */
+
+/* the field's tints are registered as colours, so they melt when the page or the light changes */
+@property --f1 { syntax: "<color>"; inherits: true; initial-value: #CFE5D6; }
+@property --f2 { syntax: "<color>"; inherits: true; initial-value: #CFDFEE; }
+@property --f3 { syntax: "<color>"; inherits: true; initial-value: #F2E4CF; }
+
+:root { --phone-edge: rgba(18, 22, 19, .5); }
+[data-theme="dark"] { --phone-edge: rgba(255, 255, 255, .42); }
+:root {
+  --spring: cubic-bezier(.3, 1.35, .45, 1); --settle: cubic-bezier(.2, .75, .15, 1); --word: cubic-bezier(.2, .9, .25, 1);
+  --bar: 54px; --edge: 16px; --oz-rest: 16px;
+}
+@media (max-width: 820px) { :root { --oz-rest: 96px; } }
+
+@layer components {
+  /* ------------------------------------------------------- soft colour field */
+  .soft-field { position: fixed; inset: -10%; z-index: -1; overflow: hidden; pointer-events: none; transition: --f1 1s, --f2 1s, --f3 1s, opacity 1s;
+    --f1: var(--tint-home-1); --f2: var(--tint-home-2); --f3: var(--tint-home-3); }
+  .soft-field[data-field="work"] { --f1: var(--tint-work-1); --f2: var(--tint-work-2); --f3: var(--tint-work-3); }
+  .soft-field[data-field="ai"] { --f1: var(--tint-ai-1); --f2: var(--tint-ai-2); --f3: var(--tint-ai-3); }
+  .soft-field[data-field="about"] { --f1: var(--tint-about-1); --f2: var(--tint-about-2); --f3: var(--tint-about-3); }
+  .soft-field[data-field="read"] { --f1: var(--tint-read-1); --f2: var(--tint-read-2); --f3: var(--tint-read-3); }
+  .soft-field[data-quiet] { opacity: .5; }
+  .soft-field i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; will-change: transform; }
+  .soft-field i:nth-child(1) { right: -14vmax; top: -22vmax; background: radial-gradient(closest-side, var(--f1), transparent); }
+  .soft-field i:nth-child(2) { left: -26vmax; top: 18vmax; background: radial-gradient(closest-side, var(--f2), transparent); }
+  .soft-field i:nth-child(3) { right: -6vmax; bottom: -34vmax; background: radial-gradient(closest-side, var(--f3), transparent); }
+
+  /* The top of the page: the same field again, over the page and under the menu. It has the page's own colours in the
+     same places, so nobody sees a bar: words simply fade out before they reach the pills. */
+  .top-fade { position: fixed; z-index: 19; top: 0; left: 0; right: 0; height: 104px; overflow: hidden; pointer-events: none; background: var(--color-bg);
+    -webkit-mask-image: linear-gradient(#000 72px, rgba(0, 0, 0, .86) 79px, rgba(0, 0, 0, .3) 93px, transparent); mask-image: linear-gradient(#000 72px, rgba(0, 0, 0, .86) 79px, rgba(0, 0, 0, .3) 93px, transparent); }
+  @media (min-width: 821px) { .top-fade { height: 120px; -webkit-mask-image: linear-gradient(#000 72px, rgba(0, 0, 0, .8) 80px, rgba(0, 0, 0, .4) 94px, rgba(0, 0, 0, .12) 108px, transparent); mask-image: linear-gradient(#000 72px, rgba(0, 0, 0, .8) 80px, rgba(0, 0, 0, .4) 94px, rgba(0, 0, 0, .12) 108px, transparent); } }
+  /* a page with its own filter row: nothing shows in the gap above the row either */
+  body:has([data-filter-row="always"]) .top-fade { height: 104px; -webkit-mask-image: linear-gradient(#000 92px, transparent); mask-image: linear-gradient(#000 92px, transparent); }
+  @media (min-width: 640px) { body:has([data-filter-row="wide"]) .top-fade { height: 104px; -webkit-mask-image: linear-gradient(#000 92px, transparent); mask-image: linear-gradient(#000 92px, transparent); } }
+  .top-fade .soft-field { position: absolute; z-index: 0; inset: auto; left: -10vw; top: -10vh; width: 120vw; height: 120vh; }
+
+  .low-fade { display: none; }
+  @media (max-width: 820px) {
+    /* phones have the menu at the bottom: the same fade there, so no line of text is cut in half around it */
+    .low-fade { display: block; position: fixed; z-index: 19; bottom: 0; left: 0; right: 0; height: calc(104px + env(safe-area-inset-bottom)); overflow: hidden; pointer-events: none; background: var(--color-bg);
+      -webkit-mask-image: linear-gradient(transparent, rgba(0, 0, 0, .5) 10px, rgba(0, 0, 0, .95) 18px, #000 22px); mask-image: linear-gradient(transparent, rgba(0, 0, 0, .5) 10px, rgba(0, 0, 0, .95) 18px, #000 22px); }
+    .low-fade .soft-field { position: absolute; z-index: 0; inset: auto; left: -10vw; bottom: -10vh; width: 120vw; height: 120vh; }
+    /* a solid button is gone before the header's fade: half faded it looks like a dark smudge. With the keyboard on it, it stays */
+    main [data-magnetic][data-under]:not(:focus-visible) { opacity: 0; pointer-events: none; }
+  }
+
+  /* ------------------------------------------------------------------- glass */
+  /* Only for things that float above the page: logo, menu, theme button, CV, filter row, Oz's panel. At most five
+     on one screen. lib/glass.ts adds the pointer light and, in Chrome and Edge, the bending; this is complete alone. */
+  .glass { isolation: isolate; background: linear-gradient(180deg, var(--glass-1), var(--glass-2));
+    -webkit-backdrop-filter: blur(16px) saturate(1.8) brightness(1.04); backdrop-filter: blur(16px) saturate(1.8) brightness(1.04); }
+  .glass, .btn-glass { transition: transform .35s var(--spring);
+    box-shadow: 0 0 0 .75px var(--glass-edge), 0 1px 1px rgba(18, 22, 19, .08), 0 14px 34px -14px rgba(18, 22, 19, .34), inset 0 -10px 18px -12px rgba(18, 22, 19, .13), inset 0 9px 14px -8px var(--glass-shine); }
+  .glass::before, .btn-glass::before { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1.6px; pointer-events: none;
+    background: conic-gradient(from var(--glass-turn, 35deg), var(--glass-line) 0 24deg, rgba(255, 255, 255, .15) 80deg 150deg, var(--glass-line) 192deg 214deg, rgba(255, 255, 255, .15) 270deg 330deg, var(--glass-line));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .glass::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s;
+    background: radial-gradient(90px 90px at var(--x, 50%) var(--y, 50%), var(--glass-shine), transparent); }
+  @media (hover: hover) { .glass:hover::after { opacity: .6; } }
+  .glass-squeeze:active { transform: scale(.97, 1.03); }
+  .glass > * { position: relative; z-index: 3; }
+  /* the second button: the same light and edge, but nothing passes behind it, so it does no blurring work */
+  .btn-glass { position: relative; background: linear-gradient(180deg, var(--glass-1), var(--glass-2)); }
+  @media (hover: hover) { .btn-glass:hover { background: var(--color-surface); } }
+
+  /* --------------------------------------------------------- top bar and menu */
+  .site-top { position: fixed; z-index: 40; top: var(--edge); left: 0; right: 0; display: flex; justify-content: space-between; gap: 10px; pointer-events: none;
+    padding: 0 max(24px, calc(50vw - 600px)); }
+  .site-top > * { pointer-events: auto; }
+  .site-top, .site-nav { font-size: min(var(--text-body), 24px, 6vw); }
+  .glass-pill { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--bar); padding: 0 22px; border-radius: 999px;
+    color: var(--color-ink); font-weight: 600; white-space: nowrap; }
+  .glass-round { width: var(--bar); padding: 0; }
+  .site-nav { position: fixed; z-index: 41; top: var(--edge); left: 50%; width: 430px; height: var(--bar); margin-left: -215px; padding: 5px; border-radius: 999px; }
+  .site-nav ul { display: grid; grid-template-columns: repeat(4, 1fr); height: 100%; }
+  .nav-item { position: relative; z-index: 2; display: grid; width: 100%; height: 100%; place-items: center; border-radius: 999px; color: var(--color-ink); font-weight: 600; cursor: pointer; }
+  /* the glass drop behind the page you are on */
+  .nav-drop { position: absolute; z-index: 1; top: 0; left: 0; width: 25%; height: 100%; border-radius: 999px; background: var(--glass-drop); transform: translateX(calc(var(--at, 0) * 100%));
+    box-shadow: 0 0 0 .75px var(--glass-edge), 0 4px 12px -4px rgba(18, 22, 19, .28), inset 0 5px 8px -5px var(--glass-shine), inset 0 -6px 10px -7px rgba(18, 22, 19, .2); }
+  /* "More" grows out of the menu, over it, and shrinks back the same way */
+  .more-panel { position: absolute; top: var(--edge); left: 50%; width: 430px; margin-left: -215px; max-height: calc(100dvh - 32px); overflow-y: auto; border-radius: 32px; padding: 16px;
+    background: var(--glass-panel); color: var(--color-ink); transform-origin: 87% 27px; }
+  .more-panel::after { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .more-panel { animation: more-in .42s var(--settle) both; }
+    .more-panel[data-closing] { animation: more-out .22s cubic-bezier(.4, 0, 1, 1) both; }
+    .more-scrim { animation: scrim-in .3s both; }
+    .more-scrim[data-closing] { animation: scrim-in .22s reverse both; }
+  }
+  .more-link { display: flex; min-height: 48px; align-items: center; gap: 12px; padding: 0 16px; border-radius: 999px; color: var(--color-ink); text-align: left; }
+  .more-panel ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.2rem), 1fr)); } /* one column when the visitor doubles the text */
+  .more-link { white-space: nowrap; } .more-link svg { flex: none; }
+  .more-link[aria-current="page"] { background: var(--here); font-weight: 600; } /* only the page you are on is marked */
+  .more-scrim { background: var(--veil); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); } /* a light blur, not a grey layer */
+  .more-switch { width: 100%; justify-content: space-between; }
+  .more-switch i { position: relative; width: 48px; height: 28px; border-radius: 999px; border: 1.5px solid var(--color-muted); transition: background .2s; }
+  .more-switch i::after { content: ""; position: absolute; left: 4px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: var(--color-muted); transition: transform .2s var(--settle), background .2s; }
+  .more-switch[aria-checked="true"] i { background: var(--color-ink); border-color: var(--color-ink); }
+  .more-switch[aria-checked="true"] i::after { background: var(--color-bg); transform: translateX(19px); }
+  .theme-moon, [data-theme="dark"] .theme-sun { display: none; }
+  [data-theme="dark"] .theme-moon { display: block; }
+  .page-body { padding-top: 88px; }
+  .oz-panel { background: var(--glass-panel); } .oz-panel::after { display: none; }
+
+  @media (max-width: 820px) {
+    .site-top { padding: 0 var(--edge); }
+    .site-nav { top: auto; bottom: max(var(--edge), env(safe-area-inset-bottom)); left: var(--edge); width: calc(100% - 32px); height: 64px; margin: 0; }
+    .more-panel { top: auto; bottom: max(var(--edge), env(safe-area-inset-bottom)); left: var(--edge); width: calc(100% - 32px); margin: 0; transform-origin: 87% calc(100% - 32px); }
+    .more-link { padding: 0 12px; gap: 9px; }
+    @media (max-width: 429px) { .more-panel { padding: 12px 6px; } .more-link { padding: 0 6px; gap: 6px; font-size: var(--text-small); } .more-link svg { width: 16px; height: 16px; } }
+    @media (max-width: 359px) { .more-link { padding: 0 5px; gap: 0; } .more-link svg { display: none; } }
+    /* the menu floats over the end of the page: leave room to read the last line */
+    .page-body { padding-top: 80px; padding-bottom: 96px; }
+  }
+
+  /* -------------------------------------------------------------- effects */
+  /* 1. words rise. The first title of a page is painted at once, so its effect never delays it */
+  .rise .wd { display: inline-block; }
+  .rise[data-wait] .wd { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .rise.go .wd { animation: rise .8s var(--word) both; animation-delay: calc(var(--i) * var(--gap, 55ms)); }
+    .rise-first .wd { animation: rise-first .8s var(--word) both; animation-delay: calc(var(--i) * var(--gap, 55ms)); }
+  }
+  /* 2. words fill as you scroll */
+  .fill .wd { color: color-mix(in srgb, var(--color-ink) calc(var(--t, 1) * 100%), var(--color-unread)); }
+  /* 3. marker: a line under the phrase; in dark mode a full green block with dark text */
+  .hl { color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    background: linear-gradient(var(--color-marker), var(--color-marker)) 0 92% / calc(var(--m, 1) * 100%) .4em no-repeat; transition: background-size .9s var(--word), color .3s .25s; }
+  [data-theme="dark"] .hl:not(.on-paper *, [data-wait]) { color: #121613; background-size: calc(var(--m, 1) * 100%) 100%; }
+  .hl[data-wait] { --m: 0; }
+  /* 6. weight: a name goes from grey to bold ink under the pointer or the keyboard. The bold name keeps its place from the start */
+  @media (hover: hover) {
+    .weigh::after { content: attr(data-name); height: 0; overflow: hidden; visibility: hidden; font-weight: 640; }
+    .weigh { display: inline-grid; font-weight: 420; color: var(--color-muted); transition: font-weight .35s var(--word), color .35s; }
+    :is(a, button):is(:hover, :focus-visible, [aria-current="page"]) > .weigh { font-weight: 640; color: var(--color-ink); }
+    .more-link:not([aria-current="page"]):is(:hover, :focus-visible) > .weigh { font-weight: 420; } /* in More, bold means: you are here */
+  }
+  /* cards arrive */
+  .arrive[data-wait] { opacity: 0; transform: translateY(46px) scale(.985); }
+  .arrive.go { transition: opacity .8s var(--settle), transform .9s var(--settle); transition-delay: calc(var(--d, 0) * 80ms); }
+
+  /* ------------------------------------------------------------ colour cards */
+  .color-card { position: relative; overflow: hidden; border-radius: 32px; box-shadow: 0 0 0 1px var(--hair); }
+  .color-card[data-color="sage"] { background: var(--card-sage); } .color-card[data-color="lilac"] { background: var(--card-lilac); }
+  .color-card[data-color="sand"] { background: var(--card-sand); } .color-card[data-color="mist"] { background: var(--card-mist); }
+  .color-card[data-color="stone"] { background: var(--card-stone); }
+  .stack-card { display: grid; grid-template-columns: .8fr 1.2fr; min-height: min(600px, 72vh); margin-bottom: 40px; transform-origin: 50% 0; }
+  /* the whole width of the screen is shown: only its end runs out of the card */
+  .stack-card img { position: absolute; left: 0; top: 56px; width: calc(100% - 48px); height: auto; border-radius: 16px; box-shadow: 0 0 0 1px var(--image-edge), var(--shadow-float); }
+  .stack-shot { position: relative; overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 35em) { .stack-card { position: sticky; top: 100px; } }
+  @media (max-width: 820px) {
+    .stack-card { grid-template-columns: minmax(0, 1fr); min-height: 0; top: 96px; border-radius: 28px; margin-bottom: 24px; }
+    .stack-shot { padding: 0 20px 20px; }
+    .stack-card img { position: static; width: 100%; max-height: none; }
+    /* taller than the screen: then the cards simply follow each other */
+    @media (max-height: 780px) { .stack-card { position: relative; top: 0; } }
+  }
+
+  /* ----------------------------------------------- Home: the note that folds */
+  .fold { padding: 104px 0 64px; margin-top: -88px; }
+  .fold-in { display: grid; grid-template-columns: 1fr 1.08fr; align-items: center; gap: 24px; }
+  .fold-scene { position: relative; display: grid; place-items: center; min-height: 480px; }
+  .fold-sheet { --w: 590px; --h: 430px; position: relative; width: var(--w); height: var(--h); }
+  .fold-pan { position: absolute; top: 0; width: calc(33.334% + 2px); height: 100%; }
+  .fold-pan[data-pan="1"] { left: 33.333%; } .fold-pan[data-pan="2"] { left: 66.666%; width: 33.334%; }
+  .fold-pan { overflow: hidden; background: #FFFFFF; }
+  .fold-shade, .fold-ground, .fold-phone, .loupe { display: none; }
+  .fold-note { position: absolute; top: 0; left: calc(var(--w) / -3 * var(--pan)); width: var(--w); height: var(--h); padding: 48px 46px; }
+  .fold-note .hl { -webkit-box-decoration-break: slice; box-decoration-break: slice; transition: none; } /* one marker line, drawn by the scroll */
+  .fold-beside { display: block; width: 172px; margin-top: 24px; border: 5px solid #121613; border-radius: 28px; box-shadow: var(--shadow-float), 0 0 0 1px var(--phone-edge); }
+  .fold-caps { display: grid; gap: 8px; margin-top: 40px; }
+
+  /* the scene moves only when scripts run, motion is wanted and there is room */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 35em) {
+    .js .fold { height: 420vh; padding: 0; }
+    .js .fold-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+    .js .fold-in { height: 100%; padding-top: 60px; }
+    .js .fold-scene { height: 100%; min-height: 0; perspective: 1700px; }
+    .js .fold-sheet { transform-style: preserve-3d; }
+    .js .fold-sheet { transform: rotateX(10deg) rotateY(-9deg) rotateZ(-1.5deg); }
+    .js .fold-pan[data-pan="0"] { transform-origin: 100% 50%; } .js .fold-pan[data-pan="2"] { transform-origin: 0 50%; }
+    .js .fold-pan { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    /* one light, from the top left: the part that turns away from it gets darker */
+    .js .fold-shade { display: block; position: absolute; inset: 0; background: #121613; opacity: 0; }
+    .js .fold-ground { display: block; position: absolute; left: 50%; top: 50%; width: calc(var(--w) * 1.02); height: 50px; margin-top: -8px; border-radius: 50%; background: radial-gradient(closest-side, var(--shade), transparent); transform: translate(-50%, 200px); }
+    /* the phone is on the other side of the folded paper: solid from its first moment. It is laid out twice as large
+       and halved, because the browser draws it once, at its laid-out size, and the fold then grows it: so it stays sharp */
+    .js .fold-phone { display: block; position: absolute; top: 0; left: 50%; height: 200%; aspect-ratio: 320 / 678; overflow: hidden; padding: 1.8%; border-radius: 10% / 4.72%; background: #121613; box-shadow: 0 0 0 1.6px var(--phone-edge);
+      transform-origin: 50% 0; transform: translate3d(-50%, 0, -5px) rotateY(180deg) scale(.5); -webkit-backface-visibility: hidden; backface-visibility: hidden; visibility: hidden; }
+    .js .fold-phone img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; border-radius: 9% / 4.25%; }
+    .js .fold-glare { position: absolute; inset: 0; background: #121613; opacity: 0; }
+    .js .fold-beside { display: none; }
+    .js .fold-sheet { --m: 0; }
+    /* the lens holds the same note, larger, over the same place: its words are always sharp and whole */
+    .js .loupe { display: block; position: absolute; left: 0; top: 0; width: 186px; height: 186px; overflow: hidden; border-radius: 50%; pointer-events: none; visibility: hidden; transition: none;
+      background: rgba(255, 255, 255, .2); -webkit-backdrop-filter: none; backdrop-filter: none; --glass-edge: rgba(18, 22, 19, .34); --glass-line: #FFFFFF;
+      box-shadow: 0 0 0 1px var(--glass-edge), 0 16px 34px -12px rgba(18, 22, 19, .5); }
+    .js .loupe .loupe-note { position: absolute; z-index: 0; left: 0; top: 0; width: var(--w); height: var(--h); background: #FFFFFF; transform-origin: 0 0; }
+    .js .loupe::after { opacity: 1; background: radial-gradient(circle at 30% 18%, rgba(255, 255, 255, .5), transparent 30%), radial-gradient(closest-side, transparent 84%, rgba(18, 22, 19, .13)); }
+    .js .fold-caps { gap: 0; margin-top: 40px; min-height: 60px; }
+    .js .fold-caps > * { grid-area: 1 / 1; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .14s linear, transform 0s .14s; }
+    /* the old words are gone before the new ones come */
+    .js .fold-caps > [data-on] { opacity: 1; transform: none; pointer-events: auto; transition: opacity .32s linear .17s, transform .45s var(--settle) .17s; }
+    .js .fold-caps > :not([data-on]) [data-proof] { visibility: hidden; } /* no invisible stop for the keyboard */
+  }
+  @media (max-width: 820px) {
+    .fold { margin-top: -80px; padding-top: 96px; }
+    .fold-in { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .fold-scene { min-height: 0; }
+    .fold-sheet { --w: min(342px, 100vw - 40px); --h: 290px; }
+    .fold-note { padding: 20px 22px; --text-body: var(--text-small); --text-body--line-height: 1.45; }
+    @media (max-width: 370px) { .fold-sheet { --h: 310px; } .fold-note { padding: 16px; } }
+  }
+  @media (max-width: 820px) and (prefers-reduced-motion: no-preference) and (min-height: 35em) {
+    .js .fold { height: 365vh; } /* Home stays under 7,500 px on a phone */
+    .js .fold { padding: 0; }
+    .js .fold-in { grid-template-rows: auto minmax(0, 1fr); gap: 0; padding: 98px 20px 88px; }
+    .js .loupe { width: 118px; height: 118px; }
+    .js .fold-caps { margin-top: 16px; min-height: 52px; }
+  }
+
+  /* the wide line, moved only by scrolling */
+  .wide-line { overflow: hidden; padding: 64px 0 40px; white-space: nowrap; font-size: var(--text-number); line-height: 1; font-weight: var(--text-number--font-weight); letter-spacing: var(--text-number--letter-spacing); }
+  .wide-line > span { display: inline-block; padding-left: 4vw; }
+  .wide-line svg { display: inline-block; width: .7em; height: .7em; margin: 0 .22em .06em; vertical-align: middle; opacity: .28; }
+
+  /* still pictures drawn on the old paper colour: no hard edge on the colour field (new pictures come in Stage E) */
+  .scene-art { mix-blend-mode: multiply; -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); }
+  [data-theme="dark"] .scene-art { display: none; } /* pale studio pictures: a grey box on the dark page */
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(.45em); filter: blur(9px); } }
+@keyframes rise-first { from { transform: translateY(.45em); filter: blur(5px); } }
+@keyframes more-in { from { opacity: 0; transform: scale(.24, .14); } 40% { opacity: 1; } }
+@keyframes more-out { to { opacity: 0; transform: scale(.24, .14); } }
+@keyframes scrim-in { from { opacity: 0; } }
+
+/* less transparency or more contrast: solid, and nothing to read through */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass, .btn-glass, .more-panel { background: var(--color-surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .loupe { display: none !important; }
+}
+@media print { .skip-link, .site-top, .site-nav, .fold-scene { display: none !important; } .page-body { padding: 0 !important; } .fold { height: auto !important; margin: 0 !important; padding: 0 !important; } .rise .wd, .arrive { opacity: 1 !important; transform: none !important; } }

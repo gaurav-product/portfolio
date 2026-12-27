@@ -35,17 +35,17 @@ export function RiceTool() {
     </>}>
       <div className="card mb-6 p-5">
         <p className="tabular-nums text-green">RICE = Reach × Impact × (Confidence ÷ 100) ÷ Effort</p>
-        <p className="mt-2 text-sm text-muted">Reach: people affected per period. Impact: 3 / 2 / 1 / 0.5 / 0.25. Confidence: 0–100%. Effort: person-months (must be above 0). Invalid inputs show “—” instead of a score.</p>
+        <p className="mt-2 text-small text-muted">Reach: people affected per period. Impact: 3 / 2 / 1 / 0.5 / 0.25. Confidence: 0–100%. Effort: person-months (must be above 0). Invalid inputs show “—” instead of a score.</p>
         {isSample && <div className="mt-3"><SampleBadge /></div>}
       </div>
       <div className="mb-3 flex items-center gap-3">
-        <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={sorted} onChange={(e) => setSorted(e.target.checked)} className="size-4 accent-[#B7FF35]" />Sort by score</label>
+        <label className="inline-flex items-center gap-2 text-small"><input type="checkbox" checked={sorted} onChange={(e) => setSorted(e.target.checked)} className="size-4 accent-[#B7FF35]" />Sort by score</label>
         <span role="status" className="label">{rows.length} feature{rows.length === 1 ? "" : "s"}</span>
       </div>
       <div className="relative overflow-x-auto rounded-xl border border-line">
-        <table className="w-full min-w-[820px] text-left text-sm">
+        <table className="w-full min-w-[820px] text-left text-small">
           <caption className="sr-only">RICE scores, editable</caption>
-          <thead className="bg-raise"><tr>{["#", "Feature", "Reach", "Impact", "Confidence %", "Effort", "Score", ""].map((h) => <th key={h} scope="col" className="px-3 py-2.5 text-sm font-semibold text-muted">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
+          <thead className="bg-raise"><tr>{["#", "Feature", "Reach", "Impact", "Confidence %", "Effort", "Score", ""].map((h) => <th key={h} scope="col" className="px-3 py-2.5 text-small font-semibold text-muted">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
           <tbody>
             {view.map((r, i) => (
               <tr key={r.id} className="border-t border-line-soft">
@@ -55,7 +55,7 @@ export function RiceTool() {
                 <td className="px-3 py-2"><select aria-label={`Impact for ${r.name}`} value={r.impact} onChange={(e) => upd(r.id, "impact", e.target.value)} className="field w-36">{IMPACT.map((v) => <option key={v} value={v}>{IMPACT_LABEL[v]}</option>)}</select></td>
                 <td className="px-3 py-2"><input aria-label={`Confidence for ${r.name}`} type="number" min={0} max={100} value={Number.isNaN(r.confidence) ? "" : r.confidence} onChange={(e) => upd(r.id, "confidence", e.target.value)} className="field w-24" /></td>
                 <td className="px-3 py-2"><input aria-label={`Effort for ${r.name}`} type="number" min={0.1} step={0.5} value={Number.isNaN(r.effort) ? "" : r.effort} onChange={(e) => upd(r.id, "effort", e.target.value)} className="field w-24" /></td>
-                <td className="px-3 py-2 tabular-nums text-lg text-green" data-testid="rice-score">{r.score == null ? "—" : r.score.toFixed(1)}</td>
+                <td className="px-3 py-2 tabular-nums text-lead text-green" data-testid="rice-score">{r.score == null ? "—" : r.score.toFixed(1)}</td>
                 <td className="px-3 py-2"><button type="button" aria-label={`Remove ${r.name}`} onClick={() => setRows(rows.filter((x) => x.id !== r.id))} className="inline-flex size-10 items-center justify-center rounded-lg border border-line text-muted hover:text-red"><Icon name="trash" size={16} /></button></td>
               </tr>
             ))}

@@ -7,7 +7,7 @@ import type { Turn } from "./brain/types";
 import type { AiChoice, GuideReply } from "./brain/types";
 import type { LangPref } from "./lang";
 import { track } from "~/lib/analytics";
-import { audio } from "~/universe/audio";
+import { play } from "~/lib/sound";
 import "./guide.css";
 
 /* ---------------------------------------------------------------------------
@@ -58,22 +58,39 @@ export const NUDGES = [
   "Ask me in Hindi too — main samajh jaata hoon!",
 ];
 
-const READABLE = "a,button,input,select,textarea,label,p,li,dt,dd,h1,h2,h3,h4,h5,h6,figcaption,img,td,th,summary";
-/** True when a link, control or text sits under any of nine points of Oz's box (Oz's own subtree excluded).
- *  Some environments (older browsers, jsdom in tests) have no elementsFromPoint: then nothing is found and Oz stays put. */
-export function readableUnder(box: DOMRect, self: HTMLElement | null) {
+interface Area { left: number; right: number; top: number; bottom: number }
+const meets = (r: Area, a: Area) => r.right > a.left && r.left < a.right && r.bottom > a.top && r.top < a.bottom;
+const THING = "img,picture,video,canvas,a,button,input,select,textarea,label,summary";
+
+/** True when text, a picture, a link or a control lies in this area, or anything a page marks [data-oz-avoid].
+ *  It looks at the real lines of text, not at their boxes, so the empty end of a line does not count.
+ *  Some environments (jsdom in tests) have no elementsFromPoint: then nothing is found. */
+export function textIn(area: Area, self: HTMLElement | null) {
   if (typeof document === "undefined" || typeof document.elementsFromPoint !== "function") return false;
-  for (const fx of [0.15, 0.5, 0.85]) for (const fy of [0.15, 0.5, 0.85]) {
-    const x = box.left + box.width * fx, y = box.top + box.height * fy;
+  for (const el of document.querySelectorAll("[data-oz-avoid]")) { const r = el.getBoundingClientRect(); if (r.width > 0 && meets(r, area)) return true; }
+  const seen = new Set<Element>(), line = document.createRange();
+  for (let y = area.top + 2; y < area.bottom; y += 16) for (let x = area.left + 2; x < area.right; x += 20) {
     if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
     for (const el of document.elementsFromPoint(x, y)) {
-      if (self && self.contains(el)) continue;
-      const r = el.closest(READABLE);
-      if (r && (r.tagName === "IMG" || (r.textContent ?? "").trim())) return true;
+      if (seen.has(el) || self?.contains(el)) continue;
+      seen.add(el);
+      if (el.closest(THING)) return true;
+      if (el.matches("html,body")) continue;
+      // its own words, and those of its children: a single digit can lie between two points
+      for (const box of [el, ...el.children]) {
+        if (box !== el && (seen.has(box) || self?.contains(box) || !meets(box.getBoundingClientRect(), area))) continue;
+        for (const n of box.childNodes) {
+          if (n.nodeType !== Node.TEXT_NODE || !n.textContent!.trim()) continue;
+          line.selectNodeContents(n);
+          if ([...line.getClientRects()].some((r) => meets(r, area))) return true;
+        }
+      }
     }
   }
   return false;
 }
+/** Phones and small tablets: Oz lives in More, and stands on the page only on Home. */
+const SMALL = "(max-width: 820px)";
 
 export function GuideRoot({ children }: { children?: React.ReactNode }) {
   const [state, dispatch] = useReducer(next, "sleeping" as GuideState);
@@ -88,6 +105,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   const [docked, setDockedRaw] = useState(false);
   const [ozContext, setOzContext] = useState<OzContext>(null);
   const host = useRef<HTMLDivElement | null>(null);
+  const drag = useRef<{ sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
   const loc = useLocation();
   const send = useCallback((e: GuideEvent) => dispatch(e), []);
 
@@ -103,8 +121,8 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
 
   const setOpen = useCallback((v: boolean) => {
     setOpenRaw(v); setBubble(null);
-    if (v) { dispatch({ type: "OPEN" }); track("guide_opened"); store.set(KEY.seen, "1"); audio.cue("oz"); }
-    else dispatch({ type: "CLOSE" });
+    if (v) { dispatch({ type: "OPEN" }); track("guide_opened"); store.set(KEY.seen, "1"); play("open"); }
+    else { dispatch({ type: "CLOSE" }); play("close"); }
   }, []);
   /* docked on a page: the floating panel closes and Oz wakes up there; leaving the page waves goodbye */
   const setDocked = useCallback((v: boolean) => {
@@ -125,57 +143,34 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   /* first-visit hello and one rare nudge — text only, never sound */
   const cinematic = isImmersive(loc.pathname);
 
-  /* Narrow phones: Oz steps aside (slides out, inert) while its default resting spot would cover content a
-     page marks with [data-oz-avoid] — e.g. the homepage introduction — and returns once that content scrolls
-     clear. Measured on Oz's layout box, which the slide transform does not move, so it cannot flicker.
-     A spot the visitor chose by dragging Oz is respected: it never steps away from where it was put. */
-  // why Oz stepped aside: "scroll" (a phone visitor is scrolling down) or "text" (text or a button is under him)
-  const [aside, setAside] = useState<"" | "scroll" | "text">("");
+  /* Oz never covers text. While the page moves he leaves before text reaches him; when it stops he comes back only to a
+     clear place. On small screens he is in More, except on Home. Measured on his layout box, which the slide does not move.
+     Why he stepped aside: "text" (something to read is there) or "menu" (a small screen: he is in More). */
+  const home = loc.pathname === "/";
+  const [aside, setAside] = useState<"" | "text" | "menu">("");
   const avoid = aside !== "";
-  const setAvoid = (on: boolean) => setAside(on ? "text" : "");
-  const [bubbleBlocked, setBubbleBlocked] = useState(false);
   useEffect(() => {
-    if (hidden || open) { setAvoid(false); document.documentElement.dataset.ozChecked = ""; return; }
-    const narrow = matchMedia("(max-width: 639px)");
-    const LEAD = 160;
-    let raf = 0;
-    let lastY = scrollY, goingDown = false;
-    const check = () => {
-      raf = 0;
-      const box = host.current?.getBoundingClientRect();
-      // at every size: hold the speech bubble back while the area it would cover (above Oz, about 260 × 110 px)
-      // overlaps marked content, e.g. the intro film player's controls
-      if (box) {
-        const z = { left: box.right - 260, right: box.right, top: box.top - 110, bottom: box.bottom };
-        setBubbleBlocked(Array.from(document.querySelectorAll("[data-oz-avoid]")).some((el) => {
-          const r = el.getBoundingClientRect();
-          return r.width > 0 && r.right > z.left && r.left < z.right && r.bottom > z.top && r.top < z.bottom;
-        }));
-      }
-      if (!box || pos || open) { setAvoid(false); document.documentElement.dataset.ozChecked = ""; return; }
-      // phones: Oz hides while the visitor scrolls down (reading) and returns when they scroll back up
-      if (narrow.matches && goingDown && scrollY > 80) { setAside("scroll"); document.documentElement.dataset.ozChecked = ""; return; }
-      const lead = narrow.matches ? LEAD : 0;
-      const marked = Array.from(document.querySelectorAll("[data-oz-avoid]")).some((el) => {
-        const r = el.getBoundingClientRect();
-        // LEAD: step aside slightly before content scrolls under Oz, so its 300 ms fade is done when it arrives
-        return r.width > 0 && r.right > box.left && r.left < box.right && r.bottom > box.top - lead && r.top < box.bottom + lead;
-      });
-      // at every size, any text, link or button under Oz's resting spot sends it aside: Oz never covers content
-      const hit = marked || readableUnder(box, host.current);
-      setAvoid(hit);
-      document.documentElement.dataset.ozChecked = ""; // until this first check, CSS keeps Oz hidden on narrow screens (no flash over the intro)
+    const done = (why: "" | "text" | "menu") => { setAside(why); document.documentElement.dataset.ozChecked = ""; };
+    if (hidden || open) { done(""); return; }
+    const small = matchMedia(SMALL);
+    let on = true, raf = 0, looked = 0, quiet: ReturnType<typeof setTimeout> | undefined;
+    const covers = (lead: number) => {
+      const b = host.current?.getBoundingClientRect();
+      return !!b && b.width > 0 && textIn({ left: b.left, right: b.right, top: b.top - lead, bottom: b.bottom + lead }, host.current);
     };
-    const schedule = () => { if (!raf) raf = requestAnimationFrame(check); };
-    const onScroll = () => { const y = scrollY; if (Math.abs(y - lastY) > 4) { goingDown = y > lastY; lastY = y; } schedule(); };
-    schedule();
-    const late = setTimeout(schedule, 400); // the new page's content may mount just after the route change
-    addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", schedule);
-    // content that opens without a scroll (e.g. the 3D city's district panel) also needs a re-check
-    const mo = new MutationObserver(schedule); mo.observe(document.body, { childList: true, subtree: true });
-    narrow.addEventListener("change", schedule);
-    return () => { mo.disconnect(); cancelAnimationFrame(raf); clearTimeout(late); removeEventListener("scroll", onScroll); removeEventListener("resize", schedule); narrow.removeEventListener("change", schedule); };
-  }, [hidden, open, loc.pathname, pos]);
+    const settle = () => { host.current?.removeAttribute("data-still"); if (!drag.current) done(small.matches && !home ? "menu" : covers(0) ? "text" : ""); };
+    const later = () => { clearTimeout(quiet); quiet = setTimeout(settle, 160); };
+    const onScroll = () => {
+      later(); setBubble(null); host.current?.setAttribute("data-still", ""); // he holds still while the page moves
+      if (!raf && performance.now() - looked > 90) raf = requestAnimationFrame(() => { raf = 0; looked = performance.now(); if (!drag.current && covers(90)) setAside((w) => w || "text"); });
+    };
+    settle();
+    document.fonts?.ready.then(() => { if (on) later(); }); // the lines of text move when their fonts arrive
+    const late = setTimeout(settle, 400); // the new page's content may mount just after the route change
+    addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", later);
+    const mo = new MutationObserver(later); mo.observe(document.body, { childList: true, subtree: true }); // content that opens without a scroll
+    return () => { on = false; mo.disconnect(); cancelAnimationFrame(raf); clearTimeout(quiet); clearTimeout(late); removeEventListener("scroll", onScroll); removeEventListener("resize", later); };
+  }, [hidden, open, loc.pathname, home, pos]);
   useEffect(() => {
     if (open || docked || hidden || cinematic || avoid) return; // never talk over the cinematic universe, or while stepped aside
     const firstVisit = !store.get(KEY.seen);
@@ -183,8 +178,9 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
     if (nudged) return;
     const fire = () => {
       if (document.hidden) return;
-      // the full-screen introduction is showing: say hello once the visitor is in the portfolio
-      if (document.documentElement.hasAttribute("data-intro")) { t = setTimeout(fire, 2000); return; }
+      // his words must not cover the page's words either: wait until the place above him is clear
+      const b = host.current?.getBoundingClientRect();
+      if (document.documentElement.hasAttribute("data-intro") || (b && textIn({ left: b.right - 250, right: b.right, top: b.top - 120, bottom: b.top }, host.current))) { t = setTimeout(fire, 2000); return; }
       setBubble(firstVisit ? "Hi! I'm Oz 👋 Ask me about Gaurav's work — in English or Hindi!" : NUDGES[Math.floor(Math.random() * NUDGES.length)]);
       store.sset(KEY.nudged, "1");
     };
@@ -244,7 +240,6 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   }, []);
 
   /* drag to reposition; a press without movement is a click */
-  const drag = useRef<{ sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
   const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     const cur = pos ?? { x: 0, y: 0 };
     drag.current = { sx: e.clientX, sy: e.clientY, ox: cur.x, oy: cur.y, moved: false };
@@ -260,7 +255,12 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   const suppressClick = useRef(false);
   const onPointerUp = () => {
     const d = drag.current; drag.current = null;
-    if (d?.moved) { suppressClick.current = true; setPos((p) => { if (p) store.set(KEY.pos, JSON.stringify(p)); return p; }); poke(); }
+    if (!d?.moved) return;
+    suppressClick.current = true; poke();
+    const b = host.current!.getBoundingClientRect();
+    const onText = textIn(b, host.current); // dropped on something to read: he goes back to his corner
+    if (onText) setPos(null);
+    store.set(KEY.pos, JSON.stringify(onText ? null : pos));
   };
   const poke = () => { setMood("poke"); setTimeout(() => setMood(null), 500); };
   const onClick = () => {
@@ -288,11 +288,11 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
   return (
     <GuideCtx.Provider value={{ state, send, open, setOpen, turns, setTurns, lang, setLang, sound, setSound, ai, setAi, docked, setDocked, ozContext, setOzContext }}>
       {children}
-      {/* on a phone, Oz opens from the header button (Header.tsx), so nothing floats over the text */}
-      {!hidden && !docked && <div ref={host} className="oz-root fixed z-[45] print:hidden" style={{ right: `calc(16px + ${off.x}px)`, bottom: `calc(16px + ${off.y}px + env(safe-area-inset-bottom, 0px))` }} data-testid="oz"
+      {/* on a phone, Oz also opens from More (Header.tsx), so nothing floats over the text */}
+      {!hidden && !docked && <div ref={host} className="oz-root fixed z-[45] print:hidden" style={{ right: `calc(16px + ${off.x}px)`, bottom: `calc(var(--oz-rest, 16px) + ${off.y}px + env(safe-area-inset-bottom, 0px))` }} data-testid="oz" data-home={home ? "" : undefined}
         data-stepped-aside={avoid ? "" : undefined} data-aside-reason={aside || undefined} inert={avoid || undefined}>
-        {bubble && !open && !avoid && !bubbleBlocked && (
-          <div role="status" className={`oz-bubble absolute bottom-[86px] w-max max-w-[240px] rounded-2xl rounded-br-sm border border-green/40 bg-surface px-3.5 py-2.5 text-sm text-ink shadow-[0_12px_40px_-10px_rgb(0_0_0/.8)] ${onLeft ? "left-0 rounded-bl-sm rounded-br-2xl" : "right-0"}`}>
+        {bubble && !open && !avoid && (
+          <div role="status" className={`oz-bubble absolute bottom-[86px] w-max max-w-[240px] rounded-2xl rounded-br-sm border border-line bg-surface px-3.5 py-2.5 text-small text-ink shadow-float ${onLeft ? "left-0 rounded-bl-sm rounded-br-2xl" : "right-0"}`}>
             {bubble}
             <button type="button" onClick={() => setBubble(null)} aria-label="Dismiss message" className="ml-2 inline-flex size-6 items-center justify-center rounded-lg align-middle text-dim hover:text-ink">×</button>
           </div>
@@ -300,11 +300,11 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
         <button type="button" aria-label={open ? "Minimise Oz, the Gaurav.OS AI Guide" : "Open Oz, the Gaurav.OS AI Guide"} aria-expanded={open} aria-controls="oz-panel"
           title="Drag me anywhere · click to chat" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onClick={onClick} onKeyDown={onKeyDown}
-          className={`oz-launch relative block touch-none select-none rounded-full p-1 outline-offset-4 transition-[translate,opacity] duration-[240ms] motion-reduce:transition-none [-webkit-tap-highlight-color:transparent] ${open ? "max-sm:hidden" : ""} ${avoid ? "pointer-events-none translate-x-[calc(100%+24px)] opacity-0" : ""}`}>
+          className={`oz-launch relative block touch-none select-none rounded-full p-1 outline-offset-4 transition-[translate,opacity] duration-[160ms] motion-reduce:transition-none [-webkit-tap-highlight-color:transparent] ${open ? "max-sm:hidden" : ""} ${avoid ? "pointer-events-none translate-x-[calc(100%+24px)] opacity-0" : ""}`}>
           <Oz state={state === "leaving" ? "leaving" : open ? state : drowsy && !bubble ? "sleeping" : "idle"} context={open ? ozContext : null} mood={mood} size={68} />
         </button>
         {open && (
-          <Suspense fallback={<div role="status" className="absolute bottom-[90px] right-0 w-max rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-muted">Waking Oz up…</div>}>
+          <Suspense fallback={<div role="status" className="absolute bottom-[90px] right-0 w-max rounded-2xl border border-line bg-surface px-4 py-3 text-small text-muted">Waking Oz up…</div>}>
             <GuidePanel anchorLeft={onLeft} />
           </Suspense>
         )}

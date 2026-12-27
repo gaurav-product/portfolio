@@ -1,30 +1,41 @@
-/* Page transitions (View Transitions API). Only active where the browser
-   supports it and motion is allowed; otherwise navigation is instant. */
-
-/* things that persist across pages stay put instead of cross-fading with the page */
-header.sticky { view-transition-name: site-header; }
+/* Page transitions (View Transitions API). Only active where the browser supports it and motion is allowed;
+   otherwise navigation is instant. Names are given only while a page change runs, so nothing else pays for them. */
 .oz-root { view-transition-name: oz-guide; }
 .gos-dot { view-transition-name: gos-dot; }
 .gos-ring { view-transition-name: gos-ring; }
 .gos-spot { view-transition-name: gos-spot; }
-::view-transition-group(site-header), ::view-transition-group(oz-guide),
+/* the menu and the colour field stay put: the glass drop slides and the colours melt while the page changes */
+html[data-vt="page"] .page-field { view-transition-name: soft-field; }
+html[data-vt="page"] .top-fade { view-transition-name: top-fade; }
+html[data-vt="page"] .page-body { view-transition-name: page-body; }
+html[data-vt="page"] .site-top { view-transition-name: site-top; }
+html[data-vt="page"] .site-nav { view-transition-name: site-nav; }
+::view-transition-group(site-top), ::view-transition-group(site-nav), ::view-transition-group(soft-field), ::view-transition-group(top-fade), ::view-transition-group(page-body), ::view-transition-group(oz-guide),
 ::view-transition-group(gos-dot), ::view-transition-group(gos-ring), ::view-transition-group(gos-spot) { animation: none; }
+::view-transition-old(site-top), ::view-transition-old(site-nav), ::view-transition-old(soft-field), ::view-transition-old(top-fade),
 ::view-transition-old(gos-dot), ::view-transition-old(gos-ring), ::view-transition-old(gos-spot) { display: none; }
+::view-transition-new(site-top), ::view-transition-new(site-nav), ::view-transition-new(soft-field), ::view-transition-new(top-fade),
 ::view-transition-new(gos-dot), ::view-transition-new(gos-ring), ::view-transition-new(gos-spot) { animation: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   /* default: the old page settles back and fades, the new one rises in */
-  ::view-transition-old(root) { animation: gos-vt-out .24s cubic-bezier(.4, 0, 1, 1) both; }
-  ::view-transition-new(root) { animation: gos-vt-in .46s cubic-bezier(.2, .8, .2, 1) .05s both; }
-  /* entering the Product Universe: a circular reveal from where the visitor clicked */
+  ::view-transition-old(root), ::view-transition-old(page-body) { animation: gos-vt-out .22s ease both; }
+  ::view-transition-new(root), ::view-transition-new(page-body) { animation: gos-vt-in .45s var(--settle) both; }
+  html[data-vt="page"]::view-transition-old(root), html[data-vt="page"]::view-transition-new(root) { animation: none; }
+  /* light and dark: the new light opens as a circle from the button (lib/theme.ts moves it) */
+  html[data-vt="theme"]::view-transition-old(root), html[data-vt="theme"]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  /* entering a full-screen 3D page: a circular reveal from where the visitor clicked */
   html[data-vt="reveal"]::view-transition-old(root) { animation: gos-vt-recede .75s cubic-bezier(.4, 0, .2, 1) both; }
   html[data-vt="reveal"]::view-transition-new(root) { animation: gos-vt-reveal .8s cubic-bezier(.7, 0, .2, 1) both; }
 }
+/* the circle takes everything with it, Oz too; and the field changes at once behind it */
+html[data-vt="theme"] .oz-root { view-transition-name: none; }
+html[data-vt="theme"] .soft-field { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
-@keyframes gos-vt-out { to { opacity: 0; transform: translateY(-10px) scale(.992); } }
-@keyframes gos-vt-in { from { opacity: 0; transform: translateY(14px) scale(1.004); } }
+@keyframes gos-vt-out { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes gos-vt-in { from { opacity: 0; transform: translateY(22px); } }
 @keyframes gos-vt-recede { to { opacity: .35; transform: scale(.985); } }
 @keyframes gos-vt-reveal {
   from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%)); }

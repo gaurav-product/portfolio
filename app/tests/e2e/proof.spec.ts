@@ -51,8 +51,7 @@ test("/proof shows the real count of each label and filters by label and topic",
   await page.getByRole("button", { name: "Every label" }).click();
   await page.getByRole("button", { name: "Learning", exact: true }).click();
   const rows = page.locator('[data-testid="proof-table"] tbody tr');
-  expect(await rows.count()).toBeGreaterThan(0);
-  expect(await rows.count()).toBeLessThan(total);
+  await expect.poll(async () => { const n = await rows.count(); return n > 0 && n < total; }).toBe(true); // the list redraws after the click
 });
 
 test("no horizontal scroll on /proof at 390, 768 and 1280 px", async ({ page }) => {
@@ -68,7 +67,7 @@ test.describe("on a phone", () => {
   test("a tap opens the slip at the bottom of the screen, inside the screen; a tap outside closes it", async ({ page, browserName }) => {
     test.skip(browserName === "firefox", "Playwright cannot emulate a phone in Firefox; desktop Firefox checks click-outside in browsers.spec");
     await page.goto("/", { waitUntil: "networkidle" });
-    const mark = page.locator('[data-proof="cc-tests"]').first();
+    const mark = page.locator('#p-hero [data-proof="cc-pivot"]');
     await mark.scrollIntoViewIfNeeded();
     await mark.tap();
     const slip = page.locator("[data-proof-slip]:popover-open");
@@ -83,17 +82,10 @@ test.describe("on a phone", () => {
   });
 });
 
-test("Home: the first mark sits right after 3+ years, with one quiet line saying what the dots are", async ({ page }) => {
+test("Home: the decision has its dot, and one quiet line says what the dots are", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  const line = page.locator("#p-hero p").filter({ hasText: "3+ years" }).first();
-  const before = await line.evaluate((p) => {
-    const m = p.querySelector('[data-proof="years"]')!;
-    const r = document.createRange(); r.setStart(p, 0); r.setEndBefore(m);
-    return r.toString().trim();
-  });
-  expect(before).toMatch(/3\+ years$/);
-  await expect(page.locator("[data-proof-hint]")).toHaveText("Tap a dot to see the proof.");
-  await expect(page.locator("[data-proof-hint]")).toHaveCount(1);
+  await expect(page.locator('#p-hero [data-proof="cc-pivot"]')).toBeVisible();
+  await expect(page.getByText("Tap a dot to see the proof.")).toHaveCount(0); // each mark says "Proof" itself
 });
 
 test("the IIT Roorkee programme slip opens the certificate picture and says iHUB can confirm the ID", async ({ page }) => {

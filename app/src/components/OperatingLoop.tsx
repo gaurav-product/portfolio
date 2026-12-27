@@ -51,9 +51,9 @@ export function OperatingLoop({ figure, idPrefix = "loop" }: { figure?: ReactNod
           {/* centre: the selected stage */}
           <div className="pointer-events-none absolute inset-[24%] grid place-items-center rounded-lg text-center" aria-hidden>
             <div>
-              <p className="tabular-nums text-sm text-dim">{String(stage + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</p>
-              <p className="mt-1 font-display text-2xl font-bold sm:text-3xl">{LABEL(s.k)}</p>
-              <p className="mt-1 tabular-nums text-sm text-green">Operating loop</p>
+              <p className="tabular-nums text-small text-dim">{String(stage + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</p>
+              <p className="mt-1 font-display text-section">{LABEL(s.k)}</p>
+              <p className="mt-1 tabular-nums text-small text-green">Operating loop</p>
             </div>
           </div>
           <div role="tablist" aria-label="Loop stages" onKeyDown={onKey}>
@@ -67,7 +67,7 @@ export function OperatingLoop({ figure, idPrefix = "loop" }: { figure?: ReactNod
                     on ? "border-green bg-green text-green-ink shadow-[0_0_24px_rgba(77,255,77,.45)]" : done ? "border-green/60 bg-raise text-green" : "border-line bg-surface text-muted group-hover:border-green/60 group-hover:text-ink")}>
                     <StageGlyph id={l.id} />
                   </span>
-                  <span className={cx("whitespace-nowrap rounded-lg px-1.5 tabular-nums text-sm", on ? "text-green" : "text-dim group-hover:text-ink")}>{LABEL(l.k)}</span>
+                  <span className={cx("whitespace-nowrap rounded-lg px-1.5 tabular-nums text-small", on ? "text-green" : "text-dim group-hover:text-ink")}>{LABEL(l.k)}</span>
                 </button>
               );
             })}
@@ -81,11 +81,11 @@ export function OperatingLoop({ figure, idPrefix = "loop" }: { figure?: ReactNod
           <StageMotif id={s.id} key={s.id} />
           <div>
             <p className="label">Stage {stage + 1} of {n}</p>
-            <h3 className="mt-1 text-3xl font-bold">{s.k}</h3>
+            <h3 className="mt-1 text-section">{s.k}</h3>
           </div>
         </div>
         <div className="p-6">
-          <p className="text-lg text-ink-soft">{s.d}</p>
+          <p className="text-lead text-ink-soft">{s.d}</p>
           <h4 className="label mb-3 mt-6">Evidence</h4>
           <ul className="grid gap-2.5">{s.e.map(([num, l]) => (
             <li key={l} className="grid grid-cols-[minmax(5.5rem,auto)_1fr] gap-3 border-t border-line-soft pt-2.5 first:border-0 first:pt-0">
@@ -93,9 +93,9 @@ export function OperatingLoop({ figure, idPrefix = "loop" }: { figure?: ReactNod
             </li>
           ))}</ul>
           <div className="mt-6 flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => go(stage - 1)} className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-line px-3 text-sm hover:border-green/60"><Icon name="left" size={16} />Previous</button>
-            <button type="button" onClick={() => go(stage + 1)} className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-line px-3 text-sm hover:border-green/60">Next<Icon name="right" size={16} /></button>
-            <span className="ml-1 text-sm text-dim">{stage === n - 1 ? "Then the loop starts again at Observe." : `Next: ${LABEL(loop[stage + 1].k)}`}</span>
+            <button type="button" onClick={() => go(stage - 1)} className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-line px-3 text-small hover:border-green/60"><Icon name="left" size={16} />Previous</button>
+            <button type="button" onClick={() => go(stage + 1)} className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-line px-3 text-small hover:border-green/60">Next<Icon name="right" size={16} /></button>
+            <span className="ml-1 text-small text-dim">{stage === n - 1 ? "Then the loop starts again at Observe." : `Next: ${LABEL(loop[stage + 1].k)}`}</span>
           </div>
         </div>
       </div>
