@@ -197,7 +197,7 @@ export function GuideRoot({ children }: { children?: React.ReactNode }) {
     if (open || closing || !back.current) return;
     back.current = false;
     // once he stands in his corner, or has stepped aside again
-    const t = setTimeout(() => [host.current?.querySelector<HTMLElement>(".oz-launch"), from.current, document.querySelector<HTMLElement>(".nav-item[aria-haspopup]")]
+    const t = setTimeout(() => [from.current !== document.body ? from.current : null, host.current?.querySelector<HTMLElement>(".oz-launch"), document.querySelector<HTMLElement>(".nav-item[aria-haspopup]")]
       .find((e) => e?.offsetWidth && !e.closest("[inert]"))?.focus({ preventScroll: true }), 60);
     return () => clearTimeout(t);
   }, [open, closing]);

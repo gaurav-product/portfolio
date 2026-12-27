@@ -271,9 +271,9 @@ test.describe("mobile", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   test("panel fits the screen with no horizontal overflow", async ({ page }) => {
     await page.goto("/?nointro");
-    // on a phone, he steps aside while it would cover the homepage introduction (inert, not tappable) …
-    await expect(page.getByTestId("oz")).toHaveAttribute("data-stepped-aside", "");
-    // … and "Ask OS" in More keeps it two taps away
+    // on a phone's Home he stands where there is free space (os-answers.spec.ts checks that he covers no words) …
+    await expect(page.getByTestId("oz")).not.toHaveAttribute("data-stepped-aside");
+    // … and "Ask OS" in More opens him too
     await page.getByRole("button", { name: "More", exact: true }).tap();
     await page.getByTestId("oz-tab").tap();
     const panel = page.getByTestId("oz-panel");
