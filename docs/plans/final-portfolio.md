@@ -10,7 +10,7 @@ Gaurav chose **font style A**: Hanken Grotesk for everything, Newsreader only on
 Plex Mono only for real code. The add-on and its pictures are private; the font files and their licences may
 be committed. Its tasks are marked **(add-on)** below.
 
-If Gaurav writes **"continue"**, read this file and carry on from the first open item.
+If Gaurav writes **"continue"**, read this file and carry on from the first open item of the current plan.
 
 **The result:** every page looks premium, in one layout and one background family. Every prototype can be seen
 and used without a login. A recruiter understands Gaurav in 30 seconds. The site shows what AI can't fake: real
@@ -27,10 +27,9 @@ label stays.
 - Never commit to `main`. Never edit the case-study archive repository; the portfolio only links to it.
 - If the prompt conflicts with the code or a fact on the site, show Gaurav both. Don't guess.
 
-**Allowed without asking:** create branches, commit, push those branches and open PRs in `portfolio` and the
-product repositories in section 5. Add `sql.js` for CareConnect only.
+**Allowed without asking:** create local branches and commit on them. (Until 27 Dec 2026 pushes were allowed too.)
 
-**Needs Gaurav's clear yes:** merging, deploying, turning on GitHub Pages, creating a repository, deleting files
+**Needs Gaurav's clear yes:** pushing, merging, deploying, turning on GitHub Pages, creating a repository, deleting files
 or branches, anything that costs money, any key or account. Collected at the end of each stage as one list with
 exact clicks.
 
@@ -38,6 +37,98 @@ exact clicks.
 (`feat/master-p2-oz`): merge #11 first, then each stage PR in order.
 
 Status key: `[x]` done · `[ ]` open · `[~]` in progress · `[!]` blocked or waiting for Gaurav
+
+---
+
+## Current plan: the final pack (27 Dec 2026)
+This section is the plan. It replaces every earlier prompt. Older sections below are the record of what was built;
+their open items are closed unless a step here names them. The pack's files are private and are never committed.
+
+**Which rule wins:** type, then words, then the guide each follow their own file; everything else follows the look.
+**Order:** one step at a time, one branch and one draft pull request for each step, tests green before Gaurav sees it,
+then stop. **Needs a clear yes each time:** every push, merge, publish, deletion, paid service, key or access change.
+
+**Every page, before it is shown:** understood in three seconds; one title, one main action, one picture; nothing cut,
+crowded or repeated; readable in both modes and on a phone; short movement that explains; sharp real pictures; words that
+sound like a person, with the proof one tap away; the same product as the page before it.
+
+### Step 0: check and plan
+- [x] Prompts read; all previews opened at 1280 and 390 px, light and dark.
+- [x] Compared with the build. Kept: colours, dark mode, theme button, glass, menu, colour field, lens and fold, sound,
+  proof marks. To change: listed in the steps below.
+- [ ] **STOP: Gaurav's yes to this plan.**
+
+### Step 1: finish Stage A, type and word effects on Home. Branch `feat/final-look` (PR 25)
+- [x] 1.1 The eight fixes and the six sound rules: F1 to F8, S1 and S2 below. Check: `browsers-look` and
+  `browsers-sound` tests in Chrome, Firefox and WebKit.
+- [ ] 1.2 **Ten text styles.** `app/src/app.css`: today every heading weight is 600 and the hero stops at 74 px, titles at
+  56, sections at 40. Change the tokens to the new sizes, weights (640, 620, 560, 480), line heights and spacing. Add
+  Number (56 to 120 px), fold `sheet` and `sheet-num` into Paper and Number. Test first: `tests/unit/type.test.ts`
+  (each token against the table).
+- [ ] 1.3 **Guard.** `scripts/check-design.mjs` fails on a size, weight or letter spacing outside the ten styles, except code,
+  charts, CV and print. Until steps 3, 4 and 7 it lists the pages not moved yet; the list may only get shorter.
+- [ ] 1.4 **Missing signs.** Hanken and Newsreader have no arrows, ticks, "less or equal" or rupee sign. Arrows and ticks
+  become `Icon`; Mukta has the rupee sign, so add `U+20B9` to its range. Test: a rendered page asks for no other font.
+- [ ] 1.5 **Effects as shared parts** in `app/src/motion/effects.tsx`. Words rise and words fill get the new timing. Marker and
+  numbers get theirs. Weight goes on the large More menu. Names roll, paper to product, and light passes are built in the
+  step of the page that uses them. Test: whole sentences for screen readers, no layout shift, still with reduced motion.
+- [ ] 1.6 **Home** in these styles, at 320, 390, 768, 1280 px and at 200% text zoom. The wide moving line uses the largest style.
+- [ ] 1.7 Fonts on an English page 65 KB or less; Mukta only when Hindi is on screen. Full tests, both modes, Lighthouse.
+- [ ] **STOP: recording at 390 and 1280 px, and one line for each of the fourteen fix and sound points.**
+
+### Step 2: words. Branch `feat/words`, its own pull request
+- [ ] 2.1 List all visible text: pages, page descriptions, share texts, picture descriptions, form messages, the guide's answers
+  in three languages, README, CV wording. Mark each: keep, given text, needs a rewrite.
+- [ ] 2.2 Check every new sentence against `proof.ts`. A mismatch goes to Gaurav, never a guess.
+- [ ] 2.3 **STOP: one table (page, old text, new text). Wait for his yes before any change.**
+- [ ] 2.4 Add the text. Home gets its two new parts (AI in check, the brief I rejected) and its three products.
+- [ ] 2.5 The content mistakes: Aaroh "in production"; every false alarm "fixed"; "Not recorded" for GharGyaan and Evamastu;
+  Nexus and GharGyaan problems; "Verified" becomes the four proof labels; six studies labelled Sourced with 0 references
+  (days 8, 10, 15, 16, 59, 83); British spelling; skills with proof first.
+- [ ] 2.6 Build check: no sentence over 25 words outside case studies, no word from the "don't use" list, no long dash
+  outside quotes. Tests about proof, health and privacy stay as strict as they are.
+- [ ] **STOP: the pull request, and the five weakest sentences with a better version of each.**
+
+### Step 3: Work, Try my products, project pages. Branch `feat/look-work`
+- [ ] 3.1 Work: names roll through the title three times and stop; coloured cards arrive; names gain weight; "Competitions and
+  challenges" is no longer cut by "View for".
+- [ ] 3.2 Try my products: large cards stack over each other.
+- [ ] 3.3 Project page: the card picture grows into the header; new section labels; Evamastu gets one drawn map with its label.
+- [ ] 3.4 Pictures taken again at 1600 px where they are shown larger than they are.
+- [ ] **STOP: picture sheet, light and dark, and a recording.**
+
+### Step 4: AI, Skills, Proof, About, Experience, Contact. Branch `feat/look-ai-about`
+- [ ] 4.1 AI: the scene "AI is a vast field" with `three`, loaded only near it, drawn only while scrolling; three still pictures in
+  both modes for reduced motion, no WebGL and slow phones; 45 frames per second or the stills.
+- [ ] 4.2 One big moment on each other page. Paper to product on About; light passes on AI, after the points are calm.
+- [ ] **STOP: pictures, and a recording of the scene.**
+
+### Step 5: OS, the new guide. Branch `feat/os-guide`
+- [ ] 5.1 Name, glass body, states and panel. At most 15 KB more on first load. **STOP: recording.**
+- [ ] 5.2 Answers as cards, proof on the page, ask about a sentence, compare, job match (`lib/fit.ts`). One brain, no second one.
+- [ ] 5.3 Four-stop tour on real pages, small jobs, voice.
+- [ ] 5.4 Forty questions in three languages, with his answers, weak ones marked. **STOP.**
+
+### Step 6: remove what is old. Branch `feat/remove-old-3d`
+- [ ] 6.1 Measure the old 3D list below again and add the old Oz files. **STOP: wait for a yes before deleting anything.**
+- [ ] 6.2 Move shared parts out, delete, and send every old address to its page in one step. Test every address.
+
+### Step 7: every other page, browser icon, share pictures, CV. Branch `feat/look-rest`
+- [ ] 7.1 Case studies, Product Thinking, newsletter, Recruiter, ventures, atlas, search, not found.
+- [ ] 7.2 The remaining look mistakes, the icon, share pictures and the CV's top line. The guard's list from 1.3 is empty.
+- [ ] **STOP: pictures.**
+
+### Step 8: final check
+- [ ] Every sitemap page in both modes at 390, 768 and 1280 px, looked at one by one. Three visits: a recruiter with 30 seconds, a
+  head of product with 10 minutes, a slow phone with keyboard and screen reader.
+- [ ] Links, demos, proof marks, redirects, share pictures; numbers and dates against the proof file and the CV; the forty
+  questions again; accessibility; mobile performance 90 or more, everything else 95 or more; layout shift under 0.05.
+- [ ] **STOP: short report, with what could not be checked. Wait before the last merge. Then the work is closed.**
+
+### Questions for Gaurav
+- **Home's three products.** The approved Home shows CareConnect, Nexus and SehatBench. The new words show ProofFlow, Nexus and
+  VetReady. Default: the new words. CareConnect keeps the opening scene and SehatBench the AI part, so each appears once.
+- **CLAUDE.md** still describes the old look and Oz. Default: unchanged until Gaurav says yes.
 
 ---
 
@@ -341,15 +432,18 @@ Test: `app/tests/e2e/browsers-sound.spec.ts`, in the same browsers.
 - [ ] S3 The old 3D pages keep their own sound button until Stage D.
 
 ### Stage B: Work, Try my products, project pages
+Replaced by Step 3 of the current plan.
 - [ ] Work: names roll through the title, coloured cards arrive, glass filter row that never meets the menu.
 - [ ] Try my products: large cards that stack. Project pages: the card picture grows into the header.
 - [ ] Done when all three have light and dark pictures on the sheet with Home and look like one product.
 
 ### Stage C: AI, Skills, Proof, About, Experience, Contact
+Replaced by Step 4 of the current plan.
 - [ ] AI: the one 3D scene, loaded only near it, with still pictures for reduced motion, no WebGL and slow phones.
 - [ ] One big moment on each other page, from the prompt's table. **STOP: show a recording of the scene.**
 
 ### Stage D: remove the old 3D
+Replaced by Step 6 of the current plan.
 - [ ] List every page, folder, file size and package. **STOP: wait for Gaurav's yes before deleting anything.**
 - [ ] Move the shared parts out first (Oz's sound, the redirect helper, the study map data, the shared pictures).
 - [ ] Every old address opens the right page in one step.
@@ -388,6 +482,7 @@ Found from the import graph and the built pages, not from names. **Waits for Gau
 **A question, not in the count:** `audit/UNIVERSE*` notes and `audit/screens/universe-90/` (15 MB) are history of the old 3D. They stay unless Gaurav says otherwise.
 
 ### Stage E: everything else
+Replaced by Step 7 of the current plan.
 - [ ] All other pages, pictures, the nine mistakes, browser icon, share pictures and the CV line.
 - [ ] Final check in Chrome, Firefox and WebKit, both modes; mobile Lighthouse 90 / 95 / 95 / 95; layout shift under
   0.05; name the three weakest pages. Then the design is closed.
