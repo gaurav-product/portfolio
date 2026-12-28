@@ -1,31 +1,34 @@
-// One share-card template (design add-on 3.5): paper, one marked line behind black text, and the real
-// product screen in the site's frame when there is one. Used by build-og.mjs and build-og-projects.mjs.
+// One share picture (final look, step 7): the site's soft colour field, one marked line under the words, and the real
+// product screen on the project's own card colour. Used by build-og.mjs and build-og-projects.mjs. The colours are read
+// from src/app.css, so the picture and the page stay the same.
 import fs from "node:fs";
 import path from "node:path";
 
 const MIME = { ".woff2": "font/woff2", ".webp": "image/webp" };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-export function cardHtml(APP, { label, title, mark, body, foot, screen }) {
+export function cardHtml(APP, { label, title, mark, body, foot, screen, color = "sage" }) {
+  const css = fs.readFileSync(path.join(APP, "src/app.css"), "utf8");
+  const v = (name) => { const m = css.match(new RegExp(`${name}:\\s*(#[0-9A-Fa-f]{6})`)); if (!m) throw new Error(`${name} is not in app.css`); return m[1]; };
   const url = (p) => `data:${MIME[path.extname(p)]};base64,${fs.readFileSync(path.join(APP, p)).toString("base64")}`;
-  const shot = screen && fs.existsSync(path.join(APP, "public", screen.file)) ? screen : null;
+  const shot = screen && fs.existsSync(path.join(APP, "public", screen)) ? screen : null;
+  const long = title.length > 24;
   return `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Hanken;font-weight:400 700;src:url(${url("src/fonts/hanken-grotesk-latin.woff2")})}
 *{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;background:#F4F7F4;position:relative;overflow:hidden;font-family:Hanken;color:#080B09}
-.t{position:absolute;left:72px;top:72px;width:${shot ? 540 : 1000}px}
-.l{font:600 24px Hanken;color:#4B534D}
-h1{margin-top:20px;font:600 ${shot ? 56 : 84}px/1.04 Hanken;letter-spacing:-1.5px}
-.k{margin-top:22px;font:600 28px/1.45 Hanken}.m{background:#B7FF35;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 6px}
-p{margin-top:26px;font-size:24px;line-height:1.4;color:#4B534D}
-.f{position:absolute;left:72px;bottom:56px;font:400 20px Hanken;color:#4B534D}
-.s{position:absolute;left:664px;top:96px;width:472px;background:#fff;border:1px solid rgba(8,11,9,.18);border-radius:14px;overflow:hidden;
-   box-shadow:-18px 24px 48px -28px rgba(8,11,9,.38)}
-.b{height:34px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid rgba(8,11,9,.12);font:600 15px Hanken;color:#4B534D}
-.b i{width:8px;height:8px;border-radius:50%;background:#A3ABA5}
-.s img{display:block;width:472px;height:295px;object-fit:cover;object-position:top}
+body{width:1200px;height:630px;position:relative;overflow:hidden;font-family:Hanken;color:${v("--color-ink")};background:
+ radial-gradient(60% 80% at 0% 0%,${v("--tint-home-1")},transparent 70%),radial-gradient(60% 90% at 100% 0%,${v("--tint-home-2")},transparent 70%),radial-gradient(70% 70% at 40% 110%,${v("--tint-home-3")},transparent 70%),${v("--color-bg")}}
+.t{position:absolute;left:64px;top:64px;width:${shot ? 500 : 1000}px}
+.l{font:600 24px Hanken;color:${v("--color-muted")}}
+h1{margin-top:20px;font:620 ${shot ? (long ? 50 : 60) : 84}px/1.06 Hanken;letter-spacing:-.025em;text-wrap:balance}
+.k{margin-top:22px;font:600 26px/1.5 Hanken}.m{background:linear-gradient(${v("--color-marker")},${v("--color-marker")}) 0 92%/100% .4em no-repeat;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+p{margin-top:26px;font-size:26px;line-height:1.4;color:${v("--color-muted")}}
+.f{position:absolute;left:64px;bottom:56px;width:${shot ? 500 : 1000}px;font:600 22px/1.4 Hanken;text-wrap:balance}
+.p{position:absolute;inset:24px;border-radius:36px;background:${v(`--card-${color}`)}}
+.c{position:absolute;left:612px;top:56px;width:640px;height:518px;border-radius:36px;background:${v(`--card-${color}`)}}
+.c img{position:absolute;left:44px;top:60px;width:620px;height:398px;object-fit:cover;object-position:0 0;border-radius:16px;box-shadow:0 0 0 1px rgba(18,22,19,.12),0 30px 60px -30px rgba(18,22,19,.45)}
 </style>
+${shot ? `<div class="c"><img src="${url("public" + shot)}" alt=""></div>` : `<div class="p"></div>`}
 <div class="t"><div class="l">${esc(label)}</div><h1>${esc(title)}</h1>${mark ? `<div class="k"><span class="m">${esc(mark).split(" · ").map((x) => (x.length <= 14 ? x.replaceAll(" ", "&nbsp;") : x)).join("&nbsp;· ")}</span></div>` : ""}${body ? `<p>${esc(body)}</p>` : ""}</div>
-${shot ? `<figure class="s"><div class="b"><i></i>${esc(shot.name)}</div><img src="${url("public" + shot.file)}" alt=""></figure>` : ""}
 <div class="f">${esc(foot)}</div>`;
 }

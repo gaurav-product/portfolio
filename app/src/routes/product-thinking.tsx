@@ -5,7 +5,9 @@ import { TOOLS, TOP_TOOLS } from "~/content/nav";
 import { PageHero, Container, SectionHeader, cx } from "~/components/ui";
 import { Icon } from "~/components/Icon";
 import { ProductOrbit } from "~/components/ProductOrbit";
+import { LiveFunnel } from "~/components/LiveFunnel";
 import { OperatingLoop } from "~/components/OperatingLoop";
+import { sentenceLabel } from "~/lib/label";
 import { seo } from "~/lib/meta";
 import { useStuckRow } from "~/lib/useStuckRow";
 import { track } from "~/lib/analytics";
@@ -20,6 +22,7 @@ export default function ProductThinking() {
   return (
     <>
       <PageHero title="How I think through a product"
+        figure={<LiveFunnel />}
         intro="The steps I follow, tools you can use, and three decisions to try." />
       {/* section navigator: the page is long, so every part is one tap away (sticky under the header) */}
       <nav aria-label="On this page" ref={row} data-filter-row="always" className="glass sticky top-[80px] z-20 mx-4 rounded-full sm:mx-6 lg:mx-10" data-testid="pt-nav">
@@ -34,7 +37,7 @@ export default function ProductThinking() {
       </nav>
       <Container wide className="grid gap-20 py-14">
         <section aria-labelledby="tools" id="s-tools" className="scroll-mt-32">
-          <SectionHeader id="tools" eyebrow="Interactive tools" title="Working PM tools" intro="They do the real sums. Your entries stay in this browser tab." />
+          <SectionHeader id="tools" title="Working PM tools" intro="They do the real sums. Your entries stay in this browser tab." />
           <ul className="grid gap-4 md:grid-cols-3" data-testid="top-tools">
             {TOP_TOOLS.map((slug) => TOOLS.find((t) => t.slug === slug)!).map((t) => (
               <li key={t.slug}><Link to={`/product-thinking/${t.slug}`} onClick={() => track("tool_used", { tool: t.slug })} className="card card-link flex h-full flex-col p-6">
@@ -56,13 +59,13 @@ export default function ProductThinking() {
         </section>
 
         <section aria-labelledby="loop" id="s-loop" className="scroll-mt-32">
-          <SectionHeader id="loop" eyebrow="Operating loop" title="Eight steps, each shown in real work" />
+          <SectionHeader id="loop" title="Eight steps, each shown in real work" />
           {/* the ring is the diagram: it lights up the stage being read (the old static picture never changed) */}
           <OperatingLoop />
         </section>
 
         <section aria-labelledby="orbit" id="s-orbit" className="scroll-mt-32">
-          <SectionHeader id="orbit" eyebrow="Product Orbit" title="Five domains, one loop" intro="Five subjects I bring together. Choose one, or use the arrow keys." />
+          <SectionHeader id="orbit" title="Five domains, one loop" intro="Five subjects I bring together. Choose one, or use the arrow keys." />
           <ProductOrbit />
         </section>
 
@@ -83,7 +86,7 @@ export default function ProductThinking() {
         </section>
 
         <section aria-labelledby="principles" id="s-principles" className="scroll-mt-32">
-          <SectionHeader id="principles" eyebrow="Principles" title="Seven product principles" />
+          <SectionHeader id="principles" title="Seven product principles" />
           {/* principles, not steps: no numbers */}
           <ul className="divide-y divide-line border-y border-line" data-testid="principles">
             {legacy.principles.map(([t, d]) => (
@@ -103,7 +106,7 @@ function Challenge({ c }: { c: (typeof legacy.challenges)[number] }) {
   const [pick, setPick] = useState<number | null>(null);
   return (
     <article className="card p-6" aria-labelledby={`${c.id}-h`}>
-      <p className="label">Challenge {c.num} · {c.tag}</p>
+      <p className="label">Challenge {c.num} · {sentenceLabel(c.tag)}</p>
       <h3 id={`${c.id}-h`} className="mt-2 text-card">{c.scenario}</h3>
       <p className="mt-1 text-muted">{c.ask}</p>
       <fieldset className="mt-4">
@@ -111,7 +114,7 @@ function Challenge({ c }: { c: (typeof legacy.challenges)[number] }) {
         <div className="grid gap-2 md:grid-cols-2">
           {c.options.map((o, i) => (
             <label key={o} className={cx("flex cursor-pointer items-start gap-3 rounded-xl border p-3", pick === i ? "border-green bg-green/5" : "border-line hover:border-green/50")}>
-              <input type="radio" name={c.id} checked={pick === i} onChange={() => { setPick(i); track("tool_used", { tool: "challenge", id: c.id }); }} className="mt-0.5 size-5 shrink-0 accent-[#B7FF35]" />
+              <input type="radio" name={c.id} checked={pick === i} onChange={() => { setPick(i); track("tool_used", { tool: "challenge", id: c.id }); }} className="mt-0.5 size-5 shrink-0 accent-[var(--color-ink)]" />
               <span><span className="tabular-nums text-small text-dim">{"ABCD"[i]}</span> {o}</span>
             </label>
           ))}
@@ -120,7 +123,7 @@ function Challenge({ c }: { c: (typeof legacy.challenges)[number] }) {
       {pick === null ? <p className="mt-4 text-small text-dim">Choose an option to reveal the reasoning.</p> : (
         <div className="mt-6 border-t border-line pt-5" aria-live="polite">
           <p className="label mb-3">You chose {"ABCD"[pick]}. Here is how I would approach it:</p>
-          <dl className="grid gap-3">{c.approach.map(([k, v]) => <div key={k} className="grid gap-1 sm:grid-cols-[140px_1fr]"><dt className="label pt-1 !text-green">{k}</dt><dd className="text-ink-soft">{stripTags(v)}</dd></div>)}</dl>
+          <dl className="grid gap-3">{c.approach.map(([k, v]) => <div key={k} className="grid gap-1 sm:grid-cols-[140px_1fr]"><dt className="label pt-1">{sentenceLabel(k)}</dt><dd className="text-ink-soft">{stripTags(v)}</dd></div>)}</dl>
           <button type="button" onClick={() => setPick(null)} className="mt-4 text-small text-muted underline underline-offset-4 hover:text-ink">Reset this challenge</button>
         </div>
       )}

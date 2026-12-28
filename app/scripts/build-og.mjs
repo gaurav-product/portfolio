@@ -1,4 +1,4 @@
-// Renders the Open Graph / social card (1200x630 PNG) on the paper template (scripts/og-template.mjs), with
+// Renders the Open Graph / social card (1200x630 PNG) on the shared template (scripts/og-template.mjs), with
 // the name and tagline from src/content/profile.ts and the real CareConnect screen. Output:
 // ../brand/preview/og-default-1200x630.png (copied to public/og-default.png by prepare-data). Run: node scripts/build-og.mjs
 import { chromium } from "playwright";
@@ -15,7 +15,7 @@ const [name, brandLine, tagline, support] = [pick("name"), pick("brandLine"), pi
 // the tagline is the title; the support line (role, years, place, availability) is the one marked line
 const html = cardHtml(APP, {
   label: name, title: tagline, mark: support, body: "",
-  foot: "Gaurav.OS portfolio", screen: { file: "/screenshots/frames/careconnect-800.webp", name: "CareConnect" },
+  foot: "Gaurav.OS portfolio", screen: "/screenshots/home/careconnect-wide.webp", color: "sage",
 });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });

@@ -67,7 +67,7 @@ export function FunnelTool() {
             {rows.map((r) => (
               <li key={r.id}>
                 <div className="mb-1 flex justify-between gap-2 text-small text-muted"><span className="truncate">{r.label}</span><span className="tabular-nums">{r.users.toLocaleString("en-IN")}</span></div>
-                <div className="h-7 rounded-md bg-raise"><div className="h-7 rounded-md bg-green/80" style={{ width: `${Math.max(0.6, (r.users / max) * 100)}%` }} /></div>
+                <div className="h-7 rounded-md bg-raise"><div className="draw-bar h-7 rounded-md bg-green/80" style={{ width: `${Math.max(0.6, (r.users / max) * 100)}%` }} /></div>
               </li>
             ))}
           </ol>

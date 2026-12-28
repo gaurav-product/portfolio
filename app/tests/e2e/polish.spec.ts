@@ -51,7 +51,9 @@ test("footer lists each page once, with comfortable link targets", async ({ page
 });
 
 test("a study image deleted at its source is replaced by a plain note, not a broken image", async ({ page }) => {
-  await page.goto("/research/1");
+  await page.route("**/raw.githubusercontent.com/**", (r) => r.fulfill({ status: 404 })); // Day 1's cover, the one that is gone, is no longer shown
+  await page.goto("/research/7");
+  await page.locator("#study-body img").last().scrollIntoViewIfNeeded();
   await expect(page.locator("[data-missing-image]").first()).toContainText("Image unavailable at its source", { timeout: 15_000 });
   const broken = await page.locator("#study-body img").evaluateAll((i) => (i as HTMLImageElement[]).filter((x) => x.complete && x.naturalWidth === 0).length);
   expect(broken).toBe(0);

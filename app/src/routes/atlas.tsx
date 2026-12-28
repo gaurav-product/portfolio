@@ -8,13 +8,13 @@ import { seo } from "~/lib/meta";
 
 export const meta = () => seo("Product Atlas", "My 90 case studies on one map: by topic, by evidence, and how the method changed over 90 days.", "/atlas");
 
-import { CAT_COLOR, LEVEL_R } from "~/content/studyMap"; // shared with the 3D Earth (same values)
+import { CAT_COLOR, LEVEL_R } from "~/content/studyMap";
 
 export default function Atlas() {
   const [cat, setCat] = useState("All");
   const [hover, setHover] = useState<Study | null>(null);
   const nav = useNavigate();
-  // ?day=N (from the 3D Earth's "Show on Atlas") highlights that study
+  // ?day=N (the "Show on the map" button of a study) marks that study
   const [params] = useSearchParams();
   useEffect(() => { const s = corpus.studies.find((x) => x.day === Number(params.get("day"))); if (s) setHover(s); }, [params]);
   const W = 900, H = 560, cx0 = W / 2, cy0 = H / 2;
@@ -37,7 +37,7 @@ export default function Atlas() {
       </PageHero>
       <Container wide className="grid gap-20 py-12">
         <section aria-labelledby="const">
-          <SectionHeader id="const" eyebrow="Constellation" title="One point per study" intro="The colour shows the topic and the size shows the evidence. Choose a point to open the study." />
+          <SectionHeader id="const" title="One point per study" intro="The colour shows the topic and the size shows the evidence. Choose a point to open the study." />
           <div role="group" aria-label="Highlight a category" className="mb-4 flex flex-wrap gap-2">
             {["All", ...Object.keys(corpus.categories)].map((c) => (
               <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={cx("inline-flex min-h-9 items-center gap-2 rounded-lg border px-3 text-small", cat === c ? "border-green text-ink" : "border-line text-muted")}>
@@ -50,18 +50,18 @@ export default function Atlas() {
               {pts.map(({ s, x, y }) => {
                 const on = cat === "All" || s.category === cat;
                 return (
-                  <circle key={s.day} cx={x} cy={y} r={LEVEL_R[s.evidence_level]} fill={CAT_COLOR[s.category] ?? "#A1ADA7"} fillOpacity={on ? 0.9 : 0.12}
-                    stroke={hover?.day === s.day ? "#fff" : "none"} strokeWidth={2} className="cursor-pointer" data-day={s.day}
+                  <circle key={s.day} cx={x} cy={y} r={LEVEL_R[s.evidence_level]} fill={CAT_COLOR[s.category]} fillOpacity={on ? 0.9 : 0.12}
+                    stroke={hover?.day === s.day ? "var(--color-ink)" : "none"} strokeWidth={2} className="cursor-pointer" data-day={s.day}
                     onMouseEnter={() => setHover(s)} onMouseLeave={() => setHover(null)} onClick={() => nav(`/research/${s.day}`)} data-cursor="open" />
                 );
               })}
             </svg>
             <div aria-live="polite" className="pointer-events-none absolute left-4 top-4 max-w-xs rounded-xl border border-line bg-bg/90 p-3 text-small">
-              {hover ? <><span className="tabular-nums text-green">DAY {hover.day}</span> · {hover.company}<span className="block text-dim">{hover.category} · {hover.evidence_level}</span></> : <span className="text-dim">Hover or tap a point</span>}
+              {hover ? <><b className="font-semibold tabular-nums">Day {hover.day}</b> · {hover.company}<span className="block text-dim">{hover.category} · {sentenceLabel(hover.evidence_level)}</span></> : <span className="text-dim">Hover or tap a point</span>}
             </div>
           </div>
           <details className="mt-4">
-            <summary className="cursor-pointer text-small text-muted underline underline-offset-4">Accessible list of all {corpus.studies.length} studies</summary>
+            <summary className="cursor-pointer text-small text-muted underline underline-offset-4">The same {corpus.studies.length} studies as a list</summary>
             <ol className="mt-3 grid text-small sm:grid-cols-2 lg:grid-cols-3">
               {corpus.studies.filter((s) => cat === "All" || s.category === cat).map((s) => <li key={s.day}><Link to={`/research/${s.day}`} className="inline-flex min-h-8 items-center text-muted hover:text-ink">Day {s.day} · {s.company} · {sentenceLabel(s.evidence_level)}</Link></li>)}
             </ol>
@@ -69,7 +69,7 @@ export default function Atlas() {
         </section>
 
         <section aria-labelledby="evo">
-          <SectionHeader id="evo" eyebrow="Evolution" title="How the method changed, in ten-day blocks" intro="Counts are documented in the repository. Reading them as a deliberate arc is interpretation." />
+          <SectionHeader id="evo" title="How the method changed, in ten-day blocks" intro="Counts are documented in the repository. Reading them as a deliberate arc is interpretation." />
           <div className="grid gap-4 lg:grid-cols-2">
             {metrics.map((m) => {
               const max = Math.max(...corpus.blocks.map((b) => Number(b[m.key])), 1);
@@ -89,12 +89,12 @@ export default function Atlas() {
         </section>
 
         <section aria-labelledby="model">
-          <SectionHeader id="model" eyebrow="Method" title="Eight steps, counted across the studies" />
+          <SectionHeader id="model" title="Eight steps, counted across the studies" />
           <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {corpus.stages.map((s, i) => (
               <li key={s.id} className="card p-5">
                 <span className="tabular-nums text-small text-dim">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-1 tabular-nums text-small text-green">{s.label}</h3>
+                <h3 className="mt-1 tabular-nums text-small text-green">{sentenceLabel(s.label)}</h3>
                 <p className="mt-2 font-display text-section">{s.count}<span className="text-body font-normal text-dim"> / {corpus.counts.directories}</span></p>
                 <p className="mt-2 text-small text-muted">{s.basis.replace(" — ", ": ")}</p>
               </li>
@@ -103,10 +103,10 @@ export default function Atlas() {
         </section>
 
         <section aria-labelledby="levels">
-          <SectionHeader id="levels" eyebrow="Evidence formula" title="How the evidence level is scored" />
+          <SectionHeader id="levels" title="How the evidence level is scored" />
           <div className="grid gap-6 lg:grid-cols-2">
             <ul className="card grid gap-2 p-5 text-ink-soft">{corpus.evidence_formula.map((f) => <li key={f} className="tabular-nums text-small">{f.replace(" / DERIVED", " / calculated")}</li>)}</ul>
-            <ul className="grid gap-2">{["VERIFIED", "DOCUMENTED", "SOURCED", "NARRATIVE"].map((l) => <li key={l} className="card flex items-center justify-between p-4"><Pill tone={evidenceTone(l)}>{l}</Pill><Link to={`/research?evidence=${l}`} className="text-small text-green underline underline-offset-4">{corpus.studies.filter((s) => s.evidence_level === l).length} studies</Link></li>)}</ul>
+            <ul className="grid gap-2">{["VERIFIED", "DOCUMENTED", "SOURCED", "NARRATIVE"].map((l) => <li key={l} className="card flex items-center justify-between p-4"><Pill tone={evidenceTone(l)}>{l}</Pill><Link to={`/case-studies?evidence=${l}`} className="text-small text-green underline underline-offset-4">{corpus.studies.filter((s) => s.evidence_level === l).length} studies</Link></li>)}</ul>
           </div>
         </section>
       </Container>

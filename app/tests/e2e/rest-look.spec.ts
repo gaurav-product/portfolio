@@ -1,0 +1,111 @@
+import { test, expect, type Page } from "@playwright/test";
+
+/** Final look, step 7: case studies, Product Thinking, newsletter, ventures, atlas, Check my fit and the study page. */
+const box = async (page: Page, sel: string) => (await page.locator(sel).first().boundingBox())!;
+
+test("a study: its title once, one day number, and no file notes at the top", async ({ page }) => {
+  await page.goto("/research/12");
+  await expect(page.locator("h1")).toHaveText("Netflix");
+  await expect(page.getByText("Netflix — Product Management Case Study")).toHaveCount(0);
+  await expect(page.getByTestId("study-text")).not.toContainText(/Day 11\b/);
+  const top = (await page.locator("main").innerText()).slice(0, 1200);
+  expect(top).not.toMatch(/ASSUMPTIONS file|Programmatic|\(derived\)|\d words/i);
+  // what the cover said about the company is still there, folded at the end
+  const notes = page.locator("details.study-notes");
+  await expect(notes).toHaveCount(1);
+  await expect(notes.locator("table").first()).toBeHidden();
+  await notes.locator("summary").click();
+  await expect(notes.locator("table").first()).toBeVisible();
+});
+
+for (const light of ["light", "dark"] as const) test(`diagrams can be read in the ${light} mode`, async ({ page }) => {
+  await page.emulateMedia({ colorScheme: light });
+  await page.goto("/research/12");
+  const quad = page.locator("figure.mermaid-block").filter({ hasText: "SWOT Positioning" });
+  await quad.scrollIntoViewIfNeeded();
+  await expect(quad.locator("svg").first()).toBeVisible({ timeout: 45_000 });
+  const lum = (c: string) => { const [r, g, b] = c.match(/[\d.]+/g)!.map(Number); return 0.3 * r + 0.59 * g + 0.11 * b; };
+  const seen = await quad.evaluate((f) => ({ bg: getComputedStyle(f).backgroundColor, title: getComputedStyle([...f.querySelectorAll("text")].find((t) => /SWOT/.test(t.textContent!))!).fill }));
+  expect(Math.abs(lum(seen.bg) - lum(seen.title)), JSON.stringify(seen)).toBeGreaterThan(120);
+});
+
+test("Check my fit: a normal main button; with no text it says so and moves to the box", async ({ page }) => {
+  await page.goto("/fit");
+  const b = page.getByRole("button", { name: "Check requirements" });
+  await expect(b).toBeEnabled();
+  expect(await b.evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+  await expect(page.getByTestId("fit-hint")).toHaveText("Paste some text first.");
+  await b.click();
+  await expect(page.getByLabel("Job description")).toBeFocused();
+  await page.getByLabel("Job description").fill("SQL and product analytics\nUser research");
+  await expect(page.getByTestId("fit-hint")).toHaveCount(0);
+  await b.click();
+  await expect(page.getByText(/requirements read/)).toBeVisible();
+});
+
+test("Case studies: a hand of real study covers that closes as you scroll", async ({ page }) => {
+  await page.goto("/case-studies");
+  const hand = page.getByTestId("study-hand");
+  await expect(hand).toBeVisible();
+  await expect(hand).toHaveAttribute("aria-hidden", "true");
+  await expect(hand.locator("li")).toHaveCount(4);
+  await expect(hand).toContainText("Netflix");
+  const spread = () => hand.evaluate((h) => { const x = [...h.querySelectorAll("li")].map((l) => l.getBoundingClientRect()); return x.at(-1)!.right - x[0].left; });
+  await page.waitForTimeout(1300);
+  const open = await spread();
+  await page.evaluate(() => scrollTo(0, 260));
+  await expect.poll(spread).toBeLessThan(open - 40);
+});
+
+test("Case studies: the hand is open and still with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/case-studies");
+  const left = () => page.getByTestId("study-hand").locator("li").first().evaluate((l) => l.getBoundingClientRect().left);
+  const a = await left();
+  await page.evaluate(() => scrollTo(0, 260));
+  await page.waitForTimeout(300);
+  expect(await left()).toBeCloseTo(a, 0);
+});
+
+test("Product Thinking: change one number and the chart draws itself again", async ({ page }) => {
+  await page.goto("/product-thinking");
+  const chart = page.getByTestId("live-funnel");
+  await expect(chart).toContainText("Made-up numbers");
+  const before = await chart.locator("b").allTextContents();
+  await chart.getByRole("slider").fill("60");
+  await expect(chart).toContainText("6,000");
+  expect(await chart.locator("b").allTextContents()).not.toEqual(before);
+  await expect.poll(() => chart.locator("i").nth(1).evaluate((i) => Math.round((i.getBoundingClientRect().width / i.parentElement!.getBoundingClientRect().width) * 100))).toBe(60);
+});
+
+test("The newsletter: one Subscribe button, and the marker under the latest title", async ({ page }) => {
+  await page.goto("/writing/the-teardown");
+  await expect(page.locator("main").getByRole("link", { name: /Subscribe/ })).toHaveCount(1);
+  await expect(page.getByTestId("teardown-latest").locator(".hl")).toHaveCount(1);
+});
+
+test("the atlas: calm dots, names in sentence case, and evidence links that filter the case studies", async ({ page }) => {
+  await page.goto("/atlas?day=12");
+  await expect(page.getByText("Day 12", { exact: true })).toBeVisible();
+  await expect(page.locator('main a[href*="/case-studies?evidence="]')).toHaveCount(4);
+  await expect(page.locator("main")).not.toContainText(/\b3D\b/);
+});
+
+test("each of these pages has one main button at most on its first screen, and nothing wider than the page", async ({ page }) => {
+  for (const width of [390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const p of ["/case-studies", "/product-thinking", "/writing/the-teardown", "/recruiter", "/fit", "/ventures", "/ventures/interview-radar", "/atlas", "/search", "/nowhere", "/research/12"]) {
+      await page.goto(p);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${p} ${width}`).toBeLessThanOrEqual(0);
+      const main = await page.locator("main [data-magnetic]").evaluateAll((all) => all.filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.top < innerHeight; }).length);
+      expect(main, `${p} ${width}`).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test("the hand of covers does not push the page about while it loads", async ({ page }) => {
+  await page.goto("/case-studies");
+  await page.waitForTimeout(1200);
+  const h = await box(page, "[data-testid=study-hand]");
+  expect(h.width).toBeGreaterThan(200);
+});

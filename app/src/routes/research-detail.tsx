@@ -57,7 +57,7 @@ export default function Study() {
           {studyTitle(s) && <p className="mt-2 max-w-4xl text-lead text-muted">{studyTitle(s)}</p>}
           <p className="mt-4 text-small text-muted" data-testid="study-facts">{s.category} · {readingTime(s.words)}</p>
           <p className="mt-4 text-small text-dim">
-            The study as I wrote it, without its cover, badges and contents list. Day numbers follow this site. The full original is on GitHub: <a href={text.source.readme_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{text.source.path}</a> at commit <code className="tabular-nums text-small">{text.source.commit.slice(0, 7)}</code>.
+            The study as I wrote it, without its cover. The <a href={text.source.readme_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">full original</a> is on GitHub.
           </p>
         </Container>
       </header>
@@ -87,8 +87,9 @@ export default function Study() {
           <div className="mt-12 flex flex-wrap gap-3 border-t border-line pt-6">
             <ButtonLink to={text.source.readme_url} external icon="github">View source on GitHub</ButtonLink>
             {text.assumptions && <ButtonLink to={text.assumptions.url} external variant="ghost">Assumptions on GitHub</ButtonLink>}
-            <ButtonLink to={`/atlas?day=${s.day}`} variant="ghost">Show on Atlas</ButtonLink>
+            <ButtonLink to={`/atlas?day=${s.day}`} variant="ghost">Show on the map</ButtonLink>
           </div>
+          <p className="mt-3 text-small text-dim">The source is {text.source.path} at commit {text.source.commit.slice(0, 7)}. The cover, badges and contents list are left out here, and day numbers follow this site.</p>
           {related.length > 0 && <section className="mt-10"><h2 className="label mb-3">Related projects</h2><ul className="flex flex-wrap gap-2">{related.map((p) => <li key={p.slug}><Link to={`/projects/${p.slug}`} className="inline-block rounded-lg border border-line px-3 py-1.5 text-small hover:border-green/60">{p.name}</Link></li>)}</ul></section>}
           <nav aria-label="Adjacent studies" className="mt-10 grid gap-3 sm:grid-cols-2">
             {prev ? <Link to={`/research/${prev.day}`} className="card card-link p-4"><span className="label">Previous</span><span className="mt-1 block">Day {prev.day} · {prev.company}</span></Link> : <span />}

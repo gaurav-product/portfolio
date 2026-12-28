@@ -33,7 +33,7 @@ export const profile = {
   heroSupport: "AI and product · 3+ years in research and product · New Delhi · Available now",
   seoDescription: "I'm Gaurav. I study the problem, test the idea, and build what holds up. Products you can open, in wellness and AI. New Delhi.",
   headline: "Product research · Product analysis · Prototyping · Wellness and AI",
-  cvHeadline: "Product research and analysis",
+  cvHeadline: "AI and product",
   intro:
     "I build digital products by combining product discovery, user research, analytical thinking, technology and responsible AI.",
   summary:

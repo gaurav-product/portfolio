@@ -25,13 +25,13 @@ export function StudyLibrary({ headingId }: { headingId: string }) {
     <section aria-labelledby={headingId} className="py-10" data-testid="study-library">
       <h2 id={headingId} className="text-card">Company teardowns</h2>
       <p className="mt-3 max-w-2xl text-muted">The full set is <a href={corpus.repo} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">public</a>. The label on each study shows how much evidence it carries. It doesn't rate the quality.</p>
-      <div className="mb-8 mt-5 flex flex-wrap gap-3"><ButtonLink to="/atlas" icon="arrow">Product Atlas (2D)</ButtonLink></div>
-        {/* categories as colour-coded chips (the colours of the 3D Earth and the Atlas), with counts */}
+      <div className="mb-8 mt-5 flex flex-wrap gap-3"><ButtonLink to="/atlas" icon="arrow">See all 90 on one map</ButtonLink></div>
+        {/* topics as chips, in the colours of the map, with counts */}
         <div role="group" aria-label="Category" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" data-testid="research-categories">
           {["All", ...cats].map((c) => (
             <button key={c} type="button" aria-pressed={cat === c} onClick={() => set("category", c)}
               className={cx("inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border px-4 text-small transition-colors", cat === c ? "border-green bg-green/10 text-ink" : "border-line text-muted hover:border-green/50 hover:text-ink")}>
-              {c !== "All" && <span aria-hidden className="size-2 rounded-full" style={{ background: CAT_COLOR[c] ?? "#A1ADA7" }} />}
+              {c !== "All" && <span aria-hidden className="size-2 rounded-full" style={{ background: CAT_COLOR[c] }} />}
               {c === "All" ? "All categories" : c}<span className="text-small text-dim">{c === "All" ? corpus.counts.written : corpus.categories[c]}</span>
             </button>
           ))}
