@@ -133,8 +133,10 @@ sound like a person, with the proof one tap away; the same product as the page b
 - [ ] 5.4 Forty questions in three languages, with his answers, weak ones marked. **STOP.**
 
 ### Step 6: remove what is old. Branch `feat/remove-old-3d`
-- [ ] 6.1 Measure the old 3D list below again and add the old Oz files. **STOP: wait for a yes before deleting anything.**
-- [ ] 6.2 Move shared parts out, delete, and send every old address to its page in one step. Test every address.
+- [x] 6.1 Measured the old 3D list and sent it. Approved 28 Dec 2026. The old drawing of OS (`Oz.tsx`, `oz-old.css`) stays until a yes of its own.
+- [x] 6.2 Deleted the rooms, their pictures and `@react-three/fiber`. Branch `chore/remove-old-3d`. Every old address still opens its page
+  (`content/moved.ts`, `tests/unit/old-3d.test.ts`). All 354 built pages are the same as before. Originals stay in `brand/`.
+- [ ] **STOP: ask before the push.**
 
 ### Step 7: every other page, browser icon, share pictures, CV. Branch `feat/look-rest`
 - [ ] 7.1 Case studies, Product Thinking, newsletter, Recruiter, ventures, atlas, search, not found.

@@ -7,7 +7,6 @@ import { experience, education } from "~/content/experience";
 import { profile, highlights } from "~/content/profile";
 import { SOURCES } from "~/content/sources";
 import { kb } from "~/content/kb";
-import { districts } from "~/content/districts";
 import { staticPaths, NAV, STATIC_PAGES, TOOLS } from "~/content/routes-manifest";
 import { MOVED } from "~/content/moved";
 import { legacy } from "~/content/data";
@@ -73,14 +72,13 @@ describe("referential integrity", () => {
     expect(c.status).toBe(work ? "Demonstrated in work" : c.evidence.length ? "Applied in case studies" : "Not yet evidenced");
   }));
   it("capability ids are unique", () => expect(new Set(capabilities.map((c) => c.id)).size).toBe(capabilities.length));
-  it("nav, KB links and district destinations resolve to prerendered routes", () => {
+  it("nav and KB links resolve to prerendered routes", () => {
     NAV.forEach((n) => expect(paths.has(n.to), n.to).toBe(true));
     kb.forEach((e) => e.links.forEach((l) => expect(paths.has(routeOf(l.to)), l.to).toBe(true)));
-    districts.forEach((d) => d.destinations.forEach((x) => expect(paths.has(routeOf(x.to)), x.to).toBe(true)));
   });
-  it("every project cover and district background exists in the brand library", () => {
+  it("every project cover exists in the brand library", () => {
     const pub = path.join(ROOT, "../brand/assets");
-    [...projects.map((p) => p.cover), ...districts.map((d) => d.background)].forEach((f) => expect(fs.existsSync(path.join(pub, f.replace("/brand/", ""))), f).toBe(true));
+    projects.map((p) => p.cover).forEach((f) => expect(fs.existsSync(path.join(pub, f.replace("/brand/", ""))), f).toBe(true));
   });
   it("corpus counts are internally consistent", () => {
     expect(corpus.studies.length).toBe(corpus.counts.directories);
@@ -185,13 +183,10 @@ describe("cinematic images", () => {
       for (const s of Object.values<any>(a.avif)) expect(fs.existsSync(path.join(pub, s.file.replace(/^\//, ""))), s.file).toBe(true);
     }
   });
-  it("all eight brief images are integrated; every district has its illustration and keeps its SVG", () => {
-    const m = cinematicManifest as any;
-    const ids = m.assets.map((a: any) => a.id);
-    expect(m.missing).toEqual([]);
-    expect(m.assets.filter((a: any) => a.brief_image !== null).flatMap((a: any) => a.brief_image).sort()).toEqual([1, 2, 4, 5, 6, 7, 8]); // 3 shares the campus image with 1
-    for (const d of districts) { expect(ids, d.id).toContain(d.image); expect(d.background).toMatch(/\.svg$/); }
-    expect(districts.map((d) => d.name)).toContain("Professional Experience");
+  it("holds only pictures that a page shows", () => {
+    expect((cinematicManifest as any).assets.map((a: any) => a.id).sort()).toEqual(["brand-the-teardown", "how-i-think"]);
+    const files = fs.readdirSync(path.join(pub, "cinematic"));
+    for (const f of files) expect(f).toMatch(/^(brand-the-teardown|how-i-think)-/);
   });
 });
 
@@ -273,17 +268,6 @@ describe("certifications and learning", () => {
     expect(p.credentialId).toBe("MSTIH-FRPM2611050");
     expect(p.issuer).not.toMatch(/Masai/);
     expect(JSON.stringify(CERTIFICATES)).not.toMatch(/certified|professional certification/i);
-  });
-});
-
-describe("districts reach their projects", () => {
-  it("every project assigned to a district is linked from that district", () => {
-    for (const p of projects.filter((x) => x.district)) {
-      const d = districts.find((x) => x.id === p.district)!;
-      // the 90-study corpus is read at /research; every actual project at its own page
-      const home = p.slug === "90-day-case-studies" ? "/case-studies" : `/projects/${p.slug}`;
-      expect(d.destinations.map((x) => x.to), `${p.slug} in ${p.district}`).toContain(home);
-    }
   });
 });
 

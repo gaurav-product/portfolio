@@ -120,7 +120,10 @@ fs.copyFileSync(path.join(REPO, "brand/cinematic/manifest.json"), path.join(OUT,
 // brand library
 const brandSrc = path.join(REPO, "brand/assets");
 const brandOut = path.join(APP, "public/brand");
-fs.cpSync(brandSrc, brandOut, { recursive: true });
+// only what a page shows; the city, district and old logo drawings stay in brand/assets
+const NOT_SHOWN = /^(brand|districts|hero|icons|og|spatial|ui)([\\/]|$)|^sections[\\/]section-(challenge-branches|evidence-levels|lab-notes|operating-loop)\.svg$/;
+fs.rmSync(brandOut, { recursive: true, force: true });
+fs.cpSync(brandSrc, brandOut, { recursive: true, filter: (from) => !NOT_SHOWN.test(path.relative(brandSrc, from)) });
 fs.copyFileSync(path.join(REPO, "brand/preview/og-default-1200x630.png"), path.join(APP, "public/og-default.png"));
 // the browser icon is built by scripts/build-icons.mjs from scripts/icons/sheet.svg (paper sheet, design add-on)
 

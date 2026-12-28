@@ -57,7 +57,7 @@ export default function RoleDetail() {
         </div>
         <aside className="grid content-start gap-6">
           {r.tools.length > 0 && <div className="card p-5"><h2 className="label mb-3">Tools and methods</h2><ul className="flex flex-wrap gap-1.5">{r.tools.map((t) => <li key={t} className="rounded-md bg-raise px-2 py-0.5 text-small">{t}</li>)}</ul></div>}
-          {r.related.length > 0 && <div><h2 className="label mb-3">Related project</h2>{r.related.map((s) => { const p = projects.find((x) => x.slug === s); return p ? <ProjectCard key={s} p={p} compact /> : null; })}</div>}
+          {r.related.length > 0 && <div><h2 className="label mb-3">Related project</h2>{r.related.map((s) => { const p = projects.find((x) => x.slug === s); return p ? <ProjectCard key={s} p={p} /> : null; })}</div>}
         </aside>
       </div>
       <nav aria-label="Other roles" className="mt-14 flex flex-wrap justify-between gap-3 border-t border-line pt-6">

@@ -1,6 +1,6 @@
 import { splitSections } from "~/lib/sections";
 import { useOpenOnHash } from "~/lib/useOpenOnHash";
-import { CORPUS_SLUG } from "~/lib/immersive";
+import { CORPUS_SLUG } from "~/content/projects";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { projects } from "~/content/projects";

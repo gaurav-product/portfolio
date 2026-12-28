@@ -1,10 +1,5 @@
 @import "tailwindcss";
 @import "./look.css";
-/* 3D pages: side panel on wide screens and on short landscape phones; bottom sheet otherwise (keep in sync with SIDE_QUERY in universe/shell.tsx) */
-@custom-variant side {
-  @media (min-width: 900px) { @slot; }
-  @media (orientation: landscape) and (max-height: 520px) { @slot; }
-}
 /* Fonts (design add-on, style A; SIL Open Font License, licences in src/fonts/). Self-hosted, no Google request.
    Hanken Grotesk: everything. Newsreader: only text on paper. Mukta: Hindi and the rupee sign, fetched when one is on screen.
    The fallbacks are sized to match (Liberation Sans/Arial, Liberation Serif/Times), so the page doesn't jump. */
@@ -140,14 +135,6 @@ html[data-theme="dark"], .space, body:has(.space:not([data-past-top])) :is(.site
   --tint-read-1: #1B3326; --tint-read-2: #30281B; --tint-read-3: #211E33;
 }
 .on-paper { color-scheme: light; color: var(--color-ink); }
-/* The old full-screen 3D pages keep their black look until they go (Stage D). Only root.tsx sets this. */
-.old-3d {
-  --color-bg: #080B09; --color-surface: #0F1411; --color-raise: #171D19; --color-line: #262D28; --color-line-soft: #161B18;
-  --color-ink: #F4F7F4; --color-ink-soft: #C9D2CD; --color-muted: #A3ABA5; --color-dim: #A3ABA5;
-  --color-green: #B7FF35; --color-green-ink: #0A1200; --color-good: #B7FF35; --color-amber: #F2C14E; --color-red: #FF7A70;
-  --color-focus: #B7FF35; --color-hover-line: #3A433D; --color-hover-bg: #121814;
-  color-scheme: dark; background-color: var(--color-bg); color: var(--color-ink); min-height: 100vh;
-}
 
 @layer base {
   html { color-scheme: light; background: var(--color-bg); -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
@@ -210,20 +197,6 @@ html[data-theme="dark"], .space, body:has(.space:not([data-past-top])) :is(.site
 @keyframes chapter-art { from { clip-path: inset(9% 7% round 24px); scale: .97; } to { clip-path: inset(0 round 24px); scale: 1; } } /* `scale`, not transform: transform is free for the card tilt */
 @keyframes chapter-copy { from { transform: translateY(56px); } to { transform: none; } }
 
-/* Explore Mode cinema */
-.intro-card { animation: intro-card 3.4s ease both; }
-@keyframes intro-card { 0% { opacity: 0; transform: scale(.98); } 18%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-.title-card { animation: title-card .9s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes title-card { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-.tour-progress { animation: tour-progress linear both; }
-@keyframes tour-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@media (prefers-reduced-motion: no-preference) {
-  .kenburns { animation: kenburns 2.6s cubic-bezier(.2,.7,.2,1) both; transform-origin: 55% 55%; }
-  .hotspot::after { content: ""; position: absolute; inset: -6px; border-radius: 14px; border: 1px solid rgb(183 255 53 / .45); animation: hotspot 2.8s ease-out infinite; }
-}
-@keyframes kenburns { from { transform: scale(1.08); filter: brightness(.7); } to { transform: none; filter: none; } }
-@keyframes hotspot { from { opacity: .9; transform: scale(.92); } to { opacity: 0; transform: scale(1.12); } }
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
@@ -276,9 +249,6 @@ html[data-theme="dark"], .space, body:has(.space:not([data-past-top])) :is(.site
 .md .mermaid-source { margin-top: .8em; font-size: var(--text-small); }
 .md .md-missing { display: inline-block; font-size: var(--text-small); color: var(--color-dim); border: 1px dashed var(--color-line); border-radius: 8px; padding: .35em .7em; }
 
-/* WorldKit v2 arrival plaque: in, hold, out */
-@keyframes plaque { 0% { opacity: 0; transform: translate(-50%, -6px); } 8% { opacity: 1; transform: translate(-50%, 0); } 82% { opacity: 1; } 100% { opacity: 0; } }
-
 /* hero: caret blink while typing, and the slow drift of the world illustration */
 @keyframes caretborder { 50% { border-color: transparent; } }
 @keyframes drift { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.08) translate3d(-1.5%, -1%, 0); } }
@@ -287,27 +257,6 @@ html[data-theme="dark"], .space, body:has(.space:not([data-past-top])) :is(.site
 html:not([data-oz-checked]) .oz-launch { opacity: 0; pointer-events: none; }
 @media (max-width: 820px) { .oz-root:not([data-home], [data-point]) > .oz-launch[aria-expanded="false"] { display: none; } } /* there he is in More */
 
-/* guided tour (/tour) */
-@keyframes tourprogress { from { width: 0%; } to { width: 100%; } }
-@keyframes stagein { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
-@layer components {
-  .tour-card { border-radius: 1rem; border: 1px solid rgb(255 255 255 / .12); background: rgb(11 17 16 / .72); padding: 1rem; backdrop-filter: blur(10px); transition: border-color .2s; }
-  a.tour-card:hover, .tour-card:has(a:hover) { border-color: rgb(77 255 77 / .45); }
-  .tour-link { color: #F3F6F4; text-decoration: underline; text-decoration-color: rgb(255 255 255 / .3); text-underline-offset: 4px; }
-  .tour-link:hover { text-decoration-color: #B7FF35; }
-  .tour-pill { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .5rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / .15); background: rgb(0 0 0 / .4); padding: 0 1rem; font-size: .875rem; backdrop-filter: blur(12px); }
-  .tour-pill:hover:not(:disabled) { background: rgb(255 255 255 / .1); }
-}
-
-/* the solar system's projected planet labels (positioned each frame by universe/Solar.tsx) */
-.planet-label { padding: 2px 8px 3px; border-radius: 10px; text-align: center; white-space: nowrap; color: #F3F6F4;
-  background: rgb(5 9 10 / .55); border: 1px solid rgb(255 255 255 / .08); backdrop-filter: blur(6px);
-  transition: opacity .25s ease, border-color .25s ease, background-color .25s ease; will-change: transform; }
-.planet-label[data-visible="false"] { opacity: 0; }
-.planet-label .planet-label-sub { display: none; }
-.planet-label[data-active="true"] { border-color: rgb(77 255 77 / .55); background: rgb(5 9 10 / .82); }
-.planet-label[data-active="true"] .planet-label-sub { display: block; }
-@media (prefers-reduced-motion: reduce) { .planet-label { transition: none; } }
 @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* ---------------------------------------------------------------- full-screen introduction (IntroGate) */
