@@ -161,3 +161,10 @@ test("a quick second tap still works while the page is changing", async ({ page 
     await expect(page.locator("h1").first()).toContainText("I turn research");
   }
 });
+
+test("the PRD builder names one line of each list correctly", async ({ page }) => {
+  await page.goto("/product-thinking/prd");
+  const add = (await page.getByRole("button", { name: /^Add / }).allInnerTexts()).map((t) => t.trim());
+  expect(add).toEqual(expect.arrayContaining(["Add user story", "Add acceptance criterion", "Add dependency"]));
+  expect(add.filter((t) => /(ie|criteria)$/.test(t))).toEqual([]);
+});

@@ -40,6 +40,9 @@ export function Field({ id, label, children, hint }: { id: string; label: string
   );
 }
 
+/** The name of one line of a list: "User stories" is a list of "user story". */
+export const oneOf = (label: string) => label.toLowerCase().replace(/ies$/, "y").replace(/criteria$/, "criterion").replace(/s$/, "");
+
 export function ListEditor({ id, label, items, onChange, placeholder }: { id: string; label: string; items: string[]; onChange: (v: string[]) => void; placeholder: string }) {
   return (
     <fieldset className="grid gap-2">
@@ -51,7 +54,7 @@ export function ListEditor({ id, label, items, onChange, placeholder }: { id: st
           <button type="button" aria-label={`Remove ${label.toLowerCase()} ${i + 1}`} onClick={() => onChange(items.filter((_, j) => j !== i))} className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-line text-muted hover:text-red"><Icon name="trash" size={16} /></button>
         </div>
       ))}
-      <button type="button" onClick={() => onChange([...items, ""])} className="inline-flex min-h-10 w-fit items-center gap-1.5 rounded-lg border border-dashed border-line px-3 text-small text-muted hover:text-ink"><Icon name="plus" size={16} />Add {label.toLowerCase().replace(/s$/, "")}</button>
+      <button type="button" onClick={() => onChange([...items, ""])} className="inline-flex min-h-10 w-fit items-center gap-1.5 rounded-lg border border-dashed border-line px-3 text-small text-muted hover:text-ink"><Icon name="plus" size={16} />Add {oneOf(label)}</button>
     </fieldset>
   );
 }
