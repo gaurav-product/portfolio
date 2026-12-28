@@ -57,7 +57,7 @@ export default function Study() {
           {studyTitle(s) && <p className="mt-2 max-w-4xl text-lead text-muted">{studyTitle(s)}</p>}
           <p className="mt-4 text-small text-muted" data-testid="study-facts">{s.category} · {readingTime(s.words)}</p>
           <p className="mt-4 text-small text-dim">
-            The original text, unchanged. Source on GitHub: <a href={text.source.readme_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{text.source.path}</a> at commit <code className="tabular-nums text-small">{text.source.commit.slice(0, 7)}</code>.
+            The study as I wrote it, without its cover, badges and contents list. Day numbers follow this site. The full original is on GitHub: <a href={text.source.readme_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">{text.source.path}</a> at commit <code className="tabular-nums text-small">{text.source.commit.slice(0, 7)}</code>.
           </p>
         </Container>
       </header>
@@ -100,7 +100,7 @@ export default function Study() {
   );
 }
 
-/** Study text is unedited, so it can reference images its source has since deleted (Day 1's cover now
+/** Study text can reference images its source has since deleted (Day 1's cover now
  *  returns 404 on GitHub). Instead of a broken-image icon, say plainly that the image is unavailable. */
 function useMissingImages(ref: React.RefObject<HTMLDivElement | null>, key: string) {
   useEffect(() => {
@@ -124,23 +124,26 @@ function useMissingImages(ref: React.RefObject<HTMLDivElement | null>, key: stri
 }
 
 /** Mermaid is loaded only when a study contains diagrams. The source stays in
- *  the page (and remains readable) if rendering fails or JavaScript is off. */
+ *  the page (and remains readable) if rendering fails or JavaScript is off. Drawn in the page's own colours, and drawn again
+ *  when the light changes. */
 function useMermaid(ref: React.RefObject<HTMLDivElement | null>, key: string) {
   useEffect(() => {
-    const blocks = Array.from(ref.current?.querySelectorAll<HTMLElement>("figure.mermaid-block:not([data-done])") ?? []);
+    const blocks = Array.from(ref.current?.querySelectorAll<HTMLElement>("figure.mermaid-block") ?? []);
     if (!blocks.length) return;
-    let cancelled = false;
-    (async () => {
+    const sources = blocks.map((fig) => fig.querySelector("code")?.textContent ?? "");
+    let run = 0;
+    const draw = async () => {
+      const mine = ++run;
       const { default: mermaid } = await import("mermaid");
-      mermaid.initialize({ startOnLoad: false, theme: "dark", securityLevel: "strict", fontFamily: "Hanken Grotesk, sans-serif",
-        // readable labels on the site background (WCAG AA): light text on a solid label background
-        themeVariables: { background: "#121C19", primaryTextColor: "#F3F6F4", textColor: "#E6ECE9", lineColor: "#A1ADA7", edgeLabelBackground: "#1B2924", tertiaryTextColor: "#E6ECE9", secondaryTextColor: "#E6ECE9" } });
+      if (mine !== run) return;
+      mermaid.initialize({ startOnLoad: false, theme: "base", securityLevel: "strict", fontFamily: "Hanken Grotesk, sans-serif", themeVariables: diagramColors() });
       for (const [n, fig] of blocks.entries()) {
-        if (cancelled) return;
-        const src = fig.querySelector("code")?.textContent ?? "";
+        if (mine !== run) return;
+        const src = sources[n];
         try {
           const id = `mmd-${key.replace(/\W/g, "")}-${n}`;
-          const { svg: raw } = await mermaid.render(id, src);
+          const { svg: raw } = await mermaid.render(id, readableFills(src));
+          if (mine !== run) return;
           // Mermaid reuses internal ids (arrowheads, edges) across diagrams; namespace them per diagram
           const inner = [...new Set([...raw.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))].filter((x) => x !== id);
           let svg = raw;
@@ -152,9 +155,37 @@ function useMermaid(ref: React.RefObject<HTMLDivElement | null>, key: string) {
           fig.tabIndex = 0; // wide diagrams scroll sideways
           fig.innerHTML = `${svg}<details class="mermaid-source"><summary>Diagram source</summary><pre><code></code></pre></details>`;
           fig.querySelector("details code")!.textContent = src;
-        } catch { fig.dataset.done = "failed"; }
+        } catch { if (!fig.dataset.done) fig.dataset.done = "failed"; }
       }
-    })();
-    return () => { cancelled = true; };
+    };
+    void draw();
+    addEventListener("gos:theme", draw);
+    return () => { run = -1; removeEventListener("gos:theme", draw); };
   }, [ref, key]);
 }
+
+/** The site's own colours for diagrams, read from the page so they follow the light. */
+function diagramColors() {
+  const css = getComputedStyle(document.documentElement), v = (n: string) => css.getPropertyValue(n).trim();
+  const ink = v("--color-ink"), line = v("--color-muted"), sheet = v("--color-surface"), raise = v("--color-raise");
+  const cards = ["--card-sage", "--card-mist", "--card-sand", "--card-lilac", "--card-stone"].map(v);
+  const many = (name: string, n: number, pick: (i: number) => string) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${name}${i}`, pick(i)]));
+  return {
+    darkMode: document.documentElement.dataset.theme === "dark", background: sheet, textColor: ink, titleColor: ink, lineColor: line,
+    primaryColor: cards[0], primaryTextColor: ink, primaryBorderColor: line, secondaryColor: cards[1], secondaryTextColor: ink, secondaryBorderColor: line,
+    tertiaryColor: cards[2], tertiaryTextColor: ink, tertiaryBorderColor: line, noteBkgColor: cards[2], noteTextColor: ink, noteBorderColor: line, edgeLabelBackground: raise, clusterBkg: raise, clusterBorder: line,
+    quadrant1Fill: cards[0], quadrant2Fill: cards[1], quadrant3Fill: cards[2], quadrant4Fill: cards[3], quadrantPointFill: ink, quadrantPointTextFill: ink, quadrantTitleFill: ink,
+    quadrant1TextFill: ink, quadrant2TextFill: ink, quadrant3TextFill: ink, quadrant4TextFill: ink, quadrantXAxisTextFill: ink, quadrantYAxisTextFill: ink,
+    quadrantInternalBorderStrokeFill: line, quadrantExternalBorderStrokeFill: line,
+    pieTitleTextColor: ink, pieSectionTextColor: ink, pieLegendTextColor: ink, pieStrokeColor: sheet, pieOuterStrokeColor: line, pieOpacity: "1", ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`pie${i + 1}`, cards[i % 5]])),
+    ...many("cScale", 12, (i) => cards[i % 5]), ...many("cScaleLabel", 12, () => ink), ...many("fillType", 8, (i) => cards[i % 5]),
+    taskBkgColor: cards[0], taskTextColor: ink, taskTextOutsideColor: ink, taskTextLightColor: ink, taskTextDarkColor: ink, taskBorderColor: line, activeTaskBkgColor: cards[1], activeTaskBorderColor: line, doneTaskBkgColor: cards[4], doneTaskBorderColor: line,
+    critBkgColor: cards[2], critBorderColor: line, sectionBkgColor: raise, altSectionBkgColor: sheet, sectionBkgColor2: raise, gridColor: line, todayLineColor: line,
+    xyChart: { backgroundColor: sheet, titleColor: ink, xAxisLabelColor: ink, xAxisTitleColor: ink, xAxisTickColor: line, xAxisLineColor: line, yAxisLabelColor: ink, yAxisTitleColor: ink, yAxisTickColor: line, yAxisLineColor: line, plotColorPalette: [line, ink].join(",") },
+  };
+}
+/** A few diagrams set a box colour and no text colour. Give those boxes dark or light text, whichever can be read. */
+const readableFills = (src: string) => src.replace(/^(\s*style\s+\S+\s+fill:#([0-9a-f]{6})(?!.*color:#).*)$/gim, (_all, line: string, hex: string) => {
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return `${line},color:${r * 0.3 + g * 0.59 + b * 0.11 > 140 ? "#121613" : "#ffffff"}`;
+});

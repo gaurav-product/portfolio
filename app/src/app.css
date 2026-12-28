@@ -240,10 +240,11 @@ html[data-theme="dark"], .space, body:has(.space:not([data-past-top])) :is(.site
 .md th { background: var(--color-raise); color: var(--color-ink); font-weight: 600; }
 .md img { max-width: 100%; height: auto; }
 .md details { border: 1px solid var(--color-line); padding: .6em 1em; }
+.md .study-notes { margin-top: 3em; border-radius: 14px; font-size: var(--text-small); }
 .md summary { cursor: pointer; color: var(--color-ink); }
 .md .md-badge { display: inline-block; margin: 0 .3em .3em 0; font-size: var(--text-small); border: 1px solid var(--color-line); border-radius: 10px; padding: .15em .7em; color: var(--color-muted); }
 .md .mermaid-block { background: var(--color-surface); border: 1px solid var(--color-line); padding: 1em; overflow-x: auto; }
-.md .mermaid-block .edgeLabel, .md .mermaid-block .edgeLabel p, .md .mermaid-block .edgeLabel span { color: #E6ECE9 !important; background-color: #1B2924 !important; }
+.md .mermaid-block .edgeLabel, .md .mermaid-block .edgeLabel p, .md .mermaid-block .edgeLabel span { color: var(--color-ink) !important; background-color: var(--color-raise) !important; }
 .md .mermaid-block svg { max-width: 100%; height: auto; margin: 0 auto; display: block; }
 .md .mermaid-block pre { border: 0; padding: 0; margin: 0; }
 .md .mermaid-source { margin-top: .8em; font-size: var(--text-small); }

@@ -20,6 +20,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
 import sanitizeHtml from "sanitize-html";
+import { trimTop } from "./study-top.mjs";
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = path.resolve(APP, "..");
@@ -92,7 +93,7 @@ const FACT_FIXES = [
 const fixFacts = (html) => FACT_FIXES.reduce((h, [re, to]) => h.replace(re, to), html);
 const SELF_CLAIM = /(?<!\bas an )Associate Product Manager|Associate Researcher|AI-Enabled Product Management|Gaurav Kumar Singh|Root Cause Health/;
 const deadImageNote = (alt) =>
-  `<span class="my-2 inline-block rounded-md border border-line-soft px-2.5 py-1 text-xs text-dim" data-missing-image="">Image unavailable at its source${alt ? `: ${alt}` : ""}</span>`;
+  `<span class="my-2 inline-block rounded-md border border-line-soft px-2.5 py-1 text-small text-dim" data-missing-image="">Image unavailable at its source${alt ? `: ${alt}` : ""}</span>`;
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const words = (s) => (s.match(/[A-Za-z0-9][A-Za-z0-9'’.%-]*/g) || []).length;
 
@@ -250,8 +251,10 @@ for (const s of studies) {
   const source = words(md.replace(/```mermaid[\s\S]*?```/g, ""));
   totalWords += rendered;
   if (rendered < source * 0.9) problems.push(`Day ${s.day}: rendered ${rendered} words vs ${source} in source`);
+  let page = readme;
+  try { page = trimTop(readme, s.day); } catch (e) { problems.push(e.message); }
   fs.writeFileSync(path.join(OUT, `${s.day}.json`), JSON.stringify({
-    day: s.day, html: readme.html, toc: readme.toc, assumptions, words: rendered,
+    day: s.day, html: page.html, toc: page.toc, assumptions, words: rendered,
     mermaid: (md.match(/```mermaid/g) || []).length,
     source: { repo: lock.repo, commit: lock.commit, readme_url: BLOB(s.readme_path), path: s.readme_path },
   }));
