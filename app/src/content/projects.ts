@@ -31,7 +31,6 @@ export const projects: Project[] = [
     privateNote: "This belongs to the employer, so the screens stay private.",
     categories: ["Healthcare", "Product Management", "Research", "Professional Projects"],
     skills: ["prd", "user-research"],
-    district: "product-leadership",
     cover: "/brand/covers/cover-evamastu.svg",
     featured: true,
     brief: {
@@ -72,7 +71,6 @@ export const projects: Project[] = [
     privateNote: "Prototype screens are not public yet.",
     categories: ["Healthcare", "AI", "Product Management", "Independent Builds"],
     skills: ["discovery-interviews", "prd", "ai-product-strategy", "guardrails", "non-diagnostic-design", "consent-onboarding", "north-star", "rice", "moscow", "product-vision"],
-    district: "healthtech-innovation",
     cover: "/brand/covers/cover-aaroh.svg",
     repo: { label: "github.com/gaurav-product/aaroh", href: "https://github.com/gaurav-product/aaroh" },
     featured: true,
@@ -112,7 +110,6 @@ export const projects: Project[] = [
     oneLine: "A shared care record for the first 30 days after hospital. It began as a marketplace, until my research said otherwise.",
     categories: ["Healthcare", "Product Management", "Research", "Independent Builds"],
     skills: ["problem-framing", "hypothesis", "pivot", "decision-log", "north-star", "guardrail-metrics", "claim-register", "caregiver-journey", "post-discharge"],
-    district: "healthtech-innovation",
     cover: "/brand/covers/cover-careconnect.svg",
     repo: { label: "github.com/gaurav-product/careconnect", href: "https://github.com/gaurav-product/careconnect" },
     featured: true,
@@ -152,7 +149,6 @@ export const projects: Project[] = [
     oneLine: "An open safety test for wellness AI, in English, Hindi and Hinglish.",
     categories: ["Healthcare", "AI", "Research", "Independent Builds"],
     skills: ["evaluation-datasets", "guardrails", "model-evaluation", "non-diagnostic-design"],
-    district: "ai-safety-lab",
     cover: "/brand/covers/cover-sehatbench.svg",
     repo: { label: "github.com/gaurav-product/sehatbench", href: "https://github.com/gaurav-product/sehatbench" },
     featured: true,
@@ -213,7 +209,6 @@ export const projects: Project[] = [
     oneLine: "Everyday self-care answers that check for an emergency first.",
     categories: ["Healthcare", "AI", "Independent Builds"],
     skills: ["guardrails", "crisis-routing", "evaluation-datasets", "evidence-labelling", "hallucination-mitigation", "human-in-the-loop", "model-evaluation", "privacy"],
-    district: "ai-safety-lab",
     cover: "/brand/covers/cover-ghargyaan.svg",
     repo: { label: "github.com/gaurav-product/ghargyaan", href: "https://github.com/gaurav-product/ghargyaan" },
     featured: false,
@@ -250,7 +245,6 @@ export const projects: Project[] = [
     oneLine: "People saw the insight but didn't act on it, so I designed a 21-day test for that step. Designed, not run.",
     categories: ["Analytics", "Growth", "Product Management", "Academic"],
     skills: ["funnel-analysis", "ab-testing", "experiment-design", "guardrail-metrics", "rice", "prd", "usability-testing", "hypothesis"],
-    district: "research-analytics",
     cover: "/brand/covers/cover-phonepe-smart-spend-coach.svg",
     repo: { label: "phonepe-smart-spend-coach-capstone", href: "https://github.com/gaurav-product/phonepe-smart-spend-coach-capstone" },
     featured: false,
@@ -283,7 +277,6 @@ export const projects: Project[] = [
     oneLine: "Finds where your email, calendar and files disagree, and shows you the source.",
     categories: ["AI", "Product Management", "Independent Builds"],
     skills: ["ai-product-strategy", "guardrails", "hallucination-mitigation", "rag", "privacy", "hypothesis", "competitive-research"],
-    district: "ai-safety-lab",
     cover: "/brand/covers/cover-nexus.svg",
     repo: { label: "github.com/gaurav-product/nexus", href: "https://github.com/gaurav-product/nexus" },
     featured: false,
@@ -335,7 +328,6 @@ export const projects: Project[] = [
     oneLine: "Turns a bank statement into a clear picture of where the money goes.",
     categories: ["AI", "Analytics", "Independent Builds"],
     skills: ["ai-product-strategy", "dashboards", "privacy", "guardrails"],
-    district: "research-analytics",
     cover: "/brand/covers/cover-rupee-radar.webp",
     repo: { label: "github.com/gaurav-product/rupee-radar", href: "https://github.com/gaurav-product/rupee-radar" },
     featured: false,
@@ -398,7 +390,6 @@ export const projects: Project[] = [
     oneLine: "Scores how hard an app is to connect, from 1 to 5, and shows what could block you.",
     categories: ["AI", "Product Management", "Research"],
     skills: ["ai-product-strategy", "competitive-research"],
-    district: "ai-safety-lab",
     cover: "/brand/covers/cover-oauth-setup-navigator.svg",
     repo: { label: "github.com/gaurav-product/oauth-setup-navigator", href: "https://github.com/gaurav-product/oauth-setup-navigator" },
     featured: false,
@@ -432,7 +423,6 @@ export const projects: Project[] = [
     oneLine: "100 apps researched by an agent. Every answer links to the official docs.",
     categories: ["AI", "Research", "Analytics"],
     skills: ["ai-product-strategy", "competitive-research", "model-evaluation"],
-    district: "research-analytics",
     cover: "/brand/covers/cover-composio-app-research.svg",
     repo: { label: "github.com/gaurav-product/composio-app-research", href: "https://github.com/gaurav-product/composio-app-research" },
     featured: false,
@@ -467,7 +457,6 @@ export const projects: Project[] = [
     oneLine: "One shared record of what was agreed, changed and delivered.",
     categories: ["Product Management", "Research", "Independent Builds"],
     skills: ["hypothesis", "problem-framing"],
-    district: "research-analytics",
     cover: "/brand/covers/cover-proofflow.svg",
     repo: { label: "github.com/gaurav-product/proofflow", href: "https://github.com/gaurav-product/proofflow" },
     featured: false,
@@ -516,7 +505,6 @@ export const projects: Project[] = [
     oneLine: "90 studies of other companies' products, public and open to read. Each one shows how much evidence it carries.",
     categories: ["Research", "Product Management", "Analytics", "Independent Builds"],
     skills: ["market-research", "competitive-research", "tam-sam-som", "jtbd", "rice", "moscow", "prd", "experiment-design", "north-star"],
-    district: "research-analytics",
     cover: "/brand/covers/cover-90-day-corpus.svg",
     repo: { label: "product-management-case-studies", href: "https://github.com/gaurav-product/product-management-case-studies" },
     featured: false,
@@ -573,3 +561,6 @@ export const IDEAS_NOT_BUILT = [
 
 export const FEATURED_ORDER = ["evamastu", "aaroh", "sehatbench", "careconnect"];
 export const featuredProjects = FEATURED_ORDER.map((slug) => projects.find((p) => p.slug === slug)!).filter((p) => p?.featured);
+
+/** The 90 studies: a project of its own, read at /case-studies. */
+export const CORPUS_SLUG = "90-day-case-studies";

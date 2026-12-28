@@ -84,7 +84,6 @@ export interface Project {
   skills: string[];      // capability ids
   /** the one place this work sits on the Work page */
   group: ProjectGroup;
-  district?: DistrictId; // only work that has a building in Explore Mode
   cover: string;         // public path
   repo?: { label: string; href: string };
   highlights: Claim[];   // the evidence-backed facts shown on cards / recruiter mode
@@ -125,7 +124,3 @@ export interface WorkNote {
 export type ProjectCategory =
   | "Healthcare" | "AI" | "Product Management" | "Research" | "Analytics" | "Growth"
   | "Academic" | "Independent Builds" | "Professional Projects";
-
-export type DistrictId =
-  | "product-leadership" | "healthtech-innovation" | "ai-safety-lab"
-  | "research-analytics" | "professional-experience" | "knowledge-hq";

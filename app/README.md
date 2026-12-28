@@ -34,11 +34,11 @@ npm run lighthouse     # -> reports/lighthouse/summary.md (needs a build)
 app/
 ├── src/
 │   ├── content/        every fact on the site: typed, with its source and label
-│   │   ├── profile.ts  experience.ts  projects.ts  capabilities.ts  kb.ts  districts.ts
+│   │   ├── profile.ts  experience.ts  projects.ts  capabilities.ts  kb.ts
 │   │   ├── sources.ts  types.ts  nav.ts  routes-manifest.ts  data.ts  corpus.ts
 │   ├── data/generated/ built from site/content.js + site/corpus.js (never edited by hand)
 │   ├── lib/            search, Ask Gaurav engine, PM calculations, analytics, SEO
-│   ├── components/     design system (ui.tsx, Icon.tsx), shell, tools/, explore/
+│   ├── components/     design system (ui.tsx, Icon.tsx), shell, tools/, solar/
 │   ├── routes/         one file per route
 │   ├── app.css         design tokens (Tailwind @theme)
 │   └── root.tsx  routes.ts
@@ -61,7 +61,7 @@ app/
 
 | Task | How |
 |---|---|
-| **Add or replace a cinematic image** | Put the original in `../brand/cinematic/source/`, register it in `../brand/tools/build_cinematic.py`, run `python3 ../brand/tools/build_cinematic.py` (AVIF + WebP at 1600/1200/960/768/480 px), then reference its id (e.g. `image` on a district in `src/content/districts.ts`). These pictures are illustrations. Never caption one as a screenshot or data. |
+| **Add or replace a cinematic image** | Put the original in `../brand/cinematic/source/`, register it in `../brand/tools/build_cinematic.py` (also in its `SHOWN` list), run `python3 ../brand/tools/build_cinematic.py` (AVIF + WebP at 1600/1200/960/768/480 px), then reference its id. These pictures are illustrations. Never caption one as a screenshot or data. |
 | **Social share image** | `node scripts/build-og.mjs` renders `../brand/preview/og-default-1200x630.png` from the world illustration and the name/tagline in `src/content/profile.ts`; the build copies it to `public/og-default.png`. |
 | **Public name** | `profile.name` ("Gaurav Singh") is used everywhere public; `profile.legalName` only on the formal CV (`/cv` and its PDF). A unit test enforces this. |
 | **Replace the portrait** | Put the photo in `public/media/portrait/`, set `profile.portrait.src` (and `provenance`) in `src/content/profile.ts`. Set `src: null` to show the brand mark. |

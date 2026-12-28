@@ -31,12 +31,9 @@ const TYPE = [
   [/(?<![\w-])letter-spacing:(?!\s*(?:var\(|0(?![.\d])|normal))/, "letter spacing outside the ten styles"],
   [/(?<![\w-])font:(?!\s*(?:var\(--text-|(?:400|600) var\(--text-))/, "text style outside the ten"],
 ];
-// the CV is set for one printed page; .tour and .planet belong to the 3D pages; @font-face names a font's own range;
+// the CV is set for one printed page; @font-face names a font's own range;
 // .weigh is the one effect that changes a weight
-const TYPE_SKIP = { file: /routes[\\/]cv\.tsx$|[\\/]Oz\.tsx$/, line: /#cv|\.tour-|\.planet-|@font-face|\.weigh\b|@media print|font-size: 9pt/ };
-// the 3D worlds draw their own scenes; their canvas labels are not page text
-const SKIP = [/[\\/]universe[\\/]/, /[\\/]explore[\\/]/, /[\\/]routes[\\/](universe|tour|world|teardown-world|venture-world|explore|district)\.tsx$/];
-
+const TYPE_SKIP = { file: /routes[\\/]cv\.tsx$|[\\/]Oz\.tsx$/, line: /#cv|@font-face|\.weigh\b|@media print|font-size: 9pt/ };
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
@@ -47,7 +44,6 @@ function walk(dir, out = []) {
 
 const hits = [];
 for (const file of walk(path.join(APP, "src"))) {
-  if (SKIP.some((r) => r.test(file))) continue;
   fs.readFileSync(file, "utf8").split("\n").forEach((line, i) => {
     if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
     const type = TYPE_SKIP.file.test(file) || TYPE_SKIP.line.test(line) ? [] : TYPE;

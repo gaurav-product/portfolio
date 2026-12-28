@@ -32,7 +32,7 @@ export default [
   route("cv", "routes/cv.tsx"),
   route("proof", "routes/proof.tsx"),
   route("search", "routes/search.tsx"),
-  // the old 3D rooms (content/moved.ts). Their code is kept, but no address opens it
+  // the old 3D rooms (content/moved.ts). Their code is deleted; the addresses stay for old links
   ...["explore", "explore/city", "tour", "universe", "universe/:slug", "worlds", "worlds/:slug", "writing/the-teardown/3d", "ventures/:slug/world", "districts/:id"]
     .map((path) => route(path, "routes/moved.tsx", { id: `moved-${path.replace(/[/:]+/g, "-")}` })),
   route("*", "routes/not-found.tsx"),

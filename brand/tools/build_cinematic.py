@@ -104,10 +104,13 @@ for png in sorted((RENDERS / ".cache").glob("render-*.png")):
         with Image.open(png) as im:
             im.convert("RGB").resize((2400, 1500), Image.LANCZOS).save(dst, "WEBP", quality=92, method=6)
 
+# Only these are on the site. Every original stays in brand/; add an id here to publish it again.
+SHOWN = {"how-i-think", "brand-the-teardown"}
+
 OUT.mkdir(parents=True, exist_ok=True)
 assets = []
 sources = sorted(SRC.glob("*.webp")) + sorted((RENDERS / "source").glob("render-*.webp")) + sorted((OWNER_ART / "source").glob("brand-*.webp"))
-for src in sources:
+for src in (s for s in sources if s.stem in SHOWN):
     is_render = src.stem in RENDER_META
     is_owner = src.stem in OWNER_META
     m = RENDER_META[src.stem] if is_render else OWNER_META[src.stem] if is_owner else META[src.stem]
