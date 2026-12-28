@@ -141,13 +141,14 @@ sound like a person, with the proof one tap away; the same product as the page b
 ### Step 7: every other page, browser icon, share pictures, CV. Branch `feat/look-rest`
 - [x] 7.1 Case studies, Product Thinking, newsletter, Recruiter, ventures, atlas, search, not found.
 - [x] 7.2 The remaining look mistakes, the icon, share pictures and the CV's top line. The guard's list from 1.3 is empty.
-- [ ] **STOP: pictures.**
+- [x] **STOP: pictures.** Approved 28 Dec 2026.
 
 ### Step 8: final check
-- [ ] Every sitemap page in both modes at 390, 768 and 1280 px, looked at one by one. Three visits: a recruiter with 30 seconds, a
+- [x] Every sitemap page in both modes at 390, 768 and 1280 px, looked at one by one. Three visits: a recruiter with 30 seconds, a
   head of product with 10 minutes, a slow phone with keyboard and screen reader.
-- [ ] Links, demos, proof marks, redirects, share pictures; numbers and dates against the proof file and the CV; the forty
+- [x] Links, demos, proof marks, redirects, share pictures; numbers and dates against the proof file and the CV; the forty
   questions again; accessibility; mobile performance 90 or more, everything else 95 or more; layout shift under 0.05.
+- [x] Report: `docs/qa/2026-12-28-final-check.md`.
 - [ ] **STOP: short report, with what could not be checked. Wait before the last merge. Then the work is closed.**
 
 ### Questions for Gaurav
