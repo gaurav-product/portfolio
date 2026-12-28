@@ -33,7 +33,7 @@ export function Footer() {
         </div>
         <nav aria-label="Footer">
           <p className="label mb-3">Site</p>
-          <ul className="grid gap-x-4 text-small min-[16em]:grid-cols-2">
+          <ul className="grid gap-x-4 text-small min-[16em]:grid-cols-2 md:max-lg:grid-cols-1">
             {[...NAV, ...FOOTER_EXTRA].map((n) => <li key={n.to}><Link to={n.to} className="inline-flex min-h-8 items-center text-muted hover:text-ink">{n.label}</Link></li>)}
           </ul>
         </nav>

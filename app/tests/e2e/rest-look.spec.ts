@@ -168,3 +168,15 @@ test("the PRD builder names one line of each list correctly", async ({ page }) =
   expect(add).toEqual(expect.arrayContaining(["Add user story", "Add acceptance criterion", "Add dependency"]));
   expect(add.filter((t) => /(ie|criteria)$/.test(t))).toEqual([]);
 });
+
+test("on a tablet the RICE names and the footer links are not squeezed", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/product-thinking/rice");
+  const cut = await page.getByLabel(/^Feature name, row/).evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => (e as HTMLInputElement).value));
+  expect(cut).toEqual([]);
+  const wrapped = await page.locator("footer ul a").evaluateAll((els) => els.filter((e) => {
+    const r = document.createRange(); r.selectNodeContents(e);
+    return new Set([...r.getClientRects()].filter((c) => c.width > 1).map((c) => Math.round(c.bottom / 14))).size > 1;
+  }).map((e) => e.textContent));
+  expect(wrapped).toEqual([]);
+});
