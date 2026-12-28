@@ -6,9 +6,13 @@
 @font-face { font-family: "Hanken Grotesk"; src: url("./fonts/hanken-grotesk-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "Newsreader"; src: url("./fonts/newsreader-display-latin.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
 @font-face { font-family: "Mukta"; src: url("./fonts/mukta-devanagari-400.woff2") format("woff2"); font-weight: 400; font-display: swap;
-  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF, U+20B9; }
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF; }
 @font-face { font-family: "Mukta"; src: url("./fonts/mukta-devanagari-600.woff2") format("woff2"); font-weight: 600; font-display: swap;
-  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF, U+20B9; }
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+/* The rupee sign alone, cut from Mukta. Each file is so small that it travels inside this stylesheet: the sign never arrives
+   late, no line moves, and an English page with amounts does not fetch the whole Hindi font. */
+@font-face { font-family: "Mukta"; src: url("./fonts/mukta-rupee-400.woff2") format("woff2"); font-weight: 400; unicode-range: U+20B9; }
+@font-face { font-family: "Mukta"; src: url("./fonts/mukta-rupee-600.woff2") format("woff2"); font-weight: 600; unicode-range: U+20B9; }
 @font-face { font-family: "Hanken Fallback"; src: local("Arial"), local("Liberation Sans"), local("Helvetica");
   size-adjust: 102.7%; ascent-override: 97.4%; descent-override: 29.5%; line-gap-override: 0%; }
 @font-face { font-family: "Newsreader Fallback"; src: local("Times New Roman"), local("Liberation Serif"), local("Times");

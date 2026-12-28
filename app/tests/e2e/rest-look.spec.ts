@@ -181,3 +181,21 @@ test("on a tablet the RICE names and the footer links are not squeezed", async (
   }).map((e) => e.textContent));
   expect(wrapped).toEqual([]);
 });
+
+test("a study full of rupee amounts does not jump when the fonts arrive", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // a slow line: any font file that still has to be fetched for the ₹ sign comes after the words around it
+  const mukta: string[] = [];
+  page.on("request", (r) => { if (/^http.*mukta/.test(r.url())) mukta.push(r.url()); });
+  await page.route(/^http.*mukta/, async (r) => { await new Promise((ok) => setTimeout(ok, 400)); await r.continue(); });
+  await page.addInitScript(() => {
+    const w = window as unknown as { moved: number }; w.moved = 0;
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) w.moved += (e as unknown as { value: number }).value; }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto("/research/74");
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(900);
+  expect(await page.evaluate(() => (window as unknown as { moved: number }).moved)).toBeLessThan(0.05);
+  expect(mukta, "the whole Hindi font for one sign").toEqual([]);
+});
