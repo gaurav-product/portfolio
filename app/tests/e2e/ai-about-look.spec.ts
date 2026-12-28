@@ -31,7 +31,7 @@ for (const light of ["light", "dark"] as const) {
   test(`title pictures: one for the ${light} page, without a box around it`, async ({ page }) => {
     await page.addInitScript((t) => localStorage.setItem("gos:theme", t), light);
     await page.emulateMedia({ colorScheme: light });
-    for (const p of ["/ai-lab", "/experience", "/case-studies", "/contact"]) {
+    for (const p of ["/ai-lab", "/experience", "/contact"]) {
       await page.goto(p);
       const img = page.getByTestId("hero-scene").locator("img:visible");
       await expect(img).toHaveCount(1);
@@ -243,7 +243,7 @@ test("nothing moves down while a page with a title picture loads", async ({ brow
   const page = await ctx.newPage();
   await page.addInitScript(() => { const w = window as unknown as { moved: number }; w.moved = 0;
     new PerformanceObserver((l) => { for (const e of l.getEntries()) w.moved += (e as unknown as { value: number }).value; }).observe({ type: "layout-shift", buffered: true }); });
-  for (const p of ["/ai-lab", "/experience", "/case-studies", "/contact", "/about"]) {
+  for (const p of ["/ai-lab", "/experience", "/case-studies", "/product-thinking", "/writing/the-teardown", "/contact", "/about"]) {
     await page.goto(p); await page.waitForTimeout(700);
     expect(await page.evaluate(() => (window as unknown as { moved: number }).moved), p).toBeLessThan(0.02);
   }

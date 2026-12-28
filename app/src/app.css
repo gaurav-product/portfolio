@@ -6,9 +6,13 @@
 @font-face { font-family: "Hanken Grotesk"; src: url("./fonts/hanken-grotesk-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "Newsreader"; src: url("./fonts/newsreader-display-latin.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
 @font-face { font-family: "Mukta"; src: url("./fonts/mukta-devanagari-400.woff2") format("woff2"); font-weight: 400; font-display: swap;
-  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF, U+20B9; }
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF; }
 @font-face { font-family: "Mukta"; src: url("./fonts/mukta-devanagari-600.woff2") format("woff2"); font-weight: 600; font-display: swap;
-  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF, U+20B9; }
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+/* The rupee sign alone, cut from Mukta. Each file is so small that it travels inside this stylesheet: the sign never arrives
+   late, no line moves, and an English page with amounts does not fetch the whole Hindi font. */
+@font-face { font-family: "Mukta"; src: url("./fonts/mukta-rupee-400.woff2") format("woff2"); font-weight: 400; unicode-range: U+20B9; }
+@font-face { font-family: "Mukta"; src: url("./fonts/mukta-rupee-600.woff2") format("woff2"); font-weight: 600; unicode-range: U+20B9; }
 @font-face { font-family: "Hanken Fallback"; src: local("Arial"), local("Liberation Sans"), local("Helvetica");
   size-adjust: 102.7%; ascent-override: 97.4%; descent-override: 29.5%; line-gap-override: 0%; }
 @font-face { font-family: "Newsreader Fallback"; src: local("Times New Roman"), local("Liberation Serif"), local("Times");
@@ -106,6 +110,8 @@
   --color-focus: #121613; --color-hover-line: #8A928C; --color-hover-bg: #FFFFFF;
   /* one card colour for each project, everywhere (content/project-color.ts) */
   --card-sage: #D3E6D9; --card-lilac: #DFDAF0; --card-sand: #F1E4D0; --card-mist: #D2E0EC; --card-stone: #E2E6E0;
+  /* one calm colour for each study topic (content/studyMap.ts): 3:1 or more on the page and on a card */
+  --cat-healthcare: #3F7D5A; --cat-ai: #2A7A90; --cat-consumer: #95670F; --cat-fintech: #6A5BB0; --cat-marketplace: #B0563A; --cat-saas: #3B69B3; --cat-b2b: #994B84; --cat-analytics: #66706A;
   /* glass: milky white, a thin dark edge and a bright line of light */
   --glass-1: rgba(255, 255, 255, .74); --glass-2: rgba(255, 255, 255, .6); --glass-edge: rgba(18, 22, 19, .17);
   --glass-shine: rgba(255, 255, 255, .95); --glass-line: #FFFFFF; --glass-drop: rgba(255, 255, 255, .72); --glass-panel: rgba(250, 252, 249, .97);
@@ -125,6 +131,7 @@ html[data-theme="dark"], .space, body:has(.space:not([data-past-top])) :is(.site
   --color-cyan: #A9B3AC; --color-violet: #A9B3AC;
   --color-focus: #F1F4F0; --color-hover-line: #5A645D; --color-hover-bg: #1D2320;
   --card-sage: #1F3529; --card-lilac: #2A2641; --card-sand: #362C1E; --card-mist: #1D2E3D; --card-stone: #272C29;
+  --cat-healthcare: #7CC79B; --cat-ai: #6FC0D3; --cat-consumer: #DDB364; --cat-fintech: #AFA3EA; --cat-marketplace: #E69A7E; --cat-saas: #8FB4F0; --cat-b2b: #DB93C6; --cat-analytics: #A9B3AC;
   --glass-1: rgba(38, 45, 41, .8); --glass-2: rgba(26, 31, 28, .74); --glass-edge: rgba(0, 0, 0, .55);
   --glass-shine: rgba(255, 255, 255, .2); --glass-line: rgba(255, 255, 255, .62); --glass-drop: rgba(255, 255, 255, .15); --glass-panel: rgba(24, 29, 26, .97);
   --light-pass: #8FD3AE; --hair: rgba(255, 255, 255, .09); --image-edge: rgba(255, 255, 255, .14); --shade: rgba(0, 0, 0, .7); --veil: rgba(8, 11, 9, .6); --here: rgba(255, 255, 255, .15);
@@ -231,6 +238,7 @@ html[data-theme="dark"], .space, body:has(.space:not([data-past-top])) :is(.site
 .md li + li { margin-top: .35em; } .md li > ul, .md li > ol { margin-top: .35em; }
 .md blockquote { border-left: 2px solid var(--color-ink); padding: .2em 0 .2em 1em; color: var(--color-ink); }
 .md hr { border: 0; border-top: 1px solid var(--color-line); margin: 2.2em 0; }
+.md hr:has(+ h2), .md hr:last-child { display: none; } /* a section already starts with its own line */
 .md code { font-family: var(--font-mono); font-size: var(--text-code); background: var(--color-raise); padding: .1em .35em; border-radius: 5px; }
 .md pre { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 0; padding: 1em 1.1em; overflow-x: auto; font-size: var(--text-code); line-height: 1.6; }
 .md pre code { background: none; padding: 0; font-size: inherit; }
@@ -240,10 +248,11 @@ html[data-theme="dark"], .space, body:has(.space:not([data-past-top])) :is(.site
 .md th { background: var(--color-raise); color: var(--color-ink); font-weight: 600; }
 .md img { max-width: 100%; height: auto; }
 .md details { border: 1px solid var(--color-line); padding: .6em 1em; }
+.md .study-notes { margin-top: 3em; border-radius: 14px; font-size: var(--text-small); }
 .md summary { cursor: pointer; color: var(--color-ink); }
 .md .md-badge { display: inline-block; margin: 0 .3em .3em 0; font-size: var(--text-small); border: 1px solid var(--color-line); border-radius: 10px; padding: .15em .7em; color: var(--color-muted); }
 .md .mermaid-block { background: var(--color-surface); border: 1px solid var(--color-line); padding: 1em; overflow-x: auto; }
-.md .mermaid-block .edgeLabel, .md .mermaid-block .edgeLabel p, .md .mermaid-block .edgeLabel span { color: #E6ECE9 !important; background-color: #1B2924 !important; }
+.md .mermaid-block .edgeLabel, .md .mermaid-block .edgeLabel p, .md .mermaid-block .edgeLabel span { color: var(--color-ink) !important; background-color: var(--color-raise) !important; }
 .md .mermaid-block svg { max-width: 100%; height: auto; margin: 0 auto; display: block; }
 .md .mermaid-block pre { border: 0; padding: 0; margin: 0; }
 .md .mermaid-source { margin-top: .8em; font-size: var(--text-small); }
@@ -382,6 +391,8 @@ html.gos-cursor .intro-gate button { cursor: pointer !important; }
   .proof-slip + .proof-mark::after { content: none; }
   .proof-slip + .proof-mark::before, .proof-mark:has(+ .proof-slip + .proof-mark)::before { width: 100%; } /* neighbours never share a target */
   .cv .proof-mark.proof-mark::before { height: 100%; } /* the CV has close lines: a mark never covers the one above it */
+  /* the CV is always a white sheet, so its marks keep the light-mode colours in dark mode too */
+  .cv .proof-mark { --color-muted: #48514B; --color-ink: #121613; }
   /* the finger's target: 44 px, whatever the label's size */
   .proof-mark::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
   .proof-mark:hover { color: var(--color-ink); }

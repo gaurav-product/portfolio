@@ -76,7 +76,7 @@ for (const url of TYPE_PAGES) test(`${url} uses only the ten text styles`, async
 });
 
 // Paper pictures (2.1): pages with their own paper object show it; no dark 3D render sits on a paper header.
-for (const url of ["/experience", "/case-studies", "/ai-lab", "/contact"]) {
+for (const url of ["/experience", "/ai-lab", "/contact"]) {
   test(`${url} shows its paper scene and no dark render`, async ({ page }) => {
     await page.goto(url);
     const img = page.getByTestId("hero-scene").locator("img:visible");

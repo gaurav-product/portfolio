@@ -13,11 +13,12 @@ test("404: says what happened, with search and three ways on", async ({ page }) 
   await expect(page.getByRole("status")).toContainText("CareConnect");
 });
 
-test("browser icons: paper-sheet favicon, Apple touch icon and a manifest with a maskable icon", async ({ page, request }) => {
+test("browser icons: a favicon with a dark version, Apple touch icon and a manifest with a maskable icon", async ({ page, request }) => {
   await page.goto("/");
   const href = (rel: string) => page.locator(`head link[rel="${rel}"]`).first().getAttribute("href");
   const svg = await (await request.get((await href("icon"))!)).text();
   expect(svg).toContain("#B7FF35");
+  expect(svg).toContain("prefers-color-scheme: dark");
   expect(svg).not.toMatch(/4DFF4D/i);
   expect((await request.get((await href("apple-touch-icon"))!)).status()).toBe(200);
   const manifest = await (await request.get((await href("manifest"))!)).json();

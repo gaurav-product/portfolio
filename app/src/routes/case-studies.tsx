@@ -4,6 +4,7 @@ import { ProofMark } from "~/components/Proof";
 import { aiUse, aiUseProofId } from "~/content/ai-use";
 import { projects } from "~/content/projects";
 import { PageHero, Container, Pill, statusTone } from "~/components/ui";
+import { StudyHand } from "~/components/StudyHand";
 import { StudyLibrary } from "~/components/StudyLibrary";
 import { corpus } from "~/content/corpus";
 import { Icon } from "~/components/Icon";
@@ -20,7 +21,7 @@ export default function CaseStudies() {
   const list = own.slice(0, FEATURED), more = own.slice(FEATURED);
   return (
     <>
-      <PageHero scene="research" title="Case studies"
+      <PageHero figure={<StudyHand />} title="Case studies"
         intro={<>My own products first. Then {corpus.counts.written} studies of other companies' products, written one a day from July to September 2026.</>} />
       <Container wide>
         <div className="pt-8"><AiUseLine slug="90-day-case-studies" /></div>
@@ -28,8 +29,7 @@ export default function CaseStudies() {
           <h2 id="own-h" className="text-card">From my own work</h2>
           <p className="mt-3 max-w-2xl text-muted">The five with the most detail. If I don't have evidence for a part, I leave it out.</p>
           <ul className="mt-6 divide-y divide-line border-y border-line">
-            {list.map((p) => {
-              return (
+            {list.map((p) => (
                 <li key={p.slug} className="grid gap-3 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-10" data-testid="featured-case-study">
                   <div>
                     <Pill tone={statusTone(p.status)}>{p.status}</Pill>
@@ -42,8 +42,7 @@ export default function CaseStudies() {
                     <Link to={`/projects/${p.slug}`} className="mt-3 inline-flex items-center gap-1.5 text-small font-semibold text-ink">Read the {p.name} case study <Icon name="arrow" size={16} /></Link>
                   </div>
                 </li>
-              );
-            })}
+            ))}
           </ul>
           {more.length > 0 && (
             <p className="mt-5 text-small text-muted" data-testid="more-case-studies">Also written up: {more.map((p, i) => (

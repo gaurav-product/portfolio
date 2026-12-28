@@ -25,7 +25,7 @@ const FOOTER_EXTRA = [
 export function Footer() {
   return (
     <footer className="mt-16 border-t border-[var(--hair)] sm:mt-28 print:hidden">
-      <Container wide className="grid gap-12 py-16 md:grid-cols-[1.3fr_1fr_1fr]">
+      <Container wide className="grid gap-12 py-16 md:grid-cols-[1fr_0.7fr_1.3fr] lg:grid-cols-[1.3fr_1fr_1fr]">
         <div>
           <p className="text-section" aria-hidden="true"><Wordmark /></p>
           <p className="sr-only">{profile.brand}: {profile.brandLine}</p>
@@ -33,7 +33,7 @@ export function Footer() {
         </div>
         <nav aria-label="Footer">
           <p className="label mb-3">Site</p>
-          <ul className="grid gap-x-4 text-small min-[16em]:grid-cols-2">
+          <ul className="grid gap-x-4 text-small min-[16em]:grid-cols-2 md:max-lg:grid-cols-1">
             {[...NAV, ...FOOTER_EXTRA].map((n) => <li key={n.to}><Link to={n.to} className="inline-flex min-h-8 items-center text-muted hover:text-ink">{n.label}</Link></li>)}
           </ul>
         </nav>

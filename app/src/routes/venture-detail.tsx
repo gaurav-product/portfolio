@@ -36,7 +36,7 @@ export function VentureBody({ v, headingLevel = 2, bare = false }: { v: Venture;
         <H className="mt-4 text-title">{v.name}</H>
       </>}
       <p className={bare ? "text-lead text-ink-soft" : "mt-3 text-lead text-ink-soft"}>“{v.vision}”</p>
-      <p role="note" className="mt-5 rounded-xl border border-amber/40 bg-amber/10 px-4 py-3 text-small text-ink">{VENTURES_NOTE}</p>
+      <p role="note" className="mt-5 rounded-[14px] border border-line bg-surface px-4 py-3 text-small text-ink">{VENTURES_NOTE}</p>
 
       <section className="mt-10"><S className="text-card">Problem</S><ul className="mt-3 grid gap-2 text-muted">{v.problem.map((p) => <li key={p}>{p}</li>)}</ul></section>
       <section className="mt-8"><S className="text-card">Proposed solution</S><p className="mt-3 text-muted">{v.solution}</p></section>
@@ -49,7 +49,7 @@ export function VentureBody({ v, headingLevel = 2, bare = false }: { v: Venture;
           <li key={f.name} className="card p-4"><p className="font-semibold">{i + 1}. {f.name}</p><p className="mt-1 text-small text-muted">{f.detail}</p></li>
         ))}</ol></section>
       <section className="mt-8"><S className="text-card">Proposed business model</S>
-        <p className="mt-2 text-small text-amber">{MODEL_NOTE}</p>
+        <p className="mt-2 text-small text-muted">{MODEL_NOTE}</p>
         <ul className="mt-3 grid gap-2 text-muted">{v.model.map((m) => <li key={m} className="flex gap-2"><Icon name="check" size={18} className="mt-0.5 shrink-0 text-dim" />{m}</li>)}</ul></section>
       {v.example && (
         <section className="mt-8"><S className="text-card">{v.example.label}</S>

@@ -18,7 +18,7 @@ export const AI_USE: Record<string, AiUse> = {
   "rupee-radar": { ai: commits(1, 8), href: `${GH}/rupee-radar/commits/main` },
   proofflow: { ai: "Built for a Codex challenge. The repository keeps instructions for Codex (AGENTS.md); its commits do not record which code Codex wrote.", me: "The product charter, including \"No AI decision-making in the core approval record\".", href: `${GH}/proofflow/blob/main/AGENTS.md` , meHref: `${GH}/proofflow/blob/main/docs/product-charter.md` },
   "gaurav-os": { ai: commits(118, 140), me: "The plans and release checks in docs/.", href: `${GH}/portfolio/commits/main` , meHref: `${GH}/portfolio/tree/main/docs` },
-  "90-day-case-studies": { ai: "AI helped me research and write the studies.", me: "Where I couldn't confirm something, the study says so." },
+  "90-day-case-studies": { ai: "AI helped me research and write the studies.", me: "I chose the products, set the format and the rules for sources, and checked the results." },
 };
 
 export const aiUse = (slug: string): AiUse => AI_USE[slug] ?? {};

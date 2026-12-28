@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { checkFit, mine, type Match } from "~/lib/fit";
-import { Container } from "~/components/ui";
+import { Button, Container } from "~/components/ui";
 import { seo } from "~/lib/meta";
 
 export const meta = () => seo("Check my fit", "Paste a job description. See which requirements my work supports, and which it doesn't. Nothing is sent or saved.", "/fit");
@@ -16,6 +16,7 @@ const GROUPS: { level: Match["level"]; title: string; note: string }[] = [
 
 export default function Fit() {
   const [text, setText] = useState("");
+  const box = useRef<HTMLTextAreaElement>(null);
   const [result, setResult] = useState<Match[] | null>(null);
   return (
     <Container className="py-14">
@@ -29,14 +30,14 @@ export default function Fit() {
         This tool needs JavaScript, and it's off. The <Link to="/skills" className="underline underline-offset-4">Skills page</Link> shows the same work without it.
       </p>
 
-      <form className="js-only mt-8" onSubmit={(e) => { e.preventDefault(); setResult(checkFit(text)); }}>
+      <form className="js-only mt-8" onSubmit={(e) => { e.preventDefault(); if (text.trim()) setResult(checkFit(text)); else box.current?.focus(); }}>
         <label htmlFor="jd" className="mono-label text-muted">Job description</label>
-        <textarea id="jd" value={text} onChange={(e) => setText(e.target.value)} rows={10} placeholder="Paste the requirements or the whole posting here"
-          className="field mt-2 min-h-[220px] w-full resize-y py-3" />
+        <textarea ref={box} id="jd" aria-describedby={text.trim() ? undefined : "fit-hint"} value={text} onChange={(e) => setText(e.target.value)} rows={10} placeholder="Paste the requirements or the whole posting here"
+          className="field mt-2 min-h-[220px] w-full resize-y py-3 max-sm:h-[220px]" />
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={!text.trim()} data-press className="inline-flex min-h-11 items-center rounded-lg bg-ink px-5 text-small font-semibold text-bg transition-transform active:scale-[.97] disabled:opacity-50">Check requirements</button>
-          {!text.trim() && <span className="text-small text-muted" data-testid="fit-hint">Paste some text first.</span>}
-          {result && <button type="button" onClick={() => { setText(""); setResult(null); }} className="inline-flex min-h-11 items-center rounded-lg border border-line px-5 text-small">Clear</button>}
+          <Button type="submit" variant="primary">Check requirements</Button>
+          {!text.trim() && <span className="text-small text-muted" id="fit-hint" data-testid="fit-hint">Paste some text first.</span>}
+          {result && <Button onClick={() => { setText(""); setResult(null); }}>Clear</Button>}
         </div>
       </form>
 

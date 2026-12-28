@@ -117,6 +117,8 @@ function intent(q: string, r: Reply): GuideReply | null {
   // greetings and identity
   if (/^(hi|hii+|hello|hey|hey there|yo|namaste|namaskar|hola)\b,?( (oz|os|o s))?[!. ]*$/i.test(q.trim()) || /^(नमस्ते|नमस्कार)/.test(q.trim()))
     return reply(r, "answer", GREETING[r]);
+  if (/^(ok(ay)?|great|cool|nice|got it|thank ?(you|s)( (so|very) much)?|thx|shukriya|dhanyavaa?d|theek hai|धन्यवाद|शुक्रिया|ठीक है)[!.। ]*$/i.test(q.trim()))
+    return reply(r, "answer", L("You're welcome. What else would you like to know?", "Shukriya. Aur kya jaanna hai?", "शुक्रिया। और क्या जानना है?", r));
   if (/\b(who (are you|is (oz|os))|what are you|your name|are you gaurav|are you (a )?(bot|ai|human))\b|tum kaun|aap kaun|kaun ho|तुम कौन|आप कौन/i.test(q))
     return reply(r, "answer", L(
       `I'm OS, the guide on this site. I'm not Gaurav. I only share answers he has checked. Ask me about his products, his experience or how to reach him.`,

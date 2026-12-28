@@ -135,6 +135,8 @@
     background: linear-gradient(var(--color-marker), var(--color-marker)) 0 92% / calc(var(--m, 1) * 100%) .4em no-repeat; transition: background-size .9s var(--word), color .3s .25s; }
   [data-theme="dark"] .hl:not(.on-paper *, [data-wait]) { color: #121613; background-size: calc(var(--m, 1) * 100%) 100%; }
   .hl[data-wait] { --m: 0; }
+  /* the newsletter's latest title is long, so its marker is a thin line under the words, in both lights */
+  .hl.hl-now, [data-theme="dark"] .hl.hl-now:not(.on-paper *, [data-wait]) { color: inherit; background-size: 100% .16em; background-position: 0 97%; }
   /* 6. weight: a name goes from medium to bold ink under the pointer or the keyboard. The bold name keeps its place from the start */
   @media (hover: hover) {
     .weigh::after { content: attr(data-name); height: 0; overflow: hidden; visibility: hidden; font-weight: 680; }
@@ -233,6 +235,18 @@
   .funnel { display: grid; gap: 16px; }
   .funnel li { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; }
   .funnel i { grid-column: 1 / -1; height: 16px; border-radius: 10px; background: var(--color-ink); }
+  /* ---- a chart draws itself when a number changes, and once when it is first seen ---- */
+  .live-funnel { padding: 24px; } .live-funnel .funnel { margin-block: 16px 24px; }
+  .live-slider { display: grid; gap: 8px; } .live-slider input { width: 100%; height: 28px; accent-color: var(--color-ink); cursor: pointer; }
+  .live-funnel i, .draw-bar { transform-origin: 0 50%; }
+  @media (prefers-reduced-motion: no-preference) { .live-funnel i, .draw-bar { transition: width .6s var(--ease-out); animation: draw-bar .9s var(--ease-out) backwards; } }
+  /* ---- study covers, spread like a hand of cards; --open closes the hand (StudyHand.tsx) ---- */
+  .study-hand { --open: 1; --w: 148px; --step: 100px; position: relative; width: 100%; max-width: 460px; height: 264px; margin-inline: auto; }
+  .study-hand li { position: absolute; left: 50%; top: 24px; display: grid; align-content: start; gap: 4px; width: var(--w); height: 200px; margin-left: calc(var(--w) / -2); padding: 16px 14px; border-radius: 28px; transform-origin: 50% 0;
+    transform: translate(calc(var(--at) * var(--open) * var(--step)), calc(var(--at) * var(--at) * var(--open) * 6px)) rotate(calc(var(--at) * var(--open) * 4deg)); box-shadow: var(--shadow-float), 0 0 0 1px var(--hair); }
+  @media (max-width: 479px) { .study-hand { --w: 128px; --step: 96px; } .study-hand li:first-child { display: none; } .study-hand li { left: calc(50% - 48px); } }
+  @media (prefers-reduced-motion: no-preference) { .study-hand li { animation: deal .9s var(--ease-out) backwards; } .hl.hl-now { animation: mark 1.1s var(--word) .5s backwards; } }
+  .study-hand b { overflow-wrap: normal; hyphens: none; }
   .cover-map { display: grid; gap: 0; }
   .cover-map li { display: grid; justify-items: start; }
   .cover-map li > svg { margin: 8px 0 8px 24px; transform: rotate(90deg); }
@@ -330,6 +344,7 @@
     .page-hero-two { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 40px; align-items: start; }
     .hero-scene { max-width: none; margin: -40px 0 -40px; }
     .portrait { justify-self: end; }
+    .study-hand { max-width: none; } .live-funnel { padding: 32px; }
   }
 
   /* ---- AI is a vast field: first the still version, three texts under each other ---- */
@@ -447,6 +462,9 @@
 @keyframes rise-first { from { transform: translateY(.45em); filter: blur(5px); } }
 @keyframes light-pass { to { background-position: 0 0; } }
 @keyframes open { from { transform: var(--shut); } }
+@keyframes draw-bar { from { transform: scaleX(0); } }
+@keyframes deal { from { transform: none; } }
+@keyframes mark { from { background-size: 0 .16em; } }
 @keyframes ink-out { from { opacity: 1; } }
 @keyframes focus-in { from { filter: blur(14px); transform: scale(1.04); } }
 @keyframes arrive-first { from { transform: translateY(46px) scale(.985); } }

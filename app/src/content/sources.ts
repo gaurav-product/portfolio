@@ -2,7 +2,8 @@ import type { Source } from "./types";
 
 /** Every source a claim on this site can cite. */
 export const SOURCES: Record<string, Source> = {
-  cv: { id: "cv", label: "Healthcare CV (November 2026)", kind: "cv", href: "/cv" },
+  // a fact that only the CV records is my own word: the CV is never shown as proof
+  cv: { id: "cv", label: "My word", kind: "cv", href: "/proof" },
   "repo-careconnect": { id: "repo-careconnect", label: "github.com/gaurav-product/careconnect", kind: "repo", href: "https://github.com/gaurav-product/careconnect" },
   "repo-ghargyaan": { id: "repo-ghargyaan", label: "github.com/gaurav-product/ghargyaan", kind: "repo", href: "https://github.com/gaurav-product/ghargyaan" },
   "repo-rupee-radar": { id: "repo-rupee-radar", label: "github.com/gaurav-product/rupee-radar", kind: "repo", href: "https://github.com/gaurav-product/rupee-radar" },

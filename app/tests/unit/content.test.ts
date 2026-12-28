@@ -140,10 +140,11 @@ describe("media and screenshots", () => {
       for (const html of [j.html, j.assumptions?.html].filter(Boolean) as string[]) {
         const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
         for (const m of html.matchAll(/<a href="#([^"]*)"/g)) { links++; expect(ids.has(m[1]), `${f}: #${m[1]}`).toBe(true); }
+        if (html === j.html) for (const t of j.toc as { id: string }[]) { links++; expect(ids.has(t.id), `${f}: contents #${t.id}`).toBe(true); }
         unlinked += (html.match(/class="md-deadlink"/g) || []).length;
       }
     }
-    expect(links).toBeGreaterThan(3000); // the tables of contents are really linked, not just stripped
+    expect(links).toBeGreaterThan(3000); // the page's own contents list is really linked (the hand-written one in the cover is left out)
     // at the pinned corpus commit, only 11 source links have no single matching heading (shown as text)
     expect(unlinked).toBeLessThanOrEqual(11);
   });

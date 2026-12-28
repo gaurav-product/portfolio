@@ -39,7 +39,7 @@ export function RiceTool() {
         {isSample && <div className="mt-3"><SampleBadge /></div>}
       </div>
       <div className="mb-3 flex items-center gap-3">
-        <label className="inline-flex items-center gap-2 text-small"><input type="checkbox" checked={sorted} onChange={(e) => setSorted(e.target.checked)} className="size-4 accent-[#B7FF35]" />Sort by score</label>
+        <label className="inline-flex items-center gap-2 text-small"><input type="checkbox" checked={sorted} onChange={(e) => setSorted(e.target.checked)} className="size-4 accent-[var(--color-ink)]" />Sort by score</label>
         <span role="status" className="label">{rows.length} feature{rows.length === 1 ? "" : "s"}</span>
       </div>
       <div className="relative overflow-x-auto rounded-xl border border-line">
@@ -50,7 +50,7 @@ export function RiceTool() {
             {view.map((r, i) => (
               <tr key={r.id} className="border-t border-line-soft">
                 <td className="px-3 py-2 tabular-nums text-dim">{i + 1}</td>
-                <td className="px-3 py-2"><input aria-label={`Feature name, row ${i + 1}`} value={r.name} onChange={(e) => upd(r.id, "name", e.target.value)} className="field" /></td>
+                <td className="px-3 py-2"><input aria-label={`Feature name, row ${i + 1}`} value={r.name} onChange={(e) => upd(r.id, "name", e.target.value)} className="field min-w-64" /></td>
                 <td className="px-3 py-2"><input aria-label={`Reach for ${r.name}`} type="number" min={0} value={Number.isNaN(r.reach) ? "" : r.reach} onChange={(e) => upd(r.id, "reach", e.target.value)} className="field w-28" /></td>
                 <td className="px-3 py-2"><select aria-label={`Impact for ${r.name}`} value={r.impact} onChange={(e) => upd(r.id, "impact", e.target.value)} className="field w-36">{IMPACT.map((v) => <option key={v} value={v}>{IMPACT_LABEL[v]}</option>)}</select></td>
                 <td className="px-3 py-2"><input aria-label={`Confidence for ${r.name}`} type="number" min={0} max={100} value={Number.isNaN(r.confidence) ? "" : r.confidence} onChange={(e) => upd(r.id, "confidence", e.target.value)} className="field w-24" /></td>

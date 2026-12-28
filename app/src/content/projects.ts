@@ -83,8 +83,8 @@ export const projects: Project[] = [
     highlights: [
       { text: "20+ discovery interviews before a roadmap existed", status: "CV", sources: ["cv"] },
       { text: "8 consented practitioners across yoga therapy, counselling psychology, nutrition and Ayurveda", status: "CV", sources: ["cv"] },
-      { text: "37-screen interactive prototype (304 interactive elements per the repository)", status: "VERIFIED", sources: ["cv", "repo-aaroh"] },
-      { text: "0 live users · pre-launch · positioning and scope being reset", status: "VERIFIED", sources: ["cv", "repo-aaroh"] },
+      { text: "37-screen interactive prototype (304 interactive elements per the repository)", status: "SELF-REPORTED", sources: ["cv", "repo-aaroh"] },
+      { text: "0 live users · pre-launch · positioning and scope being reset", status: "SELF-REPORTED", sources: ["cv", "repo-aaroh"] },
     ],
     limits: [
       "No live users yet, so nothing is tested with them.",

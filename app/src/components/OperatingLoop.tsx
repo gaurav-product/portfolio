@@ -4,10 +4,10 @@ import { cx } from "~/components/ui";
 import { Icon } from "~/components/Icon";
 
 /**
- * The eight-stage operating loop (OBSERVE → … → ITERATE).
+ * The eight-stage operating loop (Observe to Iterate).
  *
  * The ring itself is the control: eight stage nodes (accessible tabs, arrow keys move around the ring),
- * the selected node and the arc travelled so far light up, and the centre names the stage. Each stage has
+ * the selected node and the arc travelled so far turn to ink, and the centre names the stage. Each stage has
  * its own visual motif in the panel, beside its description and its evidence from the portfolio — so the
  * stages look different, and the diagram changes when a stage is chosen. `figure` (optional) sits under the ring.
  */
@@ -37,24 +37,16 @@ export function OperatingLoop({ figure, idPrefix = "loop" }: { figure?: ReactNod
       <div>
         <div className="relative mx-auto aspect-square w-full max-w-[420px]" data-testid="loop-ring" data-stage={s.id}>
           <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 h-full w-full overflow-visible">
-            <defs>
-              <radialGradient id={`${idPrefix}-glow`}><stop offset="0%" stopColor="#B7FF35" stopOpacity=".16" /><stop offset="100%" stopColor="#B7FF35" stopOpacity="0" /></radialGradient>
-            </defs>
-            <circle cx="50" cy="50" r="30" fill={`url(#${idPrefix}-glow)`} />
             <circle cx="50" cy="50" r={R} fill="none" stroke="currentColor" className="text-line" strokeWidth=".5" />
             {/* the arc travelled so far: from Observe to the selected stage */}
-            <circle cx="50" cy="50" r={R} fill="none" stroke="#B7FF35" strokeWidth=".9" strokeLinecap="round"
+            <circle cx="50" cy="50" r={R} fill="none" stroke="currentColor" strokeWidth=".9" strokeLinecap="round"
               strokeDasharray={`${(C * stage) / n + 0.01} ${C}`} transform="rotate(-90 50 50)" className="transition-[stroke-dasharray] duration-[600ms] motion-reduce:transition-none" />
             {/* direction of travel */}
             {loop.map((_, i) => { const a = -90 + ((i + 0.5) / n) * 360; return <path key={i} d="M -1 -1.1 L 0.9 0 L -1 1.1" fill="none" stroke="currentColor" strokeWidth=".45" className={i < stage ? "text-green" : "text-dim"} transform={`rotate(${a} 50 50) translate(${50 + R} 50) rotate(90)`} />; })}
           </svg>
-          {/* centre: the selected stage */}
+          {/* centre: what the ring is; the panel beside it names the selected stage */}
           <div className="pointer-events-none absolute inset-[24%] grid place-items-center rounded-lg text-center" aria-hidden>
-            <div>
-              <p className="tabular-nums text-small text-dim">{String(stage + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</p>
-              <p className="mt-1 font-display text-section">{LABEL(s.k)}</p>
-              <p className="mt-1 tabular-nums text-small text-green">Operating loop</p>
-            </div>
+            <p className="text-small text-muted">Operating loop</p>
           </div>
           <div role="tablist" aria-label="Loop stages" onKeyDown={onKey}>
             {loop.map((l, i) => {
@@ -63,8 +55,8 @@ export function OperatingLoop({ figure, idPrefix = "loop" }: { figure?: ReactNod
                 <button key={l.id} role="tab" type="button" id={`${idPrefix}-tab-${l.id}`} aria-selected={on} aria-controls={`${idPrefix}-panel`} tabIndex={on ? 0 : -1}
                   aria-label={LABEL(l.k)} onClick={() => go(i)} style={{ left: `${p.x}%`, top: `${p.y}%` }}
                   className="group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 outline-none">
-                  <span className={cx("grid size-11 place-items-center rounded-lg border transition-[background-color,border-color,box-shadow] duration-[240ms] group-focus-visible:ring-2 group-focus-visible:ring-green sm:size-12",
-                    on ? "border-green bg-green text-green-ink shadow-[0_0_24px_rgba(77,255,77,.45)]" : done ? "border-green/60 bg-raise text-green" : "border-line bg-surface text-muted group-hover:border-green/60 group-hover:text-ink")}>
+                  <span className={cx("grid size-11 place-items-center rounded-lg border transition-[background-color,border-color] duration-[240ms] group-focus-visible:ring-2 group-focus-visible:ring-green sm:size-12",
+                    on ? "border-green bg-green text-green-ink" : done ? "border-green/60 bg-raise text-green" : "border-line bg-surface text-muted group-hover:border-green/60 group-hover:text-ink")}>
                     <StageGlyph id={l.id} />
                   </span>
                   <span className={cx("whitespace-nowrap rounded-lg px-1.5 tabular-nums text-small", on ? "text-green" : "text-dim group-hover:text-ink")}>{LABEL(l.k)}</span>
@@ -81,7 +73,7 @@ export function OperatingLoop({ figure, idPrefix = "loop" }: { figure?: ReactNod
           <StageMotif id={s.id} key={s.id} />
           <div>
             <p className="label">Stage {stage + 1} of {n}</p>
-            <h3 className="mt-1 text-section">{s.k}</h3>
+            <h3 className="mt-1 text-section">{LABEL(s.k)}</h3>
           </div>
         </div>
         <div className="p-6">
@@ -121,25 +113,25 @@ function StageGlyph({ id }: { id: string }) {
 
 /* ---------------------------------------------------------------- one motif per stage: what the stage does, drawn */
 function StageMotif({ id }: { id: string }) {
-  const line = { fill: "none", stroke: "#B7FF35", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  const dim = { ...line, stroke: "#5E6B66" };
+  const line = { fill: "none", stroke: "var(--color-ink)", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  const dim = { ...line, stroke: "var(--color-hover-line)" };
   const m: Record<string, ReactNode> = {
     // observe: an eye with what it has seen (dots) before any opinion
-    lp1: <><path {...line} d="M8 40s11-17 32-17 32 17 32 17-11 17-32 17S8 40 8 40Z" /><circle {...line} cx="40" cy="40" r="8" />{[[16, 18], [64, 18], [70, 62], [12, 60]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2" fill="#35D6D0" />)}</>,
+    lp1: <><path {...line} d="M8 40s11-17 32-17 32 17 32 17-11 17-32 17S8 40 8 40Z" /><circle {...line} cx="40" cy="40" r="8" />{[[16, 18], [64, 18], [70, 62], [12, 60]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2" fill="var(--color-hover-line)" />)}</>,
     // frame: brackets around one arguable statement
     lp2: <><path {...line} d="M14 24v-8h10M66 24v-8H56M14 56v8h10M66 56v8H56" /><path {...dim} d="M24 34h32M24 46h20" /><path {...line} d="M24 40h32" /></>,
     // research: a lens over the weakest layer
-    lp3: <><path {...dim} d="M10 24h60M10 36h60M10 48h60M10 60h60" /><circle {...line} cx="44" cy="42" r="13" fill="#080B09" /><path {...line} d="m53 51 11 11M38 42h12" /></>,
+    lp3: <><path {...dim} d="M10 24h60M10 36h60M10 48h60M10 60h60" /><circle {...line} cx="44" cy="42" r="13" fill="var(--color-surface)" /><path {...line} d="m53 51 11 11M38 42h12" /></>,
     // hypothesize: if → then, with a way to fail
     lp4: <><circle {...line} cx="14" cy="40" r="5" /><path {...line} d="M19 40h14l12-14h18M45 40h18" /><path {...dim} d="M33 40l12 14h18" /><path {...line} d="M60 50l6 6M66 50l-6 6" /></>,
     // build: the smallest judgeable thing, block by block
     lp5: <><rect {...dim} x="12" y="46" width="18" height="18" rx="2" /><rect {...dim} x="32" y="46" width="18" height="18" rx="2" /><rect {...line} x="22" y="26" width="18" height="18" rx="2" /><rect {...dim} x="52" y="46" width="16" height="18" rx="2" strokeDasharray="3 3" /></>,
     // measure: segments before averages
-    lp6: <><path {...dim} d="M10 64h60" />{[[16, 24], [28, 40], [40, 18], [52, 32], [64, 46]].map(([x, h], i) => <rect key={x} x={x - 4} y={64 - h} width="8" height={h} rx="1.5" fill={i === 1 ? "#B7FF35" : "#2A3632"} />)}<path {...line} strokeDasharray="2 3" d="M10 38h60" /></>,
+    lp6: <><path {...dim} d="M10 64h60" />{[[16, 24], [28, 40], [40, 18], [52, 32], [64, 46]].map(([x, h], i) => <rect key={x} x={x - 4} y={64 - h} width="8" height={h} rx="1.5" fill={i === 1 ? "var(--color-ink)" : "var(--color-line)"} />)}<path {...line} strokeDasharray="2 3" d="M10 38h60" /></>,
     // learn: where value stops transferring (the step, not the biggest number)
-    lp7: <><path {...dim} d="M10 18h60l-12 14H22L10 18Z" /><path {...line} d="M22 36h36l-10 12H32L22 36Z" /><path {...dim} d="M32 52h16l-5 10h-6l-5-10Z" /><circle cx="60" cy="42" r="3" fill="#F2C14E" /></>,
+    lp7: <><path {...dim} d="M10 18h60l-12 14H22L10 18Z" /><path {...line} d="M22 36h36l-10 12H32L22 36Z" /><path {...dim} d="M32 52h16l-5 10h-6l-5-10Z" /><circle cx="60" cy="42" r="3" fill="var(--color-ink)" /></>,
     // iterate: change one thing, keep the guardrails, go round again
-    lp8: <><path {...line} d="M58 28a20 20 0 1 0 4 20" /><path {...line} d="M56 18l3 10-10 2" /><path {...dim} d="M12 70h56M12 12h56" strokeDasharray="2 4" /><circle cx="40" cy="40" r="3" fill="#B7FF35" /></>,
+    lp8: <><path {...line} d="M58 28a20 20 0 1 0 4 20" /><path {...line} d="M56 18l3 10-10 2" /><path {...dim} d="M12 70h56M12 12h56" strokeDasharray="2 4" /><circle cx="40" cy="40" r="3" fill="var(--color-ink)" /></>,
   };
   return <svg viewBox="0 0 80 80" aria-hidden className="size-20 shrink-0 motion-safe:animate-[fadein_.4s_ease]" data-testid="loop-motif">{m[id]}</svg>;
 }
