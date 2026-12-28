@@ -130,7 +130,7 @@ sound like a person, with the proof one tap away; the same product as the page b
 - [x] 5.3 Four-stop tour on real pages (`guide/tour.ts`, `Tour.tsx`), small jobs (`guide/jobs.ts`), voice. Branch `feat/os-tour-voice`.
   He speaks only when his voice is on. One line about the microphone comes before its first use. Firefox says "Please type".
 - [ ] **STOP: recording of 5.3.** Ask before the push. Real voices and a real microphone still need a test in Chrome and Edge.
-- [ ] 5.4 Forty questions in three languages, with his answers, weak ones marked. **STOP.**
+- [x] 5.4 Forty questions in three languages, with his answers, weak ones marked. Done 28 Dec 2026: 19 good, 21 fixed (`tests/unit/os-forty.test.ts`).
 
 ### Step 6: remove what is old. Branch `feat/remove-old-3d`
 - [x] 6.1 Measured the old 3D list and sent it. Approved 28 Dec 2026. The old drawing of OS (`Oz.tsx`, `oz-old.css`) stays until a yes of its own.
