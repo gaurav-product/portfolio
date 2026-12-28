@@ -43,6 +43,13 @@ test("Check my fit: a normal main button; with no text it says so and moves to t
   await expect(page.getByText(/requirements read/)).toBeVisible();
 });
 
+test("Check my fit: on a phone the whole button is above the menu", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/fit");
+  const b = await page.getByRole("button", { name: "Check requirements" }).boundingBox(), menu = await box(page, ".site-nav");
+  expect(b!.y + b!.height).toBeLessThanOrEqual(menu.y - 8);
+});
+
 test("Case studies: a hand of real study covers that closes as you scroll", async ({ page }) => {
   await page.goto("/case-studies");
   const hand = page.getByTestId("study-hand");

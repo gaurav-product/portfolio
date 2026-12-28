@@ -33,7 +33,7 @@ export default function Fit() {
       <form className="js-only mt-8" onSubmit={(e) => { e.preventDefault(); if (text.trim()) setResult(checkFit(text)); else box.current?.focus(); }}>
         <label htmlFor="jd" className="mono-label text-muted">Job description</label>
         <textarea ref={box} id="jd" aria-describedby={text.trim() ? undefined : "fit-hint"} value={text} onChange={(e) => setText(e.target.value)} rows={10} placeholder="Paste the requirements or the whole posting here"
-          className="field mt-2 min-h-[220px] w-full resize-y py-3" />
+          className="field mt-2 min-h-[220px] w-full resize-y py-3 max-sm:h-[220px]" />
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button type="submit" variant="primary">Check requirements</Button>
           {!text.trim() && <span className="text-small text-muted" id="fit-hint" data-testid="fit-hint">Paste some text first.</span>}
