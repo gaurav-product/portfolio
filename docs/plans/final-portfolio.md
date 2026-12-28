@@ -139,8 +139,8 @@ sound like a person, with the proof one tap away; the same product as the page b
 - [ ] **STOP: ask before the push.**
 
 ### Step 7: every other page, browser icon, share pictures, CV. Branch `feat/look-rest`
-- [ ] 7.1 Case studies, Product Thinking, newsletter, Recruiter, ventures, atlas, search, not found.
-- [ ] 7.2 The remaining look mistakes, the icon, share pictures and the CV's top line. The guard's list from 1.3 is empty.
+- [x] 7.1 Case studies, Product Thinking, newsletter, Recruiter, ventures, atlas, search, not found.
+- [x] 7.2 The remaining look mistakes, the icon, share pictures and the CV's top line. The guard's list from 1.3 is empty.
 - [ ] **STOP: pictures.**
 
 ### Step 8: final check

@@ -50,7 +50,7 @@ function Latest() {
   return (
     <section aria-labelledby="latest-h" data-testid="teardown-latest" className="color-card" data-color={cardColor("the-teardown")}>
       <a href={latest.url} target="_blank" rel="noopener noreferrer" className="group grid gap-6 p-6 sm:p-8">
-        <h2 id="latest-h" className="text-small">Latest edition, {latest.date}</h2>
+        <h2 id="latest-h" className="label">Latest edition, {latest.date}</h2>
         <span className="text-section"><span className="hl hl-now">{latest.title}</span></span>
         <span className="inline-flex items-center gap-1.5 text-small font-semibold underline-offset-4 group-hover:underline">Read it on {newsletter.platform} <Icon name="external" size={14} /></span>
       </a>
