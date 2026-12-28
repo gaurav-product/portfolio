@@ -175,8 +175,9 @@ test("on a tablet the RICE names and the footer links are not squeezed", async (
   const cut = await page.getByLabel(/^Feature name, row/).evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => (e as HTMLInputElement).value));
   expect(cut).toEqual([]);
   const wrapped = await page.locator("footer ul a").evaluateAll((els) => els.filter((e) => {
-    const r = document.createRange(); r.selectNodeContents(e);
-    return new Set([...r.getClientRects()].filter((c) => c.width > 1).map((c) => Math.round(c.bottom / 14))).size > 1;
+    const words = document.createTreeWalker(e, NodeFilter.SHOW_TEXT).nextNode()!; // the words only, not the icon beside them
+    const r = document.createRange(); r.selectNodeContents(words);
+    return new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size > 1;
   }).map((e) => e.textContent));
   expect(wrapped).toEqual([]);
 });
