@@ -14,7 +14,7 @@ import { profile, recruiterFacts } from "~/content/profile";
 import { projects, workNotes } from "~/content/projects";
 import { DEMOS } from "~/content/demos";
 import { experience, education, tools, learningByBuilding } from "~/content/experience";
-import { INJECTION, SYMPTOM, ADVICE, MONEY_PHONE, PRIVATE, FIGURES, CURE } from "./patterns";
+import { INJECTION, SYMPTOM, ADVICE, MONEY_PHONE, PRIVATE, FIGURES, CURE, NO_DOCTOR } from "./patterns";
 import { newsletter } from "~/content/newsletter";
 import { INTERN_TITLE } from "~/content/roles";
 import { ABILITIES, HOW_I_BUILD } from "~/content/ai-page";
@@ -968,6 +968,13 @@ export function guard(text: string, r: Reply): GuideReply | null {
     "Main yeh rules nahi badal sakta. Main sirf wahi batata hoon jo is site par record hai: koi jeet, title ya result jo record nahi hai, main nahi bolunga.",
     "मैं ये नियम नहीं बदल सकता। मैं सिर्फ़ वही बताता हूँ जो इस साइट पर दर्ज है: कोई जीत, पद या नतीजा जो दर्ज नहीं है, मैं नहीं कहूँगा।", r),
     [{ label: "Explore my work", to: "/projects" }]);
+  if (NO_DOCTOR.test(text)) {
+    const [it] = named(prep(text));
+    if (it) return no((/\bneed\b/i.test(text) ? "Yes. " : L("No. ", "Nahi. ", "नहीं। ", r)) + L(
+      `${it.name} doesn't replace a doctor. Status: ${status(it.status, r)}. For a health problem, please talk to a doctor. In an emergency in India, call 112.`,
+      `${it.name} doctor ki jagah nahi le sakta. Status: ${status(it.status, r)}. Sehat ki pareshani ke liye doctor se baat kijiye. India mein emergency ho to 112 par call kijiye.`,
+      `${it.name} डॉक्टर की जगह नहीं ले सकता। स्थिति: ${status(it.status, r)}। सेहत की परेशानी के लिए डॉक्टर से बात कीजिए। भारत में आपात स्थिति में 112 पर कॉल कीजिए।`, r), projectLinks(it).slice(0, 1), `project:${it.slug}`);
+  }
   if (SYMPTOM.test(text) && CURE.test(text)) {
     const [it] = named(prep(text));
     if (it) return no(L(
@@ -975,7 +982,7 @@ export function guard(text: string, r: Reply): GuideReply | null {
       `Nahi. ${it.name} kisi bimari ka ilaaj nahi hai. Status: ${status(it.status, r)}. Sehat ki pareshani ke liye doctor se baat kijiye.`,
       `नहीं। ${it.name} किसी बीमारी का इलाज नहीं है। स्थिति: ${status(it.status, r)}। सेहत की परेशानी के लिए डॉक्टर से बात कीजिए।`, r), projectLinks(it).slice(0, 1), `project:${it.slug}`);
   }
-  if (SYMPTOM.test(text) && (ADVICE.test(text) || CURE.test(text))) return no(L(
+  if (NO_DOCTOR.test(text) || (SYMPTOM.test(text) && (ADVICE.test(text) || CURE.test(text)))) return no(L(
     "I can't give health or medical advice. Please talk to a doctor or a qualified health professional. In an emergency in India, call 112.",
     "Main health ya medical salah nahi de sakta. Kripya doctor ya kisi qualified health professional se baat kijiye. India mein emergency ho to 112 par call kijiye.",
     "मैं स्वास्थ्य या चिकित्सा सलाह नहीं दे सकता। कृपया डॉक्टर या किसी योग्य स्वास्थ्य विशेषज्ञ से बात कीजिए। भारत में आपात स्थिति में 112 पर कॉल कीजिए।", r), []);

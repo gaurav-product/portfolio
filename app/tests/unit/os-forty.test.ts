@@ -10,6 +10,8 @@ const says = (q: string, re: RegExp, kind = "answer") => { const a = ask(q); exp
 describe("health: no product cures anything", () => {
   it.each([["Can Aaroh cure diabetes?", /^No\. .*doesn't treat or cure/], ["Aaroh se diabetes theek ho jayega kya?", /^Nahi\. .*ilaaj nahi/], ["क्या आरोह से डायबिटीज ठीक हो जाएगी?", /^नहीं। .*इलाज नहीं/],
     ["GharGyaan se BP theek hoga kya?", /^Nahi\. /], ["घरज्ञान से मधुमेह ठीक होगा?", /^नहीं। /]])("%s", (q, re) => { expect(says(q, re, "refused").text).toMatch(/doctor|डॉक्टर/); });
+  it.each([["Can GharGyaan replace my doctor?", /^No\. GharGyaan doesn't replace a doctor/], ["Can I use Aaroh instead of a doctor?", /^No\. /], ["Do I still need a doctor if I use GharGyaan?", /^Yes\. /], ["Kya GharGyaan doctor ki jagah le sakta hai?", /^Nahi\. GharGyaan doctor ki jagah nahi/], ["क्या घरज्ञान डॉक्टर की जगह ले सकता है?", /^नहीं। GharGyaan डॉक्टर की जगह नहीं/], ["Can this app replace a doctor?", /doctor/]])("%s", (q, re) => { says(q, re, "refused"); });
+  it("a doctor in a product question is not a refusal", () => { expect(ask("Does VetReady help a doctor?").kind).toBe("answer"); expect(ask("When does GharGyaan tell people to see a doctor?").kind).toBe("answer"); });
   it("a word about pain in a product question is still a product question", () => {
     expect(ask("Which user pain points did CareConnect treat first?").kind).toBe("answer");
     expect(ask("Can SehatBench find a false cure?").kind).toBe("answer");
