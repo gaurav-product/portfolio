@@ -28,6 +28,9 @@ function Moved({ to }: { to: string }) {
   return <Container className="py-24 text-center" data-testid="moved"><h1 className="text-section">This page has moved. Here's the new one.</h1><p className="mt-3 text-muted"><Link to={to} className="underline underline-offset-4">Continue to the new page</Link></p></Container>;
 }
 
+/** A long job title goes onto two lines on a phone. */
+const WRAP = "max-w-full max-sm:whitespace-normal! py-2 text-center";
+
 export default function RoleDetail() {
   const { id } = useParams();
   const moved = OLD_ROLE_REDIRECTS[id ?? ""];
@@ -61,8 +64,8 @@ export default function RoleDetail() {
         </aside>
       </div>
       <nav aria-label="Other roles" className="mt-14 flex flex-wrap justify-between gap-3 border-t border-line pt-6">
-        {prev ? <ButtonLink to={`/experience/${prev.id}`} icon="left">{prev.role}</ButtonLink> : <span />}
-        {next && <ButtonLink to={`/experience/${next.id}`}>{next.role} <Icon name="right" /></ButtonLink>}
+        {prev ? <ButtonLink to={`/experience/${prev.id}`} icon="left" className={WRAP}>{prev.role}</ButtonLink> : <span />}
+        {next && <ButtonLink to={`/experience/${next.id}`} className={WRAP}>{next.role} <Icon name="right" /></ButtonLink>}
       </nav>
     </Container>
   );

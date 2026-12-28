@@ -42,7 +42,7 @@ export function FunnelTool() {
         {state.source === "edited" && <p className="flex flex-wrap items-center gap-2 text-small text-muted"><Pill tone="amber">Edited</Pill>You changed the numbers, so this is no longer the capstone's data.</p>}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.1fr_1fr]">
+      <div className="grid gap-6 xl:grid-cols-[1.45fr_1fr]">
         <div className="relative overflow-x-auto rounded-xl border border-line">
           <table className="w-full min-w-[640px] text-left text-small">
             <caption className="sr-only">Funnel steps, editable</caption>
@@ -51,7 +51,7 @@ export function FunnelTool() {
               {rows.map((r, i) => (
                 <tr key={r.id} className="border-t border-line-soft">
                   <td className="px-3 py-2"><input aria-label={`Step ${i + 1} name`} value={r.label} onChange={(e) => edit(state.steps.map((s) => (s.id === r.id ? { ...s, label: e.target.value } : s)))} className="field" /></td>
-                  <td className="px-3 py-2"><input aria-label={`Users at ${r.label}`} type="number" min={0} value={r.users} onChange={(e) => edit(state.steps.map((s) => (s.id === r.id ? { ...s, users: Math.max(0, Number(e.target.value) || 0) } : s)))} className="field w-28" /></td>
+                  <td className="px-3 py-2"><input aria-label={`Users at ${r.label}`} type="number" min={0} value={r.users} onChange={(e) => edit(state.steps.map((s) => (s.id === r.id ? { ...s, users: Math.max(0, Number(e.target.value) || 0) } : s)))} className="field w-24" /></td>
                   <td className="px-3 py-2 tabular-nums" data-testid="step-conv">{pct(r.stepConv)}</td>
                   <td className="px-3 py-2 tabular-nums text-red">{pct(r.dropOff)}</td>
                   <td className="px-3 py-2 tabular-nums text-green" data-testid="overall">{pct(r.overall, 2)}</td>

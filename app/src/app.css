@@ -387,6 +387,8 @@ html.gos-cursor .intro-gate button { cursor: pointer !important; }
   .proof-slip + .proof-mark::after { content: none; }
   .proof-slip + .proof-mark::before, .proof-mark:has(+ .proof-slip + .proof-mark)::before { width: 100%; } /* neighbours never share a target */
   .cv .proof-mark.proof-mark::before { height: 100%; } /* the CV has close lines: a mark never covers the one above it */
+  /* the CV is always a white sheet, so its marks keep the light-mode colours in dark mode too */
+  .cv .proof-mark { --color-muted: #48514B; --color-ink: #121613; }
   /* the finger's target: 44 px, whatever the label's size */
   .proof-mark::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
   .proof-mark:hover { color: var(--color-ink); }

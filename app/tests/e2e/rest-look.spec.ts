@@ -116,3 +116,48 @@ test("the hand of covers does not push the page about while it loads", async ({ 
   const h = await box(page, "[data-testid=study-hand]");
   expect(h.width).toBeGreaterThan(200);
 });
+
+test("the links to the other jobs fit a phone, even with a long job title", async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const id of ["research-expert-lybl", "pm-intern-adhyatm-sadhna-kendra", "product-associate-adhyatm-sadhna-kendra"]) {
+      await page.goto(`/experience/${id}`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth) - width, `${id} ${width}`).toBeLessThanOrEqual(0);
+      const cut = await page.locator("nav[aria-label='Other roles'] a").evaluateAll((all) => all.filter((a) => a.scrollWidth > a.clientWidth + 1).length);
+      expect(cut, `${id} ${width}`).toBe(0);
+    }
+  }
+});
+
+test("the proof marks on the white CV sheet can be read in dark mode", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/cv");
+  const colours = await page.locator(".cv .proof-mark").evaluateAll((all) => [...new Set(all.map((e) => getComputedStyle(e).color))]);
+  expect(colours).toEqual(["rgb(72, 81, 75)"]);
+});
+
+test("the working tools show whole words and every column on a laptop", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const tool of ["funnel", "rice", "moscow", "north-star", "experiment", "decisions"]) {
+    await page.goto(`/product-thinking/${tool}`);
+    const cut = await page.locator("main").evaluate((m) => [
+      ...[...m.querySelectorAll<HTMLInputElement>("input")].filter((i) => i.value && i.scrollWidth > i.clientWidth + 1).map((i) => i.value),
+      ...[...m.querySelectorAll("table")].filter((t) => t.scrollWidth > t.parentElement!.clientWidth + 1).map(() => "a table"),
+    ]);
+    expect(cut, tool).toEqual([]);
+  }
+});
+
+test("a quick second tap still works while the page is changing", async ({ page }) => {
+  for (const wait of [0, 60, 250, 450]) { // before, during and near the end of the movement
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.waitForSelector("html[data-vt-ready]");
+    const logo = (await page.getByRole("link", { name: "Gaurav.OS, home" }).boundingBox())!;
+    await page.getByRole("link", { name: "Work", exact: true }).locator("visible=true").first().click();
+    await expect(page).toHaveURL(/\/projects\/?$/);
+    await page.waitForTimeout(wait);
+    await page.mouse.click(logo.x + logo.width / 2, logo.y + logo.height / 2);
+    await expect(page, `${wait} ms`).toHaveURL(/127\.0\.0\.1:\d+\/?$/);
+    await expect(page.locator("h1").first()).toContainText("I turn research");
+  }
+});
