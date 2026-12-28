@@ -26,7 +26,9 @@ export async function loader({ params }: Route.LoaderArgs): Promise<StudyText> {
 
 export const meta = ({ params }: Route.MetaArgs) => {
   const s = studyByDay(Number(params.day));
-  return s ? seo(`Day ${s.day} · ${s.company}`, s.summary.slice(0, 155), `/research/${s.day}`) : seo("Not found", "Study not found", "/case-studies");
+  // a summary that is only the study's list of labels says nothing in a search result
+  const about = s?.summary.startsWith("`") ? `${s.company}: one of my 90 product case studies, written one a day from July to September 2026.` : s?.summary ?? "";
+  return s ? seo(`Day ${s.day} · ${s.company}`, about, `/research/${s.day}`) : seo("Not found", "Study not found", "/case-studies");
 };
 
 export default function Study() {

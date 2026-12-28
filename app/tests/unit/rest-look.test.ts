@@ -89,3 +89,18 @@ describe("OS after an answer", () => {
     expect(answerLocally("thanks, what is CareConnect?", "en").topic).toBe("project:careconnect");
   });
 });
+
+describe("search texts of the case studies", () => {
+  it("never stop inside a word or a number, and never show code marks", async () => {
+    const { meta } = await import("~/routes/research-detail");
+    const { corpus } = await import("../../src/content/corpus");
+    for (const s of corpus.studies) {
+      const text = (meta({ params: { day: String(s.day) } } as never) as { name?: string; content?: string }[]).find((t) => t.name === "description")!.content!;
+      expect(text.length, `${s.day}`).toBeLessThanOrEqual(160);
+      expect(text, `${s.day}`).not.toContain("`");
+      const words = s.summary.replace(/\s+/g, " ");
+      const cut = text.replace(/…$/, "");
+      if (words.startsWith(cut)) expect(words.slice(cut.length), `${s.day}: ${text.slice(-30)}`).toMatch(/^($|[\s,;:—-]|\.(?!\d))/);
+    }
+  });
+});
