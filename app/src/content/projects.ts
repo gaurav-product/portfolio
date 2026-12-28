@@ -1,3 +1,4 @@
+import { EMERGENCY_RULES } from "./emergency-rules";
 import type { Project, WorkNote } from "./types";
 import * as CASE from "./case-studies";
 import { ASK_TITLE, PROGRAMME } from "./roles";
@@ -219,7 +220,7 @@ export const projects: Project[] = [
     // a hypothesis from desk research: the Problem section carries that label
     brief: { problem: "Home advice mixes useful remedies with unsafe ones, and it's hard to know when to see a doctor." },
     highlights: [
-      { text: "A fixed safety check with 21 emergency rules runs before any search or AI", status: "VERIFIED", sources: ["repo-ghargyaan", "cv"] },
+      { text: `A fixed safety check with ${EMERGENCY_RULES} emergency rules runs before any search or AI`, status: "VERIFIED", sources: ["repo-ghargyaan", "cv"] },
       { text: "214/214 tests: 206 scenario cases, 2 knowledge-base integrity checks, 6 output-validator checks", status: "VERIFIED", sources: ["repo-ghargyaan"] },
       { text: "New questions found 4 safety misses. I fixed them, and they are now permanent tests.", status: "VERIFIED", sources: ["repo-ghargyaan"] },
       { text: "Working prototype · demo mode runs on this site; live AI mode not deployed · no users · not clinically reviewed", status: "VERIFIED", sources: ["repo-ghargyaan"] },
@@ -245,6 +246,7 @@ export const projects: Project[] = [
     period: "Aug 2026",
     status: "ACADEMIC CASE",
     statusTone: "violet",
+    notAffiliated: "Not affiliated with or endorsed by PhonePe. The PhonePe name and logo belong to PhonePe.",
     oneLine: "People saw the insight but didn't act on it, so I designed a 21-day test for that step. Designed, not run.",
     categories: ["Analytics", "Growth", "Product Management", "Academic"],
     skills: ["funnel-analysis", "ab-testing", "experiment-design", "guardrail-metrics", "rice", "prd", "usability-testing", "hypothesis"],

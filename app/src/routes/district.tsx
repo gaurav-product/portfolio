@@ -7,10 +7,9 @@ import { CinematicImage } from "~/components/CinematicImage";
 import { Icon } from "~/components/Icon";
 import { seo, asset } from "~/lib/meta";
 import { track } from "~/lib/analytics";
-import type { Route } from "./+types/district";
 import { ASK_ROLE_ID, INTERN_ROLE_ID, LYBL_ROLE_ID } from "~/content/roles";
 
-export const meta = ({ params }: Route.MetaArgs) => {
+export const meta = ({ params }: { params: { id: string } }) => {
   const d = districtById(params.id ?? "");
   return d ? seo(`${d.name} · District`, d.summary, `/districts/${d.id}`) : seo("Not found", "District not found", "/explore");
 };

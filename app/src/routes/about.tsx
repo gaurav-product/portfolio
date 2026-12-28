@@ -8,7 +8,7 @@ import { education, writing, tools } from "~/content/experience";
 import { CERTIFICATES, CERT_TOPICS, topSeven, certCount, certIssuers, certProofId, type Cert } from "~/content/certificates";
 import { NewsletterFeature } from "~/components/Newsletter";
 import { newsletter } from "~/content/newsletter";
-import { EARTH_CREDIT } from "~/content/universe";
+import { SPACE_CREDIT } from "~/content/stops";
 import { legacy } from "~/content/data";
 import { PageHero, Container, SectionHeader, Pill, ButtonLink, cx } from "~/components/ui";
 import { seo, asset } from "~/lib/meta";
@@ -204,7 +204,7 @@ export default function About() {
 
         <section aria-labelledby="credits-h">
           <SectionHeader id="credits-h" title="Credits" />
-          <p className="max-w-3xl text-muted">The 3D Earth uses pictures by <a href={EARTH_CREDIT.href} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">Solar System Scope</a> (<a href={EARTH_CREDIT.license} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">CC BY 4.0</a>), based on NASA images and resized for the web. I made all the sounds in the browser.</p>
+          <p className="max-w-3xl text-muted">The 3D Earth uses pictures by <a href={SPACE_CREDIT.source.href} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">Solar System Scope</a> (<a href={SPACE_CREDIT.licence.href} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">CC BY 4.0</a>), based on NASA images and resized for the web. I made all the sounds in the browser.</p>
         </section>
           </div>
         </details>

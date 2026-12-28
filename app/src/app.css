@@ -68,7 +68,7 @@
 
   /* The ten text styles, and no others. Phone 390 px -> desktop 1280 px, in rem for zoom
      (the vw limit only matters when a visitor doubles the text on a phone: no word is cut). tests/unit/type.test.ts has the table. */
-  --text-hero: min(17vw, clamp(2.625rem, 1.5843rem + 4.2697vw, 5rem)); --text-hero--line-height: 1.02; --text-hero--font-weight: 640; --text-hero--letter-spacing: -0.035em; /* Home's title only */
+  --text-hero: min(17vw, clamp(2.625rem, 1.5843rem + 4.2697vw, 5rem)); --text-hero--line-height: 1.02; --text-hero--font-weight: 640; --text-hero--letter-spacing: -0.035em; /* Home's title, and the first line of the solar system */
   --text-title: min(16vw, clamp(2.25rem, 1.5927rem + 2.6966vw, 3.75rem)); --text-title--line-height: 1.05; --text-title--font-weight: 640; --text-title--letter-spacing: -0.03em; /* page title */
   --text-section: min(13vw, clamp(1.75rem, 1.3118rem + 1.7978vw, 2.75rem)); --text-section--line-height: 1.1; --text-section--font-weight: 620; --text-section--letter-spacing: -0.025em; /* section title */
   --text-statement: clamp(1.75rem, 1.1475rem + 2.4719vw, 3.125rem); --text-statement--line-height: 1.22; --text-statement--font-weight: 560; --text-statement--letter-spacing: -0.022em; /* big sentence */
@@ -122,7 +122,8 @@
   --tint-about-1: #F3E1CB; --tint-about-2: #D8E7D6; --tint-about-3: #F0DAD6;
   --tint-read-1: #D5E8DB; --tint-read-2: #F3E6D2; --tint-read-3: #EBE7F4;
 }
-html[data-theme="dark"] {
+/* .space is the Playground's sky: black in both lights, so its words, and the menu while it is over it, use the dark set. */
+html[data-theme="dark"], .space, body:has(.space:not([data-past-top])) :is(.site-top, .site-nav) {
   --color-bg: #0F1211; --color-surface: #171C19; --color-raise: #212824; --color-line: #343D37; --color-line-soft: #242B27;
   --color-ink: #F1F4F0; --color-ink-soft: #D3DAD4; --color-muted: #A9B3AC; --color-dim: #A9B3AC; --color-unread: #97A19A;
   --color-green: #F1F4F0; --color-green-ink: #121613; --color-good: #A5D67A; --color-amber: #F2C14E; --color-red: #FF8A80;

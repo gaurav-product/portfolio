@@ -107,6 +107,8 @@ if (problems.length) {
 
 fs.writeFileSync(path.join(OUT, "legacy.json"), JSON.stringify(legacy));
 fs.writeFileSync(path.join(OUT, "corpus.json"), JSON.stringify(corpus));
+// the names only, for the lights on the Earth (/playground): the full records are ten times larger
+fs.writeFileSync(path.join(OUT, "study-names.json"), JSON.stringify(corpus.studies.map(({ day, company, title, category }) => ({ day, company, title, category }))));
 const { studies: _omit, ...summary } = corpus;
 fs.writeFileSync(path.join(OUT, "corpus-summary.json"), JSON.stringify(summary));
 

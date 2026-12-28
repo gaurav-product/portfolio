@@ -6,7 +6,7 @@ import { test, expect } from "@playwright/test";
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { sessionStorage.setItem("gos-intro-seen", "1"); localStorage.setItem("gos-intro-seen", "1"); } catch { /* storage off */ } }); });
 
 test("a Proof label never breaks a sentence, on any page with labels", async ({ page }) => {
-  for (const path of ["/", "/projects", "/ai-lab", "/about", "/experience", "/case-studies", "/skills", "/cv", "/explore", "/demos", "/projects/careconnect", "/projects/ghargyaan", "/projects/sehatbench"]) {
+  for (const path of ["/", "/projects", "/ai-lab", "/about", "/experience", "/case-studies", "/skills", "/cv", "/playground", "/demos", "/projects/careconnect", "/projects/ghargyaan", "/projects/sehatbench"]) {
     await page.goto(path);
     const broken = await page.locator("main").evaluate((main) => {
       main.querySelectorAll("details").forEach((d) => { d.open = true; });

@@ -2,10 +2,9 @@ import { Link, useParams } from "react-router";
 import { ventureWorlds } from "~/content/universe";
 import { seo } from "~/lib/meta";
 import { WorldPage } from "~/universe/WorldPage";
-import type { Route } from "./+types/venture-world";
 
 const bySlug = (s: string) => ventureWorlds.find((d) => d.slug === s);
-export const meta = ({ params }: Route.MetaArgs) => {
+export const meta = ({ params }: { params: { slug: string } }) => {
   const d = bySlug(params.slug);
   return d ? seo(`${d.name} in 3D, an idea not built`, `${d.name} (${d.statusLabel}): concept visuals in 3D, not a product. ${d.oneLine}`, `/ventures/${d.slug}/world`) : seo("Concept not found", "No concept at this address.", "/ventures");
 };

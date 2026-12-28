@@ -11,7 +11,7 @@ const PLACES: [RegExp, string | ((id: string) => string)][] = [
   [/^cc-(pivot|tests)$/, "/projects/careconnect"],
   [/^sb-scenarios$/, "/projects/sehatbench"],
   [/^(sb-real-answers$|gg-|composio-apps$|pf-charter$|nexus-no-model$|site-open$|skills$|corpus$|experiment:)/, "/ai-lab"],
-  [/^idea:/, "/playground"],
+  [/^idea:/, "/ventures"],
 ];
 export function placeOf(id: string): string {
   const p = PLACES.find(([re]) => re.test(id))?.[1];

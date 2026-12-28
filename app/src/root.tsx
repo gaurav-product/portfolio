@@ -1,5 +1,4 @@
-import { isImmersive } from "~/lib/immersive";
-import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, Link, useLocation } from "react-router";
+import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, Link } from "react-router";
 import type { Route } from "./+types/root";
 import "./app.css";
 import { Header, MENU_EARLY_SCRIPT } from "./components/Header";
@@ -57,20 +56,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
 const KEEP_QUERY = `(function(){var m=document.querySelector('meta[http-equiv="refresh"]');if(!m||!(location.search||location.hash))return;var u=(m.getAttribute("content")||"").split("url=")[1];if(!u)return;var p=u.split("#");var s=location.search;location.replace(p[0]+(s?(p[0].indexOf("?")<0?s:"&"+s.slice(1)):"")+(location.hash||(p[1]?"#"+p[1]:"")));})()`;
 
 export default function App() {
-  // the 3D Earth and the 3D worlds are full-screen cinematic modes with their own top bar (and an Exit)
-  const immersive = isImmersive(useLocation().pathname);
   return (
     <SearchProvider>
       {/* OS wraps every page: a page can show him docked (the Ask page) and share the one conversation */}
       <GuideRoot>
         <a href="#main" className="skip-link">Skip to content</a>
-        {!immersive && <Backdrop />}
-        {!immersive && <Header />}
-        <div className={immersive ? "old-3d" : "page-body"}>
+        <Backdrop />
+        <Header />
+        <div className="page-body">
           <main id="main" tabIndex={-1} className="outline-none">
             <Outlet />
           </main>
-          {!immersive && <Footer />}
+          <Footer />
         </div>
       </GuideRoot>
       {/* custom cursor off (2027 brief): the native cursor is calmer and needs no justification */}

@@ -1,0 +1,99 @@
+/* The Playground: eleven stops over one sky (components/solar). Space is black in light and dark. */
+.page-body:has(.space) { padding-top: 0; }
+body:has(.space) footer { margin-top: 0; }
+html:has(.space) { scroll-snap-type: y proximity; }
+/* the menu's soft fade is for text that passes under it. Space has none; the footer below it does */
+body:has(.space) :is(.top-fade, .low-fade) { opacity: 0; transition: opacity .25s; }
+body:has(.space:not([data-past-top])) :is(.site-top, .site-nav) { color: var(--color-ink); }
+body:has(.space[data-past-top]) .top-fade, body:has(.space[data-past-low]) .low-fade { opacity: 1; }
+
+.space { display: grid; background: #000; color: var(--color-ink); color-scheme: dark; }
+.space > * { grid-area: 1 / 1; min-width: 0; }
+.space-stage { position: sticky; top: 0; z-index: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+.space canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; opacity: 0; }
+.space[data-live] canvas { opacity: 1; transition: opacity .16s; }
+.space[data-live] canvas[data-away] { opacity: 0; }
+
+/* the words: real text on the left, over everything, and the pointer goes through to the planet */
+.space-words { position: relative; z-index: 1; pointer-events: none; }
+.space section { display: grid; min-height: 150vh; position: relative; padding: 0 max(24px, calc(50vw - 600px)); --lift: 25vh; }
+/* one screen in the middle of each stop: its address, and where the scroll settles. 96px is the page's scroll padding */
+.space-mark { position: absolute; left: 0; top: var(--lift); width: 1px; height: 100vh; scroll-snap-align: start; scroll-margin-top: -96px; }
+.space section:first-child { min-height: 100vh; min-height: 100svh; --lift: 0vh; }
+.space section:last-of-type { min-height: 110vh; --lift: 5vh; }
+.space section > *:not(.space-mark) { grid-area: 1 / 1; min-width: 0; }
+.space-still { position: sticky; top: 0; height: 100vh; margin: 0 calc(-1 * max(24px, calc(50vw - 600px))); transition: opacity .8s; }
+.space-still img { width: 100%; height: 100%; object-fit: cover; object-position: 71% 50%; }
+.space[data-live] .space-still { opacity: 0; visibility: hidden; transition: opacity .8s, visibility 0s .8s; }
+
+.space-text { position: sticky; top: 0; z-index: 1; align-self: center; width: min(410px, 33vw); padding: 110px 0; }
+.space section:first-child .space-text { width: min(620px, 52vw); }
+.space-text :is(a, button) { pointer-events: auto; }
+.space-text[data-off] :is(a, button):not(:focus-visible) { pointer-events: none; }
+.space-text h1 { max-width: 9em; text-wrap: balance; }
+.space-text h2 { margin: 10px 0 18px; text-wrap: balance; }
+.space-status, .space-means, .space-topics, .space-hint, .space-credit { color: var(--color-muted); font-size: var(--text-small); line-height: var(--text-small--line-height); }
+.space-lead { font-size: var(--text-lead); line-height: var(--text-lead--line-height); text-shadow: 0 1px 18px #000; }
+.space h1 + .space-lead { margin-top: 22px; max-width: 480px; }
+.space-means { margin-top: 18px; padding-left: 16px; border-left: 2px solid var(--color-marker); }
+.space-hint { margin-top: 30px; }
+.space-topics { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 20px; }
+.space-topics i { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; }
+.space-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 28px; }
+.space-link { display: inline-grid; min-height: 44px; place-items: center; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+.space-credit { padding: 0 max(24px, calc(50vw - 600px)) 28px; }
+.space-credit a { pointer-events: auto; }
+
+/* the small dots: where you are, and a way to any stop */
+.space [data-dots] { position: absolute; right: 20px; top: 50%; display: grid; transform: translateY(-50%); }
+.space [data-dots] a { display: flex; height: 30px; align-items: center; justify-content: flex-end; gap: 12px; padding: 0 6px; font-size: var(--text-small); }
+.space [data-dots] i { width: 7px; height: 7px; border-radius: 9px; background: rgba(255, 255, 255, .5); transition: height .35s, background .35s; }
+.space [data-dots] span { opacity: 0; text-shadow: 0 0 8px #000; transition: opacity .25s; }
+.space [data-dots]:hover span, .space [data-dots] a:focus-visible span { opacity: .9; }
+.space [data-dots] [aria-current] i { height: 22px; background: #fff; }
+
+/* the planets' names, at the first and the last stop */
+.space [data-names] { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.space:not([data-live]) [data-names] { display: none; }
+.space [data-names] a { position: absolute; left: 0; top: 0; padding: 6px 8px; pointer-events: auto; white-space: nowrap; font-size: var(--text-small); line-height: 1.2; color: var(--color-ink-soft); text-shadow: 0 0 10px #000, 0 0 4px #000; }
+.space [data-names][data-off] a { pointer-events: none; }
+/* the name of the study under the pointer */
+.space [data-tip] { position: absolute; left: 71%; bottom: 34px; max-width: 46vw; padding: 12px 20px; border-radius: 28px; transform: translateX(-50%); text-align: center; font-weight: 600; font-size: var(--text-small); line-height: 1.35;
+  background: var(--glass-panel); box-shadow: 0 0 0 .75px rgba(255, 255, 255, .22); pointer-events: none; opacity: 0; transition: opacity .2s; }
+.space [data-tip][data-on] { opacity: 1; }
+
+/* phones and other tall screens: the planet above, the words below, clear of the menu */
+@media (max-aspect-ratio: 1/1) {
+  .space section { min-height: 140vh; --lift: 20vh; padding: 0 20px; }
+  .space-still { margin: 0 -20px; }
+  .space-still img { object-position: 50% 29%; }
+  .space-text, .space section:first-child .space-text { top: auto; bottom: 0; align-self: end; width: min(100%, 600px); padding: 0 0 calc(100px + env(safe-area-inset-bottom)); }
+  .space-text::before { content: ""; position: absolute; z-index: -1; inset: -120px -20px 0; background: linear-gradient(transparent, rgba(0, 0, 0, .78) 46%); }
+  .space-text h2 { margin: 6px 0 12px; }
+  .space h1 + .space-lead { margin-top: 14px; }
+  .space-means { margin-top: 14px; }
+  .space-topics { margin-top: 14px; gap: 4px 14px; }
+  .space-links { margin-top: 20px; }
+  .space-hint { margin-top: 14px; }
+  .space [data-dots] { right: 2px; top: 38%; }
+  .space [data-dots] a { width: 24px; height: 24px; padding: 0 6px 0 0; }
+  .space [data-dots] span { display: none; }
+  .space [data-dots] i { width: 5px; height: 5px; }
+  .space [data-dots] [aria-current] i { height: 14px; }
+  .space [data-tip] { left: 50%; top: 84px; bottom: auto; width: max-content; max-width: 88vw; }
+  .space-credit { padding: 0 20px 110px; }
+}
+/* a phone turned sideways: words on the left again, and smaller */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .space-text, .space section:first-child .space-text { width: 40vw; padding: 78px 0 14px; }
+  .space-text h1 { font-size: var(--text-title); }
+  .space-text h2 { margin: 2px 0 6px; font-size: var(--text-section); }
+  .space-lead { font-size: var(--text-body); line-height: 1.4; }
+  .space h1 + .space-lead { margin-top: 10px; }
+  .space-means { display: none; }
+  .space-links, .space-topics, .space-hint { margin-top: 12px; }
+  .space-topics { gap: 2px 10px; }
+  .space [data-dots] a { height: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { html:has(.space) { scroll-snap-type: none; } .space-still { transition: none; } }
+@media print { .space-stage, .space-still { display: none; } .space, .space-words { color: #000; background: none; } .space section { min-height: 0; } .space-text { position: static; padding: 12px 0; opacity: 1 !important; } }

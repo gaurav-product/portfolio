@@ -8,6 +8,7 @@ import { capabilityById } from "~/content/capabilities";
 import { Container, Pill, Blocks, ButtonLink, cx, evidenceTone } from "~/components/ui";
 import { labelLine, statusText } from "~/components/premium";
 import { WorkPicture } from "~/components/WorkPicture";
+import { planetPath } from "~/content/stops";
 import { DEMOS } from "~/content/demos";
 import { cardColor } from "~/content/project-color";
 import { FUNNEL, SHOTS } from "~/content/shots";
@@ -33,7 +34,7 @@ export default function ProjectDetail() {
   const i = projects.findIndex((x) => x.slug === slug);
   const p = projects[i];
   if (!p) throw new Response("Not found", { status: 404 });
-  const proofId = caseProof(p.slug), demo = DEMOS.find((d) => d.slug === p.slug), ai = aiUse(p.slug), aiProof = aiUseProofId(p.slug);
+  const planet = planetPath(p.slug), proofId = caseProof(p.slug), demo = DEMOS.find((d) => d.slug === p.slug), ai = aiUse(p.slug), aiProof = aiUseProofId(p.slug);
   const prev = projects[(i - 1 + projects.length) % projects.length], next = projects[(i + 1) % projects.length];
   const [active, setActive] = useState<string | undefined>(p.sections[0]?.key);
   const moreRef = useOpenOnHash();
@@ -65,11 +66,13 @@ export default function ProjectDetail() {
               <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2">
                 {demo && <ButtonLink to={demo.external ? demo.to : "#try"} variant="primary" newTab={demo.external} aria-label={`Open the demo: ${p.name}`}>Open the demo</ButtonLink>}
                 {p.repo && <a href={p.repo.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4" aria-label={`View repository: ${p.repo.label} (opens in a new tab)`}><Icon name="github" size={18} />View repository</a>}
+                {planet && <Link to={planet} className="inline-flex min-h-11 items-center underline underline-offset-4">See it in the solar system</Link>}
               </div>
             </div>
             <div>
               <div className="color-card project-shot" data-color={cardColor(p.slug)}><WorkPicture slug={p.slug} eager /></div>
               <p className="mt-3 text-small text-muted">{SHOTS[p.slug]?.from ?? (p.slug === FUNNEL.slug ? FUNNEL.from : p.privateNote)}</p>
+              {p.notAffiliated && <p className="mt-2 text-small text-muted">{p.notAffiliated}</p>}
             </div>
           </div>
           <div {...(proofId ? { "data-proof-scope": "" } : {})}>

@@ -113,7 +113,7 @@ test.describe("full-screen introduction", () => {
   test("direct links (fresh session) open their content at once: no introduction, address and history untouched", async ({ browser }) => {
     for (const [path, ready] of [
       ["/about?from=intro-test#certifications", "#certifications"],
-      ["/worlds/careconnect", "h1:has-text(\"CareConnect\"), h2:has-text(\"CareConnect\")"],
+      ["/projects/careconnect", "h1:has-text(\"CareConnect\"), h2:has-text(\"CareConnect\")"],
       ["/research/7", "main h1"],
       ["/projects/careconnect", "main h1"],
       ["/recruiter", "main h1"],

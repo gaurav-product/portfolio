@@ -59,9 +59,8 @@ for (const p of pages) {
 console.log(`postbuild: stylesheet preload hint added to ${hinted} pages`);
 
 fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n${SITE ? `Sitemap: ${SITE}/sitemap.xml\n` : ""}`);
-// the sitemap lists only pages meant to be indexed: old /universe/<slug> redirect pages carry robots "noindex"
-// … and only pages whose canonical names themselves: an alias such as /explore/city (same page as /explore,
-// canonical → /explore) is left out, so the sitemap never contradicts a canonical
+// the sitemap lists only pages meant to be indexed: old addresses (content/moved.ts) carry robots "noindex"
+// … and only pages whose canonical names themselves: an alias of another page is left out, so the sitemap never contradicts a canonical
 const indexable = routes.filter((r) => {
   const html = fs.readFileSync(path.join(OUT, r === "/" ? "" : r, "index.html"), "utf8");
   if (/<meta name="robots" content="noindex"/.test(html)) return false;

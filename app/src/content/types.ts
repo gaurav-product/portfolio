@@ -69,6 +69,7 @@ export interface Project {
   /** For a project without a screenshot: a map (several steps) or one decision, drawn in place of a picture.
    *  Only phrases already in the project's own text (tests/unit/covers.test.tsx checks this). */
   privateNote?: string; // why there are no screens
+  notAffiliated?: string; // a project about another company's product
   coverStory?: { steps: string[]; note: string };
   name: string;
   subtitle: string;

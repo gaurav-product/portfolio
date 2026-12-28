@@ -18,6 +18,7 @@ export function textIn(area: Area, self: HTMLElement | null) {
     for (const el of document.elementsFromPoint(x, y)) {
       if (seen.has(el) || self?.contains(el)) continue;
       seen.add(el);
+      if (el.closest("[data-oz-ok]")) continue; // only a sky: nothing to read
       if (el.closest(THING)) return true;
       if (el.matches("html,body")) continue;
       // its own words, and those of its children: a single digit can lie between two points

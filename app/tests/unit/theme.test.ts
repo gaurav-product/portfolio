@@ -7,7 +7,7 @@ import { fieldFor } from "~/lib/field";
 const css = fs.readFileSync("src/app.css", "utf8");
 const block = (sel: string) => { const i = css.indexOf(sel + " {"); expect(i, sel).toBeGreaterThan(-1); return css.slice(i, css.indexOf("\n}", i)); };
 const vars = (b: string) => Object.fromEntries([...b.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
-const light = vars(block(":root, .on-paper")), dark = vars(block('html[data-theme="dark"]'));
+const light = vars(block(":root, .on-paper")), dark = vars(block('html[data-theme="dark"], .space, body:has(.space:not([data-past-top])) :is(.site-top, .site-nav)'));
 
 type C = [number, number, number, number];
 const parse = (c: string): C => {

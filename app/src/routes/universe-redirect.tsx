@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { UNIVERSE_REDIRECTS } from "~/content/universe";
 import { BASE, SITE_URL, pagePath } from "~/lib/meta";
-import type { Route } from "./+types/universe-redirect";
+import { withQuery } from "~/lib/with-query";
 
 /**
  * Old /universe/<slug> addresses (before the Earth showed the 90 case studies).
@@ -13,13 +13,7 @@ import type { Route } from "./+types/universe-redirect";
  * by the client navigation, and before the app starts by the inline script
  * in root.tsx, which runs before the meta refresh (that only fires after load).
  */
-export const withQuery = (to: string, search: string, hash: string) => {
-  const [path, toHash] = to.split("#");
-  // a target with its own query (e.g. /universe?at=earth) keeps it; the old address's query is appended to it
-  const joined = !search ? path : path.includes("?") ? `${path}&${search.replace(/^\?/, "")}` : path + search;
-  return joined + (hash || (toHash ? `#${toHash}` : ""));
-};
-export const meta = ({ params }: Route.MetaArgs) => {
+export const meta = ({ params }: { params: { slug: string } }) => {
   const to = UNIVERSE_REDIRECTS[params.slug];
   if (!to) return [{ title: "Moved · Gaurav.OS" }, { name: "robots", content: "noindex" }];
   return [
