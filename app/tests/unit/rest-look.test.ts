@@ -56,3 +56,36 @@ describe("the browser icon and the share pictures", () => {
     expect(t).not.toMatch(/#F4F7F4|#080B09|#4B534D/);
   });
 });
+
+describe("the CV is not proof", () => {
+  it("a fact that only the CV records is named as my word, and never as a CV", async () => {
+    const { SOURCES } = await import("~/content/sources");
+    expect(SOURCES.cv).toMatchObject({ label: "My word", href: "/proof" });
+    expect(Object.values(SOURCES).filter((s) => /\bCV\b/.test(s.label))).toEqual([]);
+  });
+});
+
+describe("one answer about each claim", () => {
+  it("Aaroh's list of claims never promises more than its proof marks", async () => {
+    const { projects } = await import("~/content/projects");
+    const { claimLabel } = await import("~/lib/label");
+    const { PROOF } = await import("~/content/proof");
+    const aaroh = projects.find((p) => p.slug === "aaroh")!;
+    for (const [id, words] of [["aaroh-prototype", "37-screen"], ["aaroh-users", "0 live users"], ["aaroh-interviews", "20+"], ["aaroh-practitioners", "8 consented"]]) {
+      expect(PROOF.find((e) => e.id === id)!.label).toBe("word");
+      expect(claimLabel(aaroh.highlights.find((h) => h.text.startsWith(words))!.status), words).toBe("My word");
+    }
+  });
+});
+
+describe("OS after an answer", () => {
+  it("thanks and ok get a short, polite reply, never a search result", async () => {
+    const { answerLocally } = await import("~/guide/brain/local");
+    for (const [q, lang, re] of [["thanks", "en", /You're welcome/], ["ok", "en", /You're welcome/], ["Thank you so much!", "en", /You're welcome/], ["shukriya", "hinglish", /Shukriya/], ["धन्यवाद", "hi", /शुक्रिया/]] as const) {
+      const a = answerLocally(q, lang);
+      expect(a.kind, q).toBe("answer");
+      expect(a.text, q).toMatch(re);
+    }
+    expect(answerLocally("thanks, what is CareConnect?", "en").topic).toBe("project:careconnect");
+  });
+});
