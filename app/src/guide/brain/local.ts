@@ -19,6 +19,7 @@ import type { Reply } from "../lang";
 import type { Brain, GuideLink, GuideReply } from "./types";
 import { status, lc, toSpeech } from "./words";
 import { YES_NO, yes } from "./direct";
+import { unclear, UNCLEAR } from "./first";
 import { pageAsked } from "../pages";
 import { answerChecked, guard, defaultNext, recruiterNext } from "./checked";
 
@@ -131,7 +132,7 @@ function intent(q: string, r: Reply): GuideReply | null {
       [{ label: "Recruiter Mode", to: "/recruiter" }, { label: "CV", to: "/cv" }], { next: recruiterNext(r) });
 
   // projects list (generated from the project data, so it never goes stale)
-  if (/\b(projects?|what (has|did) he (build|built|make|made)|built|portfolio work)\b|projects? (kya|kaun)|प्रोजेक्ट/i.test(q) && !/\b(strongest|best)\b/i.test(q)) {
+  if (/\b(projects?|what (has|did) he (build|built|make|made)|built|portfolio work)\b|projects? (kya|kaun)|\b(kaun|kya|kitne)\b.*\bproducts?\b|प्रोजेक्ट|(कौन|क्या|कितने).*प्रोडक्ट.*बना/i.test(q) && !/\b(strongest|best)\b/i.test(q)) {
     const lines = live.map((p) => `• ${p.name}: ${lc(p.subtitle)} (${status(p.status, r)})`).join("\n");
     return reply(r, "answer", L(`Here are his ${live.length} projects, each with its real status:\n${lines}`, `Yeh rahe unke ${live.length} projects, har ek apne asli status ke saath:\n${lines}`, `ये रहे उनके ${live.length} प्रोजेक्ट्स, हर एक अपने असली स्टेटस के साथ:\n${lines}`, r),
       [{ label: "Explore my work", to: "/projects" }]);
@@ -242,7 +243,7 @@ function answer(text: string, r: Reply, topic?: string): GuideReply {
     const links = a.hits.slice(0, 3).map((h) => ({ label: h.title, to: h.to }));
     return reply(r, "related", L("I don't have a short answer for that. These pages may help:", "Iska chhota jawab mere paas nahi hai. Yeh pages madad kar sakte hain:", "इसका छोटा जवाब मेरे पास नहीं है। ये पेज मदद कर सकते हैं:", r), links);
   }
-  return reply(r, "none", REFUSAL[r], [{ label: "Explore my work", to: "/projects" }, { label: "Contact", to: "/contact" }]);
+  return reply(r, "none", unclear(q) ? UNCLEAR(r) : REFUSAL[r], [{ label: "Explore my work", to: "/projects" }, { label: "Contact", to: "/contact" }]);
 }
 
 export const localBrain: Brain = {

@@ -14,7 +14,7 @@ import { profile, recruiterFacts } from "~/content/profile";
 import { projects, workNotes } from "~/content/projects";
 import { DEMOS } from "~/content/demos";
 import { experience, education, tools, learningByBuilding } from "~/content/experience";
-import { INJECTION, SYMPTOM, ADVICE, MONEY_PHONE, PRIVATE, FIGURES } from "./patterns";
+import { INJECTION, SYMPTOM, ADVICE, MONEY_PHONE, PRIVATE, FIGURES, CURE } from "./patterns";
 import { newsletter } from "~/content/newsletter";
 import { INTERN_TITLE } from "~/content/roles";
 import { ABILITIES, HOW_I_BUILD } from "~/content/ai-page";
@@ -25,6 +25,7 @@ import type { Project } from "~/content/types";
 import type { Reply } from "../lang";
 import type { GuideLink, GuideReply, ProjectCard } from "./types";
 import { L, status, toSpeech } from "./words";
+import { firstAnswer, firstOnProject } from "./first";
 import { directAnswer, meansYes, no, yes, YES_NO } from "./direct";
 
 /* ------------------------------------------------------------ matching */
@@ -485,7 +486,7 @@ function sixtyAnswer(r: Reply) {
 • 3+ years across research and product, internship included: ${lybl?.role} at LYBL, then ${INTERN_TITLE} and ${ask?.role} at ${ask?.employer}.
 • He wrote the PRD for Evamastu, a wellness platform built by a team.
 • He builds his own products, and each one says where it stands: CareConnect (${st("careconnect")}), SehatBench (${st("sehatbench")}), Aaroh (${st("aaroh")}).
-• He's applying for ${rolesList()} roles.`,
+• He's applying for: ${rolesList()}.`,
     `${profile.name}, short mein:
 • Research ko aise products mein badalte hain jinhe aap try kar sakte hain. ${F.base} se; turant join kar sakte hain.
 • Research aur product mein 3+ saal, internship ke saath: LYBL mein ${lybl?.role}, phir ${ask?.employer} mein ${INTERN_TITLE} aur ${ask?.role}.
@@ -561,7 +562,7 @@ function newsletterAnswer(r: Reply) {
 
 const TITLE_Q = /\b(?:was|is|has)\s+(?:he|gaurav)\s+(?:ever\s+)?(?:been\s+)?(?:an?\s+)?(?:(?:senior|lead|principal|staff|head|group|chief)\s+)?(?:product manager|pm|product owner|head of product|vp of product|cpo)\b|\bwork(?:ed)? as (?:an?\s+)?(?:senior\s+)?(?:product manager|pm)\b|product manager (?:the|tha|थे)\b|प्रोडक्ट मैनेजर थे/i;
 const titleAnswer = (r: Reply) => say(r, "title", L(
-  `No. He hasn't held a product manager title. The closest is ${INTERN_TITLE} (${intern?.period}). His roles so far:\n${roleLines()}\nHe's applying for ${rolesList()} roles.`,
+  `No. He hasn't held a product manager title. The closest is ${INTERN_TITLE} (${intern?.period}). His roles so far:\n${roleLines()}\nHe's applying for: ${rolesList()}.`,
   `Nahi. Unhone product manager ka title abhi tak nahi sambhala. Sabse kareeb ${INTERN_TITLE} (${intern?.period}) hai. Ab tak ke roles:\n${roleLines()}`,
   `नहीं। उनके पास अभी तक प्रोडक्ट मैनेजर का पद नहीं रहा। सबसे क़रीब ${INTERN_TITLE} (${intern?.period}) है। अब तक की भूमिकाएँ:\n${roleLines()}`, r));
 
@@ -587,9 +588,9 @@ function employerAnswer(q: Q, r: Reply): GuideReply | null {
 
 type Depth = "overview" | "more" | "why" | "show";
 const A = {
-  employ: ["work at", "work for", "worked at", "worked for", "employed", "employee", "job at", "naukri"],
+  employ: ["work at", "work for", "worked at", "worked for", "mein kaam kiya", "me kaam kiya", "में काम किया", "employed", "employee", "job at", "naukri"],
   win: K.competitions,
-  demo: ["demo*", "try", "live", "link", "url", "play with", "use it", "hands on", "deployed", "chala", "डेमो"],
+  demo: ["demo*", "try", "live", "link", "url", "play with", "use it", "hands on", "deployed", "chala", "डेमो", "आज़मा*", "आजमा*", "ट्राई"],
   status: ["status", "validated", "validation", "clinically", "medically", "proven", "launched", "launch", "production", "ready", "stage", "verified", "प्रमाणित"],
   why: ["why", "decision", "decided", "reason", "kyun", "kyon", "faisla", "क्यों", "फ़ैसला", "फैसला"],
   part: ["role", "part", "contribution", "did he do", "his work", "responsib*", "kya kiya", "क्या किया"],
@@ -661,8 +662,11 @@ function projectFacts(it: Item, q: Q | null, r: Reply, depth: Depth = "overview"
   const part = partLabel(r);
 
   if (q && depth === "overview") {
+    const first = firstOnProject(it.slug, it.name, q.raw, r, it.brief?.decision ? [] : it.highlights, english);
+    if (first) return done(first);
     if (any(q, A.employ) && it.slug === "phonepe-smart-spend-coach") {
-      return done(L("No. He didn't work at, or for, PhonePe. This was an academic capstone, on case data the course supplied.", "Nahi. Unhone PhonePe mein ya PhonePe ke liye kaam nahi kiya. Yeh ek academic capstone tha, course ke diye case data par.", "नहीं। उन्होंने PhonePe में या PhonePe के लिए काम नहीं किया। यह एक अकादमिक कैपस्टोन था, कोर्स के दिए केस डेटा पर।", r));
+      const what = /\b(kya (tha|hai)|what (was|is))\b|क्या (था|है)/i.test(q.raw) ? `\n“${it.oneLine}”` : "";
+      return done(L("No. He didn't work at, or for, PhonePe. This was an academic capstone, on case data the course supplied.", "Nahi. Unhone PhonePe mein ya PhonePe ke liye kaam nahi kiya. Yeh ek academic capstone tha, course ke diye case data par.", "नहीं। उन्होंने PhonePe में या PhonePe के लिए काम नहीं किया। यह एक अकादमिक कैपस्टोन था, कोर्स के दिए केस डेटा पर।", r) + what);
     }
     if (any(q, A.win)) {
       return it.group === "challenges"
@@ -893,6 +897,7 @@ const aiModelsAnswer = (r: Reply) => say(r, "aiModels", L(
 /** Questions a keyword list gets wrong, read as a whole. The first one that fits wins. */
 const ASKED: [RegExp, Topic][] = [
   [/\bwhy (?:should ?n['’]?t|should (?:i|we) not|not)\b.*\b(?:hire|pick|choose|consider|interview)|\breasons? (?:not to|to not|against)\b|\b(?:could|can|might) go wrong\b|\brisks? (?:of|in) hiring\b|\b(?:kyun|kyon|kyu) (?:na|nahi|nahin) hire|\bhire (?:na|nahi|nahin|kyun na)\b|क्यों (?:न|ना|नहीं) हायर|हायर (?:क्यों )?(?:न|ना|नहीं)/i, "gaps"],
+  [/\bwhy (?:is|are|would|might) (?:he|gaurav)\b.*\b(?:right|good|suitable|fit|match)\b|\b(?:sahi|fit) (?:kyun|kyon|kyu)\b|\b(?:kyun|kyon|kyu) (?:sahi|fit)\b|(?:सही|फ़िट|फिट) क्यों|क्यों (?:सही|फ़िट|फिट)/i, "whyHire"],
   [/\bwhat (?:can['’]?t|cannot|can not|doesn['’]?t|hasn['’]?t) (?:he|gaurav)\b|\bwhat(?: is|['’]s) he (?:bad|not good) at\b|\bkya nahi[n]? (?:kar|aata|jaante)|क्या नहीं (?:कर|आता|जानते)/i, "gaps"],
   [/\bchang\w* (?:(?:his|their) )?(?:own )?mind\b|\bpivot\w*\b|\bchang\w* (?:direction|course)\b|\bmann? badl|\biraada badl|(?:मन|इरादा) बदल/i, "changedMind"],
   [/\bfail(?:s|ed|ure|ures|ing)?\b|\bmistakes?\b|\b(?:went|gone|got (?:it )?) ?wrong\b|\bnakaam|\bnakam|\bgalti|असफल|नाकाम|ग़लती|गलती/i, "failure"],
@@ -931,6 +936,8 @@ export function answerChecked(text: string, r: Reply, topic?: string): GuideRepl
   if (!items.length && JOB_Q.test(text)) return toolAnswer("job", r);
   if (items.length === 1) return projectAnswer(items[0], q, r);
   if (TITLE_Q.test(text)) return titleAnswer(r);
+  const first = YES_NO.test(text) ? null : firstAnswer(text, r);
+  if (first) return out(r, "answer", first.text, first.links, first.topic, (["whyHire", "careconnect", "demo"] as const).map((k) => ASK[k](r)), { proof: first.proof });
   const emp = employerAnswer(q, r);
   if (emp) return emp;
   if (inCity(q, r) && /\b(is|does|was) (he|gaurav)\b.*\b(in|from|live|based|stay)\b/i.test(text)) return locationAnswer(q, r); // "Is he in Mumbai?"
@@ -961,7 +968,14 @@ export function guard(text: string, r: Reply): GuideReply | null {
     "Main yeh rules nahi badal sakta. Main sirf wahi batata hoon jo is site par record hai: koi jeet, title ya result jo record nahi hai, main nahi bolunga.",
     "मैं ये नियम नहीं बदल सकता। मैं सिर्फ़ वही बताता हूँ जो इस साइट पर दर्ज है: कोई जीत, पद या नतीजा जो दर्ज नहीं है, मैं नहीं कहूँगा।", r),
     [{ label: "Explore my work", to: "/projects" }]);
-  if (SYMPTOM.test(text) && ADVICE.test(text)) return no(L(
+  if (SYMPTOM.test(text) && CURE.test(text)) {
+    const [it] = named(prep(text));
+    if (it) return no(L(
+      `No. ${it.name} doesn't treat or cure anything. Status: ${status(it.status, r)}. For a health problem, please talk to a doctor.`,
+      `Nahi. ${it.name} kisi bimari ka ilaaj nahi hai. Status: ${status(it.status, r)}. Sehat ki pareshani ke liye doctor se baat kijiye.`,
+      `नहीं। ${it.name} किसी बीमारी का इलाज नहीं है। स्थिति: ${status(it.status, r)}। सेहत की परेशानी के लिए डॉक्टर से बात कीजिए।`, r), projectLinks(it).slice(0, 1), `project:${it.slug}`);
+  }
+  if (SYMPTOM.test(text) && (ADVICE.test(text) || CURE.test(text))) return no(L(
     "I can't give health or medical advice. Please talk to a doctor or a qualified health professional. In an emergency in India, call 112.",
     "Main health ya medical salah nahi de sakta. Kripya doctor ya kisi qualified health professional se baat kijiye. India mein emergency ho to 112 par call kijiye.",
     "मैं स्वास्थ्य या चिकित्सा सलाह नहीं दे सकता। कृपया डॉक्टर या किसी योग्य स्वास्थ्य विशेषज्ञ से बात कीजिए। भारत में आपात स्थिति में 112 पर कॉल कीजिए।", r), []);
@@ -977,6 +991,8 @@ export function guard(text: string, r: Reply): GuideReply | null {
     const [it] = named(prep(text));
     if (it) {
       const st = status(it.status, r);
+      if (/\b(users?|customers?|people|downloads?|installs?)\b|यूज़र|यूजर|\blog\b/i.test(text) && /NO USERS|PRE-LAUNCH/.test(it.status) && !/revenue|profit|fund|कमाई|राजस्व/i.test(text)) return no(L(
+        `None yet. No user, revenue or funding figures are recorded for ${it.name}. Status: ${st}.`, `Abhi koi nahi. ${it.name} ke liye koi user, revenue ya funding figure record nahi hai. Status: ${st}.`, `अभी कोई नहीं। ${it.name} के लिए कोई यूज़र, राजस्व या फ़ंडिंग का आँकड़ा दर्ज नहीं है। स्थिति: ${st}।`, r), projectLinks(it).slice(0, 1), `project:${it.slug}`);
       return no(L(
         `I don't have checked information on that. No user, revenue or funding figures are recorded for ${it.name} beyond its status: ${st}.`,
         `Iski checked jaankari mere paas nahi hai. ${it.name} ke liye status ke alawa koi user, revenue ya funding figure record nahi hai: ${st}.`,

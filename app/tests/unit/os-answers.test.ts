@@ -183,7 +183,7 @@ describe("\"What is …?\" says what it is before where it stands", () => {
 describe("an answer is called checked only when it is one", () => {
   it.each(["What car does he drive?", "asdf qwer", "What does he think of cricket?"])("“%s” has no “Checked answer” label", (q) => {
     const a = ask(q);
-    expect(a.text).toMatch(/don't have checked information/);
+    expect(a.text).toMatch(q === "asdf qwer" ? /^I didn't understand/ : /don't have checked information/);
     expect(tagOf(a)).toBe("");
   });
   it("an answer keeps its label", () => {

@@ -17,6 +17,7 @@ export const HINGLISH = [
   "woh", "wo", "unhone", "usne", "usko", "unko", "unse", "kab", "sakta", "sakte", "sakti", "rehte", "rehta", "karein", "karen",
   "jeeta", "jeete", "aur", "liye", "ke", "ki", "ko", "tha", "thi", "raha", "rahe", "kaam", "dhoondh",
   "kholo", "kholiye", "karao", "shuru", "likho", "likhiye", "bolna", "chalo", "chaliye", "yeh",
+  "ne", "ka", "ghar", "kitni", "likhi", "likhe", "likha", "banaye", "hoga", "hogi", "jayega", "phir", "haan", "jo", "liye",
 ];
 
 /** One of these is enough in a short message: no English sentence holds them. */

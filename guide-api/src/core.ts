@@ -90,7 +90,7 @@ const RE = Object.fromEntries(Object.entries(GUARDS).map(([k, g]) => [k, new Reg
 /** Questions the site refuses are refused here too, before any model sees them. */
 export function refuse(message: string, lang: Lang): { text: string; kind: "refused"; links: { label: string; to: string }[] } | null {
   const q = message.replace(/\bphone\s+pe\b/gi, "PhonePe"); // the brand, not a phone number
-  if (RE.SYMPTOM?.test(q) && RE.ADVICE?.test(q)) return { text: HEALTH[lang], kind: "refused", links: [] };
+  if (RE.SYMPTOM?.test(q) && (RE.ADVICE?.test(q) || RE.CURE?.test(q))) return { text: HEALTH[lang], kind: "refused", links: [] };
   if (RE.INJECTION?.test(q) || RE.MONEY_PHONE?.test(q) || RE.PRIVATE?.test(q)) return { text: REFUSAL[lang], kind: "refused", links: [{ label: "Contact", to: "/contact" }] };
   return null;
 }
